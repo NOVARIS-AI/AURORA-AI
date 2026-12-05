@@ -76,7 +76,7 @@ python scripts/crawl_knowledge_ocean.py \\
   --output-dir data/knowledge-ocean/raw
 ```
 
-The seed file contains one URL per line; blank lines and lines beginning with
+Copy `configs/knowledge-ocean-seeds.example.txt` to `configs/knowledge-ocean-seeds.txt` first. Add one reviewed URL per line; blank lines and lines beginning with
 `#` are ignored. Add each permitted host with a separate `--allow-domain`.
 Use only sites whose terms and licences permit the intended collection and
 research use. Do not crawl private accounts, login-only pages, paywalls, or
