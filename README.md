@@ -72,6 +72,28 @@ python scripts/research.py report
 See [the research protocol](docs/intelligence-research-engine.md) for methodology and limitations.
 
 ## Universal AAIA learning gate
+Software capabilities and tool traces also have an AAIA-gated staging registry. Register an artifact only after the exact code hash and test-report hash have been approved:
+
+```bash
+python scripts/register_software_capability.py \
+  --artifact capabilities/local_search.py \
+  --test-report reports/local_search-tests.json \
+  --aaia-gate-report experiments/software-aaia-gate.json \
+  --capability-id local-search --version 1.0 \
+  --description "Read-only local document search"
+```
+
+The result is staged, not deployed; it does not execute code or grant permissions. Knowledge River now requires an AAIA receipt for every selected knowledge source:
+
+```bash
+python scripts/process_knowledge_river.py \
+  --registry data/manifest.jsonl \
+  --aaia-gate-report experiments/knowledge-aaia-gate.json \
+  --output knowledge/river-bundle.json
+```
+
+See [Software Capability Registry](docs/software-capability-registry.md).
+
 
 AURORA's governing rule is that **all candidate learning inputs must pass AAIA before entering AURORA's learning systems**. This includes traditional pretraining/fine-tuning data and software capabilities, connectors, tool traces, generated knowledge and experiment outcomes. The common gate requires provenance, hashes, permission evidence, privacy/safety/quality review, human approval and independent evaluation planning; software also needs tests and least-privilege review.
 
