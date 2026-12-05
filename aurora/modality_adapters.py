@@ -159,6 +159,30 @@ def decode_graph_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     return {"node_features": nodes, "edge_index": edge_index}
 
 
+
+def decode_soundfile_audio(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    """Decode FLAC/Ogg/MP3 where the installed libsndfile build supports it."""
+    try:
+        import soundfile as sf
+    except ImportError as exc:
+        raise ModalityAdapterError("Compressed audio decoding requires the audio extra: pip install -e '.[audio]'.") from exc
+    try:
+        values, sample_rate = sf.read(io.BytesIO(sample.read_bytes()), dtype="float32", always_2d=True)
+    except Exception as exc:
+        raise ModalityAdapterError(f"Audio decoder rejected sample: {exc}") from exc
+    channels = values.shape[1]
+    if channels not in (1, 2):
+        raise ModalityAdapterError("Audio must contain one or two channels.")
+    if sample.metadata.get("sample_rate_hz") != int(sample_rate):
+        raise ModalityAdapterError("Audio sample rate differs from reviewed manifest metadata.")
+    waveform = torch.frombuffer(bytearray(values.tobytes()), dtype=torch.float32)
+    waveform = waveform.reshape(-1, channels).transpose(0, 1).unsqueeze(0)
+    if int(sample_rate) != 16000:
+        new_length = max(1, round(waveform.size(-1) * 16000 / int(sample_rate)))
+        waveform = F.interpolate(waveform, size=new_length, mode="linear", align_corners=False)
+    return {"waveform": waveform}
+
+
 def decode_video(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     """Decode up to 16 sampled RGB frames with optional PyAV and Pillow."""
     try:
@@ -279,6 +303,8 @@ class ModalityDecoderRegistry:
         self.register("graphs_knowledge", "application/json", decode_graph_json)
         for modality in ("audio", "speech", "music"):
             self.register(modality, "audio/wav", decode_pcm_wav)
+            for media_type in ("audio/flac", "audio/mpeg", "audio/ogg"):
+                self.register(modality, media_type, decode_soundfile_audio)
 
     def register(self, modality: str, media_type: str, decoder: Decoder) -> None:
         if not modality or not media_type or not callable(decoder):
