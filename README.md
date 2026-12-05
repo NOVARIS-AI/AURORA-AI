@@ -16,7 +16,7 @@
 
 ## Multimodal model research
 
-AURORA's multimodal target is based on a documented comparison of public model designs, not guesswork. Read [the model reference study](docs/model-reference-study.md) for the GPT, Gemini, Claude, Llama 4, and Qwen3-Omni comparison and the resulting modular-native shared-backbone decision. The study separates architectural inspiration from actual implementation. A trainable shared multimodal backbone scaffold and a small ViT-style image patch encoder now exist, but neither has been trained on approved multimodal data; no multimodal training run has started.
+AURORA's multimodal target is based on a documented comparison of public model designs, not guesswork. Read [the model reference study](docs/model-reference-study.md) for the GPT, Gemini, Claude, Llama 4, and Qwen3-Omni comparison and the resulting modular-native shared-backbone decision. The study separates architectural inspiration from actual implementation. A trainable shared multimodal backbone and initial encoder paths for images, audio, video, symbolic sequences, structured data, spatial features, and graphs now exist. They are randomly initialised research components, not trained capabilities; no multimodal training run has started.
 
 ## First prototype
 
