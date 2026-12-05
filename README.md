@@ -71,6 +71,20 @@ python scripts/research.py report
 
 See [the research protocol](docs/intelligence-research-engine.md) for methodology and limitations.
 
+## Universal AAIA learning gate
+
+AURORA's governing rule is that **all candidate learning inputs must pass AAIA before entering AURORA's learning systems**. This includes traditional pretraining/fine-tuning data and software capabilities, connectors, tool traces, generated knowledge and experiment outcomes. The common gate requires provenance, hashes, permission evidence, privacy/safety/quality review, human approval and independent evaluation planning; software also needs tests and least-privilege review.
+
+The gate is implemented in `aurora/learning_gate.py`. Run it on a JSON file containing a top-level `candidates` array:
+
+```bash
+python scripts/run_learning_gate.py \
+  --input data/learning-candidates.json \
+  --output experiments/aaia-learning-gate.json
+```
+
+An approval means eligible for a separate controlled workflow—not automatic ingestion, tool installation, code execution or weight updates. See [AAIA Universal Learning Gate](docs/aaia-universal-learning-gate.md).
+
 ## Adaptive Intelligence Algorithm
 
 AURORA's adaptive research subsystem identifies measured capability gaps, validates new learning-strategy proposals, compares controlled experiments, and creates review-gated self-improvement hypotheses. It supports open-ended strategy descriptions without executing arbitrary generated code:
