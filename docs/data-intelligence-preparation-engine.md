@@ -20,3 +20,10 @@ After completing the review pack, run the existing scripts/run_learning_gate.py 
 ADIPE does not infer licences, grant permission, establish truth, perform semantic deduplication, decode media, verify factual claims, assign final dataset splits, or train the model. It does not execute files. A hash match proves byte identity only. Publicly reachable content is not automatically licensed for model training. Keep all items from one source group together when assigning train/validation/test splits.
 
 The review pack is a template, not an approval. Never replace pending fields with invented evidence. A real training run remains blocked until data rights, privacy, safety, quality, human review, AAIA, modality decoding, and source-isolated split preflight all pass.
+
+
+## Preliminary quality signals
+
+For text-like records, ADIPE now reports readable character/word counts and heuristic warnings for very short text, decoding replacement characters, control-character noise, and extreme repetition/low vocabulary variety. The candidate review pack carries these signals so a human reviewer can prioritise suspicious samples. Binary and structured modalities are explicitly marked not assessed by these text heuristics and still require modality-specific review.
+
+These are triage signals only: a clean result does not establish factual accuracy, educational value, licence rights, consent, safety, or training eligibility. No quality signal automatically approves or rejects a sample.
