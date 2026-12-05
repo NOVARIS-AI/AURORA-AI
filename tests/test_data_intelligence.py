@@ -73,3 +73,20 @@ def test_preparation_blocks_hash_mismatch_and_path_traversal(tmp_path):
     )
     assert report["blocked_count"] == 2
     assert report["verified_unique_count"] == 0
+
+def test_preparation_reports_unknown_modality_without_crashing(tmp_path):
+    root = tmp_path / "stage"
+    root.mkdir()
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"records": [{
+        "sample_id": "unknown", "source_id": "source-x", "modality": "made_up",
+        "artifact_ref": "missing.bin", "media_type": "application/octet-stream",
+        "content_sha256": "0" * 64, "metadata": {},
+    }]}), encoding="utf-8")
+    report = prepare_data_intelligence_batch(
+        manifest, staging_root=root,
+        review_pack_path=tmp_path / "pack.json", report_path=tmp_path / "report.json",
+    )
+    assert report["blocked_count"] == 1
+    assert report["verified_unique_count"] == 0
+    assert report["results"][0]["status"] == "blocked_invalid_metadata"
