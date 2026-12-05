@@ -73,7 +73,7 @@ def record_dataset_review(
     }
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(row, sort_keys=True) + "\\n")
+        handle.write(json.dumps(row, sort_keys=True) + "\n")
     return row
 
 
