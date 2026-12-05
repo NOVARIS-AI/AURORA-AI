@@ -29,7 +29,7 @@ python -m pip install -e ".[dev]"
 Train with the tiny configuration:
 
 ```bash
-python scripts/train.py --config configs/tiny.json --data path/to/permitted_training_text.txt
+python scripts/train.py --config configs/tiny.json --data path/to/permitted_training_text.txt --aaia-gate-report experiments/aaia-learning-gate.json
 ```
 
 Generate text:
@@ -75,7 +75,7 @@ See [the research protocol](docs/intelligence-research-engine.md) for methodolog
 
 AURORA's governing rule is that **all candidate learning inputs must pass AAIA before entering AURORA's learning systems**. This includes traditional pretraining/fine-tuning data and software capabilities, connectors, tool traces, generated knowledge and experiment outcomes. The common gate requires provenance, hashes, permission evidence, privacy/safety/quality review, human approval and independent evaluation planning; software also needs tests and least-privilege review.
 
-The gate is implemented in `aurora/learning_gate.py`. Run it on a JSON file containing a top-level `candidates` array:
+The gate is implemented in `aurora/learning_gate.py` and is now required by both foundation pretraining and supervised chat fine-tuning. Each report must approve the exact SHA-256 of the training file. Run it on a JSON file containing a top-level `candidates` array:
 
 ```bash
 python scripts/run_learning_gate.py \
@@ -121,6 +121,7 @@ python scripts/finetune_chat.py \
   --base-checkpoint checkpoints/aurora-0.1.pt \
   --train-data data/chat-train.jsonl \
   --eval-data data/chat-validation.jsonl \
+  --aaia-gate-report experiments/chat-aaia-gate.json \
   --steps 1000 \
   --data-source "documented dataset source" \
   --data-license "exact licence" \
