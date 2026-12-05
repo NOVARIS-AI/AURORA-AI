@@ -16,7 +16,7 @@
 
 ## Multimodal model research
 
-AURORA's multimodal target is based on a documented comparison of public model designs, not guesswork. Read [the model reference study](docs/model-reference-study.md) for the GPT, Gemini, Claude, Llama 4, and Qwen3-Omni comparison and the resulting modular-native shared-backbone decision. The study separates architectural inspiration from actual implementation. A trainable shared multimodal backbone and initial encoder paths for images, audio, video, symbolic sequences, structured data, spatial features, and graphs now exist. They are randomly initialised research components, not trained capabilities; no multimodal training run has started.
+AURORA's multimodal target is based on a documented comparison of public model designs, not guesswork. Read [the model reference study](docs/model-reference-study.md) for the GPT, Gemini, Claude, Llama 4, and Qwen3-Omni comparison and the resulting modular-native shared-backbone decision. The study separates architectural inspiration from actual implementation. A trainable shared multimodal backbone and initial encoder paths for images, audio, video, symbolic sequences, structured data, spatial features, and graphs now exist. Initial objective functions now cover next-token prediction, paired cross-modal contrastive alignment, masked feature reconstruction, temporal ordering, and graph link prediction. These are randomly initialised research components and loss primitives, not trained capabilities; no multimodal training run has started. See [the multimodal learning objectives](docs/multimodal-learning-objectives.md).
 
 ## First prototype
 
@@ -229,13 +229,13 @@ unverified. It does not browse the web, prove facts, or train the model. See
 
 ## Multimodal architecture (research target)
 
-AURORA's long-term target covers text and documents, code, mathematics, tables, images, audio, speech, music, video, scientific and biological data, time series/sensors, geospatial information, graphs, 3D/spatial representations, robotics/action data, and tool-interaction traces. The current neural model remains text-only; the modality catalogue is a governed intake contract, not a claim that encoders or generation heads already exist.
+AURORA's long-term target covers text and documents, code, mathematics, tables, images, audio, speech, music, video, scientific and biological data, time series/sensors, geospatial information, graphs, 3D/spatial representations, robotics/action data, and tool-interaction traces. The repository now contains an early shared multimodal backbone and encoder scaffolds for several feature families, but not complete modality pipelines or trained competence.
 
-See [the multimodal architecture plan](docs/multimodal-architecture.md). The new `aurora/modalities.py` validates modality-specific sample metadata and requires exact-hash AAIA approval before a staged sample can be treated as learning-eligible. It does not decode media or start training. Implement modalities one by one with dedicated loaders, encoders/decoders, training objectives, and held-out evaluation.
+See [the multimodal architecture plan](docs/multimodal-architecture.md). The new `aurora/modalities.py` validates modality-specific sample metadata and requires exact-hash AAIA approval before a staged sample can be treated as learning-eligible. It does not decode every media format or start training. Dedicated loaders, decoders, task heads, AAIA-bound batching, and held-out evaluation remain to be built.
 
 ## Multimodal staging intake
 
-Use `python scripts/prepare_multimodal_batch.py --manifest PATH --staging-root DIR --aaia-report PATH --output PATH` to verify staged sample hashes, basic text/JSON/CSV structure, safe relative paths, and exact-hash AAIA approval. See [the intake guide](docs/multimodal-intake.md). This stages samples for future modality adapters; it does not decode binary media or start training.
+Use `python scripts/prepare_multimodal_batch.py --manifest PATH --staging-root DIR --aaia-report PATH --output PATH` to verify staged sample hashes, basic text/JSON/CSV structure, safe relative paths, and exact-hash AAIA approval. See [the intake guide](docs/multimodal-intake.md). This stages samples for modality adapters; it does not decode binary media or start training.
 
 ## Repository map
 
