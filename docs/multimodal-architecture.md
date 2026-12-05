@@ -85,9 +85,14 @@ Do not jump to stage 8 before the earlier data and evaluation foundations exist.
 - `aurora/modality_encoders.py`: initial trainable encoder paths for waveform audio, sampled-frame video, symbolic byte sequences, numeric structured data, spatial/action features, and graph node sequences. These are research scaffolds and require modality-specific preprocessing, objectives, data and evaluation before useful capability can be claimed.
 - `tests/test_modalities.py`: catalogue, validation, and gate tests.
 - `configs/multimodal-manifest.example.json`: example staged image sample, explicitly not approved.
-- The shared multimodal backbone and initial encoder family cover image, audio, sampled-frame video, symbolic, structured, spatial, and graph feature paths. `aurora/multimodal_objectives.py` now provides tested loss primitives for next-token prediction, paired contrastive alignment, masked feature reconstruction, temporal order, and graph link prediction. These objective functions are not yet connected to a complete dataset-to-model training loop. Dedicated decoders/generation heads, robust file parsers, modality-specific prediction heads, an AAIA-bound multimodal batch loader, approved multimodal datasets, and independent multimodal evaluation sets are still absent. No multimodal training run has started.
+- The shared multimodal backbone and initial encoder family cover image, audio, sampled-frame video, symbolic, structured, spatial, and graph feature paths. `aurora/multimodal_objectives.py` now provides tested loss primitives for next-token prediction, paired contrastive alignment, masked feature reconstruction, temporal order, and graph link prediction. These objective functions are not yet connected to a complete dataset-to-model training loop. Initial output heads now exist in `aurora/modality_decoders.py` for byte tokens, image patches, audio chunks, structured values, spatial vectors, and graph edges. They are tensor-level reconstruction/generation scaffolds, not finished modality decoders. Robust file parsers, MIDI/music and speech-specific heads, video/audio synchronisation, 3D mesh decoding, biological-sequence constraints, an AAIA-bound multimodal batch loader, approved multimodal datasets, and independent multimodal evaluation sets are still absent. No multimodal training run has started.
 
 
 ## Objective implementation milestone
 
 See [Multimodal Learning Objectives](multimodal-learning-objectives.md) for the current tested objective functions, their supervision assumptions, and missing integrations. The objective library is a set of loss functions; it does not load data, verify licences, construct model predictions, or start optimisation by itself.
+
+
+## Decoder implementation milestone
+
+See [Modality Decoder Family](modality-decoder-family.md) for the initial trainable output heads, their tensor contracts, and the capabilities that remain unimplemented. These heads require training and file-format adapters before they can generate usable media.
