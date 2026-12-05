@@ -165,3 +165,22 @@ Use datasets with clear licences and provenance. Do not upload private, personal
 6. Build a verified experience-to-training-data pipeline.
 7. Add retrieval/memory and continual-learning experiments as separately evaluated subsystems.
 8. Optimise training and inference for available hardware.
+
+
+## AI-provider-assisted review
+
+AURORA can compare structured assessments from multiple external AI providers
+without treating provider agreement as proof. The current provider-neutral
+review engine validates imported JSONL assessments, preserves disagreement,
+tracks cited source IDs, and keeps all claims unverified:
+
+```bash
+python scripts/compare_provider_reviews.py \
+  --input data/provider-reviews.jsonl \
+  --output knowledge/provider-review.json \
+  --minimum-providers 2
+```
+
+Provider API adapters are not connected yet; the current engine needs no API
+keys and does not make network calls. See
+[the provider-assisted verification design](docs/provider-assisted-verification.md).
