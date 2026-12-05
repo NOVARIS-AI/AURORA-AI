@@ -14,6 +14,7 @@ import torch
 from aurora import AuroraTransformer, ByteTokenizer, ModelConfig
 from aurora.config import load_training_config
 from aurora.data import split_tokens
+from aurora.dataset_audit import audit_text_corpus
 
 
 def get_batch(
@@ -84,6 +85,11 @@ def main() -> None:
     parser.add_argument("--data-source", default="unspecified")
     parser.add_argument("--data-license", default="unspecified")
     parser.add_argument("--data-permission", default="unspecified")
+    parser.add_argument(
+        "--require-complete-provenance",
+        action="store_true",
+        help="Stop before training if source, licence, or permission details are missing",
+    )
     preliminary, _ = parser.parse_known_args()
     if preliminary.config:
         try:
@@ -106,6 +112,23 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
     data_path = Path(args.data)
+    try:
+        dataset_audit = audit_text_corpus(
+            data_path,
+            source=args.data_source,
+            license_name=args.data_license,
+            permission_basis=args.data_permission,
+        )
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    if dataset_audit["empty_corpus"]:
+        parser.error("Training corpus contains no non-whitespace text.")
+    if args.require_complete_provenance and not dataset_audit["provenance"]["fields_complete"]:
+        parser.error(
+            "Dataset provenance is incomplete. Supply --data-source, --data-license, "
+            "and --data-permission, then review the original terms before training."
+        )
+
     raw = data_path.read_bytes()
     token_ids = ByteTokenizer().encode(raw.decode("utf-8"))
     config = ModelConfig(
@@ -164,6 +187,7 @@ def main() -> None:
         "steps": args.steps,
         "training_data_sha256": data_hash,
         "training_data_bytes": len(raw),
+        "dataset_audit": dataset_audit,
         "data_provenance": {
             "source": args.data_source,
             "license": args.data_license,
@@ -200,6 +224,7 @@ def main() -> None:
         "data_file_name": data_path.name,
         "data_sha256": data_hash,
         "data_bytes": len(raw),
+        "dataset_audit": dataset_audit,
         "data_provenance": {
             "source": args.data_source,
             "license": args.data_license,
