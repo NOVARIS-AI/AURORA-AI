@@ -205,3 +205,15 @@ python scripts/curate_dataset.py \\
 ```
 
 The engine verifies registered source hashes, normalises paragraph documents, removes exact duplicates within each split, blocks exact document overlap across selected splits, and writes per-split text plus provenance manifests. It does not download web data, verify facts, classify language/domain, grant rights clearance, or mark data training-eligible. See [Dataset Curation Engine v1](docs/dataset-curation-engine.md).
+
+## Dataset Quality and Classification Engine
+
+After curation, analyse each split manifest without deleting or approving any documents:
+
+```bash
+python scripts/analyse_dataset_quality.py \\
+  --manifest data/curated/train.manifest.jsonl \\
+  --output data/curated/train-quality.json
+```
+
+This first version reports conservative language candidates, keyword-based domain candidates and explainable text-quality flags. These are heuristic review signals—not fact checks, safety clearance, legal approval or training eligibility. See [Dataset Quality Engine v1](docs/dataset-quality-engine.md).
