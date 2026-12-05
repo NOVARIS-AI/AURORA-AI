@@ -17,6 +17,7 @@ def main() -> int:
     parser.add_argument("--review-ledger", default="data/review-ledger.jsonl")
     parser.add_argument("--config", default="configs/tiny.json")
     parser.add_argument("--test-data", help="Independent held-out test corpus; required with --launch")
+    parser.add_argument("--aaia-gate-report", help="AAIA report approving the exact training mixture; required with --launch")
     parser.add_argument("--output", default="experiments/first-training-readiness.json")
     parser.add_argument("--launch", action="store_true", help="Actually train and then evaluate; otherwise only preflight")
     parser.add_argument("--steps", type=int, help="Optional training-step override")
@@ -26,6 +27,8 @@ def main() -> int:
 
     if args.launch and not args.test_data:
         parser.error("--test-data is required with --launch so the run has an independent final evaluation.")
+    if args.launch and not args.aaia_gate_report:
+        parser.error("--aaia-gate-report is required with --launch so the exact training mixture passes AAIA.")
 
     try:
         readiness = prepare_first_experiment(
@@ -59,6 +62,7 @@ def main() -> int:
             test_data_path=args.test_data,
             checkpoint_path=args.checkpoint,
             experiment_path=args.experiment,
+            aaia_gate_report_path=args.aaia_gate_report,
             steps=args.steps,
         )
     except (FirstExperimentError, OSError, ValueError) as exc:
