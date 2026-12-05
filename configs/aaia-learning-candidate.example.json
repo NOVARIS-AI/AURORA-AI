@@ -1,0 +1,19 @@
+{
+  "candidates": [
+    {
+      "candidate_id": "replace-with-stable-id",
+      "kind": "traditional_training_data",
+      "evidence": {
+        "source_and_version": "Exact source and version",
+        "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "provenance": "Author, origin and collection method",
+        "permission_basis": "Exact licence or documented written permission",
+        "privacy_review": "passed",
+        "safety_review": "passed",
+        "quality_review": "passed",
+        "human_review": "approved",
+        "evaluation_plan": "Independent held-out evaluation dataset and protocol"
+      }
+    }
+  ]
+}
