@@ -30,11 +30,19 @@ Train with the tiny configuration:
 python scripts/train.py --config configs/tiny.json --data path/to/permitted_training_text.txt
 ```
 
-Generate:
+Generate text:
 
 ```bash
 python scripts/generate.py --checkpoint checkpoints/aurora-0.1.pt --prompt "AURORA is"
 ```
+
+Start a local terminal chat:
+
+```bash
+python scripts/chat.py --checkpoint checkpoints/aurora-0.1.pt
+```
+
+See [local chat limitations](docs/local-chat.md) before interpreting its replies.
 
 Evaluate on an independent corpus:
 
