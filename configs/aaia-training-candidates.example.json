@@ -1,0 +1,20 @@
+{
+  "purpose": "example_only_replace_every_placeholder_before_review",
+  "candidates": [
+    {
+      "candidate_id": "replace-with-unique-candidate-id",
+      "kind": "traditional_training_data",
+      "evidence": {
+        "source_and_version": "replace-with-source-name-and-version",
+        "content_sha256": "replace-with-exact-64-character-lowercase-sha256",
+        "provenance": "replace-with-how-this-exact-file-was-obtained",
+        "permission_basis": "replace-with-specific-training-permission-or-licence-evidence",
+        "privacy_review": "pending",
+        "safety_review": "pending",
+        "quality_review": "pending",
+        "human_review": "pending",
+        "evaluation_plan": "replace-with-independent-held-out-evaluation-plan"
+      }
+    }
+  ]
+}
