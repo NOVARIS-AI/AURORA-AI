@@ -222,8 +222,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# AURORA generated artifacts (keep large weights and run outputs out of Git)
+# AURORA generated artifacts (keep datasets, weights, and run outputs out of Git)
+data/
 checkpoints/
 experiments/*.json
 *.pt
 *.pth
+*.safetensors
+*.gguf
