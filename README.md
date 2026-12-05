@@ -95,6 +95,23 @@ source must still pass AAIA, rights/privacy/safety/quality review, and the separ
 Knowledge River and training workflows. The crawler does not update model weights.
 
 See [Knowledge Ocean crawler](docs/knowledge-ocean-crawler.md).
+ 
+The crawl output can now flow directly into ADIPE. Each page is persisted as a hash-named UTF-8 artifact with a relative path in the crawl manifest. Convert it into a provenance-preserving multimodal manifest, then generate AAIA review candidates:
+
+```bash
+python scripts/prepare_ocean_adipe_manifest.py \
+  --crawl-manifest data/knowledge-ocean/raw/crawl-manifest.json \
+  --output-manifest data/multimodal/ocean-manifest.json
+
+python scripts/prepare_data_intelligence.py \
+  --manifest data/multimodal/ocean-manifest.json \
+  --staging-root data/knowledge-ocean/raw \
+  --review-pack data/multimodal/ocean-aaia-candidates.json \
+  --report data/multimodal/ocean-data-report.json
+```
+
+This bridge preserves source URL, publisher host, title, fetch time and crawl depth. Crawling permission is not training permission; every source remains unapproved until independent rights and quality review and AAIA approval. See [Knowledge Ocean → ADIPE integration](docs/knowledge-ocean-to-adipe.md).
+
 
 ## Universal AAIA learning gate
 Software capabilities and tool traces also have an AAIA-gated staging registry. Register an artifact only after the exact code hash and test-report hash have been approved:
