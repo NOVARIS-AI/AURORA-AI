@@ -259,6 +259,6 @@ python scripts/run_first_experiment.py \
   --test-data path/to/independent-test-corpus.txt
 ```
 
-This rechecks mixture hashes, source registrations, current human approvals, provenance, train-only manifest rows, model configuration and test-set separation. It does not train.
+This rechecks mixture hashes, source registrations, current human approvals, provenance, train-only manifest rows, model configuration and that the independent test file is registered under the test split. It does not train.
 
 Only when the readiness report passes should an operator explicitly add `--launch` (and optionally `--steps 1000`) to train AURORA's own weights and evaluate on the independent test corpus. Outputs remain local and must not be committed. The first run is a small byte-level engineering baseline, not proof of assistant capability or general intelligence. See [First Foundation Experiment](docs/first-foundation-experiment.md).
