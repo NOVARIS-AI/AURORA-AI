@@ -74,7 +74,7 @@ See [the research protocol](docs/intelligence-research-engine.md) for methodolog
 ## Knowledge Ocean crawler
 
 AURORA can now crawl explicitly allowlisted public websites into a raw staging area.
-Provide a seed URL file and review each site's terms/licence before crawling:
+Copy `configs/knowledge-ocean-seeds.example.txt` to `configs/knowledge-ocean-seeds.txt`, add reviewed seed URLs, and review each site's terms/licence before crawling:
 
 ```bash
 python scripts/crawl_knowledge_ocean.py \\
