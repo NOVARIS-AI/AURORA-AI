@@ -142,6 +142,185 @@ def decode_spatial_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     }
 
 
+def _flatten_geojson_positions(value: Any, output: list[list[float]]) -> None:
+    if not isinstance(value, list):
+        return
+    if value and all(isinstance(item, (int, float)) and not isinstance(item, bool) for item in value):
+        row = [float(item) for item in value]
+        if len(row) not in (2, 3, 4) or not all(math.isfinite(item) for item in row):
+            raise ModalityAdapterError("GeoJSON positions must contain 2-4 finite coordinates.")
+        output.append(row)
+        return
+    for child in value:
+        _flatten_geojson_positions(child, output)
+
+
+def decode_geojson(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    """Extract coordinate sequences from GeoJSON without discarding source bytes."""
+    try:
+        payload = json.loads(sample.read_bytes().decode("utf-8", errors="strict"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ModalityAdapterError(f"Invalid GeoJSON: {exc}") from exc
+    positions: list[list[float]] = []
+
+    def visit(item: Any) -> None:
+        if not isinstance(item, dict):
+            raise ModalityAdapterError("GeoJSON objects must be JSON objects.")
+        kind = item.get("type")
+        if kind == "FeatureCollection":
+            features = item.get("features")
+            if not isinstance(features, list):
+                raise ModalityAdapterError("FeatureCollection.features must be a list.")
+            for feature in features:
+                visit(feature)
+        elif kind == "Feature":
+            geometry = item.get("geometry")
+            if geometry is not None:
+                visit(geometry)
+        elif kind in {"Point", "MultiPoint", "LineString", "MultiLineString",
+                      "Polygon", "MultiPolygon", "GeometryCollection"}:
+            if kind == "GeometryCollection":
+                geometries = item.get("geometries")
+                if not isinstance(geometries, list):
+                    raise ModalityAdapterError("GeometryCollection.geometries must be a list.")
+                for geometry in geometries:
+                    visit(geometry)
+            else:
+                _flatten_geojson_positions(item.get("coordinates"), positions)
+        else:
+            raise ModalityAdapterError(f"Unsupported GeoJSON object type: {kind!r}.")
+
+    visit(payload)
+    if not positions:
+        raise ModalityAdapterError("GeoJSON contains no coordinate positions.")
+    widths = {len(row) for row in positions}
+    if len(widths) != 1:
+        raise ModalityAdapterError("GeoJSON coordinate dimensions must be consistent.")
+    return {"values": _finite_matrix(positions, "GeoJSON coordinates")}
+
+
+def decode_obj_mesh(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    """Read OBJ vertex records; face topology is retained only in source provenance."""
+    try:
+        text = sample.read_bytes().decode("utf-8", errors="strict")
+    except UnicodeDecodeError as exc:
+        raise ModalityAdapterError("OBJ mesh must be UTF-8 text.") from exc
+    vertices: list[list[float]] = []
+    for line_number, line in enumerate(text.splitlines(), start=1):
+        fields = line.strip().split()
+        if fields and fields[0] == "v":
+            if len(fields) < 4:
+                raise ModalityAdapterError(f"OBJ vertex on line {line_number} needs x, y and z.")
+            try:
+                vertex = [float(value) for value in fields[1:4]]
+            except ValueError as exc:
+                raise ModalityAdapterError(f"Invalid OBJ vertex on line {line_number}.") from exc
+            if not all(math.isfinite(value) for value in vertex):
+                raise ModalityAdapterError(f"Non-finite OBJ vertex on line {line_number}.")
+            vertices.append(vertex)
+    if not vertices:
+        raise ModalityAdapterError("OBJ contains no vertex records.")
+    coordinates = _finite_matrix(vertices, "OBJ vertices")
+    return {
+        "coordinates": coordinates,
+        "kind_ids": torch.zeros(1, len(vertices), dtype=torch.long),
+    }
+
+
+def decode_gltf_embedded(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    """Read glTF JSON POSITION accessors only when every buffer is embedded as a data URI."""
+    import base64
+    import re
+    import struct
+
+    try:
+        payload = _json_object(sample)
+        buffers = payload.get("buffers")
+        views = payload.get("bufferViews")
+        accessors = payload.get("accessors")
+        meshes = payload.get("meshes")
+        if not all(isinstance(value, list) for value in (buffers, views, accessors, meshes)):
+            raise ModalityAdapterError("glTF needs buffers, bufferViews, accessors and meshes arrays.")
+        decoded_buffers: list[bytes] = []
+        for buffer in buffers:
+            uri = buffer.get("uri") if isinstance(buffer, dict) else None
+            match = re.fullmatch(r"data:application/octet-stream;base64,([A-Za-z0-9+/=]+)", uri or "")
+            if not match:
+                raise ModalityAdapterError("Only embedded base64 application/octet-stream glTF buffers are accepted; external URIs are blocked.")
+            raw = base64.b64decode(match.group(1), validate=True)
+            if len(raw) != buffer.get("byteLength"):
+                raise ModalityAdapterError("glTF embedded buffer byteLength mismatch.")
+            decoded_buffers.append(raw)
+        vertices: list[list[float]] = []
+        for mesh in meshes:
+            primitives = mesh.get("primitives", []) if isinstance(mesh, dict) else []
+            for primitive in primitives:
+                accessor_index = primitive.get("attributes", {}).get("POSITION")
+                if not isinstance(accessor_index, int) or not 0 <= accessor_index < len(accessors):
+                    continue
+                accessor = accessors[accessor_index]
+                if accessor.get("componentType") != 5126 or accessor.get("type") != "VEC3":
+                    raise ModalityAdapterError("glTF POSITION must use float32 VEC3 accessors.")
+                view_index = accessor.get("bufferView")
+                if not isinstance(view_index, int) or not 0 <= view_index < len(views):
+                    raise ModalityAdapterError("glTF POSITION references an invalid bufferView.")
+                view = views[view_index]
+                buffer_index = view.get("buffer", 0)
+                if not isinstance(buffer_index, int) or not 0 <= buffer_index < len(decoded_buffers):
+                    raise ModalityAdapterError("glTF bufferView references an invalid buffer.")
+                data = decoded_buffers[buffer_index]
+                offset = int(view.get("byteOffset", 0)) + int(accessor.get("byteOffset", 0))
+                stride = int(view.get("byteStride", 12))
+                count = accessor.get("count")
+                if not isinstance(count, int) or count < 1 or count > 2_000_000 or stride < 12:
+                    raise ModalityAdapterError("glTF POSITION count/stride is invalid or exceeds safety limits.")
+                for index in range(count):
+                    start = offset + index * stride
+                    chunk = data[start:start + 12]
+                    if len(chunk) != 12:
+                        raise ModalityAdapterError("glTF POSITION accessor exceeds its embedded buffer.")
+                    vertices.append(list(struct.unpack("<3f", chunk)))
+        if not vertices:
+            raise ModalityAdapterError("glTF contains no supported embedded float32 POSITION attributes.")
+        coordinates = _finite_matrix(vertices, "glTF vertices")
+        return {
+            "coordinates": coordinates,
+            "kind_ids": torch.zeros(1, len(vertices), dtype=torch.long),
+        }
+    except (ValueError, TypeError, KeyError, struct.error) as exc:
+        if isinstance(exc, ModalityAdapterError):
+            raise
+        raise ModalityAdapterError(f"Invalid embedded glTF geometry: {exc}") from exc
+
+
+def decode_midi(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    """Convert MIDI note/control events to a deterministic symbolic event stream."""
+    try:
+        import mido
+    except ImportError as exc:
+        raise ModalityAdapterError("MIDI decoding requires the music extra: pip install -e '.[music]'.") from exc
+    try:
+        midi = mido.MidiFile(file=io.BytesIO(sample.read_bytes()))
+        events = []
+        for track_index, track in enumerate(midi.tracks):
+            absolute_ticks = 0
+            for message in track:
+                absolute_ticks += int(message.time)
+                if message.is_meta:
+                    if message.type in {"set_tempo", "time_signature", "key_signature"}:
+                        events.append(f"T{track_index}:{absolute_ticks}:{message}")
+                elif message.type in {"note_on", "note_off", "control_change", "program_change", "pitchwheel"}:
+                    events.append(f"T{track_index}:{absolute_ticks}:{message}")
+        if not events:
+            raise ModalityAdapterError("MIDI contains no supported musical events.")
+        text = "\n".join(events)
+        return {"token_ids": torch.tensor(list(text.encode("utf-8")), dtype=torch.long).unsqueeze(0)}
+    except ModalityAdapterError:
+        raise
+    except Exception as exc:
+        raise ModalityAdapterError(f"MIDI parser rejected sample: {exc}") from exc
+
+
 def decode_graph_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     payload = _json_object(sample)
     nodes = _finite_matrix(payload.get("node_features"), "node_features")
@@ -298,8 +477,13 @@ class ModalityDecoderRegistry:
         for modality in ("scientific_data", "sensor_timeseries", "geospatial"):
             self.register(modality, "text/csv", decode_numeric_csv)
             self.register(modality, "application/json", decode_numeric_json)
-        for modality in ("spatial_motion", "robotics_actions", "3d_geometry"):
+        self.register("geospatial", "application/geo+json", decode_geojson)
+        for modality in ("spatial_motion", "robotics_actions"):
             self.register(modality, "application/json", decode_spatial_json)
+        self.register("3d_geometry", "application/json", decode_spatial_json)
+        self.register("3d_geometry", "model/obj", decode_obj_mesh)
+        self.register("3d_geometry", "model/gltf+json", decode_gltf_embedded)
+        self.register("music", "application/x-midi", decode_midi)
         self.register("graphs_knowledge", "application/json", decode_graph_json)
         for modality in ("audio", "speech", "music"):
             self.register(modality, "audio/wav", decode_pcm_wav)
