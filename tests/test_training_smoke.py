@@ -3,6 +3,7 @@
 import json
 import sys
 
+import pytest
 import torch
 
 from aurora import AuroraTransformer, ByteTokenizer, ModelConfig
@@ -70,6 +71,8 @@ def test_tiny_training_checkpoint_reload_evaluation_and_generation(tmp_path, mon
     assert checkpoint["steps"] == 2
     assert checkpoint["seed"] == 17
     assert checkpoint["training_data_sha256"] == experiment["data_sha256"]
+    assert checkpoint["dataset_audit"]["utf8_valid"] is True
+    assert experiment["dataset_audit"]["sha256"] == experiment["data_sha256"]
     assert len(experiment["metrics_history"]) == 2
     assert all(
         torch.isfinite(torch.tensor(record["validation"])).item()
@@ -93,3 +96,22 @@ def test_seed_reproduces_initial_weights_and_batch_sampling():
     second_batch = train.get_batch(tokens, 2, 8, torch.device("cpu"))
     torch.testing.assert_close(first_batch[0], second_batch[0], rtol=0, atol=0)
     torch.testing.assert_close(first_batch[1], second_batch[1], rtol=0, atol=0)
+
+
+def test_training_strict_provenance_gate_rejects_missing_fields(tmp_path, monkeypatch):
+    corpus = tmp_path / "corpus.txt"
+    corpus.write_text("A small synthetic corpus. " * 30, encoding="utf-8")
+    monkeypatch.setattr(sys, "argv", [
+        "train.py",
+        "--data", str(corpus),
+        "--require-complete-provenance",
+        "--checkpoint", str(tmp_path / "must-not-exist.pt"),
+        "--experiment", str(tmp_path / "must-not-exist.json"),
+    ])
+
+    with pytest.raises(SystemExit) as error:
+        train.main()
+
+    assert error.value.code == 2
+    assert not (tmp_path / "must-not-exist.pt").exists()
+    assert not (tmp_path / "must-not-exist.json").exists()
