@@ -54,7 +54,7 @@ def test_pcm_wav_decoder_and_unsupported_video():
         handle.setframerate(16000)
         handle.writeframes(b"\x00\x00\xff\x7f")
     registry = default_decoder_registry()
-    audio = registry.decode(sample("audio", "audio/wav", buffer.getvalue()))
+    audio = registry.decode(sample("audio", "audio/wav", buffer.getvalue(), {"sample_rate_hz": 16000}))
     assert audio["waveform"].shape == (1, 1, 2)
     with pytest.raises(ModalityAdapterError, match="video extra|No approved decoder"):
         registry.decode(sample("video", "video/mp4", b"binary"))
