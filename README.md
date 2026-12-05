@@ -55,7 +55,7 @@ pytest
 
 - `aurora/`: model configuration, byte tokenizer, and Transformer implementation.
 - `scripts/`: training and inference entry points.
-- `tests/`: automated correctness checks.
+- `tests/`: automated correctness checks.\n- `aurora/data.py`: ordered train/validation splitting.\n- `scripts/evaluate.py`: held-out checkpoint evaluation.
 - `docs/`: architecture decisions and research notes.
 - `configs/`: versioned experiment configurations.
 - `experiments/`: experiment records (do not commit private or restricted datasets).
