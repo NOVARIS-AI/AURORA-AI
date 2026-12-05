@@ -14,12 +14,12 @@ def digest(value):
 def test_runs_only_exactly_approved_registered_experiments():
     plan = generate_experiment_plan([{"capability": "document_search", "failure_rate": 0.7}], max_experiments=1, minimum_samples=3)
     experiment_id = plan["experiments"][0]["experiment_id"]
-    approval = {"plan_sha256": digest(plan), "approved_experiment_ids": [experiment_id]}
+    approval = {"human_approved": True, "plan_sha256": digest(plan), "approved_experiment_ids": [experiment_id]}
     calls = []
 
     def evaluator(request):
         calls.append(request)
-        return {"success_rate": 0.5 if request["arm"] == "baseline" else 0.7, "samples": 3}
+        return {"success_rate": 0.5 if request["arm"] == "baseline" else 0.7, "samples": 3, "held_out_task_set_sha256": "c" * 64}
 
     result = run_approved_experiments(
         plan, approval,
@@ -37,7 +37,7 @@ def test_runs_only_exactly_approved_registered_experiments():
 
 def test_rejects_modified_plan_after_approval():
     plan = generate_experiment_plan([{"capability": "math", "failure_rate": 0.8}], max_experiments=1)
-    approval = {"plan_sha256": digest(plan), "approved_experiment_ids": [plan["experiments"][0]["experiment_id"]]}
+    approval = {"human_approved": True, "plan_sha256": digest(plan), "approved_experiment_ids": [plan["experiments"][0]["experiment_id"]]}
     plan["seed"] = 999
     with pytest.raises(ExperimentRunnerError, match="does not match"):
         run_approved_experiments(plan, approval, evaluators={})
