@@ -83,7 +83,16 @@ python scripts/run_adaptive_review.py \
   --failure-threshold 0.5
 ```
 
-The v1 implementation does not autonomously modify code, launch training, or promote checkpoints. See the [Adaptive Intelligence Algorithm guide](docs/adaptive-intelligence-algorithm.md).
+The review can now feed a bounded experiment planner that proposes competing interventions, fixed metrics, sample requirements, seeds and resource limits:
+
+```bash
+python scripts/plan_adaptive_experiments.py \\
+  --review-report experiments/adaptive-review.json \\
+  --output experiments/adaptive-plan.json \\
+  --max-experiments 6
+```
+
+Plans are proposals only: they do not execute training or promote checkpoints. See the [Adaptive Intelligence Algorithm guide](docs/adaptive-intelligence-algorithm.md) and [Adaptive Experiment Generation guide](docs/adaptive-experiment-generation.md).
 
 ## Architecture Laboratory
 
