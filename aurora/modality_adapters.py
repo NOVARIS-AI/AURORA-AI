@@ -356,6 +356,8 @@ def decode_soundfile_audio(sample: VerifiedSample) -> dict[str, torch.Tensor]:
         raise ModalityAdapterError("Audio sample rate differs from reviewed manifest metadata.")
     waveform = torch.frombuffer(bytearray(values.tobytes()), dtype=torch.float32)
     waveform = waveform.reshape(-1, channels).transpose(0, 1).unsqueeze(0)
+    if channels == 2:
+        waveform = waveform.mean(dim=1, keepdim=True)
     if int(sample_rate) != 16000:
         new_length = max(1, round(waveform.size(-1) * 16000 / int(sample_rate)))
         waveform = F.interpolate(waveform, size=new_length, mode="linear", align_corners=False)
@@ -423,6 +425,8 @@ def decode_pcm_wav(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     if sample.metadata.get("sample_rate_hz") != sample_rate:
         raise ModalityAdapterError("WAV sample rate differs from reviewed manifest metadata.")
     waveform = torch.tensor(values, dtype=torch.float32).reshape(-1, channels).transpose(0, 1).unsqueeze(0)
+    if channels == 2:
+        waveform = waveform.mean(dim=1, keepdim=True)
     if sample_rate != 16000:
         new_length = max(1, round(waveform.size(-1) * 16000 / sample_rate))
         waveform = F.interpolate(waveform, size=new_length, mode="linear", align_corners=False)
