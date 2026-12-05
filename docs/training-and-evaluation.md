@@ -67,3 +67,22 @@ The fine-tuning experiment records the number of unique conversations in each sp
 ## Tokenizer decision
 
 The byte tokenizer remains the current baseline. See [Tokenizer Research](tokenizer-research.md) for the controlled byte-versus-subword comparison protocol. No subword dependency or vocabulary change should be introduced until compression, multilingual coverage, training cost, and downstream quality are measured on documented corpora.
+
+
+## Dataset intake audit
+
+Before a first training run, inspect the corpus and create a machine-readable audit record:
+
+```bash
+python scripts/audit_dataset.py \
+  --data path/to/corpus.txt \
+  --source "Dataset publisher and source URL" \
+  --license "Exact licence identifier" \
+  --permission "Documented basis for this intended training use" \
+  --output experiments/corpus-audit.json \
+  --require-complete-provenance
+```
+
+The audit verifies strict UTF-8 decoding, records a SHA-256 hash and basic corpus counts, and counts exact duplicate non-empty lines after trimming surrounding whitespace. It does not modify the corpus. The strict flag fails when any provenance field is missing.
+
+**Important:** complete fields are claims to document, not proof of legal permission. The report always marks rights review as requiring human review. Check the original licence, dataset terms, website access rules, privacy implications, and whether model training is an allowed use before treating a corpus as cleared. The duplicate counter is not semantic deduplication and does not detect paraphrases or partial overlap.
