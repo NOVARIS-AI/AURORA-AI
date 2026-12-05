@@ -153,6 +153,16 @@ def prepare_first_experiment(
         test_hash = _sha256(test_path)
         if test_hash == verified["training_text_sha256"]:
             raise FirstExperimentError("Test corpus exactly matches the training mixture.")
+        test_sources = [
+            row for row in list_registered_datasets(registry_path)
+            if row.get("sha256") == test_hash
+        ]
+        if len(test_sources) != 1 or test_sources[0].get("split") != "test":
+            raise FirstExperimentError(
+                "Independent test corpus must be registered exactly once under the test split."
+            )
+        if _sha256(Path(test_sources[0]["dataset_path"])) != test_hash:
+            raise FirstExperimentError("Registered independent test source changed after registration.")
         if len(test_path.read_bytes()) <= config.block_size + 1:
             raise FirstExperimentError("Independent test corpus is too short for the configured context window.")
 
