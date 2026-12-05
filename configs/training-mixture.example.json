@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "seed": 17,
+  "target_documents": 1000,
+  "dataset_weights": {
+    "REPLACE_WITH_REGISTERED_TRAIN_SOURCE_SHA256": 1.0
+  }
+}
