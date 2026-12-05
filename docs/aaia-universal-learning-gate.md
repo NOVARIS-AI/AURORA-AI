@@ -1,0 +1,44 @@
+# AAIA Universal Learning Gate
+
+**Architecture rule:** no information, behaviour, software capability, tool trace, experiment outcome, or feedback is allowed to enter AURORA's durable learning systems without passing through the AURORA Adaptive Intelligence Algorithm (AAIA).
+
+This applies to both sides of the hybrid programme:
+
+- **Traditional model learning:** pretraining corpora, fine-tuning examples, preference/outcome examples, tool-use demonstrations and continual-learning candidates.
+- **Software capability learning:** connectors, tools, browser/document workflows, code, procedures, agent traces, test results and software-generated knowledge candidates.
+
+## The pipeline
+
+`source → quarantine → provenance/hash → AAIA assessment → human review → approved staging → controlled training or capability registry → independent evaluation → AAIA feedback`
+
+The gate is a mandatory decision boundary, not a claim that an algorithm can independently prove truth, ownership, copyright permission or safety. Human review and source-specific evidence remain required.
+
+## Required evidence
+
+Every candidate has a stable ID, kind, source/version, SHA-256, provenance, permission basis, privacy review, safety review, quality review, human approval and an independent evaluation plan.
+
+Software capabilities and tool traces additionally require an automated test-report hash and least-privilege/security review. Experiment results additionally require held-out evaluation and regression review.
+
+Missing or failed evidence means **blocked pending review**. No silent skipping, automatic trust, or direct insertion.
+
+## What approval means
+
+AAIA approval means a candidate is eligible for a separate, controlled learning workflow. It does not automatically:
+- add text to a training corpus;
+- install or execute software;
+- grant a tool new permissions;
+- change neural-network weights;
+- promote a checkpoint;
+- establish that a claim is true or that a licence is legally sufficient.
+
+Traditional model weights change only during an explicit training run. Software enters a versioned, tested capability registry only after its gate approval. Model training from software demonstrations or outcomes requires a separately curated, rights-cleared dataset and its own held-out evaluation.
+
+## Current implementation
+
+- `aurora/learning_gate.py` applies the common evidence policy to all six candidate kinds.
+- `aurora/experiment_runner.py` runs only experiment IDs explicitly approved against the exact plan hash and only through trusted evaluator callbacks registered by project code. It never executes plan text as code and never authorises checkpoint promotion.
+- Tests cover blocked evidence, software security checks, plan tampering, evaluator registration and execution budgets.
+
+## Current limitations
+
+This is an initial policy engine and runner interface, not a complete autonomous learning platform. It does not yet connect every existing ingestion, fine-tuning, connector or tool runtime to one central gate. Existing dataset registry/review checks remain in force. The next integration work must make the gate unavoidable at each ingestion boundary, including the existing direct training and chat fine-tuning commands, before describing the rule as fully enforced end to end.
