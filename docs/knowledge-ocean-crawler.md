@@ -38,3 +38,11 @@ After approval, a source can be registered in the knowledge split and processed 
 ## Current limitations
 
 This is an initial bounded crawler, not a general-purpose search engine. It does not render JavaScript, parse PDFs, discover sitemaps, crawl the whole web, rank source credibility, semantically cluster pages, or verify facts. It requires an explicit seed list and domain allowlist.
+
+
+For each approved page, register the corresponding `staged_text_path` as a
+`knowledge` split using `scripts/register_dataset.py`, with the actual source,
+licence and permission basis. Record a separate human rights review with
+`scripts/review_dataset.py`. Then process the registered knowledge sources
+through Knowledge River using the AAIA report. The exact page file hash is what
+AAIA approves and what the registry/Knowledge River verify.
