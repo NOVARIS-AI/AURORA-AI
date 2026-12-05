@@ -188,3 +188,7 @@ keys and does not make network calls. See
 ## First training readiness
 
 Run `python scripts/prepare_training.py --data path/to/reviewed-corpus.txt --source "publisher and source" --license "exact licence" --permission "documented permission basis" --confirm-rights-reviewed` before the first real training experiment. This creates a readiness report; it does not train the model. See [First Training Readiness Gate](docs/first-training-readiness.md).
+
+## Training curriculum, data policy, and compute
+
+AURORA's multi-stage training plan is documented in [Training Curriculum](docs/training-curriculum.md), with source governance in [Dataset Source Policy](docs/dataset-source-policy.md) and hardware limits in [Compute and Scaling Strategy](docs/compute-and-scaling.md). Pretraining comes first; instruction fine-tuning, tool-use learning, preference/outcome optimisation, and multimodal research are later stages with explicit readiness gates. Only the small text baseline and existing chat fine-tuning path are implemented today.
