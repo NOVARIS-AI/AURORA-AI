@@ -21,10 +21,10 @@ def main() -> int:
             source_path = manifest_path.parent / source_path
         raw = source_path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
-        # Crawler hashes the extracted text without its final newline. The staged
-        # file includes one newline, so bind AAIA to the exact staged file bytes.
-        if digest != hashlib.sha256((source_path.read_text(encoding="utf-8").rstrip("\\n")).encode("utf-8")).hexdigest():
-            raise ValueError(f"Staged page changed while preparing AAIA review: {source_path}")
+        # Confirm the staged file still represents the text captured in the manifest.
+        extracted_text_hash = hashlib.sha256(source_path.read_text(encoding="utf-8").rstrip("\\n").encode("utf-8")).hexdigest()
+        if extracted_text_hash != item.get("content_sha256"):
+            raise ValueError(f"Staged page no longer matches its crawl manifest hash: {source_path}")
         url = item["url"]
         candidates.append({
             "candidate_id": f"ocean-page-{digest[:20]}",
