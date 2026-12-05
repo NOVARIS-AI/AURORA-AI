@@ -6,7 +6,7 @@ See the [Knowledge River pipeline](knowledge-river.md) for the next processing s
 
 ## Run
 
-Create a UTF-8 seed file with one URL per line. Then run:
+Copy `configs/knowledge-ocean-seeds.example.txt` to `configs/knowledge-ocean-seeds.txt`, add reviewed URLs, and then run:
 
 ```bash
 python scripts/crawl_knowledge_ocean.py \\
