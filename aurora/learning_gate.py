@@ -82,6 +82,7 @@ def assess_learning_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
         "candidate_id": candidate_id,
         "kind": kind,
         "content_sha256": evidence.get("content_sha256"),
+        "test_report_sha256": evidence.get("test_report_sha256"),
         "decision": "approved_for_learning" if approved else "blocked_pending_review",
         "missing_evidence": missing,
         "failed_checks": failed,
