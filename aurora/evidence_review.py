@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -100,8 +101,6 @@ def review_knowledge_bundle(
             if segment.get("segment_id") == claim.get("segment_id"):
                 continue
             intersection = claim_terms & segment_terms
-            if not intersection:
-                continue
             score = len(intersection) / len(claim_terms)
             if score < minimum_overlap:
                 continue
