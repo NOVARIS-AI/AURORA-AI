@@ -46,6 +46,56 @@ def _safe_file(root: Path, artifact_ref: str, max_bytes: int) -> Path:
     return resolved
 
 
+_TEXT_MODALITIES = {"text", "documents", "code", "mathematics", "biological_sequences", "tool_traces"}
+
+
+def _assess_text_quality(raw: bytes, modality: str, metadata: dict[str, Any]) -> dict[str, Any]:
+    """Return transparent heuristic signals; never approve or reject training rights."""
+    if modality not in _TEXT_MODALITIES:
+        return {
+            "assessment": "not_assessed",
+            "reason": "Binary or structured modality requires its specialised quality evaluator.",
+            "human_review_required": True,
+        }
+    encoding = metadata.get("encoding", "utf-8")
+    try:
+        text = raw.decode(encoding, errors="replace")
+    except (LookupError, TypeError):
+        return {
+            "assessment": "blocked_encoding",
+            "warnings": ["Unsupported or invalid declared text encoding."],
+            "human_review_required": True,
+        }
+    stripped = text.strip()
+    words = stripped.split()
+    replacement_count = text.count("\\ufffd")
+    control_count = sum(1 for char in text if ord(char) < 32 and char not in "\\n\\r\\t")
+    warnings: list[str] = []
+    if len(stripped) < 40:
+        warnings.append("Very short text: inspect whether it contains enough learning signal.")
+    if not words:
+        warnings.append("No readable text tokens were found.")
+    if replacement_count:
+        warnings.append("Replacement characters indicate possible decoding or source corruption.")
+    if text and control_count / len(text) > 0.01:
+        warnings.append("Unusually high control-character ratio.")
+    if len(words) > 1 and len(set(words)) == 1:
+        warnings.append("Text consists of a single repeated token.")
+    if len(words) > 20 and len(set(words)) / len(words) < 0.05:
+        warnings.append("Extremely low vocabulary variety; inspect for repetition.")
+    return {
+        "assessment": "needs_human_review" if warnings else "heuristics_clear",
+        "character_count": len(text),
+        "word_count": len(words),
+        "unique_word_count": len(set(words)),
+        "replacement_character_count": replacement_count,
+        "control_character_count": control_count,
+        "warnings": warnings,
+        "human_review_required": True,
+        "note": "Heuristic signals are not a truth, quality, copyright, consent, or training-permission decision.",
+    }
+
+
 def prepare_data_intelligence_batch(
     manifest_path: str | Path,
     *,
@@ -106,8 +156,10 @@ def prepare_data_intelligence_batch(
             digest_to_sample[digest] = sample_id
             source_groups[record["source_id"]].append(sample_id)
             candidate_id = f"data-{sample_id}"
+            quality = _assess_text_quality(raw, record["modality"], record["metadata"])
             candidates.append({
                 "candidate_id": candidate_id,
+                "preliminary_quality_assessment": quality,
                 "kind": "traditional_training_data",
                 "evidence": {
                     "source_and_version": "PENDING_HUMAN_REVIEW: record exact source and version",
@@ -132,6 +184,7 @@ def prepare_data_intelligence_batch(
                 "content_sha256": digest, "candidate_id": candidate_id,
                 "modality": record["modality"], "source_id": record["source_id"],
                 "byte_count": len(raw),
+                "preliminary_quality_assessment": quality,
             })
         except (OSError, DataIntelligenceError, ModalityManifestError) as exc:
             results.append({"index": index, "sample_id": sample_id, "status": "blocked", "errors": [str(exc)]})
@@ -156,6 +209,12 @@ def prepare_data_intelligence_batch(
         "duplicate_count": sum(item.get("status") == "duplicate_exact_bytes" for item in results),
         "blocked_count": sum(item.get("status") in {"blocked", "blocked_invalid_metadata"} for item in results),
         "source_group_count": len(source_groups),
+        "quality_signal_counts": {
+            "heuristics_clear": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "heuristics_clear" for item in results),
+            "needs_human_review": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "needs_human_review" for item in results),
+            "not_assessed": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "not_assessed" for item in results),
+            "blocked_encoding": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "blocked_encoding" for item in results),
+        },
         "source_groups": {key: sorted(value) for key, value in sorted(source_groups.items())},
         "modality_counts": {
             modality: sum(item.get("modality") == modality for item in results)
