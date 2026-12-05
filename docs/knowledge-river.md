@@ -59,3 +59,53 @@ No model weights are updated by this command.
 4. Add source independence and contradiction analysis with explicit uncertainty.
 5. Add a human-reviewed knowledge store and only then create training examples
    under a separate rights and quality gate.
+
+
+## Knowledge Ocean crawler
+
+The crawler is the collection arm of the Knowledge Ocean. It starts from URLs
+you explicitly supply and only follows links on the explicitly allowed hosts.
+
+Example:
+
+```bash
+python scripts/crawl_knowledge_ocean.py \\
+  --seeds configs/knowledge-ocean-seeds.txt \\
+  --allow-domain example.org \\
+  --max-pages 20 --max-depth 1 \\
+  --output-dir data/knowledge-ocean/raw
+```
+
+The seed file contains one URL per line; blank lines and lines beginning with
+`#` are ignored. Add each permitted host with a separate `--allow-domain`.
+Use only sites whose terms and licences permit the intended collection and
+research use. Do not crawl private accounts, login-only pages, paywalls, or
+sites that prohibit automated access.
+
+### Safety and limits
+
+- Checks `robots.txt` and fails closed if the policy cannot be read.
+- Uses an explicit host allowlist and does not follow redirects automatically.
+- Rejects non-public network destinations and embedded URL credentials.
+- Only extracts HTML/XHTML, with a configurable page-size limit.
+- Defaults to 20 pages, depth 1 and a two-second delay; delay cannot be below
+  one second. Hard limits cap page count at 500 and depth at 5.
+- Stores raw text, source URL, title, fetch time, depth and SHA-256 in JSONL,
+  plus a crawl manifest.
+- Does not execute page scripts, download binary files, bypass access controls,
+  or automatically crawl the entire internet.
+
+### AAIA hand-off
+
+The crawler's output is a raw staging artifact. It does not decide whether a
+page is accurate, lawful to reuse, safe, private, or suitable for model training.
+Each document hash must be assessed by AAIA with source/version, provenance,
+permission basis, privacy, safety, quality, human review and evaluation-plan
+evidence. Only then can a human-reviewed source be registered and passed to
+Knowledge River. Knowledge River's extracted claims remain unverified until
+separately checked. Training requires its own approved training corpus and
+held-out evaluation set.
+
+The current crawler is a bounded first implementation, not a high-scale web
+indexer: it does not yet support JavaScript-rendered pages, PDFs, sitemap
+discovery, distributed crawling, semantic search, or automatic fact checking.
