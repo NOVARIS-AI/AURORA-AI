@@ -1,0 +1,3 @@
+# Copy this file to your own seed list and add only sources you are permitted to crawl.
+# One absolute HTTP(S) URL per line.
+# Example placeholder only — replace with a real, reviewed source URL.
