@@ -167,6 +167,7 @@ def process_knowledge_river(
                 "verification_note": "Sentence extraction is heuristic; this is not a verified factual claim.",
             })
 
+    topic_groups = _topic_groups(segments)
     bundle = {
         "schema_version": 1,
         "pipeline": "aurora_knowledge_river_v1",
@@ -184,13 +185,13 @@ def process_knowledge_river(
         "sources": source_records,
         "segments": segments,
         "duplicate_links": duplicate_links,
-        "topic_groups": _topic_groups(segments),
+        "topic_groups": topic_groups,
         "candidate_claims": candidate_claims,
         "summary": {
             "source_count": len(source_records),
             "unique_segment_count": len(segments),
             "exact_duplicate_segment_count": len(duplicate_links),
-            "topic_group_count": len(_topic_groups(segments)),
+            "topic_group_count": len(topic_groups),
             "candidate_claim_count": len(candidate_claims),
             "all_claims_unverified": True,
             "sources_pending_rights_review": sum(
