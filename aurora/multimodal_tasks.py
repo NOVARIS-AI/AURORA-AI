@@ -111,7 +111,7 @@ def compute_modality_loss(
     if not isinstance(inputs, dict):
         raise MultimodalTaskError("Batch inputs must be a tensor mapping.")
 
-    if modality in model.SYMBOLIC or modality == "text":
+    if modality in model.SYMBOLIC or modality == "text" or (modality == "music" and "token_ids" in inputs):
         tokens = inputs.get("token_ids")
         if not isinstance(tokens, torch.Tensor) or tokens.ndim != 2 or tokens.size(1) < 2:
             raise MultimodalTaskError("Symbolic next-token batches need token_ids [B,S] with S>=2.")
