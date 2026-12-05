@@ -44,6 +44,6 @@ The run writes `aurora-multimodal-best.pt` and a JSON experiment report containi
 
 ## Important limitations
 
-The current optional video decoder requires `pip install -e ".[video]"`; image decoding requires `pip install -e ".[vision]"`. The base decoder registry supports UTF-8 symbolic data, numeric JSON/CSV, spatial JSON, graph JSON and PCM WAV. Unsupported containers fail closed. Speech currently uses a waveform prediction objective, not speech recognition; music currently uses waveform prediction, not MIDI generation. Documents are only supported when represented as UTF-8 text; PDF/DOCX parsers are not yet included.
+Install optional decoders only for formats in the reviewed dataset: `pip install -e ".[vision,video,documents,audio]"`. The base decoder registry supports UTF-8 symbolic data, numeric JSON/CSV, spatial JSON, graph JSON and PCM WAV. Optional extras add raster images, sampled-frame video, PDF/DOCX text extraction and supported FLAC/Ogg/MP3 audio. Unsupported formats fail closed. Speech currently uses a waveform prediction objective, not speech recognition; music currently uses waveform prediction, not MIDI generation.
 
 This runner is a first controlled research loop. It does not create frontier-scale compute, pretrained encoders, or expert-quality multimodal ability. A successful run demonstrates that the pipeline optimises on the selected data and evaluates a held-out split; benchmark capability must be measured separately.
