@@ -65,7 +65,7 @@ pytest
 - `docs/`: architecture decisions and research notes.
 - `configs/`: versioned experiment configurations.
 - `experiments/`: local experiment records (do not commit private or restricted datasets).
-- `data/`: documentation/placeholders only; large datasets belong in suitable storage, not Git history.
+- Training datasets are external inputs and should stay outside the repository; `.gitignore` excludes a local `data/` directory to reduce accidental uploads.
 
 ## Data and safety
 
