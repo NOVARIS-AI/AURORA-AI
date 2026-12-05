@@ -35,10 +35,13 @@ Traditional model weights change only during an explicit training run. Software 
 
 ## Current implementation
 
-- `aurora/learning_gate.py` applies the common evidence policy to all six candidate kinds.
+- `aurora/learning_gate.py` applies the common evidence policy to all six candidate kinds and verifies approvals against the exact training-file SHA-256.
+- `scripts/train.py` and `scripts/finetune_chat.py` now require `--aaia-gate-report`; they refuse to train unless the report contains one approved `traditional_training_data` decision for the exact bytes being trained.
+- `scripts/run_first_experiment.py --launch` also requires the AAIA report and passes it into the foundation trainer.
+- A starter metadata template is available at `configs/aaia-learning-candidate.example.json`.
 - `aurora/experiment_runner.py` runs only experiment IDs explicitly approved against the exact plan hash and only through trusted evaluator callbacks registered by project code. It never executes plan text as code and never authorises checkpoint promotion.
 - Tests cover blocked evidence, software security checks, plan tampering, evaluator registration and execution budgets.
 
 ## Current limitations
 
-This is an initial policy engine and runner interface, not a complete autonomous learning platform. It does not yet connect every existing ingestion, fine-tuning, connector or tool runtime to one central gate. Existing dataset registry/review checks remain in force. The next integration work must make the gate unavoidable at each ingestion boundary, including the existing direct training and chat fine-tuning commands, before describing the rule as fully enforced end to end.
+This is an initial policy engine, not a complete autonomous learning platform. Foundation pretraining and supervised chat fine-tuning now enforce exact-hash AAIA receipts. Existing dataset registry/review checks remain in force as an additional layer. Software connectors, browser/document tools, Knowledge River ingestion and experience-capture runtimes still need their own integration points wired to this gate before the universal rule is fully enforced end to end.
