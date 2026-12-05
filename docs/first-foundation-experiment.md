@@ -8,7 +8,7 @@ Follow [Dataset Mixture and Training Preparation](dataset-mixture-and-training-p
 
 ## 2. Prepare an independent test corpus
 
-Keep a separate test corpus out of the training mixture and out of all training/validation tuning. Register and review it under the appropriate evaluation policy. The runner accepts the resulting local UTF-8 text file as `--test-data`; it checks that it is not byte-for-byte identical to the training mixture and is long enough for the configured context window.
+Keep a separate test corpus out of the training mixture and out of all training/validation tuning. Register and review it under the appropriate evaluation policy. Register the held-out corpus in the dataset registry with split `test` and intended use `Independent final evaluation only`. The runner accepts that local UTF-8 file as `--test-data`; it verifies the exact registered hash and test split, checks that it is not byte-for-byte identical to the training mixture, and checks that it is long enough for the configured context window.
 
 The model trainer also creates its own validation stream from the training corpus. The independent test corpus is reserved for the final separate evaluation after training.
 
