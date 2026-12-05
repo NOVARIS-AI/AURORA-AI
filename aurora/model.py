@@ -47,11 +47,9 @@ class AuroraTransformer(nn.Module):
             raise ValueError("input_ids must have shape [batch, sequence].")
         if input_ids.dtype != torch.long:
             raise ValueError("input_ids must use torch.long token IDs.")
-        if input_ids.numel() and (
-            int(input_ids.min()) < 0 or int(input_ids.max()) >= self.config.vocab_size
-        ):
-            raise ValueError("input_ids contain token IDs outside the configured vocabulary.")
-
+        # Embedding performs the vocabulary bounds check. Avoid a min/max scan
+        # here: on accelerators it would force a device-to-host synchronisation
+        # on every training forward pass.
         _, sequence_length = input_ids.shape
         if sequence_length < 1:
             raise ValueError("input sequence must not be empty.")
