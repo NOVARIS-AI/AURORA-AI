@@ -184,3 +184,7 @@ python scripts/compare_provider_reviews.py \
 Provider API adapters are not connected yet; the current engine needs no API
 keys and does not make network calls. See
 [the provider-assisted verification design](docs/provider-assisted-verification.md).
+
+## First training readiness
+
+Run `python scripts/prepare_training.py --data path/to/reviewed-corpus.txt --source "publisher and source" --license "exact licence" --permission "documented permission basis" --confirm-rights-reviewed` before the first real training experiment. This creates a readiness report; it does not train the model. See [First Training Readiness Gate](docs/first-training-readiness.md).
