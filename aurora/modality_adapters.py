@@ -69,6 +69,39 @@ def decode_symbolic(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     return {"token_ids": torch.tensor(list(text.encode("utf-8")), dtype=torch.long).unsqueeze(0)}
 
 
+
+def decode_document(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    """Extract readable text from PDF or DOCX using optional parsers."""
+    if sample.media_type == "application/pdf":
+        try:
+            from pypdf import PdfReader
+        except ImportError as exc:
+            raise ModalityAdapterError("PDF decoding requires the documents extra: pip install -e '.[documents]'.") from exc
+        try:
+            reader = PdfReader(io.BytesIO(sample.read_bytes()))
+            text = "\\n".join(page.extract_text() or "" for page in reader.pages)
+        except Exception as exc:
+            raise ModalityAdapterError(f"PDF parser rejected sample: {exc}") from exc
+    elif sample.media_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+        try:
+            from docx import Document
+        except ImportError as exc:
+            raise ModalityAdapterError("DOCX decoding requires the documents extra: pip install -e '.[documents]'.") from exc
+        try:
+            document = Document(io.BytesIO(sample.read_bytes()))
+            parts = [paragraph.text for paragraph in document.paragraphs]
+            for table in document.tables:
+                parts.extend(" | ".join(cell.text for cell in row.cells) for row in table.rows)
+            text = "\\n".join(parts)
+        except Exception as exc:
+            raise ModalityAdapterError(f"DOCX parser rejected sample: {exc}") from exc
+    else:
+        raise ModalityAdapterError(f"Unsupported document media type: {sample.media_type}.")
+    if not text.strip():
+        raise ModalityAdapterError("Document contains no extractable text.")
+    return {"token_ids": torch.tensor(list(text.encode("utf-8")), dtype=torch.long).unsqueeze(0)}
+
+
 def decode_numeric_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     payload = _json_object(sample)
     if "values" not in payload:
@@ -227,6 +260,12 @@ class ModalityDecoderRegistry:
         )
         for media_type in ("image/jpeg", "image/png", "image/webp"):
             self.register("images", media_type, decode_image)
+        self.register("documents", "application/pdf", decode_document)
+        self.register(
+            "documents",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            decode_document,
+        )
         self.register("video", "video/mp4", decode_video)
         self.register("video", "video/webm", decode_video)
         self.register("video", "video/quicktime", decode_video)
