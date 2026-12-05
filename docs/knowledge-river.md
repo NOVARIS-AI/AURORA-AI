@@ -63,6 +63,9 @@ No model weights are updated by this command.
 
 ## Knowledge Ocean crawler
 
+For the complete crawl → per-page AAIA worksheet → approval → registry → Knowledge River sequence, see [Knowledge Ocean crawler](knowledge-ocean-crawler.md).
+
+
 The crawler is the collection arm of the Knowledge Ocean. It starts from URLs
 you explicitly supply and only follows links on the explicitly allowed hosts.
 
