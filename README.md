@@ -223,6 +223,12 @@ groups shared keywords, and extracts sentence candidates. All candidates remain
 unverified. It does not browse the web, prove facts, or train the model. See
 [the Knowledge River guide](docs/knowledge-river.md).
 
+## Multimodal architecture (research target)
+
+AURORA's long-term target covers text and documents, code, mathematics, tables, images, audio, speech, music, video, scientific and biological data, time series/sensors, geospatial information, graphs, 3D/spatial representations, robotics/action data, and tool-interaction traces. The current neural model remains text-only; the modality catalogue is a governed intake contract, not a claim that encoders or generation heads already exist.
+
+See [the multimodal architecture plan](docs/multimodal-architecture.md). The new `aurora/modalities.py` validates modality-specific sample metadata and requires exact-hash AAIA approval before a staged sample can be treated as learning-eligible. It does not decode media or start training. Implement modalities one by one with dedicated loaders, encoders/decoders, training objectives, and held-out evaluation.
+
 ## Repository map
 
 - `aurora/`: model, tokenizer, data, evaluation and research primitives.
