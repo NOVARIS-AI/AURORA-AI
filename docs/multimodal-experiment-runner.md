@@ -47,3 +47,8 @@ The run writes `aurora-multimodal-best.pt` and a JSON experiment report containi
 Install optional decoders only for formats in the reviewed dataset: `pip install -e ".[vision,video,documents,audio]"`. The base decoder registry supports UTF-8 symbolic data, numeric JSON/CSV, spatial JSON, graph JSON and PCM WAV. Optional extras add raster images, sampled-frame video, PDF/DOCX text extraction and supported FLAC/Ogg/MP3 audio. Unsupported formats fail closed. Speech currently uses a waveform prediction objective, not speech recognition; music currently uses waveform prediction, not MIDI generation.
 
 This runner is a first controlled research loop. It does not create frontier-scale compute, pretrained encoders, or expert-quality multimodal ability. A successful run demonstrates that the pipeline optimises on the selected data and evaluates a held-out split; benchmark capability must be measured separately.
+
+
+## Modality sampling transparency
+
+Training uses equal sample-presentation counts per modality in each training epoch. The experiment report now records, for each modality, its unique training sample count, presentations per epoch, oversampling factor and whether samples repeat. This prevents a small modality from silently disappearing behind a much larger one, but oversampling is not new data: repeated samples do not create additional knowledge and can increase overfitting risk. Review these diagnostics before launch and expand genuinely permissioned data for any heavily repeated modality.
