@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import random
 import time
 from datetime import datetime, timezone
@@ -14,28 +15,49 @@ from aurora import AuroraTransformer, ByteTokenizer, ModelConfig
 from aurora.data import split_tokens
 
 
-def get_batch(tokens: torch.Tensor, batch_size: int, block_size: int, device: torch.device):
+def get_batch(
+    tokens: torch.Tensor,
+    batch_size: int,
+    block_size: int,
+    device: torch.device,
+) -> tuple[torch.Tensor, torch.Tensor]:
     max_start = tokens.numel() - block_size - 1
     if max_start < 0:
         raise ValueError("Token split is too short for the selected block_size.")
     starts = torch.randint(0, max_start + 1, (batch_size,))
-    x = torch.stack([tokens[int(start) : int(start) + block_size] for start in starts])
-    y = torch.stack([tokens[int(start) + 1 : int(start) + block_size + 1] for start in starts])
+    x = torch.stack(
+        [tokens[int(start) : int(start) + block_size] for start in starts]
+    )
+    y = torch.stack(
+        [tokens[int(start) + 1 : int(start) + block_size + 1] for start in starts]
+    )
     return x.to(device), y.to(device)
 
 
 @torch.no_grad()
-def estimate_loss(model, train_tokens, val_tokens, batch_size, block_size, device, batches):
+def estimate_loss(
+    model: AuroraTransformer,
+    train_tokens: torch.Tensor,
+    val_tokens: torch.Tensor,
+    batch_size: int,
+    block_size: int,
+    device: torch.device,
+    batches: int,
+) -> dict[str, float]:
+    was_training = model.training
     model.eval()
-    results = {}
-    for name, tokens in (("train", train_tokens), ("validation", val_tokens)):
-        losses = []
-        for _ in range(batches):
-            x, y = get_batch(tokens, batch_size, block_size, device)
-            _, loss = model(x, y)
-            losses.append(float(loss.item()))
-        results[name] = sum(losses) / len(losses)
-    model.train()
+    results: dict[str, float] = {}
+    try:
+        for name, tokens in (("train", train_tokens), ("validation", val_tokens)):
+            losses = []
+            for _ in range(batches):
+                x, y = get_batch(tokens, batch_size, block_size, device)
+                _, loss = model(x, y)
+                assert loss is not None
+                losses.append(float(loss.item()))
+            results[name] = sum(losses) / len(losses)
+    finally:
+        model.train(was_training)
     return results
 
 
@@ -55,10 +77,15 @@ def main() -> None:
     parser.add_argument("--validation-fraction", type=float, default=0.1)
     parser.add_argument("--eval-interval", type=int, default=100)
     parser.add_argument("--eval-batches", type=int, default=10)
+    parser.add_argument("--data-source", default="unspecified")
+    parser.add_argument("--data-license", default="unspecified")
+    parser.add_argument("--data-permission", default="unspecified")
     args = parser.parse_args()
 
     if min(args.steps, args.batch_size, args.eval_interval, args.eval_batches) < 1:
         parser.error("steps, batch-size, eval-interval, and eval-batches must be positive")
+    if args.learning_rate <= 0:
+        parser.error("--learning-rate must be positive")
     if not 0.05 <= args.validation_fraction <= 0.5:
         parser.error("--validation-fraction must be between 0.05 and 0.5")
 
@@ -78,16 +105,20 @@ def main() -> None:
         n_layers=args.n_layers,
     )
     all_tokens = torch.tensor(token_ids, dtype=torch.long)
-    train_tokens, val_tokens = split_tokens(all_tokens, args.validation_fraction, config.block_size)
+    train_tokens, val_tokens = split_tokens(
+        all_tokens, args.validation_fraction, config.block_size
+    )
 
     model = AuroraTransformer(config).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.learning_rate)
-    started = time.time()
-    history = []
+    started_at = datetime.now(timezone.utc)
+    started_clock = time.time()
+    history: list[dict[str, float | int]] = []
 
     for step in range(1, args.steps + 1):
         x, y = get_batch(train_tokens, args.batch_size, config.block_size, device)
         _, loss = model(x, y)
+        assert loss is not None
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
@@ -95,8 +126,13 @@ def main() -> None:
 
         if step == 1 or step % args.eval_interval == 0 or step == args.steps:
             metrics = estimate_loss(
-                model, train_tokens, val_tokens, args.batch_size,
-                config.block_size, device, args.eval_batches
+                model,
+                train_tokens,
+                val_tokens,
+                args.batch_size,
+                config.block_size,
+                device,
+                args.eval_batches,
             )
             record = {"step": step, **metrics}
             history.append(record)
@@ -105,30 +141,50 @@ def main() -> None:
                 f"train {metrics['train']:.4f} | validation {metrics['validation']:.4f}"
             )
 
-    elapsed = time.time() - started
+    elapsed = time.time() - started_clock
     checkpoint_path = Path(args.checkpoint)
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+    data_hash = hashlib.sha256(raw).hexdigest()
     checkpoint = {
         "model_config": config.to_dict(),
         "model_state_dict": model.cpu().state_dict(),
         "seed": args.seed,
         "steps": args.steps,
-        "training_data_sha256": hashlib.sha256(raw).hexdigest(),
+        "training_data_sha256": data_hash,
         "training_data_bytes": len(raw),
         "train_token_count": int(train_tokens.numel()),
         "validation_token_count": int(val_tokens.numel()),
         "final_metrics": history[-1],
+        "source_revision": os.environ.get("GITHUB_SHA", "unknown"),
     }
     torch.save(checkpoint, checkpoint_path)
+
+    provenance_complete = all(
+        value.strip().lower() not in {"", "unspecified", "unknown"}
+        for value in (args.data_source, args.data_license, args.data_permission)
+    )
+    if not provenance_complete:
+        print(
+            "WARNING: dataset provenance is incomplete. Do not publish this run "
+            "as a rights-cleared training result until source, licence, and "
+            "permission are documented."
+        )
 
     experiment = {
         "project": "AURORA",
         "version": "0.1",
-        "started_at_utc": datetime.now(timezone.utc).isoformat(),
+        "started_at_utc": started_at.isoformat(),
+        "finished_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source_revision": checkpoint["source_revision"],
         "data_file_name": data_path.name,
-        "data_sha256": checkpoint["training_data_sha256"],
+        "data_sha256": data_hash,
         "data_bytes": len(raw),
-        "data_provenance_note": "Record dataset source, licence, and permission details before sharing this experiment.",
+        "data_provenance": {
+            "source": args.data_source,
+            "license": args.data_license,
+            "permission": args.data_permission,
+            "complete": provenance_complete,
+        },
         "seed": args.seed,
         "device": str(device),
         "model_config": config.to_dict(),
@@ -145,7 +201,9 @@ def main() -> None:
     }
     experiment_path = Path(args.experiment)
     experiment_path.parent.mkdir(parents=True, exist_ok=True)
-    experiment_path.write_text(json.dumps(experiment, indent=2) + "\n", encoding="utf-8")
+    experiment_path.write_text(
+        json.dumps(experiment, indent=2) + "\n", encoding="utf-8"
+    )
     print(f"Saved checkpoint: {checkpoint_path}")
     print(f"Saved experiment record: {experiment_path}")
     print("No external AI-provider API was used.")
