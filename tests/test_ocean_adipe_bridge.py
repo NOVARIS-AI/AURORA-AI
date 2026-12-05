@@ -70,3 +70,23 @@ def test_bridge_rejects_corpus_url_outside_allowlist(tmp_path):
     corpus.write_text(json.dumps(item) + "\n", encoding="utf-8")
     with pytest.raises(OceanBridgeError, match="not in the crawl allowlist"):
         convert_ocean_crawl_to_manifest(crawl, output_manifest_path=tmp_path / "out.json")
+
+def test_ocean_manifest_flows_into_adipe_with_source_context(tmp_path):
+    from aurora.data_intelligence import prepare_data_intelligence_batch
+
+    crawl = _make_crawl(tmp_path)
+    manifest_path = tmp_path / "converted" / "manifest.json"
+    convert_ocean_crawl_to_manifest(crawl, output_manifest_path=manifest_path)
+    review_pack = tmp_path / "aaia" / "candidates.json"
+    report = prepare_data_intelligence_batch(
+        manifest_path,
+        staging_root=tmp_path,
+        review_pack_path=review_pack,
+        report_path=tmp_path / "aaia" / "report.json",
+    )
+    pack = json.loads(review_pack.read_text(encoding="utf-8"))
+    candidate = pack["candidates"][0]
+    assert report["verified_unique_count"] == 1
+    assert candidate["sample"]["source_context"]["source_url"] == "https://docs.example.org/research"
+    assert candidate["evidence"]["permission_basis"].startswith("PENDING_HUMAN_REVIEW")
+    assert pack["approval_status"] == "not_approved"
