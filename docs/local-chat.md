@@ -2,12 +2,12 @@
 
 Start a terminal chat using a trained local checkpoint:
 
-\`\`\`bash
+```bash
 python scripts/chat.py --checkpoint checkpoints/aurora-0.1.pt
-\`\`\`
+```
 
-Type a message and press Enter. Type \`/exit\` to quit. Previous turns are
-included in a bounded text prompt; configure the number with \`--history-turns\`.
+Type a message and press Enter. Type `/exit` to quit. Previous turns are
+included in a bounded text prompt; configure the number with `--history-turns`.
 
 ## Capability limitations
 
