@@ -16,6 +16,7 @@ from pathlib import Path
 import torch
 
 from aurora import AuroraTransformer, ModelConfig
+from aurora.learning_gate import LearningGateError, verify_learning_gate_approval
 from aurora.conversations import (
     eligible_chat_starts,
     evaluate_chat_loss,
@@ -33,6 +34,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-checkpoint", required=True)
     parser.add_argument("--train-data", required=True, help="JSONL user/assistant conversations")
+    parser.add_argument("--aaia-gate-report", required=True, help="AAIA report approving this exact training file hash")
     parser.add_argument("--eval-data", required=True, help="Separate held-out JSONL conversations")
     parser.add_argument("--steps", type=int, default=1000)
     parser.add_argument("--batch-size", type=int, default=8)
@@ -58,6 +60,14 @@ def main() -> None:
         parser.error("Base checkpoint, training corpus, and evaluation corpus must exist")
     train_hash = sha256_file(train_path)
     eval_hash = sha256_file(eval_path)
+    try:
+        verify_learning_gate_approval(
+            args.aaia_gate_report,
+            kind="traditional_training_data",
+            content_sha256=train_hash,
+        )
+    except LearningGateError as exc:
+        parser.error(str(exc))
     if train_hash == eval_hash:
         parser.error("Training and evaluation conversation files must have different content")
 
