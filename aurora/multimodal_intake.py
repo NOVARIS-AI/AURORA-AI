@@ -28,7 +28,7 @@ def _safe_artifact(root: Path, artifact_ref: str, max_bytes: int) -> Path:
         raise MultimodalIntakeError("artifact_ref must be a non-empty relative path.")
     relative = Path(artifact_ref)
     if relative.is_absolute() or any(part in {"..", ""} for part in relative.parts):
-        raise MultimodalIntakeError("artifact_ref must stay inside the staging root.")
+        raise MultimodalIntakeError("artifact_ref must be a safe relative path inside the staging root.")
     root_resolved = root.resolve(strict=True)
     candidate = root / relative
     # Reject symlinks in every path component, including a symlinked final file.
@@ -59,7 +59,7 @@ def _check_lightweight_structure(record: dict[str, Any], raw: bytes) -> dict[str
     modality = record["modality"]
     media_type = record["media_type"]
     checks: dict[str, Any] = {"container_checked": False, "parsed_records": None}
-    if modality in {"text", "code", "mathematics", "biological_sequences"}:
+    if media_type not in {"application/json", "application/geo+json", "model/gltf+json", "text/csv"} and modality in {"text", "code", "mathematics", "biological_sequences"}:
         try:
             text = raw.decode("utf-8", errors="strict")
         except UnicodeDecodeError as exc:
