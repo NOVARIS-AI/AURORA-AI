@@ -73,3 +73,13 @@ def test_video_order_variants_are_four_distinct_labelled_permutations():
     variants = make_video_order_variants(frames)
     assert [int(item["order_labels"].item()) for item in variants] == [0, 1, 2, 3]
     assert len({tuple(item["frames"].flatten().tolist()) for item in variants}) == 4
+
+
+def test_symbolic_midi_events_use_shared_token_training_path(system):
+    loss = compute_modality_loss(system, {
+        "modality": "music",
+        "inputs": {"token_ids": torch.randint(0, 256, (1, 12))},
+    })
+    assert torch.isfinite(loss)
+    loss.backward()
+    assert system.symbolic_encoder.embedding.weight.grad is not None
