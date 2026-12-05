@@ -365,3 +365,17 @@ See [the first dataset intake guide](docs/first-dataset-intake.md) for the exact
 ## First foundation data source assessment
 
 The [first foundation source assessment](docs/first-foundation-source-assessment.md) compares candidate source categories and explains why none is automatically approved. The [intake plan template](configs/first-dataset-intake.example.json) records the required provenance fields; it intentionally contains no pre-approved datasets.
+
+## Data Intelligence & Preparation Engine (ADIPE)
+
+ADIPE audits curated multimodal staging manifests, verifies each artifact's exact SHA-256, detects exact-byte duplicates, groups samples by source, and creates an unapproved human-review pack for AAIA:
+
+```bash
+python scripts/prepare_data_intelligence.py \
+  --manifest data/multimodal/manifest.json \
+  --staging-root data/multimodal/staging \
+  --review-pack data/multimodal/aaia-candidates.json \
+  --report data/multimodal/data-intelligence-report.json
+```
+
+Every generated candidate remains pending human evidence review. ADIPE does not grant permissions, verify truth, decode media, assign final splits, or start training. See [ADIPE documentation](docs/data-intelligence-preparation-engine.md) and [the example manifest](configs/data-intelligence-manifest.example.json).
