@@ -81,6 +81,7 @@ def assess_learning_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
     decision = {
         "candidate_id": candidate_id,
         "kind": kind,
+        "content_sha256": evidence.get("content_sha256"),
         "decision": "approved_for_learning" if approved else "blocked_pending_review",
         "missing_evidence": missing,
         "failed_checks": failed,
@@ -110,3 +111,32 @@ def build_learning_gate_report(candidates: list[dict[str, Any]]) -> dict[str, An
         "weights_changed": False,
         "note": "Approval means eligible for a separately controlled learning pipeline, not automatic ingestion or proof that claims are true.",
     }
+
+
+
+def verify_learning_gate_approval(
+    report_path: str,
+    *,
+    kind: str,
+    content_sha256: str,
+) -> dict[str, Any]:
+    """Require an approved AAIA receipt for the exact training-data bytes."""
+    try:
+        report = json.loads(open(report_path, encoding="utf-8").read())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise LearningGateError(f"Cannot read AAIA learning-gate report: {exc}") from exc
+    if not isinstance(report, dict) or report.get("algorithm") != "AURORA_AAIA_UNIVERSAL_INTAKE_V1":
+        raise LearningGateError("Missing or unsupported AAIA learning-gate report.")
+    matches = [
+        item for item in report.get("decisions", [])
+        if isinstance(item, dict)
+        and item.get("kind") == kind
+        and item.get("content_sha256") == content_sha256
+        and item.get("decision") == "approved_for_learning"
+        and item.get("may_enter_training_data") is True
+    ]
+    if len(matches) != 1:
+        raise LearningGateError(
+            f"AAIA has not approved exactly one {kind} candidate matching this file's SHA-256."
+        )
+    return matches[0]
