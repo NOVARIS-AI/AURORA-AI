@@ -169,3 +169,75 @@ def evaluate_chat_loss(
     finally:
         model.train(was_training)
     return total_loss / int(indices.numel()), int(indices.numel())
+
+
+def conversation_fingerprints(path: str | Path) -> set[str]:
+    """Return stable SHA-256 fingerprints for complete conversations in a JSONL file.
+
+    Object-key order and surrounding whitespace do not affect identity. Message
+    order and exact message content do. This is a conservative exact-record
+    leakage check, not semantic or paraphrase detection.
+    """
+    import hashlib
+
+    source = Path(path)
+    raw = source.read_text(encoding="utf-8")
+    if not raw.strip():
+        raise ValueError(f"Chat corpus is empty: {source}")
+    fingerprints: set[str] = set()
+    for line_number, line in enumerate(raw.splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"Invalid JSON on line {line_number}: {exc}") from exc
+        if not isinstance(record, dict) or not isinstance(record.get("messages"), list):
+            raise ValueError(f"Line {line_number} must contain a messages array")
+        messages = record["messages"]
+        if len(messages) < 2 or len(messages) % 2 != 0:
+            raise ValueError(
+                f"Line {line_number} must contain complete user/assistant turn pairs"
+            )
+        canonical_messages = []
+        expected_role = "user"
+        for message in messages:
+            if not isinstance(message, dict):
+                raise ValueError(f"Line {line_number} contains a malformed message")
+            role = message.get("role")
+            content = message.get("content")
+            if role != expected_role:
+                raise ValueError(
+                    f"Line {line_number} must alternate user and assistant messages; "
+                    f"expected {expected_role!r}"
+                )
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError(f"Line {line_number} contains empty or non-text content")
+            canonical_messages.append({"role": role, "content": content.strip()})
+            expected_role = "assistant" if role == "user" else "user"
+        canonical = json.dumps(
+            canonical_messages, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        fingerprints.add(hashlib.sha256(canonical).hexdigest())
+    if not fingerprints:
+        raise ValueError(f"No conversations found in {source}")
+    return fingerprints
+
+
+def validate_disjoint_conversations(
+    train_path: str | Path, eval_path: str | Path
+) -> tuple[int, int, int]:
+    """Reject exact conversation overlap between train and validation JSONL files.
+
+    Returns (train_unique, eval_unique, overlap_count). Near-duplicate and
+    paraphrase leakage still require dataset-level semantic review.
+    """
+    train_fingerprints = conversation_fingerprints(train_path)
+    eval_fingerprints = conversation_fingerprints(eval_path)
+    overlap = train_fingerprints & eval_fingerprints
+    if overlap:
+        raise ValueError(
+            f"Training and evaluation datasets share {len(overlap)} identical "
+            "conversation(s); split by complete conversation before fine-tuning."
+        )
+    return len(train_fingerprints), len(eval_fingerprints), 0
