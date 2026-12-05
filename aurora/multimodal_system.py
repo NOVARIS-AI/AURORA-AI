@@ -115,6 +115,8 @@ class AuroraMultimodalSystem(nn.Module):
         if modality == "images":
             encoded = self.vision_encoder(inputs["pixels"], patch_mask=inputs.get("patch_mask"))
             return encoded
+        if modality == "music" and "token_ids" in inputs:
+            return self.symbolic_encoder(inputs["token_ids"])
         if modality in self.AUDIO:
             return self.audio_encoder(inputs["waveform"])
         if modality == "video":
@@ -145,6 +147,7 @@ class AuroraMultimodalSystem(nn.Module):
         features = self._encode(modality, inputs)
         projector_name = (
             "images" if modality == "images"
+            else "symbolic" if modality == "music" and "token_ids" in inputs
             else "audio" if modality in self.AUDIO
             else "video" if modality == "video"
             else "symbolic" if modality in self.SYMBOLIC or modality == "text"
@@ -158,7 +161,7 @@ class AuroraMultimodalSystem(nn.Module):
             causal=causal,
         )
         result = {"features": features, "hidden": hidden}
-        if modality in self.SYMBOLIC or modality == "text":
+        if modality in self.SYMBOLIC or modality == "text" or (modality == "music" and "token_ids" in inputs):
             result["logits"] = self.byte_decoder(hidden)
         elif modality == "images":
             result["reconstruction"] = self.image_decoder(hidden[:, 1:, :])
