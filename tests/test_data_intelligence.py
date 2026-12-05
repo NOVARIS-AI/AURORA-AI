@@ -90,3 +90,42 @@ def test_preparation_reports_unknown_modality_without_crashing(tmp_path):
     assert report["blocked_count"] == 1
     assert report["verified_unique_count"] == 0
     assert report["results"][0]["status"] == "blocked_invalid_metadata"
+
+
+def test_preparation_flags_repetitive_text_for_human_quality_review(tmp_path):
+    root = tmp_path / "stage"
+    root.mkdir()
+    raw = ("echo " * 80).encode("utf-8")
+    (root / "repeat.txt").write_bytes(raw)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"records": [
+        _record("repeat", "source-repeat", "repeat.txt", raw),
+    ]}), encoding="utf-8")
+    report = prepare_data_intelligence_batch(
+        manifest, staging_root=root,
+        review_pack_path=tmp_path / "pack.json", report_path=tmp_path / "report.json",
+    )
+    assessment = report["results"][0]["preliminary_quality_assessment"]
+    assert assessment["assessment"] == "needs_human_review"
+    assert any("repeated token" in warning for warning in assessment["warnings"])
+    assert report["quality_signal_counts"]["needs_human_review"] == 1
+    pack = json.loads((tmp_path / "pack.json").read_text(encoding="utf-8"))
+    assert pack["candidates"][0]["preliminary_quality_assessment"]["human_review_required"] is True
+
+
+def test_binary_modalities_are_not_misclassified_by_text_heuristics(tmp_path):
+    root = tmp_path / "stage"
+    root.mkdir()
+    raw = b"\\x00\\x01\\x02binary payload"
+    (root / "image.bin").write_bytes(raw)
+    record = _record("binary", "source-image", "image.bin", raw)
+    record["modality"] = "images"
+    record["media_type"] = "application/octet-stream"
+    record["metadata"] = {"width": 1, "height": 1}
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"records": [record]}), encoding="utf-8")
+    report = prepare_data_intelligence_batch(
+        manifest, staging_root=root,
+        review_pack_path=tmp_path / "pack.json", report_path=tmp_path / "report.json",
+    )
+    assert report["results"][0]["preliminary_quality_assessment"]["assessment"] == "not_assessed"
