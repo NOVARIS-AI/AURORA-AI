@@ -30,7 +30,7 @@ python scripts/evaluate.py \
   --data path/to/held_out_corpus.txt
 ```
 
-The evaluator measures every available next-byte target in the supplied corpus in deterministic sequence order. It rejects an evaluation file whose SHA-256 exactly matches the training corpus hash stored in the checkpoint. This exact-file check does not detect partial overlap; dataset provenance and split discipline remain necessary.
+The evaluator uses sliding windows: the first block_size bytes provide warm-up context, and every later next-byte target is scored exactly once using its full preceding context window. Batches are processed deterministically. It rejects an evaluation file whose SHA-256 exactly matches the training corpus hash stored in the checkpoint. This exact-file check does not detect partial overlap; dataset provenance and split discipline remain necessary.
 
 The reported metrics are byte-level cross-entropy (nats per byte) and byte-level perplexity. They are useful for comparing compatible models on the same evaluation data, but are not complete measures of intelligence, reasoning, factuality, or usefulness.
 
