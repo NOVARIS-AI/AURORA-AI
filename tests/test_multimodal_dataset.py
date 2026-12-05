@@ -77,7 +77,7 @@ def test_load_verified_dataset_rechecks_hashes_and_splits(tmp_path):
 
 
 def test_changed_artifact_is_rejected_at_read_time(tmp_path):
-    root, manifest, intake, splits = make_dataset(tmp_path)
+    root, manifest, intake, aaia, splits = make_dataset(tmp_path)
     (root / "s1.txt").write_text("changed after approval", encoding="utf-8")
     with pytest.raises(MultimodalDatasetError, match="changed after intake"):
         load_verified_dataset(
@@ -94,5 +94,5 @@ def test_unapproved_sample_cannot_be_loaded(tmp_path):
     with pytest.raises(MultimodalDatasetError, match="exactly match"):
         load_verified_dataset(
             manifest_path=manifest, staging_root=root,
-            intake_report_path=intake, split_assignments_path=splits,
+            intake_report_path=intake, aaia_report_path=aaia, split_assignments_path=splits,
         )
