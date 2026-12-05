@@ -220,6 +220,8 @@ def build_training_mixture(
             "selected_documents": quotas[source_hash],
             "review_decision": reviews[source_hash]["decision"],
             "reviewer": reviews[source_hash]["reviewer"],
+            "provenance": source.get("provenance", {}),
+            "intended_use": source.get("intended_use"),
         })
     report = {
         "schema_version": 1,
@@ -235,7 +237,12 @@ def build_training_mixture(
             for flag in quality_by_id[row["document_id"]]["analysis"].get("quality_flags", [])
         )),
         "sources": source_summary,
-        "outputs": {"training_text": str(text_path), "training_manifest": str(manifest_path)},
+        "outputs": {
+            "training_text": str(text_path),
+            "training_text_sha256": hashlib.sha256(text_path.read_bytes()).hexdigest(),
+            "training_manifest": str(manifest_path),
+            "training_manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+        },
         "safeguards": {
             "split_used": "train_only",
             "validation_or_test_consumed": False,
