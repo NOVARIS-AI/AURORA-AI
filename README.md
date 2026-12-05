@@ -262,3 +262,7 @@ python scripts/run_first_experiment.py \
 This rechecks mixture hashes, source registrations, current human approvals, provenance, train-only manifest rows, model configuration and that the independent test file is registered under the test split. It does not train.
 
 Only when the readiness report passes should an operator explicitly add `--launch` (and optionally `--steps 1000`) to train AURORA's own weights and evaluate on the independent test corpus. Outputs remain local and must not be committed. The first run is a small byte-level engineering baseline, not proof of assistant capability or general intelligence. See [First Foundation Experiment](docs/first-foundation-experiment.md).
+
+## First foundation dataset intake
+
+See [the first dataset intake guide](docs/first-dataset-intake.md) for the exact training objective, acceptable source categories, provenance checklist, and steps required before the first real weight update. No real training or test corpus is currently bundled; training remains gated until both are supplied and reviewed.
