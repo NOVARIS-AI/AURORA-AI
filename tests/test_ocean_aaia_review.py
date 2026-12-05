@@ -8,13 +8,14 @@ def test_review_worksheet_binds_exact_staged_page_hash(tmp_path, monkeypatch):
     page = tmp_path / "page.txt"
     page.write_text("A small public research page.\\n", encoding="utf-8")
     digest = hashlib.sha256(page.read_bytes()).hexdigest()
+    captured_hash = hashlib.sha256(page.read_text(encoding="utf-8").rstrip("\\n").encode("utf-8")).hexdigest()
     manifest = tmp_path / "crawl-manifest.json"
     manifest.write_text(json.dumps({
         "documents": [{
             "url": "https://example.org/page",
             "title": "Example",
             "fetched_at": "2026-12-05T00:00:00+00:00",
-            "content_sha256": "crawler-text-hash",
+            "content_sha256": captured_hash,
             "staged_text_path": str(page),
         }]
     }), encoding="utf-8")
