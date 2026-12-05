@@ -71,6 +71,27 @@ python scripts/research.py report
 
 See [the research protocol](docs/intelligence-research-engine.md) for methodology and limitations.
 
+## Knowledge Ocean crawler
+
+AURORA can now crawl explicitly allowlisted public websites into a raw staging area.
+Provide a seed URL file and review each site's terms/licence before crawling:
+
+```bash
+python scripts/crawl_knowledge_ocean.py \\
+  --seeds configs/knowledge-ocean-seeds.txt \\
+  --allow-domain example.org \\
+  --max-pages 20 --max-depth 1
+```
+
+The crawler stays within the allowlist, checks `robots.txt`, blocks redirects to
+unapproved hosts, rate-limits requests, limits page size, and stores source URLs,
+timestamps and content hashes. It does not bypass logins, paywalls or access controls.
+Its output is **raw_pending_aaia** and is not a training corpus. Every captured
+source must still pass AAIA, rights/privacy/safety/quality review, and the separate
+Knowledge River and training workflows. The crawler does not update model weights.
+
+See [Knowledge Ocean crawler](docs/knowledge-ocean-crawler.md).
+
 ## Universal AAIA learning gate
 Software capabilities and tool traces also have an AAIA-gated staging registry. Register an artifact only after the exact code hash and test-report hash have been approved:
 
