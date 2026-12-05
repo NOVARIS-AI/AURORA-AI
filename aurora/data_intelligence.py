@@ -79,7 +79,11 @@ def prepare_data_intelligence_batch(
             results.append({"index": index, "status": "blocked", "errors": ["Record must be an object."]})
             continue
         sample_id = record.get("sample_id")
-        errors = validate_modality_record(record)
+        try:
+            errors = validate_modality_record(record)
+        except ModalityManifestError as exc:
+            results.append({"index": index, "sample_id": sample_id, "status": "blocked_invalid_metadata", "errors": [str(exc)]})
+            continue
         if isinstance(sample_id, str):
             if sample_id in seen_ids:
                 errors.append("sample_id is duplicated in this manifest.")
