@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from aurora.dataset_splits import validate_dataset_splits
+from aurora.learning_gate import LearningGateError, verify_learning_gate_approval
 
 
 class MultimodalDatasetError(ValueError):
@@ -57,6 +58,7 @@ def load_verified_dataset(
     manifest_path: str | Path,
     staging_root: str | Path,
     intake_report_path: str | Path,
+    aaia_report_path: str | Path,
     split_assignments_path: str | Path,
     max_artifact_bytes: int = 50 * 1024 * 1024,
 ) -> tuple[list[VerifiedSample], dict[str, Any]]:
@@ -101,6 +103,16 @@ def load_verified_dataset(
             raise MultimodalDatasetError(f"Intake receipt path differs from manifest for {sample_id}.")
         if receipt.get("aaia_candidate_id") is None:
             raise MultimodalDatasetError(f"Missing AAIA candidate receipt for {sample_id}.")
+        try:
+            aaia_receipt = verify_learning_gate_approval(
+                str(aaia_report_path),
+                kind="traditional_training_data",
+                content_sha256=record["content_sha256"],
+            )
+        except LearningGateError as exc:
+            raise MultimodalDatasetError(f"AAIA approval could not be re-verified for {sample_id}: {exc}") from exc
+        if aaia_receipt.get("candidate_id") != receipt.get("aaia_candidate_id"):
+            raise MultimodalDatasetError(f"AAIA candidate ID differs from intake receipt for {sample_id}.")
         path = _safe_file(root, record["artifact_ref"], max_artifact_bytes)
         raw = path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
