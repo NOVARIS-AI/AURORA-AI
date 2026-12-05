@@ -40,6 +40,35 @@ def _hash(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
+def _tfidf_vectors(documents: list[set[str]]) -> list[dict[str, float]]:
+    """Build sparse, L2-normalised TF-IDF vectors from token sets."""
+    if not documents:
+        return []
+    document_frequency: dict[str, int] = defaultdict(int)
+    for terms in documents:
+        for term in terms:
+            document_frequency[term] += 1
+    count = len(documents)
+    vectors: list[dict[str, float]] = []
+    for terms in documents:
+        weights = {
+            term: (1.0 + math.log((1 + count) / (1 + document_frequency[term])))
+            for term in terms
+        }
+        norm = math.sqrt(sum(value * value for value in weights.values()))
+        vectors.append(
+            {term: value / norm for term, value in weights.items()} if norm else {}
+        )
+    return vectors
+
+
+def _cosine(left: dict[str, float], right: dict[str, float]) -> float:
+    """Cosine similarity for sparse normalised vectors."""
+    if len(left) > len(right):
+        left, right = right, left
+    return sum(value * right.get(term, 0.0) for term, value in left.items())
+
+
 def review_knowledge_bundle(
     bundle_path: str | Path,
     output_path: str | Path,
@@ -79,8 +108,23 @@ def review_knowledge_bundle(
             raise EvidenceReviewError(f"Segment references unknown source {source_id!r}.")
         prepared_segments.append((segment, _terms(segment["text"])))
 
+    all_documents = [
+        _terms(item["text"]) for item in claims if isinstance(item, dict) and isinstance(item.get("text"), str)
+    ] + [terms for _, terms in prepared_segments]
+    vectors = _tfidf_vectors(all_documents)
+    claim_vector_by_index: dict[int, dict[str, float]] = {}
+    cursor = 0
+    for index, claim in enumerate(claims):
+        if isinstance(claim, dict) and isinstance(claim.get("text"), str):
+            claim_vector_by_index[index] = vectors[cursor]
+            cursor += 1
+    segment_vector_by_id: dict[str, dict[str, float]] = {}
+    for segment, _ in prepared_segments:
+        segment_vector_by_id[segment["segment_id"]] = vectors[cursor]
+        cursor += 1
+
     reviewed_claims = []
-    for claim in claims:
+    for claim_index, claim in enumerate(claims):
         if not isinstance(claim, dict) or not isinstance(claim.get("text"), str):
             raise EvidenceReviewError("Every candidate claim must be an object with text.")
         claim_terms = _terms(claim["text"])
@@ -97,20 +141,22 @@ def review_knowledge_bundle(
             continue
 
         candidates = []
+        claim_vector = claim_vector_by_index[claim_index]
         for segment, segment_terms in prepared_segments:
             if segment.get("segment_id") == claim.get("segment_id"):
                 continue
             intersection = claim_terms & segment_terms
             score = len(intersection) / len(claim_terms)
-            if score < minimum_overlap:
+            cosine = _cosine(claim_vector, segment_vector_by_id[segment["segment_id"]])
+            if score < minimum_overlap and cosine < minimum_overlap:
                 continue
             source = source_by_id[segment["source_id"]]
             claim_negated = bool(claim_terms & _NEGATION)
             evidence_negated = bool(segment_terms & _NEGATION)
-            if claim_negated != evidence_negated:
-                relation = "possible_conflict_signal"
-            else:
-                relation = "possible_topical_support"
+            relation = (
+                "possible_conflict_signal" if claim_negated != evidence_negated
+                else "possible_topical_support"
+            )
             candidates.append({
                 "segment_id": segment.get("segment_id"),
                 "source_id": segment.get("source_id"),
@@ -118,14 +164,15 @@ def review_knowledge_bundle(
                 "source_split": source.get("split"),
                 "shared_terms": sorted(intersection),
                 "claim_term_coverage": round(score, 4),
+                "tfidf_cosine_similarity": round(cosine, 4),
                 "heuristic_relation": relation,
                 "rights_review_status": source.get("rights_review_status", "unknown"),
-                "note": "Lexical similarity only; relation and factual accuracy require human review.",
+                "note": "Lexical TF-IDF similarity only; this is not embedding-based semantic understanding, verification, or proof.",
             })
 
         candidates.sort(
             key=lambda item: (
-                -item["claim_term_coverage"],
+                -max(item["claim_term_coverage"], item["tfidf_cosine_similarity"]),
                 item["source_id"],
                 item["segment_id"],
             )
@@ -153,7 +200,8 @@ def review_knowledge_bundle(
         "created_at": datetime.now(timezone.utc).isoformat(),
         "input_bundle_sha256": _hash(Path(bundle_path).read_text(encoding="utf-8")),
         "method": {
-            "name": "claim_term_coverage",
+            "name": "token_overlap_and_tfidf_cosine",
+            "similarity_note": "Sparse lexical TF-IDF is not embedding-based semantic understanding.",
             "minimum_overlap": minimum_overlap,
             "maximum_evidence_per_claim": maximum_evidence_per_claim,
             "negation_handling": "simple marker mismatch flags a possible conflict signal",
