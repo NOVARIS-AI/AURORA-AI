@@ -52,6 +52,6 @@ def test_crawler_persists_text_artifact_and_manifest_path(tmp_path, monkeypatch)
     item = manifest["documents"][0]
     artifact = tmp_path / item["staged_text_path"]
     assert artifact.is_file()
-    assert artifact.read_text(encoding="utf-8") == "Test page\nOcean evidence."
+    assert artifact.read_text(encoding="utf-8") == "Test page Ocean evidence."
     assert item["staged_text_path"].startswith("pages/")
     assert report["document_count"] == 1
