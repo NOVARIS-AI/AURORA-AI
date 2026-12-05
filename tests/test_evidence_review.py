@@ -68,3 +68,30 @@ def test_rejects_invalid_thresholds_and_malformed_bundle(tmp_path):
         review_knowledge_bundle(source, tmp_path / "review.json")
     with pytest.raises(EvidenceReviewError, match="minimum_overlap"):
         review_knowledge_bundle(source, tmp_path / "review.json", minimum_overlap=0)
+
+
+def test_evidence_candidates_include_tfidf_similarity_and_remain_unverified(tmp_path):
+    source = tmp_path / "bundle.json"
+    _bundle(source)
+
+    result = review_knowledge_bundle(source, tmp_path / "review.json", minimum_overlap=0.3)
+
+    candidates = result["reviewed_claims"][0]["evidence_candidates"]
+    assert candidates
+    assert all(0.0 <= item["tfidf_cosine_similarity"] <= 1.0 for item in candidates)
+    assert result["method"]["name"] == "token_overlap_and_tfidf_cosine"
+    assert "not embedding-based" in result["method"]["similarity_note"]
+    assert result["reviewed_claims"][0]["verification_status"] == "unverified"
+
+
+def test_tfidf_helper_returns_normalised_sparse_vectors():
+    from aurora.evidence_review import _cosine, _tfidf_vectors
+
+    vectors = _tfidf_vectors([
+        {"water", "hydrogen", "oxygen"},
+        {"water", "hydrogen", "oxygen", "chemistry"},
+        {"astronomy", "planet", "telescope"},
+    ])
+
+    assert 0.0 < _cosine(vectors[0], vectors[1]) <= 1.0
+    assert _cosine(vectors[0], vectors[2]) == 0.0
