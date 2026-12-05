@@ -15,7 +15,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
     parser.add_argument("--data", required=True, help="Held-out evaluation corpus")
+    parser.add_argument("--batch-size", type=int, default=16)
     args = parser.parse_args()
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     checkpoint = torch.load(
@@ -40,7 +43,7 @@ def main() -> None:
 
     try:
         loss, evaluated_tokens = evaluate_next_token_loss(
-            model, tokens, config.block_size, device
+            model, tokens, config.block_size, device, args.batch_size
         )
     except ValueError as exc:
         parser.error(str(exc))
