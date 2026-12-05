@@ -238,7 +238,7 @@ def crawl_knowledge_ocean(
         "limits": {"max_pages": max_pages, "max_depth": max_depth, "delay_seconds": delay_seconds, "max_page_bytes": max_page_bytes},
         "document_count": len(documents),
         "skipped_count": len(skipped),
-        "documents": [{key: doc[key] for key in ("url", "host", "title", "content_sha256", "fetched_at", "crawl_depth", "review_status", "training_eligible")} for doc in documents],
+        "documents": [{key: doc[key] for key in ("url", "host", "title", "content_sha256", "fetched_at", "crawl_depth", "staged_text_path", "review_status", "training_eligible")} for doc in documents],
         "skipped": skipped,
         "raw_corpus_path": str(corpus_path),
         "next_stage": "AAIA review is mandatory; crawler output is not approved knowledge and cannot be trained directly.",
