@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "track": "software_capability_engineering",
+  "status": "specification_only",
+  "default_permission": "read_only",
+  "model_weight_updates": false,
+  "stages": [
+    {
+      "id": "S0",
+      "name": "interfaces_and_contracts",
+      "tools": ["mock_document_search", "mock_document_read"],
+      "tasks": ["validate_request_schema", "reject_invalid_response", "handle_timeout"],
+      "required_checks": ["schema_tests", "failure_tests", "versioning_tests"]
+    },
+    {
+      "id": "S1",
+      "name": "read_only_research",
+      "tools": ["local_document_search", "local_document_read", "permitted_source_metadata"],
+      "tasks": ["find_passage", "extract_date_with_source", "report_missing_evidence"],
+      "required_checks": ["provenance_present", "permission_denial", "untrusted_input_handling"]
+    },
+    {
+      "id": "S2",
+      "name": "knowledge_river",
+      "tools": ["normalise", "segment", "deduplicate", "group", "extract_claims", "link_evidence"],
+      "tasks": ["group_related_passages", "preserve_duplicate_lineage", "surface_conflict"],
+      "required_checks": ["deterministic_output", "claim_source_links", "no_automatic_truth_or_training_approval"]
+    },
+    {
+      "id": "S3",
+      "name": "model_in_the_loop_practice",
+      "tools": ["approved_read_only_tools"],
+      "tasks": ["document_question_answering", "evidence_citation", "topic_grouping"],
+      "required_checks": ["held_out_tasks", "model_only_baseline", "tool_augmented_scorecard", "permission_violation_count"]
+    },
+    {
+      "id": "S4",
+      "name": "reviewed_experience_to_training",
+      "tools": ["trace_validator", "dataset_curator", "supervised_finetuner"],
+      "tasks": ["verify_outcome", "redact_sensitive_data", "approve_demonstration"],
+      "required_checks": ["rights_review", "privacy_review", "human_approval", "split_integrity", "candidate_checkpoint_regression"]
+    }
+  ],
+  "trace_policy": {
+    "tool_logs_are_training_data_by_default": false,
+    "failed_traces_may_be_labelled_success": false,
+    "provider_consensus_is_ground_truth": false,
+    "unverified_retrieval_may_be_auto_trained": false,
+    "candidate_training_requires_human_review": true
+  },
+  "evaluation_metrics": [
+    "task_success_rate",
+    "unsupported_claim_rate",
+    "invalid_tool_call_rate",
+    "permission_violation_count",
+    "provenance_completeness",
+    "unnecessary_tool_call_rate",
+    "held_out_generalisation",
+    "regression_rate"
+  ]
+}
