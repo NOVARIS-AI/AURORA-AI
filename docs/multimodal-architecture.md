@@ -4,7 +4,7 @@
 
 A general-purpose model is not just a text generator. AURORA's long-term design must support language, structured symbols, perception, generation, temporal signals, scientific representations, spatial reasoning, and controlled action. This document is the target architecture, not a claim that these abilities are already implemented.
 
-At this repository version, the only model modality actually implemented is **text** through a byte-level decoder-only Transformer. The new modality catalogue and manifest validator provide a governed intake contract; they do not decode media, train encoders, or make the model multimodal.
+At this repository version, AURORA has a byte-level text baseline, a shared multimodal Transformer backbone with modality projectors, and randomly initialised encoder scaffolds for images, audio, sampled-frame video, symbolic byte sequences, numeric structured data, spatial features, and graph nodes. These are tensor-level research components—not complete media pipelines, trained capabilities, or a production multimodal model. The modality catalogue and manifest validator provide a governed intake contract.
 
 ## Capability families to plan for
 
@@ -85,4 +85,9 @@ Do not jump to stage 8 before the earlier data and evaluation foundations exist.
 - `aurora/modality_encoders.py`: initial trainable encoder paths for waveform audio, sampled-frame video, symbolic byte sequences, numeric structured data, spatial/action features, and graph node sequences. These are research scaffolds and require modality-specific preprocessing, objectives, data and evaluation before useful capability can be claimed.
 - `tests/test_modalities.py`: catalogue, validation, and gate tests.
 - `configs/multimodal-manifest.example.json`: example staged image sample, explicitly not approved.
-- The shared multimodal backbone and a first trainable image patch encoder scaffold are implemented. The initial encoder family now covers image, audio, video, symbolic, structured, spatial, and graph feature paths. Dedicated decoders/generation heads, robust file parsers, modality-specific learning objectives, pretrained modality weights, approved multimodal datasets, and a multimodal training run are still absent.
+- The shared multimodal backbone and initial encoder family cover image, audio, sampled-frame video, symbolic, structured, spatial, and graph feature paths. `aurora/multimodal_objectives.py` now provides tested loss primitives for next-token prediction, paired contrastive alignment, masked feature reconstruction, temporal order, and graph link prediction. These objective functions are not yet connected to a complete dataset-to-model training loop. Dedicated decoders/generation heads, robust file parsers, modality-specific prediction heads, an AAIA-bound multimodal batch loader, approved multimodal datasets, and independent multimodal evaluation sets are still absent. No multimodal training run has started.
+
+
+## Objective implementation milestone
+
+See [Multimodal Learning Objectives](multimodal-learning-objectives.md) for the current tested objective functions, their supervision assumptions, and missing integrations. The objective library is a set of loss functions; it does not load data, verify licences, construct model predictions, or start optimisation by itself.
