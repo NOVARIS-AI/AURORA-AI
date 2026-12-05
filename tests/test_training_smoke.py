@@ -1,5 +1,6 @@
 """Tiny end-to-end training smoke test; this is not a capability benchmark."""
 
+import hashlib
 import json
 import sys
 
@@ -8,6 +9,7 @@ import torch
 
 from aurora import AuroraTransformer, ByteTokenizer, ModelConfig
 from aurora.data import split_tokens
+from aurora.learning_gate import build_learning_gate_report
 from scripts import train
 
 
@@ -27,6 +29,23 @@ def test_tiny_training_checkpoint_reload_evaluation_and_generation(tmp_path, mon
         "batch_size": 2,
         "validation_fraction": 0.2,
     }), encoding="utf-8")
+    gate_path = tmp_path / "aaia-gate.json"
+    gate = build_learning_gate_report([{
+        "candidate_id": "synthetic-smoke-corpus",
+        "kind": "traditional_training_data",
+        "evidence": {
+            "source_and_version": "synthetic test fixture",
+            "content_sha256": hashlib.sha256(corpus.read_bytes()).hexdigest(),
+            "provenance": "created inside the automated test",
+            "permission_basis": "original synthetic fixture",
+            "privacy_review": "passed",
+            "safety_review": "passed",
+            "quality_review": "passed",
+            "human_review": "approved",
+            "evaluation_plan": "automated smoke test only",
+        },
+    }])
+    gate_path.write_text(json.dumps(gate), encoding="utf-8")
     checkpoint_path = tmp_path / "checkpoint.pt"
     experiment_path = tmp_path / "experiment.json"
 
@@ -34,6 +53,7 @@ def test_tiny_training_checkpoint_reload_evaluation_and_generation(tmp_path, mon
         "train.py",
         "--config", str(config_path),
         "--data", str(corpus),
+        "--aaia-gate-report", str(gate_path),
         "--steps", "2",
         "--batch-size", "2",
         "--eval-interval", "1",
@@ -101,9 +121,27 @@ def test_seed_reproduces_initial_weights_and_batch_sampling():
 def test_training_strict_provenance_gate_rejects_missing_fields(tmp_path, monkeypatch):
     corpus = tmp_path / "corpus.txt"
     corpus.write_text("A small synthetic corpus. " * 30, encoding="utf-8")
+    gate_path = tmp_path / "aaia-gate.json"
+    gate = build_learning_gate_report([{
+        "candidate_id": "provenance-test-corpus",
+        "kind": "traditional_training_data",
+        "evidence": {
+            "source_and_version": "synthetic test fixture",
+            "content_sha256": hashlib.sha256(corpus.read_bytes()).hexdigest(),
+            "provenance": "created inside the automated test",
+            "permission_basis": "original synthetic fixture",
+            "privacy_review": "passed",
+            "safety_review": "passed",
+            "quality_review": "passed",
+            "human_review": "approved",
+            "evaluation_plan": "automated smoke test only",
+        },
+    }])
+    gate_path.write_text(json.dumps(gate), encoding="utf-8")
     monkeypatch.setattr(sys, "argv", [
         "train.py",
         "--data", str(corpus),
+        "--aaia-gate-report", str(gate_path),
         "--require-complete-provenance",
         "--checkpoint", str(tmp_path / "must-not-exist.pt"),
         "--experiment", str(tmp_path / "must-not-exist.json"),
