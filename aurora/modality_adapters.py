@@ -1,0 +1,206 @@
+"""Explicit, non-executable adapters from verified sample bytes to tensors.
+
+Only documented formats are enabled by default. No pickle, shell, notebook, or
+user-supplied Python code is executed during dataset decoding.
+"""
+from __future__ import annotations
+
+import array
+import csv
+import io
+import json
+import math
+import wave
+from collections.abc import Callable
+from typing import Any
+
+import torch
+
+from aurora.multimodal_dataset import VerifiedSample
+
+
+class ModalityAdapterError(ValueError):
+    """Raised when a verified artifact has no safe decoder or invalid content."""
+
+
+Decoder = Callable[[VerifiedSample], dict[str, torch.Tensor]]
+
+
+def _json_object(sample: VerifiedSample) -> dict[str, Any]:
+    try:
+        value = json.loads(sample.raw_bytes.decode("utf-8", errors="strict"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ModalityAdapterError(f"Invalid UTF-8 JSON sample {sample.sample_id}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ModalityAdapterError("Structured JSON samples must be an object.")
+    return value
+
+
+def _finite_matrix(value: Any, label: str) -> torch.Tensor:
+    if not isinstance(value, list) or not value or not all(isinstance(row, list) and row for row in value):
+        raise ModalityAdapterError(f"{label} must be a non-empty list of numeric rows.")
+    width = len(value[0])
+    if any(len(row) != width for row in value):
+        raise ModalityAdapterError(f"{label} rows must have a consistent feature width.")
+    try:
+        flat = [float(item) for row in value for item in row]
+    except (TypeError, ValueError) as exc:
+        raise ModalityAdapterError(f"{label} must contain only numeric values.") from exc
+    if not all(math.isfinite(item) for item in flat):
+        raise ModalityAdapterError(f"{label} must contain only finite numeric values.")
+    return torch.tensor(value, dtype=torch.float32).unsqueeze(0)
+
+
+def decode_symbolic(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    if sample.media_type not in {
+        "text/plain", "text/markdown", "text/x-source-code", "application/x-latex",
+        "text/turtle", "application/x-ndjson", "application/json",
+    }:
+        raise ModalityAdapterError(
+            f"Symbolic decoder does not parse {sample.media_type}; PDF/DOCX need dedicated parsers."
+        )
+    try:
+        text = sample.raw_bytes.decode("utf-8", errors="strict")
+    except UnicodeDecodeError as exc:
+        raise ModalityAdapterError(f"Sample {sample.sample_id} is not valid UTF-8.") from exc
+    if not text.strip():
+        raise ModalityAdapterError("Symbolic sample is empty.")
+    return {"token_ids": torch.tensor(list(text.encode("utf-8")), dtype=torch.long).unsqueeze(0)}
+
+
+def decode_numeric_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    payload = _json_object(sample)
+    if "values" not in payload:
+        raise ModalityAdapterError("Numeric JSON must contain a 'values' matrix.")
+    return {"values": _finite_matrix(payload["values"], "values")}
+
+
+def decode_numeric_csv(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    try:
+        rows = list(csv.reader(io.StringIO(sample.raw_bytes.decode("utf-8-sig", errors="strict"))))
+    except (UnicodeDecodeError, csv.Error) as exc:
+        raise ModalityAdapterError(f"Invalid numeric CSV: {exc}") from exc
+    if len(rows) < 2 or not rows[0]:
+        raise ModalityAdapterError("Numeric CSV needs a header and at least one data row.")
+    if len(set(rows[0])) != len(rows[0]) or any(not item.strip() for item in rows[0]):
+        raise ModalityAdapterError("CSV header names must be non-empty and unique.")
+    try:
+        values = [[float(cell) for cell in row] for row in rows[1:]]
+    except ValueError as exc:
+        raise ModalityAdapterError("CSV data rows must contain numeric values only.") from exc
+    tensor = _finite_matrix(values, "CSV values")
+    if tensor.size(-1) != len(rows[0]):
+        raise ModalityAdapterError("CSV data column count does not match its header.")
+    return {"values": tensor}
+
+
+def decode_spatial_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    payload = _json_object(sample)
+    coordinates = _finite_matrix(payload.get("coordinates"), "coordinates")
+    kind_ids = payload.get("kind_ids")
+    if not isinstance(kind_ids, list) or len(kind_ids) != coordinates.size(1):
+        raise ModalityAdapterError("kind_ids must contain one integer type per coordinate row.")
+    if any(not isinstance(item, int) or isinstance(item, bool) or not 0 <= item < 32 for item in kind_ids):
+        raise ModalityAdapterError("kind_ids must be integers in [0,31].")
+    return {
+        "coordinates": coordinates,
+        "kind_ids": torch.tensor(kind_ids, dtype=torch.long).unsqueeze(0),
+    }
+
+
+def decode_graph_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    payload = _json_object(sample)
+    nodes = _finite_matrix(payload.get("node_features"), "node_features")
+    edges = payload.get("edges")
+    if not isinstance(edges, list):
+        raise ModalityAdapterError("Graph JSON must contain an edges list.")
+    for edge in edges:
+        if not isinstance(edge, list) or len(edge) != 2 or any(
+            not isinstance(index, int) or isinstance(index, bool) for index in edge
+        ):
+            raise ModalityAdapterError("Each graph edge must be a pair of integer node indices.")
+        if any(index < 0 or index >= nodes.size(1) for index in edge):
+            raise ModalityAdapterError("Graph edge references a node outside node_features.")
+    edge_index = torch.tensor(edges, dtype=torch.long).reshape(1, len(edges), 2)
+    return {"node_features": nodes, "edge_index": edge_index}
+
+
+def decode_pcm_wav(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    if sample.media_type != "audio/wav":
+        raise ModalityAdapterError("Built-in audio decoder currently supports PCM WAV only.")
+    try:
+        with wave.open(io.BytesIO(sample.raw_bytes), "rb") as handle:
+            channels = handle.getnchannels()
+            sample_width = handle.getsampwidth()
+            frames = handle.readframes(handle.getnframes())
+            compression = handle.getcomptype()
+    except (wave.Error, EOFError) as exc:
+        raise ModalityAdapterError(f"Invalid WAV sample: {exc}") from exc
+    if channels not in (1, 2) or sample_width not in (1, 2, 4) or compression != "NONE":
+        raise ModalityAdapterError("WAV must be uncompressed PCM with 1-2 channels and 8/16/32-bit samples.")
+    if sample_width == 1:
+        values = [(item - 128) / 128.0 for item in frames]
+    else:
+        code = {2: "h", 4: "i"}[sample_width]
+        values = [item / float(2 ** (sample_width * 8 - 1)) for item in array.array(code, frames)]
+    if len(values) % channels:
+        raise ModalityAdapterError("WAV sample data is not aligned to channel count.")
+    waveform = torch.tensor(values, dtype=torch.float32).reshape(-1, channels).transpose(0, 1).unsqueeze(0)
+    return {"waveform": waveform}
+
+
+class ModalityDecoderRegistry:
+    """Allow only explicit decoder functions keyed by (modality, media_type)."""
+
+    def __init__(self) -> None:
+        self._decoders: dict[tuple[str, str], Decoder] = {}
+        self.register_many(
+            {"text", "code", "mathematics", "biological_sequences", "tool_traces", "documents"},
+            {"text/plain", "text/markdown", "text/x-source-code", "application/x-latex",
+             "text/turtle", "application/x-ndjson", "application/json"},
+            decode_symbolic,
+        )
+        self.register("tables", "text/csv", decode_numeric_csv)
+        self.register("tables", "application/json", decode_numeric_json)
+        for modality in ("scientific_data", "sensor_timeseries", "geospatial"):
+            self.register(modality, "text/csv", decode_numeric_csv)
+            self.register(modality, "application/json", decode_numeric_json)
+        for modality in ("spatial_motion", "robotics_actions", "3d_geometry"):
+            self.register(modality, "application/json", decode_spatial_json)
+        self.register("graphs_knowledge", "application/json", decode_graph_json)
+        for modality in ("audio", "speech", "music"):
+            self.register(modality, "audio/wav", decode_pcm_wav)
+
+    def register(self, modality: str, media_type: str, decoder: Decoder) -> None:
+        if not modality or not media_type or not callable(decoder):
+            raise ValueError("modality, media_type and callable decoder are required.")
+        key = (modality, media_type)
+        if key in self._decoders:
+            raise ValueError(f"A decoder is already registered for {key}.")
+        self._decoders[key] = decoder
+
+    def register_many(self, modalities: set[str], media_types: set[str], decoder: Decoder) -> None:
+        for modality in sorted(modalities):
+            for media_type in sorted(media_types):
+                self.register(modality, media_type, decoder)
+
+    def supports(self, modality: str, media_type: str) -> bool:
+        return (modality, media_type) in self._decoders
+
+    def decode(self, sample: VerifiedSample) -> dict[str, torch.Tensor]:
+        decoder = self._decoders.get((sample.modality, sample.media_type))
+        if decoder is None:
+            raise ModalityAdapterError(
+                f"No approved decoder is registered for {sample.modality}/{sample.media_type}. "
+                "This sample must wait for a dedicated, tested format adapter."
+            )
+        tensors = decoder(sample)
+        if not isinstance(tensors, dict) or not tensors:
+            raise ModalityAdapterError("A modality decoder must return a non-empty tensor mapping.")
+        if any(not isinstance(value, torch.Tensor) for value in tensors.values()):
+            raise ModalityAdapterError("Decoder outputs must contain only torch tensors.")
+        return tensors
+
+
+def default_decoder_registry() -> ModalityDecoderRegistry:
+    return ModalityDecoderRegistry()
