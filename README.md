@@ -14,6 +14,10 @@
 - **Capabilities are not weights:** software provides tools and learning environments; algorithms organise tasks and feedback; the model must learn tool-use behaviour through demonstrations, practice, and training.
 - **Hardware-aware:** begin with a small CPU-compatible prototype; use temporary free compute only when available and permitted.
 
+## Multimodal model research
+
+AURORA's multimodal target is based on a documented comparison of public model designs, not guesswork. Read [the model reference study](docs/model-reference-study.md) for the GPT, Gemini, Claude, Llama 4, and Qwen3-Omni comparison and the resulting modular-native shared-backbone decision. The study separates architectural inspiration from actual implementation: the current checkpoint is still text-only, and no multimodal training run has started.
+
 ## First prototype
 
 The initial baseline is a small decoder-only Transformer with UTF-8 byte tokenisation, causal self-attention, next-byte prediction, local training and generation, and held-out evaluation. It is a research starting point, not a claim of broad knowledge or reasoning ability.
