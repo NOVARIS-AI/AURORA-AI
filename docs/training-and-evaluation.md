@@ -86,3 +86,17 @@ python scripts/audit_dataset.py \
 The audit verifies strict UTF-8 decoding, records a SHA-256 hash and basic corpus counts, and counts exact duplicate non-empty lines after trimming surrounding whitespace. It does not modify the corpus. The strict flag fails when any provenance field is missing.
 
 **Important:** complete fields are claims to document, not proof of legal permission. The report always marks rights review as requiring human review. Check the original licence, dataset terms, website access rules, privacy implications, and whether model training is an allowed use before treating a corpus as cleared. The duplicate counter is not semantic deduplication and does not detect paraphrases or partial overlap.
+
+
+For a real training run, add `--require-complete-provenance` to make the trainer stop before creating a checkpoint if any of the three provenance fields are missing:
+
+```bash
+python scripts/train.py \
+  --data path/to/reviewed-corpus.txt \
+  --data-source "Dataset publisher and source URL" \
+  --data-license "Exact licence identifier" \
+  --data-permission "Documented basis for this intended use" \
+  --require-complete-provenance
+```
+
+The trainer now embeds the dataset audit in both checkpoint metadata and the experiment record. This gate checks that the fields are present; it does not determine whether the claims are true or whether the licence permits model training. A person must review the original terms. Synthetic smoke tests can omit the strict flag because they are test fixtures, not real training runs.
