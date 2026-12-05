@@ -61,7 +61,7 @@ def test_graph_task_samples_negative_edges_and_invalid_batches_fail(system):
         },
     })
     assert torch.isfinite(loss)
-    with pytest.raises(MultimodalTaskError, match="at least two"):
+    with pytest.raises(MultimodalTaskError, match="S>=2"):
         compute_modality_loss(system, {
             "modality": "text", "inputs": {"token_ids": torch.ones(1, 1, dtype=torch.long)},
         })
