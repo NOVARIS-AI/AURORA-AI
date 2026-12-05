@@ -106,6 +106,12 @@ def _prepare_sample(
         for variant in make_video_order_variants(frames):
             yield {"modality": modality, "inputs": variant}
         return
+    if modality == "music" and "token_ids" in inputs:
+        tokens = inputs["token_ids"][:, : block_size + 1]
+        if tokens.size(1) < 2:
+            raise MultimodalExperimentError(f"MIDI sample {sample.sample_id} is too short for event-token learning.")
+        yield {"modality": modality, "inputs": {"token_ids": tokens}}
+        return
     if modality in {"audio", "speech", "music"}:
         waveform = inputs["waveform"]
         hop = 320
