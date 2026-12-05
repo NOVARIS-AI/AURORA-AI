@@ -41,6 +41,8 @@ def run_approved_experiments(
         raise ExperimentRunnerError("Plan experiments must be a list.")
     if not isinstance(approval, dict):
         raise ExperimentRunnerError("An explicit approval manifest is required.")
+    if approval.get("human_approved") is not True:
+        raise ExperimentRunnerError("A human-approved execution manifest is required.")
     if approval.get("plan_sha256") != _canonical_hash(plan):
         raise ExperimentRunnerError("Approval manifest does not match this exact plan.")
     approved_ids = approval.get("approved_experiment_ids")
@@ -93,6 +95,14 @@ def run_approved_experiments(
                 raise ExperimentRunnerError("Evaluator must return a metrics object.")
             arm_results[arm] = measured
 
+        baseline_task_hash = arm_results["baseline"].get("held_out_task_set_sha256")
+        candidate_task_hash = arm_results["candidate"].get("held_out_task_set_sha256")
+        if (
+            not isinstance(baseline_task_hash, str)
+            or len(baseline_task_hash) != 64
+            or baseline_task_hash != candidate_task_hash
+        ):
+            raise ExperimentRunnerError("Both experiment arms must prove use of the same held-out task-set SHA-256.")
         comparison = compare_experiment(
             arm_results["baseline"],
             arm_results["candidate"],
