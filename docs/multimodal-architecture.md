@@ -80,6 +80,7 @@ Do not jump to stage 8 before the earlier data and evaluation foundations exist.
 ## Current implementation in this commit
 
 - `aurora/modalities.py`: catalogue of modality families, structural sample validation, duplicate-ID detection, and exact-hash AAIA receipt enforcement.
+- `aurora/multimodal_model.py`: shared Transformer backbone, trainable per-modality projectors, modality identity embeddings, mixed-sequence fusion, padding/causal masks, and a text-token output head. It accepts pre-encoded feature tensors; it does not yet contain the image/audio/video/spatial encoders themselves.
 - `tests/test_modalities.py`: catalogue, validation, and gate tests.
 - `configs/multimodal-manifest.example.json`: example staged image sample, explicitly not approved.
-- This commit does **not** add image/audio/video model weights, codecs, modality encoders, generation heads, or a training run.
+- The shared multimodal backbone scaffold is now implemented, but this commit does **not** add image/audio/video encoders, codecs, non-text generation heads, pretrained modality weights, or a multimodal training run.
