@@ -16,6 +16,9 @@ dependencies = [
 dev = [
   "pytest>=8.0",
 ]
+vision = [
+  "Pillow>=10.0",
+]
 
 [tool.setuptools.packages.find]
 include = ["aurora*", "scripts*"]
