@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "purpose": "staging_manifest_example_not_training_data",
+  "records": [
+    {
+      "sample_id": "example-image-001",
+      "modality": "images",
+      "source_id": "replace-with-reviewed-source-id",
+      "artifact_ref": "staging/images/example.png",
+      "media_type": "image/png",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "metadata": {
+        "width": 640,
+        "height": 480
+      },
+      "aaia_status": "pending",
+      "training_eligible": false
+    }
+  ]
+}
