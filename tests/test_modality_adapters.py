@@ -111,3 +111,16 @@ def test_midi_decoder_is_available_when_music_extra_is_installed():
     ))
     assert decoded["token_ids"].ndim == 2
     assert decoded["token_ids"].size(1) > 2
+
+
+def test_stereo_wav_is_safely_downmixed_to_mono_training_tensor():
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as handle:
+        handle.setnchannels(2)
+        handle.setsampwidth(2)
+        handle.setframerate(16000)
+        handle.writeframes(b"\\x00\\x00\\x00\\x40\\x00\\x20\\x00\\x20")
+    decoded = default_decoder_registry().decode(sample(
+        "audio", "audio/wav", buffer.getvalue(), {"sample_rate_hz": 16000}
+    ))
+    assert decoded["waveform"].shape == (1, 1, 2)
