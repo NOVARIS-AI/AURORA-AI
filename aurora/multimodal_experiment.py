@@ -244,8 +244,26 @@ def run_multimodal_experiment(
             spatial_dims[modality] = int(decoded["coordinates"].size(-1))
         elif modality == "graphs_knowledge":
             graph_dim = int(decoded["node_features"].size(-1))
-    # Verify every sample has a registered, parseable adapter before reporting ready.
+    # Verify every sample decodes and shares the configured feature schema before training.
+    schema_signatures: dict[str, tuple[int, ...]] = {}
     for sample in samples:
+        decoded = registry.decode(sample)
+        if sample.modality in {"tables", "scientific_data", "sensor_timeseries", "geospatial"}:
+            signature = (int(decoded["values"].size(-1)),)
+        elif sample.modality in {"3d_geometry", "spatial_motion", "robotics_actions"}:
+            signature = (int(decoded["coordinates"].size(-1)),)
+        elif sample.modality == "graphs_knowledge":
+            signature = (int(decoded["node_features"].size(-1)),)
+        elif sample.modality in {"audio", "speech", "music"} and "waveform" in decoded:
+            signature = (int(decoded["waveform"].size(1)),)
+        else:
+            signature = ()
+        previous = schema_signatures.setdefault(sample.modality, signature)
+        if previous != signature:
+            raise MultimodalExperimentError(
+                f"Modality {sample.modality!r} has inconsistent feature schema across samples: "
+                f"expected {previous}, received {signature} for sample {sample.sample_id}."
+            )
         for _ in _prepare_sample(sample, registry, block_size=block_size, patch_size=16, seed=seed):
             pass
 
