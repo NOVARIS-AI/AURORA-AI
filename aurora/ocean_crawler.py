@@ -225,6 +225,14 @@ def crawl_knowledge_ocean(
 
     destination = Path(output_dir)
     destination.mkdir(parents=True, exist_ok=True)
+    pages_dir = destination / "pages"
+    pages_dir.mkdir(parents=True, exist_ok=True)
+    for document in documents:
+        relative_path = Path("pages") / f"{document['content_sha256']}.txt"
+        page_path = destination / relative_path
+        page_path.write_text(document["text"], encoding="utf-8")
+        document["staged_text_path"] = relative_path.as_posix()
+
     corpus_path = destination / "raw-ocean-corpus.jsonl"
     with corpus_path.open("w", encoding="utf-8") as handle:
         for document in documents:
