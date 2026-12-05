@@ -13,6 +13,7 @@ def main() -> int:
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--staging-root", required=True)
     parser.add_argument("--intake-report", required=True)
+    parser.add_argument("--aaia-report", required=True, help="Universal AAIA report used to re-verify exact hashes")
     parser.add_argument("--splits", required=True, help="JSON list or {assignments: [...]} split file")
     parser.add_argument("--output", required=True)
     parser.add_argument("--max-artifact-mb", type=int, default=50)
@@ -22,6 +23,7 @@ def main() -> int:
             manifest_path=args.manifest,
             staging_root=args.staging_root,
             intake_report_path=args.intake_report,
+            aaia_report_path=args.aaia_report,
             split_assignments_path=args.splits,
             max_artifact_bytes=args.max_artifact_mb * 1024 * 1024,
         )
