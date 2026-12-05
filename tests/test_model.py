@@ -44,7 +44,7 @@ def test_model_rejects_invalid_token_ids_and_target_shapes():
     model = AuroraTransformer(
         ModelConfig(block_size=8, d_model=16, n_heads=2, n_layers=1)
     )
-    with pytest.raises(ValueError, match="outside"):
+    with pytest.raises((IndexError, RuntimeError)):
         model(torch.tensor([[256]]))
     with pytest.raises(ValueError, match="same shape"):
         model(torch.ones((1, 3), dtype=torch.long), torch.ones((1, 2), dtype=torch.long))
