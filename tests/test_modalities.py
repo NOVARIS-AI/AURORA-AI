@@ -29,7 +29,7 @@ def test_catalog_covers_broad_model_modalities_and_marks_only_text_as_baseline()
             "sensor_timeseries", "geospatial", "scientific_data",
             "biological_sequences", "graphs_knowledge", "tool_traces"} <= set(catalog)
     assert catalog["text"]["status"] == "baseline"
-    assert all(spec["status"] == "planned" for key, spec in catalog.items() if key != "text")
+    assert all(spec["status"] == "research_scaffold" for key, spec in catalog.items() if key != "text")
 
 
 def test_valid_image_record_passes_structural_validation():
