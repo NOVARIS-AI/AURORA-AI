@@ -87,7 +87,7 @@ def test_changed_artifact_is_rejected_at_read_time(tmp_path):
 
 
 def test_unapproved_sample_cannot_be_loaded(tmp_path):
-    root, manifest, intake, splits = make_dataset(tmp_path)
+    root, manifest, intake, aaia, splits = make_dataset(tmp_path)
     data = json.loads(intake.read_text())
     data["results"][0]["status"] = "blocked"
     write_json(intake, data)
