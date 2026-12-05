@@ -32,6 +32,6 @@ A decoder returning tensors is not itself a training approval. Samples still nee
 - Video: `pip install -e ".[video]"`
 - PDF/DOCX: `pip install -e ".[documents]"`
 - FLAC/Ogg/MP3: `pip install -e ".[audio]"`
-- MIDI: `pip install -e ".[music]"
+- MIDI: `pip install -e ".[music]"`
 
-The combined environment can install `pip install -e ".[vision,video,documents,audio]"`. These optional libraries increase storage and installation cost; install only the formats present in the reviewed corpus.
+The combined environment can install `pip install -e ".[vision,video,documents,audio,music]"`. These optional libraries increase storage and installation cost; install only the formats present in the reviewed corpus.
