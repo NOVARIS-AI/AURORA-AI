@@ -15,7 +15,7 @@ def _bundle(path):
         "segments": [
             {"segment_id": "p1", "source_id": "s1", "text": "Water contains hydrogen and oxygen molecules."},
             {"segment_id": "p2", "source_id": "s2", "text": "Water contains hydrogen and oxygen molecules in ordinary conditions."},
-            {"segment_id": "p3", "source_id": "s2", "text": "Water does not contain hydrogen in this fictional example."},
+            {"segment_id": "p3", "source_id": "s2", "text": "Water does not contain hydrogen and oxygen molecules in ordinary conditions."},
         ],
         "candidate_claims": [
             {"claim_id": "c1", "source_id": "s1", "segment_id": "p1", "text": "Water contains hydrogen and oxygen molecules."},
