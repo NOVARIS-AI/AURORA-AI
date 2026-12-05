@@ -52,7 +52,7 @@ def analyse_document(text: str) -> dict[str, Any]:
         for domain, score in sorted(
             domain_scores.items(), key=lambda item: (-item[1], item[0])
         )
-        if score > 0 and score >= max(2, max_score * 0.5)
+        if score > 0 and score >= max_score * 0.5
     ][:3]
 
     english_hits = sum(counts[term] for term in _ENGLISH_HINTS)
