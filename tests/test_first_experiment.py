@@ -131,3 +131,20 @@ def test_launch_rejects_training_artifact_changed_after_preflight(tmp_path: Path
             experiment_path=tmp_path / "should-not-exist.json",
         )
     assert not (tmp_path / "should-not-exist.pt").exists()
+
+
+
+def test_first_experiment_requires_aaia_receipt_before_training(tmp_path: Path):
+    registry, ledger, report, config, test_data = _make_ready_workspace(tmp_path)
+    readiness = prepare_first_experiment(
+        report, registry, ledger, config, test_data_path=test_data,
+    )
+    with pytest.raises(FirstExperimentError, match="AAIA learning-gate report is required"):
+        launch_first_experiment(
+            readiness,
+            config_path=config,
+            test_data_path=test_data,
+            checkpoint_path=tmp_path / "blocked.pt",
+            experiment_path=tmp_path / "blocked.json",
+        )
+    assert not (tmp_path / "blocked.pt").exists()
