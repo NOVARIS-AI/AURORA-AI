@@ -21,6 +21,34 @@ class MultimodalExperimentError(RuntimeError):
     """Raised when a real multimodal experiment is not ready or cannot complete."""
 
 
+def _balanced_sample_order(samples: list[VerifiedSample], seed: int) -> list[VerifiedSample]:
+    """Give every modality equal presentations in a deterministic epoch.
+    Smaller modality groups are cycled and may be oversampled.
+    """
+    grouped: dict[str, list[VerifiedSample]] = {}
+    for sample in samples:
+        grouped.setdefault(sample.modality, []).append(sample)
+    if not grouped:
+        return []
+    rng = random.Random(seed)
+    for group in grouped.values():
+        rng.shuffle(group)
+    target = max(len(group) for group in grouped.values())
+    schedules: dict[str, list[VerifiedSample]] = {}
+    for modality, group in grouped.items():
+        schedule: list[VerifiedSample] = []
+        while len(schedule) < target:
+            cycle = list(group)
+            rng.shuffle(cycle)
+            schedule.extend(cycle[:target - len(schedule)])
+        schedules[modality] = schedule
+    order: list[VerifiedSample] = []
+    for index in range(target):
+        round_items = [schedules[name][index] for name in sorted(schedules)]
+        rng.shuffle(round_items)
+        order.extend(round_items)
+    return order
+
 def _prepare_sample(
     sample: VerifiedSample,
     registry: ModalityDecoderRegistry,
@@ -229,6 +257,7 @@ def run_multimodal_experiment(
         "device": str(device),
         "training_started": False,
         "weights_changed": False,
+        "training_sampling": {"policy": "equal_sample_presentations_per_modality", "minority_modalities_may_be_oversampled": True},
         "note": "Preflight validates AAIA receipts, file hashes, split isolation and installed decoders. Use --launch only after reviewing the corpus and experiment settings.",
     }
     if not launch:
@@ -238,8 +267,7 @@ def run_multimodal_experiment(
     def train_factory():
         current_epoch = epoch_counter[0]
         epoch_counter[0] += 1
-        ordered = list(split_samples["train"])
-        random.Random(seed + current_epoch).shuffle(ordered)
+        ordered = _balanced_sample_order(split_samples["train"], seed + current_epoch)
         def batches():
             for sample in ordered:
                 yield from _prepare_sample(
