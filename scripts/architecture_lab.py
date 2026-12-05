@@ -60,7 +60,6 @@ def run_architecture_sweep(
         raise ValueError("Training and evaluation corpora must have different content")
 
     destination = Path(output_dir)
-    destination.mkdir(parents=True, exist_ok=True)
     labels = [config_label(path) for path in config_paths]
     if len(set(labels)) != len(labels):
         raise ValueError("Configuration filenames must have unique stems")
@@ -75,6 +74,7 @@ def run_architecture_sweep(
     except LearningGateError as exc:
         raise ValueError(str(exc)) from exc
 
+    destination.mkdir(parents=True, exist_ok=True)
     records: list[dict[str, Any]] = []
     for config_path, label in zip(config_paths, labels):
         config_file = Path(config_path)
