@@ -105,6 +105,28 @@ The software environment provides capabilities; algorithms organise the learning
 
 Read the [hybrid training and autonomous learning architecture](docs/hybrid-training-and-autonomous-learning.md) and the [software integration roadmap](docs/software-integration-and-agent-roadmap.md). The autonomous research and continual-learning pipeline is a planned architecture, not an implemented capability.
 
+## Dataset audit and registry
+
+Audit a UTF-8 corpus before considering it for training:
+
+```bash
+python scripts/audit_dataset.py --data data/example.txt
+```
+
+Register it with its source, exact licence, permission basis, intended use, and split:
+
+```bash
+python scripts/register_dataset.py \
+  --data data/example.txt \
+  --source "Publisher or exact source" \
+  --license "Exact licence identifier" \
+  --permission "Documented permission basis" \
+  --intended-use "Foundation-model pretraining" \
+  --split train
+```
+
+The registry rejects incomplete provenance and duplicate exact content hashes across all splits. Records still require human rights review; the tool does not verify legal permission. See [the dataset registry guide](docs/dataset-registry.md).
+
 ## Repository map
 
 - `aurora/`: model, tokenizer, data, evaluation and research primitives.
