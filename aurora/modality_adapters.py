@@ -15,6 +15,7 @@ from collections.abc import Callable
 from typing import Any
 
 import torch
+from torch.nn import functional as F
 
 from aurora.multimodal_dataset import VerifiedSample
 
@@ -129,7 +130,6 @@ def decode_video(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     """Decode up to 16 sampled RGB frames with optional PyAV and Pillow."""
     try:
         import av
-        from PIL import Image
     except ImportError as exc:
         raise ModalityAdapterError("Video decoding requires the optional video extra: pip install -e '.[video]'.") from exc
     frames = []
@@ -170,6 +170,7 @@ def decode_pcm_wav(sample: VerifiedSample) -> dict[str, torch.Tensor]:
         with wave.open(io.BytesIO(sample.read_bytes()), "rb") as handle:
             channels = handle.getnchannels()
             sample_width = handle.getsampwidth()
+            sample_rate = handle.getframerate()
             frames = handle.readframes(handle.getnframes())
             compression = handle.getcomptype()
     except (wave.Error, EOFError) as exc:
@@ -183,7 +184,12 @@ def decode_pcm_wav(sample: VerifiedSample) -> dict[str, torch.Tensor]:
         values = [item / float(2 ** (sample_width * 8 - 1)) for item in array.array(code, frames)]
     if len(values) % channels:
         raise ModalityAdapterError("WAV sample data is not aligned to channel count.")
+    if sample.metadata.get("sample_rate_hz") != sample_rate:
+        raise ModalityAdapterError("WAV sample rate differs from reviewed manifest metadata.")
     waveform = torch.tensor(values, dtype=torch.float32).reshape(-1, channels).transpose(0, 1).unsqueeze(0)
+    if sample_rate != 16000:
+        new_length = max(1, round(waveform.size(-1) * 16000 / sample_rate))
+        waveform = F.interpolate(waveform, size=new_length, mode="linear", align_corners=False)
     return {"waveform": waveform}
 
 
@@ -197,6 +203,9 @@ def decode_image(sample: VerifiedSample) -> dict[str, torch.Tensor]:
         ) from exc
     try:
         with Image.open(io.BytesIO(sample.read_bytes())) as image:
+            original_size = image.size
+            if sample.metadata.get("width") != original_size[0] or sample.metadata.get("height") != original_size[1]:
+                raise ModalityAdapterError("Image dimensions differ from the reviewed manifest metadata.")
             image = image.convert("RGB").resize((128, 128))
             pixels = torch.frombuffer(bytearray(image.tobytes()), dtype=torch.uint8)
             pixels = pixels.reshape(128, 128, 3).permute(2, 0, 1).unsqueeze(0)
