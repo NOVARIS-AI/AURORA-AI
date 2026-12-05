@@ -15,6 +15,7 @@ from aurora import AuroraTransformer, ByteTokenizer, ModelConfig
 from aurora.config import load_training_config
 from aurora.data import split_tokens
 from aurora.dataset_audit import audit_text_corpus
+from aurora.learning_gate import LearningGateError, verify_learning_gate_approval
 
 
 def get_batch(
@@ -67,6 +68,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", help="Optional JSON experiment config; command-line flags override it")
     parser.add_argument("--data", required=True, help="UTF-8 plain-text corpus you are permitted to use")
+    parser.add_argument("--aaia-gate-report", required=True, help="AAIA report approving this exact training file hash")
     parser.add_argument("--steps", type=int, default=1000)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--learning-rate", type=float, default=3e-4)
@@ -130,6 +132,15 @@ def main() -> None:
         )
 
     raw = data_path.read_bytes()
+    data_hash = hashlib.sha256(raw).hexdigest()
+    try:
+        verify_learning_gate_approval(
+            args.aaia_gate_report,
+            kind="traditional_training_data",
+            content_sha256=data_hash,
+        )
+    except LearningGateError as exc:
+        parser.error(str(exc))
     token_ids = ByteTokenizer().encode(raw.decode("utf-8"))
     config = ModelConfig(
         vocab_size=args.vocab_size,
@@ -179,7 +190,6 @@ def main() -> None:
     elapsed = time.time() - started_clock
     checkpoint_path = Path(args.checkpoint)
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
-    data_hash = hashlib.sha256(raw).hexdigest()
     checkpoint = {
         "model_config": config.to_dict(),
         "model_state_dict": model.cpu().state_dict(),
