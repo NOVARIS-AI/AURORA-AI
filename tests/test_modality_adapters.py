@@ -58,3 +58,54 @@ def test_pcm_wav_decoder_and_unsupported_video():
     assert audio["waveform"].shape == (1, 1, 2)
     with pytest.raises(ModalityAdapterError, match="video extra|No approved decoder"):
         registry.decode(sample("video", "video/mp4", b"binary"))
+
+
+def test_geojson_and_obj_mesh_decoders():
+    registry = default_decoder_registry()
+    geo = registry.decode(sample(
+        "geospatial", "application/geo+json",
+        b'{"type":"LineString","coordinates":[[2.1,6.5],[2.2,6.6]]}'
+    ))
+    mesh = registry.decode(sample(
+        "3d_geometry", "model/obj",
+        b"o triangle\\nv 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3\\n"
+    ))
+    assert geo["values"].shape == (1, 2, 2)
+    assert mesh["coordinates"].shape == (1, 3, 3)
+    assert mesh["kind_ids"].shape == (1, 3)
+
+
+def test_embedded_gltf_position_accessor_decoder():
+    import base64
+    import json
+    import struct
+
+    raw = struct.pack("<6f", 0.0, 0.0, 0.0, 1.0, 2.0, 3.0)
+    payload = {
+        "asset": {"version": "2.0"},
+        "buffers": [{"byteLength": len(raw), "uri": "data:application/octet-stream;base64," + base64.b64encode(raw).decode()}],
+        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(raw)}],
+        "accessors": [{"bufferView": 0, "componentType": 5126, "count": 2, "type": "VEC3"}],
+        "meshes": [{"primitives": [{"attributes": {"POSITION": 0}}]}],
+    }
+    decoded = default_decoder_registry().decode(sample(
+        "3d_geometry", "model/gltf+json", json.dumps(payload).encode()
+    ))
+    assert decoded["coordinates"].shape == (1, 2, 3)
+    assert torch.allclose(decoded["coordinates"][0, 1], torch.tensor([1.0, 2.0, 3.0]))
+
+
+def test_midi_decoder_is_available_when_music_extra_is_installed():
+    mido = pytest.importorskip("mido")
+    buffer = io.BytesIO()
+    midi = mido.MidiFile()
+    track = mido.MidiTrack()
+    midi.tracks.append(track)
+    track.append(mido.Message("note_on", note=60, velocity=90, time=0))
+    track.append(mido.Message("note_off", note=60, velocity=0, time=480))
+    midi.save(file=buffer)
+    decoded = default_decoder_registry().decode(sample(
+        "music", "application/x-midi", buffer.getvalue()
+    ))
+    assert decoded["token_ids"].ndim == 2
+    assert decoded["token_ids"].size(1) > 2
