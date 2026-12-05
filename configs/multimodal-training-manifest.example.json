@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "purpose": "example_only_not_training_data",
+  "records": [
+    {
+      "sample_id": "replace-with-unique-sample-id",
+      "source_id": "replace-with-provenance-source-group-id",
+      "modality": "text",
+      "artifact_ref": "text/example.txt",
+      "media_type": "text/plain",
+      "content_sha256": "replace-with-exact-64-character-lowercase-sha256",
+      "metadata": {
+        "encoding": "utf-8"
+      }
+    }
+  ]
+}
