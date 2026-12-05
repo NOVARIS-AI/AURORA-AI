@@ -1,6 +1,8 @@
-"""Configuration for the small AURORA decoder-only Transformer."""
+"""Configuration for AURORA model and reproducible training experiments."""
 
+import json
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 
@@ -32,3 +34,34 @@ class ModelConfig:
     def from_dict(cls, values: dict[str, Any]) -> "ModelConfig":
         allowed = cls.__dataclass_fields__.keys()
         return cls(**{key: value for key, value in values.items() if key in allowed})
+
+
+TRAINING_CONFIG_KEYS = {
+    "vocab_size",
+    "block_size",
+    "d_model",
+    "n_heads",
+    "n_layers",
+    "dropout",
+    "seed",
+    "learning_rate",
+    "batch_size",
+    "steps",
+    "validation_fraction",
+    "eval_interval",
+    "eval_batches",
+}
+
+
+def load_training_config(path: str | Path) -> dict[str, Any]:
+    """Load a JSON experiment config and reject misspelled/unknown settings."""
+    try:
+        values = json.loads(Path(path).read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"Invalid JSON in training config {path}: {exc}") from exc
+    if not isinstance(values, dict):
+        raise ValueError("Training config must be a JSON object.")
+    unknown = sorted(set(values) - TRAINING_CONFIG_KEYS)
+    if unknown:
+        raise ValueError(f"Unknown training config key(s): {', '.join(unknown)}")
+    return values
