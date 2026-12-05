@@ -14,62 +14,65 @@
 
 ## First prototype
 
-The initial baseline is a small decoder-only Transformer with:
-- UTF-8 byte tokenisation (256 token IDs; no external tokenizer download);
-- causal self-attention and next-byte prediction;
-- a configurable context length and model width;
-- a simple training script and checkpoint format;
-- a local generation script and basic tests.
-
-This is a starting point for experiments, not a claim that a small model trained on a tiny corpus will have broad knowledge or reasoning ability.
+The initial baseline is a small decoder-only Transformer with UTF-8 byte tokenisation, causal self-attention, next-byte prediction, local training and generation, and held-out evaluation. It is a research starting point, not a claim of broad knowledge or reasoning ability.
 
 ## Quick start
 
-Python 3.10+ is recommended. Install PyTorch for your platform first, then install the project:
+Install PyTorch for your platform, then install the project:
 
 ```bash
 python -m pip install -e ".[dev]"
 ```
 
-Prepare a plain-text training corpus that you have permission to use:
+Train with the tiny configuration:
 
 ```bash
-python scripts/train.py --data path/to/your_training_text.txt --steps 1000
+python scripts/train.py --config configs/tiny.json --data path/to/permitted_training_text.txt
 ```
 
-The default configuration is intentionally small. Training writes a checkpoint to `checkpoints/aurora-0.1.pt`.
-
-Generate from a prompt:
+Generate:
 
 ```bash
 python scripts/generate.py --checkpoint checkpoints/aurora-0.1.pt --prompt "AURORA is"
 ```
 
-Evaluate a checkpoint on a separate corpus that was not used for training:
+Evaluate on an independent corpus:
 
 ```bash
-python scripts/evaluate.py --checkpoint checkpoints/aurora-0.1.pt --data path/to/held_out_corpus.txt
+python scripts/evaluate.py --checkpoint checkpoints/aurora-0.1.pt --data path/to/held_out_text.txt
 ```
 
-Run tests:
+## Intelligence Research Engine
+
+Benchmark a checkpoint against uniform and training-unigram baselines:
 
 ```bash
-pytest
+python scripts/research.py run \
+  --checkpoint checkpoints/aurora-0.1.pt \
+  --train-data path/to/training.txt \
+  --eval-data path/to/held-out.txt
 ```
+
+Create a comparison report:
+
+```bash
+python scripts/research.py report
+```
+
+See [the research protocol](docs/intelligence-research-engine.md) for methodology and limitations.
 
 ## Repository map
 
-- `aurora/`: model configuration, byte tokenizer, Transformer, data utilities, and evaluation primitives.
-- `scripts/`: training, inference, and held-out evaluation entry points.
+- `aurora/`: model, tokenizer, data, evaluation and research primitives.
+- `scripts/`: training, generation, evaluation and research commands.
+- `configs/`: versioned training and architecture experiment configurations.
 - `tests/`: automated correctness checks.
-- `docs/`: architecture decisions and research notes.
-- `configs/`: versioned experiment configurations.
-- `experiments/`: local experiment records (do not commit private or restricted datasets).
-- Training datasets are external inputs and should stay outside the repository; `.gitignore` excludes a local `data/` directory to reduce accidental uploads.
+- `docs/`: architecture and research methodology.
+- Local datasets, checkpoints and experiment outputs are excluded from Git where appropriate.
 
 ## Data and safety
 
-Use datasets with clear licences and provenance. Do not upload private, personal, copyrighted, or otherwise restricted data without the necessary rights and safeguards. Never commit API keys, passwords, access tokens, or private credentials. Large datasets and model checkpoints should not be committed to ordinary Git history.
+Use datasets with clear licences and provenance. Do not upload private, personal, copyrighted, or otherwise restricted data without the necessary rights and safeguards. Never commit credentials. Keep large datasets and checkpoints outside ordinary Git history.
 
 ## Roadmap
 
@@ -79,5 +82,3 @@ Use datasets with clear licences and provenance. Do not upload private, personal
 4. Build a verified experience-to-training-data pipeline.
 5. Add memory/retrieval as a separately evaluated subsystem.
 6. Optimise training and inference for available hardware.
-
-See [the architecture note](docs/architecture.md) for the initial design and limitations.
