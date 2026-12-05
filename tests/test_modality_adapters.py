@@ -119,7 +119,7 @@ def test_stereo_wav_is_safely_downmixed_to_mono_training_tensor():
         handle.setnchannels(2)
         handle.setsampwidth(2)
         handle.setframerate(16000)
-        handle.writeframes(b"\\x00\\x00\\x00\\x40\\x00\\x20\\x00\\x20")
+        handle.writeframes(bytes([0, 0, 0, 64, 0, 32, 0, 32]))
     decoded = default_decoder_registry().decode(sample(
         "audio", "audio/wav", buffer.getvalue(), {"sample_rate_hz": 16000}
     ))
