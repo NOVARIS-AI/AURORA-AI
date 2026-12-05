@@ -3,7 +3,7 @@ import torch
 
 from aurora.config import ModelConfig
 from aurora.multimodal_system import AuroraMultimodalSystem
-from aurora.multimodal_tasks import MultimodalTaskError, compute_modality_loss, make_patch_mask
+from aurora.multimodal_tasks import MultimodalTaskError, compute_modality_loss, make_patch_mask, make_video_order_variants
 
 
 @pytest.fixture
@@ -65,3 +65,11 @@ def test_graph_task_samples_negative_edges_and_invalid_batches_fail(system):
         compute_modality_loss(system, {
             "modality": "text", "inputs": {"token_ids": torch.ones(1, 1, dtype=torch.long)},
         })
+
+
+
+def test_video_order_variants_are_four_distinct_labelled_permutations():
+    frames = torch.arange(4).reshape(1, 4, 1, 1, 1).float()
+    variants = make_video_order_variants(frames)
+    assert [int(item["order_labels"].item()) for item in variants] == [0, 1, 2, 3]
+    assert len({tuple(item["frames"].flatten().tolist()) for item in variants}) == 4
