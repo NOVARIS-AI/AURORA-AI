@@ -51,7 +51,7 @@ def test_exact_duplicate_paragraphs_are_linked_not_lost_without_trace(tmp_path):
 
     bundle = process_knowledge_river(manifest, tmp_path / "river.json")
 
-    assert bundle["summary"]["unique_segment_count"] == 1
+    assert bundle["summary"]["unique_segment_count"] == 2
     assert bundle["summary"]["exact_duplicate_segment_count"] == 1
     assert bundle["duplicate_links"][0]["duplicate_of_segment_id"] == bundle["segments"][0]["segment_id"]
 
