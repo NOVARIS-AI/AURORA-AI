@@ -12,6 +12,7 @@ from aurora.config import ModelConfig, load_training_config
 from aurora.dataset_registry import list_registered_datasets
 from aurora.dataset_review import latest_dataset_reviews
 from scripts.prepare_training import prepare_training_report
+from aurora.learning_gate import LearningGateError, verify_learning_gate_approval
 
 
 class FirstExperimentError(ValueError):
@@ -206,6 +207,7 @@ def launch_first_experiment(
     test_data_path: str | Path,
     checkpoint_path: str | Path,
     experiment_path: str | Path,
+    aaia_gate_report_path: str | Path | None = None,
     steps: int | None = None,
 ) -> dict[str, Any]:
     """Launch training only after an explicit caller opt-in and independent test set."""
@@ -226,11 +228,22 @@ def launch_first_experiment(
         raise FirstExperimentError("Training configuration changed after preflight.")
     if steps is not None and steps < 1:
         raise FirstExperimentError("Training steps must be positive.")
+    if aaia_gate_report_path is None:
+        raise FirstExperimentError("An AAIA learning-gate report is required before training.")
+    try:
+        verify_learning_gate_approval(
+            str(aaia_gate_report_path),
+            kind="traditional_training_data",
+            content_sha256=readiness["training_data_sha256"],
+        )
+    except LearningGateError as exc:
+        raise FirstExperimentError(str(exc)) from exc
 
     train_command = [
         sys.executable, "scripts/train.py",
         "--config", str(config_path),
         "--data", readiness["training_data_path"],
+        "--aaia-gate-report", str(aaia_gate_report_path),
         "--data-source", readiness["preflight"]["dataset_audit"]["provenance"]["source"],
         "--data-license", readiness["preflight"]["dataset_audit"]["provenance"]["license"],
         "--data-permission", readiness["preflight"]["dataset_audit"]["provenance"]["permission_basis"],
