@@ -70,7 +70,7 @@ def test_geojson_and_obj_mesh_decoders():
     ))
     mesh = registry.decode(sample(
         "3d_geometry", "model/obj",
-        b"o triangle\\nv 0 0 0\\nv 1 0 0\\nv 0 1 0\\nf 1 2 3\\n"
+        b"o triangle\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n"
     ))
     assert geo["values"].shape == (1, 2, 2)
     assert mesh["coordinates"].shape == (1, 3, 3)
