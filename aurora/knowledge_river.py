@@ -89,7 +89,7 @@ def process_knowledge_river(
     registry_path: str | Path,
     output_path: str | Path,
     *,
-    aaia_gate_report_path: str | Path,
+    aaia_gate_report_path: str | Path | None = None,
     splits: tuple[str, ...] = ("knowledge",),
 ) -> dict[str, Any]:
     """Process registered datasets into a provenance-linked, unverified knowledge bundle."""
@@ -103,6 +103,8 @@ def process_knowledge_river(
         raise KnowledgeRiverError(
             f"No registered datasets found for split(s): {', '.join(splits)}."
         )
+    if aaia_gate_report_path is None:
+        raise KnowledgeRiverError("An AAIA gate report is required before Knowledge River intake.")
 
     segments: list[dict[str, Any]] = []
     seen: dict[str, str] = {}
