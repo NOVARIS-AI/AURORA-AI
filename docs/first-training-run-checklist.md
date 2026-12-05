@@ -60,6 +60,23 @@ Only after reviewing source rights, sample quality, modalities, split integrity,
 
 The run writes a best-validation checkpoint and a held-out test report. Preserve the checkpoint, experiment report, AAIA report, intake report, manifest and split file together.
 
+## Current modality coverage
+
+The experiment runner accepts mixed-modality manifests and trains each modality through its own decoder/objective while sharing the common Transformer. A modality must have approved samples in train, validation and test. Current supported task paths include:
+
+- text, documents, code, mathematics, biological sequences and tool traces: byte-token next-token learning;
+- images: masked patch reconstruction (optional Pillow decoder);
+- audio and waveform music: next-audio-chunk reconstruction;
+- MIDI music: symbolic event-token next-token learning (optional mido decoder; install `pip install -e ".[music]"`);
+- video: sampled-frame temporal-order classification (optional PyAV/Pillow; at least four frames);
+- tables, scientific data, sensor time series and CSV/JSON geospatial features: numeric next-step reconstruction;
+- GeoJSON: coordinate-sequence numeric learning;
+- spatial motion and robotics action records: coordinate/action next-step prediction;
+- OBJ and embedded-buffer glTF: vertex-coordinate sequence learning;
+- knowledge graphs: link prediction from node features and edges.
+
+These are trainable research objectives, not proof of useful learned competence. OBJ/glTF currently ignore mesh topology/materials; speech currently learns waveform chunks, not transcription; robotics traces are never executed. Optional dependencies are required for some formats. The first experiment may mix any subset of supported paths, but each included modality needs all three source-isolated splits.
+
 ## Current modality limits
 
 The current pipeline supports UTF-8 text-like content, PDF/DOCX text extraction (optional), JPEG/PNG/WebP images (optional), sampled-frame video (optional), PCM WAV and optional FLAC/Ogg/MP3 audio, numeric JSON/CSV, spatial JSON and graph JSON. Speech is currently waveform prediction rather than transcription; music is waveform prediction rather than MIDI; 3D geometry is currently coordinate-feature learning rather than full mesh modelling; robotics actions are numerical prediction only and are never executed. Unsupported formats fail closed.
