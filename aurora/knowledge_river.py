@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from aurora.dataset_registry import list_registered_datasets
+from aurora.learning_gate import LearningGateError, verify_learning_gate_approval
 
 _WORD_RE = re.compile(r"[\w'-]+", re.UNICODE)
 _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
@@ -88,6 +89,7 @@ def process_knowledge_river(
     registry_path: str | Path,
     output_path: str | Path,
     *,
+    aaia_gate_report_path: str | Path,
     splits: tuple[str, ...] = ("knowledge",),
 ) -> dict[str, Any]:
     """Process registered datasets into a provenance-linked, unverified knowledge bundle."""
@@ -117,6 +119,16 @@ def process_knowledge_river(
             raise KnowledgeRiverError(
                 f"Dataset changed since registration: {source_path}. Re-audit and register the new version."
             )
+        try:
+            verify_learning_gate_approval(
+                str(aaia_gate_report_path),
+                kind="knowledge_candidate",
+                content_sha256=actual_hash,
+            )
+        except LearningGateError as exc:
+            raise KnowledgeRiverError(
+                f"Knowledge source {source_path} has not passed AAIA intake: {exc}"
+            ) from exc
         try:
             decoded = raw.decode("utf-8", errors="strict")
         except UnicodeDecodeError as exc:
@@ -180,7 +192,8 @@ def process_knowledge_river(
             "claim_extraction": "sentence splitting heuristic; candidates remain unverified",
             "contradiction_detection": "not implemented",
             "truth_verification": "not implemented",
-            "training_eligibility": "not granted by this pipeline",
+            "training_eligibility": "not granted by this pipeline; separate training gate and dataset review required",
+            "aaia_gate": "every selected source must have an exact-hash knowledge_candidate approval",
         },
         "sources": source_records,
         "segments": segments,
