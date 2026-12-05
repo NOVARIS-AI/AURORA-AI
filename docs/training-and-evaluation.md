@@ -6,6 +6,7 @@ AURORA records the dataset hash, provenance fields, model configuration, seed, s
 
 ```bash
 python scripts/train.py \
+  --config configs/tiny.json \
   --data path/to/permitted_corpus.txt \
   --data-source "Dataset name and source URL" \
   --data-license "Exact licence identifier" \
@@ -13,7 +14,7 @@ python scripts/train.py \
   --steps 1000
 ```
 
-If provenance fields are omitted, the run can still be used for local engineering experiments, but it is marked incomplete. Do not publish it as a rights-cleared training result until the dataset source, licence, and permission are verified.
+The JSON config is validated strictly; unknown keys are rejected, and command-line flags override config values. If provenance fields are omitted, the run can still be used for local engineering experiments, but it is marked incomplete. Do not publish it as a rights-cleared training result until the dataset source, licence, and permission are verified.
 
 Outputs:
 - `checkpoints/aurora-0.1.pt`: model weights and metadata (local artifact; do not commit to Git).
