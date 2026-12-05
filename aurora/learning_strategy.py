@@ -6,6 +6,7 @@ can be proposed, but must be reviewed and implemented behind a tested interface.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import math
 from typing import Any, Iterable
 
 
@@ -75,7 +76,7 @@ def select_strategy(
         if strategy.status != "implemented":
             continue
         value = results.get(strategy.strategy_id, {}).get(metric)
-        if isinstance(value, (int, float)):
+        if isinstance(value, (int, float)) and math.isfinite(float(value)):
             candidates.append((float(value), strategy.strategy_id, strategy))
     if not candidates:
         raise StrategyError("No implemented strategy has a measured result for this metric.")
