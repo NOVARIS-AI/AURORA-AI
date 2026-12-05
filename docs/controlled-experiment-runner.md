@@ -8,6 +8,7 @@ The approval file must bind approval to the exact canonical JSON plan hash and l
 
 ```json
 {
+  "human_approved": true,
   "plan_sha256": "<SHA-256 of the exact plan JSON object>",
   "approved_experiment_ids": ["<experiment-id>"]
 }
@@ -17,7 +18,7 @@ The runner rejects changed plans, unknown IDs, missing adapters, duplicate IDs, 
 
 ## Trusted evaluator adapters
 
-The runner accepts an in-process mapping from known strategy IDs to trusted evaluator callbacks. It does not import modules named by a plan, evaluate generated code, run shell commands, or treat model-generated instructions as executable. Each adapter receives the experiment ID, capability, arm, seed, sample minimum, step budget and strategy description. It must return measured aggregate metrics for baseline and candidate on the same held-out task set.
+The runner accepts an in-process mapping from known strategy IDs to trusted evaluator callbacks. It does not import modules named by a plan, evaluate generated code, run shell commands, or treat model-generated instructions as executable. Each adapter receives the experiment ID, capability, arm, seed, sample minimum, step budget and strategy description. It must return measured aggregate metrics and the same `held_out_task_set_sha256` for both baseline and candidate; the runner rejects mismatched or missing task-set hashes.
 
 The first integration is an API, not a ready-made production training adapter. A real adapter must bind to the actual AURORA model, dataset and evaluator, record hashes and resource usage, and prove that both arms used equivalent held-out tasks. Test fixtures are software tests only and must never be presented as model capability evidence.
 
