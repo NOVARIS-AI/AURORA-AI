@@ -110,6 +110,15 @@ def build_training_mixture(
         weights[source_hash] = float(weight)
         if registry[source_hash].get("split") != "train":
             raise DatasetMixtureError(f"Source {source_hash} is not assigned to the train split.")
+        source_path = Path(registry[source_hash]["dataset_path"])
+        try:
+            current_source_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
+        except OSError as exc:
+            raise DatasetMixtureError(f"Cannot re-read registered source {source_path}: {exc}") from exc
+        if current_source_hash != source_hash:
+            raise DatasetMixtureError(
+                f"Registered source changed after review: {source_path}. Re-audit, re-register, and review the new hash."
+            )
         review = reviews.get(source_hash)
         if not review or review.get("decision") != "approved":
             raise DatasetMixtureError(
