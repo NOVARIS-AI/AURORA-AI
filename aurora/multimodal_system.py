@@ -109,10 +109,11 @@ class AuroraMultimodalSystem(nn.Module):
             for name, dim in spatial_input_dims.items()
         })
         self.graph_edge_decoder = AuroraGraphEdgeDecoder(hidden_dim=width)
+        self.video_order_decoder = nn.Linear(width, 4)
 
     def _encode(self, modality: str, inputs: Mapping[str, torch.Tensor]) -> torch.Tensor:
         if modality == "images":
-            encoded = self.vision_encoder(inputs["pixels"])
+            encoded = self.vision_encoder(inputs["pixels"], patch_mask=inputs.get("patch_mask"))
             return encoded
         if modality in self.AUDIO:
             return self.audio_encoder(inputs["waveform"])
@@ -160,7 +161,7 @@ class AuroraMultimodalSystem(nn.Module):
         if modality in self.SYMBOLIC or modality == "text":
             result["logits"] = self.byte_decoder(hidden)
         elif modality == "images":
-            result["reconstruction"] = self.image_decoder(hidden)
+            result["reconstruction"] = self.image_decoder(hidden[:, 1:, :])
         elif modality in self.AUDIO:
             result["reconstruction"] = self.audio_decoder(hidden)
         elif modality in self.STRUCTURED:
@@ -171,8 +172,7 @@ class AuroraMultimodalSystem(nn.Module):
             if "edge_index" in inputs:
                 result["edge_logits"] = self.graph_edge_decoder(hidden, inputs["edge_index"])
         elif modality == "video":
-            # Each temporal token represents one sampled frame; predict RGB patches.
-            result["frame_patch_reconstruction"] = self.image_decoder(hidden)
+            result["temporal_order_logits"] = self.video_order_decoder(hidden.mean(dim=1))
         return result
 
     def text_logits_from_hidden(self, hidden: torch.Tensor) -> torch.Tensor:
