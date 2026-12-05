@@ -191,14 +191,14 @@ def build_training_mixture(
     manifest_path = destination / "train-mixture.manifest.jsonl"
     with text_path.open("w", encoding="utf-8") as handle:
         for row in chosen:
-            handle.write(row["text"] + "\\n\\n")
+            handle.write(row["text"] + "\n\n")
     with manifest_path.open("w", encoding="utf-8") as handle:
         for row in chosen:
             enriched = dict(row)
             enriched["mixture_weight"] = weights[row["dataset_sha256"]]
             enriched["quality_review"] = quality_by_id[row["document_id"]]["analysis"]
             enriched["training_eligibility"] = "human_source_review_attested_quality_not_certified"
-            handle.write(json.dumps(enriched, ensure_ascii=False, sort_keys=True) + "\\n")
+            handle.write(json.dumps(enriched, ensure_ascii=False, sort_keys=True) + "\n")
 
     source_summary = []
     for source_hash in sorted(weights):
@@ -243,6 +243,6 @@ def build_training_mixture(
         ],
     }
     report_path = destination / "mixture-report.json"
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     report["outputs"]["report"] = str(report_path)
     return report
