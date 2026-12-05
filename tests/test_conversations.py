@@ -81,3 +81,27 @@ def test_assistant_loss_evaluation_counts_only_masked_targets(tmp_path):
 def test_eligible_starts_rejects_no_assistant_targets():
     with pytest.raises(ValueError, match="No assistant"):
         eligible_chat_starts(torch.zeros(40, dtype=torch.bool), 8)
+
+
+def test_conversation_fingerprints_ignore_json_key_order_and_outer_whitespace(tmp_path):
+    train = tmp_path / "train.jsonl"
+    evaluation = tmp_path / "eval.jsonl"
+    train.write_text(json.dumps(sample_messages()) + "\\n", encoding="utf-8")
+    row = sample_messages()
+    row["messages"][0]["content"] = " Hi "
+    evaluation.write_text(json.dumps(row, indent=2) + "\\n", encoding="utf-8")
+    assert conversation_fingerprints(train) == conversation_fingerprints(evaluation)
+    with pytest.raises(ValueError, match="share 1 identical"):
+        validate_disjoint_conversations(train, evaluation)
+
+
+def test_disjoint_conversation_split_accepts_distinct_records(tmp_path):
+    train = tmp_path / "train.jsonl"
+    evaluation = tmp_path / "eval.jsonl"
+    write_jsonl(train, [sample_messages()])
+    other = {"messages": [
+        {"role": "user", "content": "What is photosynthesis?"},
+        {"role": "assistant", "content": "A process used by plants."},
+    ]}
+    write_jsonl(evaluation, [other])
+    assert validate_disjoint_conversations(train, evaluation) == (1, 1, 0)
