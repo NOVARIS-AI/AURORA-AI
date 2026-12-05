@@ -1,0 +1,13 @@
+{
+  "records": [
+    {
+      "sample_id": "replace-with-unique-sample-id",
+      "source_id": "replace-with-stable-source-id",
+      "modality": "text",
+      "artifact_ref": "text/example.txt",
+      "media_type": "text/plain",
+      "content_sha256": "replace-with-64-character-lowercase-sha256",
+      "metadata": {"encoding": "utf-8"}
+    }
+  ]
+}
