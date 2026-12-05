@@ -7,7 +7,7 @@
 - text, code, mathematics, document-like byte sequences, biological sequence text, and tool traces -> symbolic byte encoder -> shared core -> byte-token logits;
 - images -> vision patch encoder -> shared core -> RGB patch reconstruction;
 - audio, speech and music waveform tensors -> audio encoder -> shared core -> waveform-chunk reconstruction;
-- sampled video frames -> vision plus temporal encoder -> shared core -> frame-patch reconstruction;
+- sampled video frames -> vision plus temporal encoder -> shared core -> four-class temporal-order prediction;
 - tables, scientific numeric data, sensor series and geospatial numeric features -> schema-configured structured encoder -> shared core -> numeric reconstruction;
 - 3D/spatial/action feature vectors -> typed spatial encoder -> shared core -> numeric reconstruction;
 - graph node features -> graph encoder -> shared core -> candidate-edge scores.
