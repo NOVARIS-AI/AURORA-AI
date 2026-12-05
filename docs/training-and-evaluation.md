@@ -42,3 +42,28 @@ The reported metrics are byte-level cross-entropy (nats per byte) and byte-level
 - Record runtime and device; free cloud hardware can vary.
 - Document dataset source, exact licence, and permission.
 - Never upload private, restricted, or unlicensed datasets.
+
+
+## Foundation readiness smoke test
+
+Run the automated tiny end-to-end test suite:
+
+```bash
+pytest -q
+```
+
+The smoke test creates a temporary synthetic corpus, trains a tiny model for only two steps, reloads the checkpoint with safe `weights_only=True` loading, runs a forward pass and generation, and checks the experiment manifest. This verifies wiring and checkpoint integrity; it is **not** meaningful pretraining, a capability result, or evidence that the model has learned useful language behaviour.
+
+The reproducibility test checks that a fixed seed reproduces initial model weights and sampled training batches in the tested CPU environment. Full training runs can still vary across hardware, PyTorch versions, CUDA kernels, and nondeterministic operations. Record the environment and do not claim cross-platform bitwise reproducibility.
+
+## Conversation-level leakage checks for chat fine-tuning
+
+Before supervised chat fine-tuning, AURORA now fingerprints complete conversation records after canonicalising message roles and trimming surrounding content whitespace. The fine-tuning command rejects any exact conversation fingerprint present in both the training and validation JSONL files, even when the two files contain other different records.
+
+This closes a gap left by comparing only whole-file hashes. It is still an exact-record check: it does not detect paraphrases, partial message reuse, templated near-duplicates, or semantic leakage. Curate splits at the conversation/source level, deduplicate the broader corpus, and keep a separate final test set that is not used for training or tuning.
+
+The fine-tuning experiment records the number of unique conversations in each split and the result of the exact overlap check.
+
+## Tokenizer decision
+
+The byte tokenizer remains the current baseline. See [Tokenizer Research](tokenizer-research.md) for the controlled byte-versus-subword comparison protocol. No subword dependency or vocabulary change should be introduced until compression, multilingual coverage, training cost, and downstream quality are measured on documented corpora.
