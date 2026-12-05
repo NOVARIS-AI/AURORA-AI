@@ -1,3 +1,4 @@
+import hashlib
 import json
 
 import pytest
@@ -22,7 +23,7 @@ def _make_checkpoint(tmp_path, training_text):
         {
             "model_config": config.to_dict(),
             "model_state_dict": model.state_dict(),
-            "training_data_sha256": __import__("hashlib").sha256(
+            "training_data_sha256": hashlib.sha256(
                 training_path.read_bytes()
             ).hexdigest(),
             "steps": 10,
