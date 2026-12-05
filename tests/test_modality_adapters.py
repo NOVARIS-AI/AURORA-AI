@@ -2,6 +2,8 @@ import hashlib
 import io
 import wave
 
+import torch
+
 import pytest
 
 from aurora.modality_adapters import (
