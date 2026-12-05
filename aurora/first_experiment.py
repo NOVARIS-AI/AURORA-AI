@@ -184,6 +184,8 @@ def prepare_first_experiment(
         "training_data_sha256": verified["training_text_sha256"],
         "training_data_path": str(training_path),
         "training_manifest_path": str(verified["training_manifest_path"]),
+        "training_manifest_sha256": _sha256(verified["training_manifest_path"]),
+        "training_config": config_values,
         "verified_source_count": verified["verified_source_count"],
         "verified_document_count": verified["verified_document_count"],
         "independent_test_data_sha256": test_hash,
@@ -214,6 +216,14 @@ def launch_first_experiment(
     test_path = Path(test_data_path)
     if _sha256(test_path) != readiness["independent_test_data_sha256"]:
         raise FirstExperimentError("Independent test corpus changed after preflight.")
+    training_path = Path(readiness["training_data_path"])
+    if _sha256(training_path) != readiness["training_data_sha256"]:
+        raise FirstExperimentError("Training mixture changed after preflight.")
+    manifest_path = Path(readiness["training_manifest_path"])
+    if _sha256(manifest_path) != readiness["training_manifest_sha256"]:
+        raise FirstExperimentError("Training mixture manifest changed after preflight.")
+    if load_training_config(config_path) != readiness["training_config"]:
+        raise FirstExperimentError("Training configuration changed after preflight.")
     if steps is not None and steps < 1:
         raise FirstExperimentError("Training steps must be positive.")
 
