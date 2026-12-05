@@ -46,6 +46,7 @@ class AuroraVisionEncoder(nn.Module):
         )
         token_count = self.grid_size * self.grid_size
         self.class_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
+        self.mask_token = nn.Parameter(torch.zeros(1, 1, embed_dim))
         self.position_embedding = nn.Parameter(
             torch.zeros(1, token_count + 1, embed_dim)
         )
@@ -56,6 +57,7 @@ class AuroraVisionEncoder(nn.Module):
     def reset_parameters(self) -> None:
         """Initialise learnable visual tokens and patch projection."""
         nn.init.trunc_normal_(self.class_token, std=0.02)
+        nn.init.trunc_normal_(self.mask_token, std=0.02)
         nn.init.trunc_normal_(self.position_embedding, std=0.02)
         nn.init.kaiming_normal_(
             self.patch_embedding.weight,
@@ -80,7 +82,7 @@ class AuroraVisionEncoder(nn.Module):
         patch_positions = resized.flatten(2).transpose(1, 2)
         return torch.cat([self.position_embedding[:, :1, :], patch_positions], dim=1)
 
-    def forward(self, images: torch.Tensor) -> torch.Tensor:
+    def forward(self, images: torch.Tensor, *, patch_mask: torch.Tensor | None = None) -> torch.Tensor:
         """Return [batch, 1 + patch_count, embed_dim] visual features.
 
         Input must be floating point RGB tensors shaped [B, 3, H, W].
@@ -104,6 +106,16 @@ class AuroraVisionEncoder(nn.Module):
 
         patches = self.patch_embedding(images)
         patches = patches.flatten(2).transpose(1, 2)
+        if patch_mask is not None:
+            if patch_mask.shape != patches.shape[:2] or patch_mask.dtype != torch.bool:
+                raise ValueError("patch_mask must be boolean [batch, patch_count].")
+            if not patch_mask.any():
+                raise ValueError("patch_mask must mask at least one patch.")
+            patches = torch.where(
+                patch_mask.unsqueeze(-1),
+                self.mask_token.expand(batch, patches.size(1), -1),
+                patches,
+            )
         cls = self.class_token.expand(batch, -1, -1)
         tokens = torch.cat([cls, patches], dim=1)
         positions = self._position_for_grid(
