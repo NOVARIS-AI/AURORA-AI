@@ -32,6 +32,7 @@ def make_dataset(tmp_path):
         })
     manifest = tmp_path / "manifest.json"
     intake = tmp_path / "intake.json"
+    aaia = tmp_path / "aaia.json"
     splits = tmp_path / "splits.json"
     write_json(manifest, {"records": records})
     write_json(intake, {"results": [
@@ -44,20 +45,30 @@ def make_dataset(tmp_path):
             "aaia_candidate_id": f"candidate-{r['sample_id']}",
         } for r in records
     ]})
+    write_json(aaia, {"algorithm": "AURORA_AAIA_UNIVERSAL_INTAKE_V1", "decisions": [
+        {
+            "candidate_id": "candidate-" + r["sample_id"],
+            "kind": "traditional_training_data",
+            "content_sha256": r["content_sha256"],
+            "decision": "approved_for_learning",
+            "may_enter_training_data": True,
+        } for r in records
+    ]})
     write_json(splits, {"assignments": [
         {"sample_id": "s1", "split": "train"},
         {"sample_id": "s2", "split": "validation"},
         {"sample_id": "s3", "split": "test"},
     ]})
-    return root, manifest, intake, splits
+    return root, manifest, intake, aaia, splits
 
 
 def test_load_verified_dataset_rechecks_hashes_and_splits(tmp_path):
-    root, manifest, intake, splits = make_dataset(tmp_path)
+    root, manifest, intake, aaia, splits = make_dataset(tmp_path)
     samples, report = load_verified_dataset(
         manifest_path=manifest,
         staging_root=root,
         intake_report_path=intake,
+        aaia_report_path=aaia,
         split_assignments_path=splits,
     )
     assert len(samples) == 3
@@ -71,7 +82,7 @@ def test_changed_artifact_is_rejected_at_read_time(tmp_path):
     with pytest.raises(MultimodalDatasetError, match="changed after intake"):
         load_verified_dataset(
             manifest_path=manifest, staging_root=root,
-            intake_report_path=intake, split_assignments_path=splits,
+            intake_report_path=intake, aaia_report_path=aaia, split_assignments_path=splits,
         )
 
 
