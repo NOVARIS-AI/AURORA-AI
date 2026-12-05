@@ -45,6 +45,12 @@ Generate from a prompt:
 python scripts/generate.py --checkpoint checkpoints/aurora-0.1.pt --prompt "AURORA is"
 ```
 
+Evaluate a checkpoint on a separate corpus that was not used for training:
+
+```bash
+python scripts/evaluate.py --checkpoint checkpoints/aurora-0.1.pt --data path/to/held_out_corpus.txt
+```
+
 Run tests:
 
 ```bash
@@ -53,12 +59,12 @@ pytest
 
 ## Repository map
 
-- `aurora/`: model configuration, byte tokenizer, and Transformer implementation.
-- `scripts/`: training and inference entry points.
-- `tests/`: automated correctness checks.\n- `aurora/data.py`: ordered train/validation splitting.\n- `scripts/evaluate.py`: held-out checkpoint evaluation.
+- `aurora/`: model configuration, byte tokenizer, Transformer, data utilities, and evaluation primitives.
+- `scripts/`: training, inference, and held-out evaluation entry points.
+- `tests/`: automated correctness checks.
 - `docs/`: architecture decisions and research notes.
 - `configs/`: versioned experiment configurations.
-- `experiments/`: experiment records (do not commit private or restricted datasets).
+- `experiments/`: local experiment records (do not commit private or restricted datasets).
 - `data/`: documentation/placeholders only; large datasets belong in suitable storage, not Git history.
 
 ## Data and safety
@@ -68,7 +74,7 @@ Use datasets with clear licences and provenance. Do not upload private, personal
 ## Roadmap
 
 1. Establish a reproducible baseline and verify training/inference.
-2. Add evaluation tasks and a benchmark report.
+2. Build rigorous held-out evaluation and benchmark reports.
 3. Study efficient architectures and compare alternatives.
 4. Build a verified experience-to-training-data pipeline.
 5. Add memory/retrieval as a separately evaluated subsystem.
