@@ -39,7 +39,7 @@ def test_source_overlap_is_rejected():
 
 def test_missing_split_or_unapproved_sample_is_rejected():
     records, intake, assignments = fixture_data()
-    with pytest.raises(DatasetSplitError, match="empty"):
+    with pytest.raises(DatasetSplitError, match="missing"):
         validate_dataset_splits(records, intake, assignments[:2])
     intake["results"][0]["status"] = "blocked"
     with pytest.raises(DatasetSplitError, match="exactly match"):
