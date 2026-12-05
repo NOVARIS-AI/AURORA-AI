@@ -266,3 +266,7 @@ Only when the readiness report passes should an operator explicitly add `--launc
 ## First foundation dataset intake
 
 See [the first dataset intake guide](docs/first-dataset-intake.md) for the exact training objective, acceptable source categories, provenance checklist, and steps required before the first real weight update. No real training or test corpus is currently bundled; training remains gated until both are supplied and reviewed.
+
+## First foundation data source assessment
+
+The [first foundation source assessment](docs/first-foundation-source-assessment.md) compares candidate source categories and explains why none is automatically approved. The [intake plan template](configs/first-dataset-intake.example.json) records the required provenance fields; it intentionally contains no pre-approved datasets.
