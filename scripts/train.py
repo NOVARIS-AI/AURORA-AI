@@ -12,6 +12,7 @@ from pathlib import Path
 import torch
 
 from aurora import AuroraTransformer, ByteTokenizer, ModelConfig
+from aurora.config import load_training_config
 from aurora.data import split_tokens
 
 
@@ -63,6 +64,7 @@ def estimate_loss(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", help="Optional JSON experiment config; command-line flags override it")
     parser.add_argument("--data", required=True, help="UTF-8 plain-text corpus you are permitted to use")
     parser.add_argument("--steps", type=int, default=1000)
     parser.add_argument("--batch-size", type=int, default=16)
@@ -70,16 +72,24 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--checkpoint", default="checkpoints/aurora-0.1.pt")
     parser.add_argument("--experiment", default="experiments/latest.json")
+    parser.add_argument("--vocab-size", type=int, default=256)
     parser.add_argument("--block-size", type=int, default=128)
     parser.add_argument("--d-model", type=int, default=128)
     parser.add_argument("--n-heads", type=int, default=4)
     parser.add_argument("--n-layers", type=int, default=4)
+    parser.add_argument("--dropout", type=float, default=0.1)
     parser.add_argument("--validation-fraction", type=float, default=0.1)
     parser.add_argument("--eval-interval", type=int, default=100)
     parser.add_argument("--eval-batches", type=int, default=10)
     parser.add_argument("--data-source", default="unspecified")
     parser.add_argument("--data-license", default="unspecified")
     parser.add_argument("--data-permission", default="unspecified")
+    preliminary, _ = parser.parse_known_args()
+    if preliminary.config:
+        try:
+            parser.set_defaults(**load_training_config(preliminary.config))
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     args = parser.parse_args()
 
     if min(args.steps, args.batch_size, args.eval_interval, args.eval_batches) < 1:
@@ -99,10 +109,12 @@ def main() -> None:
     raw = data_path.read_bytes()
     token_ids = ByteTokenizer().encode(raw.decode("utf-8"))
     config = ModelConfig(
+        vocab_size=args.vocab_size,
         block_size=args.block_size,
         d_model=args.d_model,
         n_heads=args.n_heads,
         n_layers=args.n_layers,
+        dropout=args.dropout,
     )
     all_tokens = torch.tensor(token_ids, dtype=torch.long)
     train_tokens, val_tokens = split_tokens(
