@@ -7,6 +7,7 @@ from aurora.knowledge_river import KnowledgeRiverError, process_knowledge_river
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registry", default="data/manifest.jsonl")
+    parser.add_argument("--aaia-gate-report", required=True, help="AAIA report approving every selected knowledge source hash")
     parser.add_argument("--output", default="knowledge/river-bundle.json")
     parser.add_argument(
         "--splits", nargs="+", choices=("train", "validation", "test", "knowledge"),
@@ -15,7 +16,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        bundle = process_knowledge_river(args.registry, args.output, splits=tuple(args.splits))
+        bundle = process_knowledge_river(args.registry, args.output, aaia_gate_report_path=args.aaia_gate_report, splits=tuple(args.splits))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
 
