@@ -5,7 +5,8 @@ import sys
 
 import torch
 
-from aurora import AuroraTransformer, ModelConfig
+from aurora import AuroraTransformer, ByteTokenizer, ModelConfig
+from aurora.data import split_tokens
 from scripts import train
 
 
@@ -56,7 +57,15 @@ def test_tiny_training_checkpoint_reload_evaluation_and_generation(tmp_path, mon
         logits, _ = model(prompt)
         generated = model.generate(prompt, max_new_tokens=2, top_k=4)
 
+    raw_tokens = torch.tensor(ByteTokenizer().encode(corpus.read_text(encoding="utf-8")), dtype=torch.long)
+    train_tokens, validation_tokens = split_tokens(raw_tokens, 0.2, config.block_size)
+    reloaded_metrics = train.estimate_loss(
+        model, train_tokens, validation_tokens, 2, config.block_size,
+        torch.device("cpu"), batches=1,
+    )
+
     assert logits.shape == (1, 3, config.vocab_size)
+    assert torch.isfinite(torch.tensor(reloaded_metrics["validation"]))
     assert generated.shape == (1, 5)
     assert checkpoint["steps"] == 2
     assert checkpoint["seed"] == 17
