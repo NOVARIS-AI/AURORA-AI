@@ -16,7 +16,13 @@ from pathlib import Path
 import torch
 
 from aurora import AuroraTransformer, ModelConfig
-from aurora.conversations import (\n    eligible_chat_starts,\n    evaluate_chat_loss,\n    get_chat_batch,\n    load_chat_corpus,\n    validate_disjoint_conversations,\n)
+from aurora.conversations import (
+    eligible_chat_starts,
+    evaluate_chat_loss,
+    get_chat_batch,
+    load_chat_corpus,
+    validate_disjoint_conversations,
+)
 
 
 def sha256_file(path: Path) -> str:
