@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from aurora.research import append_experiment, run_benchmark
+from aurora.learning_gate import LearningGateError, verify_learning_gate_approval
 
 
 def config_label(path: str | Path) -> str:
@@ -40,6 +41,7 @@ def run_architecture_sweep(
     data_source: str = "unspecified",
     data_license: str = "unspecified",
     data_permission: str = "unspecified",
+    aaia_gate_report_path: str | Path | None = None,
     device: str | None = None,
 ) -> list[dict[str, Any]]:
     """Train and benchmark each config under one shared experimental budget."""
@@ -62,6 +64,16 @@ def run_architecture_sweep(
     labels = [config_label(path) for path in config_paths]
     if len(set(labels)) != len(labels):
         raise ValueError("Configuration filenames must have unique stems")
+    if aaia_gate_report_path is None:
+        raise ValueError("An AAIA learning-gate report is required before architecture-sweep training")
+    try:
+        verify_learning_gate_approval(
+            str(aaia_gate_report_path),
+            kind="traditional_training_data",
+            content_sha256=train_hash,
+        )
+    except LearningGateError as exc:
+        raise ValueError(str(exc)) from exc
 
     records: list[dict[str, Any]] = []
     for config_path, label in zip(config_paths, labels):
@@ -75,6 +87,7 @@ def run_architecture_sweep(
             sys.executable, "scripts/train.py",
             "--config", str(config_file),
             "--data", str(train_path),
+            "--aaia-gate-report", str(aaia_gate_report_path),
             "--steps", str(steps),
             "--batch-size", str(batch_size),
             "--seed", str(seed),
@@ -121,6 +134,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--train-data", required=True)
     parser.add_argument("--eval-data", required=True)
+    parser.add_argument("--aaia-gate-report", required=True, help="AAIA report approving the exact training corpus hash")
     parser.add_argument("--config", action="append", dest="configs", required=True,
                         help="Repeat for each architecture JSON config")
     parser.add_argument("--output-dir", default="experiments/architecture-lab")
@@ -149,6 +163,7 @@ def main() -> None:
             data_source=args.data_source,
             data_license=args.data_license,
             data_permission=args.data_permission,
+            aaia_gate_report_path=args.aaia_gate_report,
             device=args.device,
         )
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
