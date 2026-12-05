@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "decision_status": "candidate_research_only_no_source_approved",
+  "training_objective": "byte_level_next_byte_prediction",
+  "training_sources": [],
+  "independent_test_sources": [],
+  "required_source_fields": [
+    "title_and_version",
+    "original_publisher",
+    "source_url",
+    "access_date",
+    "exact_license",
+    "license_url_or_terms_copy",
+    "document_level_license_if_mixed",
+    "permission_basis_for_model_training",
+    "author_or_source_lineage",
+    "language",
+    "subject",
+    "known_limitations",
+    "intended_split",
+    "local_sha256",
+    "human_reviewer",
+    "review_date"
+  ],
+  "rules": [
+    "Do not treat a dataset hub or download link as a training licence.",
+    "Do not bulk-approve mixed-license collections.",
+    "Keep training and independent test sources separate.",
+    "Do not launch until each training source has a current hash-bound approval.",
+    "Do not commit datasets, checkpoints, credentials, or private material to Git."
+  ]
+}
