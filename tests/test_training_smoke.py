@@ -1,0 +1,86 @@
+"""Tiny end-to-end training smoke test; this is not a capability benchmark."""
+
+import json
+import sys
+
+import torch
+
+from aurora import AuroraTransformer, ModelConfig
+from scripts import train
+
+
+def test_tiny_training_checkpoint_reload_evaluation_and_generation(tmp_path, monkeypatch):
+    corpus = tmp_path / "synthetic-smoke.txt"
+    corpus.write_text("AURORA training pipeline smoke test. " * 100, encoding="utf-8")
+    config_path = tmp_path / "tiny.json"
+    config_path.write_text(json.dumps({
+        "vocab_size": 256,
+        "block_size": 8,
+        "d_model": 8,
+        "n_heads": 2,
+        "n_layers": 1,
+        "dropout": 0.0,
+        "seed": 17,
+        "learning_rate": 0.001,
+        "batch_size": 2,
+        "validation_fraction": 0.2,
+    }), encoding="utf-8")
+    checkpoint_path = tmp_path / "checkpoint.pt"
+    experiment_path = tmp_path / "experiment.json"
+
+    monkeypatch.setattr(sys, "argv", [
+        "train.py",
+        "--config", str(config_path),
+        "--data", str(corpus),
+        "--steps", "2",
+        "--batch-size", "2",
+        "--eval-interval", "1",
+        "--eval-batches", "1",
+        "--checkpoint", str(checkpoint_path),
+        "--experiment", str(experiment_path),
+    ])
+    train.main()
+
+    assert checkpoint_path.is_file()
+    assert experiment_path.is_file()
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    experiment = json.loads(experiment_path.read_text(encoding="utf-8"))
+
+    config = ModelConfig.from_dict(checkpoint["model_config"])
+    model = AuroraTransformer(config)
+    model.load_state_dict(checkpoint["model_state_dict"])
+    model.eval()
+
+    prompt = torch.tensor([[65, 85, 82]], dtype=torch.long)
+    with torch.no_grad():
+        logits, _ = model(prompt)
+        generated = model.generate(prompt, max_new_tokens=2, top_k=4)
+
+    assert logits.shape == (1, 3, config.vocab_size)
+    assert generated.shape == (1, 5)
+    assert checkpoint["steps"] == 2
+    assert checkpoint["seed"] == 17
+    assert checkpoint["training_data_sha256"] == experiment["data_sha256"]
+    assert len(experiment["metrics_history"]) == 3
+    assert all(
+        torch.isfinite(torch.tensor(record["validation"])).item()
+        for record in experiment["metrics_history"]
+    )
+
+
+def test_seed_reproduces_initial_weights_and_batch_sampling():
+    config = ModelConfig(block_size=8, d_model=8, n_heads=2, n_layers=1, dropout=0.0)
+    torch.manual_seed(123)
+    first = AuroraTransformer(config)
+    torch.manual_seed(123)
+    second = AuroraTransformer(config)
+    for name, value in first.state_dict().items():
+        torch.testing.assert_close(value, second.state_dict()[name], rtol=0, atol=0)
+
+    tokens = torch.arange(100, dtype=torch.long)
+    torch.manual_seed(456)
+    first_batch = train.get_batch(tokens, 2, 8, torch.device("cpu"))
+    torch.manual_seed(456)
+    second_batch = train.get_batch(tokens, 2, 8, torch.device("cpu"))
+    torch.testing.assert_close(first_batch[0], second_batch[0], rtol=0, atol=0)
+    torch.testing.assert_close(first_batch[1], second_batch[1], rtol=0, atol=0)
