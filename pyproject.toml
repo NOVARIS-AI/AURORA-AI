@@ -18,7 +18,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["aurora*"]
+include = ["aurora*", "scripts*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
