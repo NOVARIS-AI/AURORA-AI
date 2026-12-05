@@ -9,6 +9,8 @@ from aurora.conversations import (
     evaluate_chat_loss,
     get_chat_batch,
     load_chat_corpus,
+    conversation_fingerprints,
+    validate_disjoint_conversations,
 )
 
 
@@ -86,10 +88,10 @@ def test_eligible_starts_rejects_no_assistant_targets():
 def test_conversation_fingerprints_ignore_json_key_order_and_outer_whitespace(tmp_path):
     train = tmp_path / "train.jsonl"
     evaluation = tmp_path / "eval.jsonl"
-    train.write_text(json.dumps(sample_messages()) + "\\n", encoding="utf-8")
+    train.write_text(json.dumps(sample_messages()) + "\n", encoding="utf-8")
     row = sample_messages()
     row["messages"][0]["content"] = " Hi "
-    evaluation.write_text(json.dumps(row, indent=2) + "\\n", encoding="utf-8")
+    evaluation.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
     assert conversation_fingerprints(train) == conversation_fingerprints(evaluation)
     with pytest.raises(ValueError, match="share 1 identical"):
         validate_disjoint_conversations(train, evaluation)
