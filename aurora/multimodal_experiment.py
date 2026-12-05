@@ -49,6 +49,31 @@ def _balanced_sample_order(samples: list[VerifiedSample], seed: int) -> list[Ver
         order.extend(round_items)
     return order
 
+def _sampling_diagnostics(samples: list[VerifiedSample]) -> dict[str, Any]:
+    """Describe per-modality sample presentations and any oversampling."""
+    counts = Counter(sample.modality for sample in samples)
+    if not counts:
+        return {"policy": "equal_sample_presentations_per_modality", "modalities": {}}
+    target = max(counts.values())
+    return {
+        "policy": "equal_sample_presentations_per_modality",
+        "presentations_per_modality_per_epoch": target,
+        "modalities": {
+            name: {
+                "unique_samples": count,
+                "presentations_per_epoch": target,
+                "oversampling_factor": round(target / count, 4),
+                "will_repeat_samples": count < target,
+            }
+            for name, count in sorted(counts.items())
+        },
+        "warning": (
+            "Oversampling balances presentation counts, not information content; "
+            "repeated minority samples do not create new knowledge."
+        ),
+    }
+
+
 def _prepare_sample(
     sample: VerifiedSample,
     registry: ModalityDecoderRegistry,
@@ -257,7 +282,7 @@ def run_multimodal_experiment(
         "device": str(device),
         "training_started": False,
         "weights_changed": False,
-        "training_sampling": {"policy": "equal_sample_presentations_per_modality", "minority_modalities_may_be_oversampled": True},
+        "training_sampling": _sampling_diagnostics(split_samples["train"]),
         "note": "Preflight validates AAIA receipts, file hashes, split isolation and installed decoders. Use --launch only after reviewing the corpus and experiment settings.",
     }
     if not launch:
