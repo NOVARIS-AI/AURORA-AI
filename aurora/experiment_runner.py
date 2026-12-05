@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 from typing import Any, Callable
 
 from aurora.experiment_engine import compare_experiment
@@ -109,6 +108,7 @@ def run_approved_experiments(
             "candidate": arm_results["candidate"],
             "comparison": comparison,
             "promotion_authorized": False,
+            "candidate_training_performed": arm_results["candidate"].get("training_performed") is True,
         })
 
     return {
@@ -120,7 +120,8 @@ def run_approved_experiments(
         "executed_count": len(results),
         "total_candidate_training_steps_budgeted": total_steps,
         "results": results,
-        "training_started": bool(results),
+        "evaluator_execution_started": bool(results),
+        "training_started": any(item["candidate_training_performed"] for item in results),
         "checkpoint_promotion_authorized": False,
         "note": "Results are evidence for AAIA review only. A separate human-reviewed promotion and training-data intake decision is required.",
     }
