@@ -74,6 +74,23 @@ See [the research protocol](docs/intelligence-research-engine.md) for methodolog
 
 Run controlled width/depth experiments using the documented protocol in [the Architecture Laboratory guide](docs/architecture-lab.md). Remember that equal steps and batch sizes do not imply equal compute.
 
+## Supervised chat fine-tuning
+
+After pretraining a base checkpoint, fine-tune AURORA on a rights-cleared JSONL conversation dataset. The training objective scores assistant response bytes while masking user/prompt bytes:
+
+```bash
+python scripts/finetune_chat.py \
+  --base-checkpoint checkpoints/aurora-0.1.pt \
+  --train-data data/chat-train.jsonl \
+  --eval-data data/chat-validation.jsonl \
+  --steps 1000 \
+  --data-source "documented dataset source" \
+  --data-license "exact licence" \
+  --data-permission "permission basis"
+```
+
+See [the chat fine-tuning guide](docs/chat-finetuning.md) for the JSONL format, validation rules and limitations. Small toy datasets are smoke tests, not evidence of general dialogue competence.
+
 ## Hybrid learning and software integration
 
 AURORA's planned direction combines independent model training with software integration and a carefully reviewed experience-to-training pipeline. [Read the hybrid learning and agent capability roadmap](docs/software-integration-and-agent-roadmap.md). OpenClaw-inspired agent abilities are a planning reference only; they are not implemented in the current prototype.
