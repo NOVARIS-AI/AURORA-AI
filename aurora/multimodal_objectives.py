@@ -17,8 +17,8 @@ class MultimodalObjectiveError(ValueError):
 def _same_batch(predictions: torch.Tensor, targets: torch.Tensor) -> None:
     if predictions.ndim < 2 or targets.ndim < 2:
         raise MultimodalObjectiveError("predictions and targets must include batch and feature dimensions.")
-    if predictions.size(0) < 2:
-        raise MultimodalObjectiveError("A multimodal objective requires a non-empty batch; contrastive loss needs >=2.")
+    if predictions.size(0) < 1:
+        raise MultimodalObjectiveError("A multimodal objective requires a non-empty batch.")
     if not predictions.is_floating_point() or not targets.is_floating_point():
         raise MultimodalObjectiveError("predictions and targets must be floating-point tensors.")
     if not torch.isfinite(predictions).all() or not torch.isfinite(targets).all():
@@ -54,6 +54,8 @@ def symmetric_contrastive_loss(
     _same_batch(left_features, right_features)
     if left_features.ndim != 2 or right_features.ndim != 2:
         raise MultimodalObjectiveError("contrastive features must be [B,D] pooled vectors.")
+    if left_features.size(0) < 2:
+        raise MultimodalObjectiveError("contrastive learning requires at least two paired examples.")
     if left_features.size(0) != right_features.size(0):
         raise MultimodalObjectiveError("paired modalities must have equal batch sizes.")
     if left_features.size(1) != right_features.size(1):
