@@ -40,3 +40,19 @@ def test_sweep_requires_unique_config_labels(tmp_path):
     two.write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="unique stems"):
         run_architecture_sweep(train, evaluation, [one, two], output_dir=tmp_path / "out")
+
+
+
+def test_sweep_requires_aaia_approval_for_exact_training_file(tmp_path):
+    train = tmp_path / "train.txt"
+    evaluation = tmp_path / "eval.txt"
+    train.write_text("original training corpus " * 30, encoding="utf-8")
+    evaluation.write_text("independent evaluation corpus " * 30, encoding="utf-8")
+    config = tmp_path / "tiny.json"
+    config.write_text(json.dumps({
+        "vocab_size": 256, "block_size": 8, "d_model": 16,
+        "n_heads": 2, "n_layers": 1, "dropout": 0.0,
+    }), encoding="utf-8")
+    with pytest.raises(ValueError, match="AAIA learning-gate report is required"):
+        run_architecture_sweep(train, evaluation, [config], output_dir=tmp_path / "out")
+    assert not (tmp_path / "out").exists()
