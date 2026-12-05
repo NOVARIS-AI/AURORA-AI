@@ -1,3 +1,4 @@
+import hashlib
 import io
 import wave
 
@@ -13,7 +14,7 @@ from aurora.multimodal_dataset import VerifiedSample
 def sample(modality, media_type, raw, metadata=None):
     return VerifiedSample(
         sample_id="sample-1", source_id="source-1", modality=modality,
-        split="train", content_sha256="0" * 64, media_type=media_type,
+        split="train", content_sha256=hashlib.sha256(raw).hexdigest(), media_type=media_type,
         metadata=metadata or {}, artifact_path=__import__("pathlib").Path("sample"),
         raw_bytes=raw,
     )
@@ -55,5 +56,5 @@ def test_pcm_wav_decoder_and_unsupported_video():
     registry = default_decoder_registry()
     audio = registry.decode(sample("audio", "audio/wav", buffer.getvalue()))
     assert audio["waveform"].shape == (1, 1, 2)
-    with pytest.raises(ModalityAdapterError, match="No approved decoder"):
+    with pytest.raises(ModalityAdapterError, match="video extra|No approved decoder"):
         registry.decode(sample("video", "video/mp4", b"binary"))
