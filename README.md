@@ -71,6 +71,20 @@ python scripts/research.py report
 
 See [the research protocol](docs/intelligence-research-engine.md) for methodology and limitations.
 
+## Adaptive Intelligence Algorithm
+
+AURORA's adaptive research subsystem identifies measured capability gaps, validates new learning-strategy proposals, compares controlled experiments, and creates review-gated self-improvement hypotheses. It supports open-ended strategy descriptions without executing arbitrary generated code:
+
+```bash
+python scripts/run_adaptive_review.py \
+  --evaluations data/capability-evaluations.json \
+  --output experiments/adaptive-review.json \
+  --minimum-observations 2 \
+  --failure-threshold 0.5
+```
+
+The v1 implementation does not autonomously modify code, launch training, or promote checkpoints. See the [Adaptive Intelligence Algorithm guide](docs/adaptive-intelligence-algorithm.md).
+
 ## Architecture Laboratory
 
 Run controlled width/depth experiments using the documented protocol in [the Architecture Laboratory guide](docs/architecture-lab.md). Remember that equal steps and batch sizes do not imply equal compute.
