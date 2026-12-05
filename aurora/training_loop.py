@@ -88,6 +88,7 @@ def fit(
     best_epoch = 0
     stale_epochs = 0
     best_checkpoint_sha256: str | None = None
+    best_model_state: dict[str, torch.Tensor] | None = None
 
     for epoch in range(1, epochs + 1):
         model.train()
@@ -131,6 +132,7 @@ def fit(
         if validation_mean < best_validation:
             best_validation = validation_mean
             best_epoch = epoch
+            best_model_state = {key: value.detach().cpu().clone() for key, value in model.state_dict().items()}
             stale_epochs = 0
             if checkpoint_path is not None:
                 best_checkpoint_sha256 = _atomic_checkpoint(
@@ -142,6 +144,8 @@ def fit(
             if stale_epochs >= patience:
                 break
 
+    if best_model_state is not None:
+        model.load_state_dict(best_model_state)
     return {
         "status": "completed",
         "epochs_completed": len(history),
