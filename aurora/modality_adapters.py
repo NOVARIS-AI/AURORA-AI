@@ -149,6 +149,24 @@ def decode_pcm_wav(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     return {"waveform": waveform}
 
 
+def decode_image(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    """Decode JPEG/PNG/WebP with optional Pillow into normalised RGB pixels."""
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise ModalityAdapterError(
+            "Image decoding requires the optional vision extra: pip install -e '.[vision]'."
+        ) from exc
+    try:
+        with Image.open(io.BytesIO(sample.raw_bytes)) as image:
+            image = image.convert("RGB").resize((128, 128))
+            pixels = torch.frombuffer(bytearray(image.tobytes()), dtype=torch.uint8)
+            pixels = pixels.reshape(128, 128, 3).permute(2, 0, 1).unsqueeze(0)
+            return {"pixels": pixels.to(dtype=torch.float32).div_(255.0)}
+    except Exception as exc:
+        raise ModalityAdapterError(f"Image decoder rejected sample: {exc}") from exc
+
+
 class ModalityDecoderRegistry:
     """Allow only explicit decoder functions keyed by (modality, media_type)."""
 
@@ -160,6 +178,8 @@ class ModalityDecoderRegistry:
              "text/turtle", "application/x-ndjson", "application/json"},
             decode_symbolic,
         )
+        for media_type in ("image/jpeg", "image/png", "image/webp"):
+            self.register("images", media_type, decode_image)
         self.register("tables", "text/csv", decode_numeric_csv)
         self.register("tables", "application/json", decode_numeric_json)
         for modality in ("scientific_data", "sensor_timeseries", "geospatial"):
