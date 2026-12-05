@@ -31,6 +31,8 @@ def test_runs_only_exactly_approved_registered_experiments():
     assert result["results"][0]["comparison"]["candidate_improved"] is True
     assert len(calls) == 2
     assert result["checkpoint_promotion_authorized"] is False
+    assert result["training_started"] is False
+    assert result["evaluator_execution_started"] is True
 
 
 def test_rejects_modified_plan_after_approval():
