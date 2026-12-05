@@ -12,6 +12,7 @@ from aurora.first_experiment import (
     FirstExperimentError,
     prepare_first_experiment,
     verify_reviewed_mixture,
+    launch_first_experiment,
 )
 
 
@@ -114,3 +115,19 @@ def test_first_experiment_blocks_test_corpus_equal_to_training(tmp_path: Path):
     same_data = Path(parsed["outputs"]["training_text"])
     with pytest.raises(FirstExperimentError, match="exactly matches"):
         prepare_first_experiment(report, registry, ledger, config, test_data_path=same_data)
+
+def test_launch_rejects_training_artifact_changed_after_preflight(tmp_path: Path):
+    registry, ledger, report, config, test_data = _make_ready_workspace(tmp_path)
+    readiness = prepare_first_experiment(
+        report, registry, ledger, config, test_data_path=test_data,
+    )
+    Path(readiness["training_data_path"]).write_text("Altered after preflight.", encoding="utf-8")
+    with pytest.raises(FirstExperimentError, match="changed after preflight"):
+        launch_first_experiment(
+            readiness,
+            config_path=config,
+            test_data_path=test_data,
+            checkpoint_path=tmp_path / "should-not-exist.pt",
+            experiment_path=tmp_path / "should-not-exist.json",
+        )
+    assert not (tmp_path / "should-not-exist.pt").exists()
