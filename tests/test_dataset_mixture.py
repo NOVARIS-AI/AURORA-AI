@@ -131,3 +131,19 @@ def test_mixture_rejects_validation_source(tmp_path: Path):
     with pytest.raises(DatasetMixtureError, match="not assigned to the train split"):
         build_training_mixture(registry, tmp_path / "missing.jsonl", tmp_path / "quality.json",
                                ledger, config, tmp_path / "out")
+
+def test_source_change_after_review_blocks_mixture(tmp_path: Path):
+    registry, ledger, sources, manifest, quality = _prepared(tmp_path)
+    source_hash = sources[0]["sha256"]
+    record_dataset_review(
+        registry, ledger, dataset_sha256=source_hash, reviewer="reviewer",
+        review_basis="Checked exact source terms", decision="approved",
+    )
+    Path(sources[0]["dataset_path"]).write_text("Changed after review.\\n", encoding="utf-8")
+    config = tmp_path / "mixture.json"
+    config.write_text(json.dumps({
+        "schema_version": 1,
+        "dataset_weights": {source_hash: 1.0},
+    }), encoding="utf-8")
+    with pytest.raises(DatasetMixtureError, match="changed after review"):
+        build_training_mixture(registry, manifest, quality, ledger, config, tmp_path / "out")
