@@ -20,3 +20,18 @@ The command reports `ready_for_training_experiment` only when provenance fields 
 If blocked, inspect `blocking_reasons`, correct the dataset/configuration, and rerun. A ready report means only that the mechanical preflight passed; it does not mean the corpus is large, high quality, factually accurate, representative, or sufficient for useful model capability.
 
 The first experiment should remain small and measured: record held-out byte-level loss, dataset hash, configuration, runtime, and a separate test corpus. Do not publish a tiny smoke test as meaningful pretraining.
+
+
+## Mandatory AAIA approval
+
+The foundation trainer now requires an AAIA gate report for the exact training-mixture bytes. After the mixture has been built, create a candidate metadata JSON using `configs/aaia-learning-candidate.example.json`. Replace the placeholder SHA-256 with the hash of the final training mixture file, document the actual source and permission evidence, and complete privacy, safety, quality and human review. Do not mark a review passed unless it was actually performed.
+
+Run:
+
+```bash
+python scripts/run_learning_gate.py \
+  --input data/learning-candidates.json \
+  --output experiments/aaia-learning-gate.json
+```
+
+Only a report with one approved `traditional_training_data` decision matching the exact file hash can be passed to `scripts/train.py --aaia-gate-report` or `scripts/run_first_experiment.py --launch --aaia-gate-report`. If the training file changes by even one byte, generate a fresh review and gate report.
