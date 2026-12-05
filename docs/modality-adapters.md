@@ -13,8 +13,8 @@
 - GeoJSON geometry/feature collections converted to coordinate sequences;
 - OBJ vertex records and glTF JSON with embedded base64 float32 VEC3 POSITION buffers (external glTF resources are deliberately blocked);
 - JSON graph node-feature matrices and candidate edge pairs;
-- uncompressed PCM WAV with 1 or 2 channels and 8/16/32-bit samples, resampled to 16 kHz;
-- FLAC, Ogg and MP3 where the optional `audio` extra and local libsndfile build support the container;
+- uncompressed PCM WAV with 1 or 2 channels and 8/16/32-bit samples, resampled to 16 kHz and downmixed to mono for the current shared audio head;
+- FLAC, Ogg and MP3 where the optional `audio` extra and local libsndfile build support the container, with stereo downmixed to mono;
 - MIDI note/control/tempo events converted into symbolic event-token sequences through the optional `music` extra.
 
 The numeric adapters expect explicit matrices. Units, coordinate frames, timestamp semantics, column meanings and domain schemas must be reviewed and retained; converting values to floats does not make them scientifically comparable.
