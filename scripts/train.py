@@ -164,6 +164,15 @@ def main() -> None:
         "steps": args.steps,
         "training_data_sha256": data_hash,
         "training_data_bytes": len(raw),
+        "data_provenance": {
+            "source": args.data_source,
+            "license": args.data_license,
+            "permission": args.data_permission,
+            "complete": all(
+                value.strip().lower() not in {"", "unspecified", "unknown"}
+                for value in (args.data_source, args.data_license, args.data_permission)
+            ),
+        },
         "train_token_count": int(train_tokens.numel()),
         "validation_token_count": int(val_tokens.numel()),
         "final_metrics": history[-1],
