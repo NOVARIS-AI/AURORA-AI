@@ -25,7 +25,17 @@ class VerifiedSample:
     media_type: str
     metadata: dict[str, Any]
     artifact_path: Path
-    raw_bytes: bytes
+    raw_bytes: bytes | None = None
+
+    def read_bytes(self) -> bytes:
+        """Read lazily and recheck the exact approved hash before decoding."""
+        try:
+            data = self.raw_bytes if self.raw_bytes is not None else self.artifact_path.read_bytes()
+        except OSError as exc:
+            raise MultimodalDatasetError(f"Cannot read approved sample {self.sample_id}: {exc}") from exc
+        if hashlib.sha256(data).hexdigest() != self.content_sha256:
+            raise MultimodalDatasetError(f"Artifact changed after approval; SHA-256 mismatch for {self.sample_id}.")
+        return data
 
 
 def _read_json(path: str | Path, label: str) -> Any:
@@ -127,6 +137,6 @@ def load_verified_dataset(
             media_type=record["media_type"],
             metadata=dict(record["metadata"]),
             artifact_path=path,
-            raw_bytes=raw,
+            raw_bytes=None,
         ))
     return samples, split_report
