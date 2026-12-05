@@ -120,7 +120,7 @@ def test_binary_modalities_are_not_misclassified_by_text_heuristics(tmp_path):
     (root / "image.bin").write_bytes(raw)
     record = _record("binary", "source-image", "image.bin", raw)
     record["modality"] = "images"
-    record["media_type"] = "application/octet-stream"
+    record["media_type"] = "image/png"
     record["metadata"] = {"width": 1, "height": 1}
     manifest = tmp_path / "manifest.json"
     manifest.write_text(json.dumps({"records": [record]}), encoding="utf-8")
