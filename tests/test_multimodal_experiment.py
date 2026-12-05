@@ -67,3 +67,19 @@ def test_each_modality_requires_all_three_splits(tmp_path):
             aaia_report_path=aaia, split_assignments_path=splits, output_dir=tmp_path / "out",
             launch=False, d_model=16, n_heads=4, n_layers=1, block_size=32,
         )
+
+
+
+def test_synthetic_smoke_launch_exercises_optimizer_checkpoint_and_test_split(tmp_path):
+    root, manifest, intake, aaia, splits = make_corpus(tmp_path)
+    report = run_multimodal_experiment(
+        manifest_path=manifest, staging_root=root, intake_report_path=intake,
+        aaia_report_path=aaia, split_assignments_path=splits, output_dir=tmp_path / "run",
+        launch=True, epochs=1, patience=1, d_model=16, n_heads=4, n_layers=1, block_size=32,
+        device_name="cpu",
+    )
+    assert report["status"] == "training_completed"
+    assert report["training_started"] is True
+    assert report["training"]["epochs_completed"] == 1
+    assert report["test_evaluation"]["batch_count"] == 1
+    assert (tmp_path / "run" / "aurora-multimodal-best.pt").exists()
