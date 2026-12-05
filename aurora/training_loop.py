@@ -61,8 +61,8 @@ def _atomic_checkpoint(
 def fit(
     model: nn.Module,
     optimizer: torch.optim.Optimizer,
-    train_batches: Iterable[Any],
-    validation_batches: Iterable[Any],
+    train_batches: Iterable[Any] | Callable[[], Iterable[Any]],
+    validation_batches: Iterable[Any] | Callable[[], Iterable[Any]],
     *,
     compute_loss: Callable[[nn.Module, Any], torch.Tensor],
     epochs: int,
@@ -92,7 +92,8 @@ def fit(
     for epoch in range(1, epochs + 1):
         model.train()
         train_losses: list[float] = []
-        for batch in train_batches:
+        epoch_train_batches = train_batches() if callable(train_batches) else train_batches
+        for batch in epoch_train_batches:
             optimizer.zero_grad(set_to_none=True)
             loss = compute_loss(model, batch)
             if not isinstance(loss, torch.Tensor) or loss.ndim != 0 or not loss.is_floating_point() or not torch.isfinite(loss):
@@ -114,7 +115,8 @@ def fit(
         model.eval()
         validation_losses: list[float] = []
         with torch.no_grad():
-            for batch in validation_batches:
+            epoch_validation_batches = validation_batches() if callable(validation_batches) else validation_batches
+            for batch in epoch_validation_batches:
                 loss = compute_loss(model, batch)
                 if not isinstance(loss, torch.Tensor) or loss.ndim != 0 or not loss.is_floating_point() or not torch.isfinite(loss):
                     raise TrainingLoopError("Validation compute_loss must return a finite scalar floating-point tensor.")
