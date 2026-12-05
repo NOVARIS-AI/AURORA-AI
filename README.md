@@ -217,3 +217,31 @@ python scripts/analyse_dataset_quality.py \\
 ```
 
 This first version reports conservative language candidates, keyword-based domain candidates and explainable text-quality flags. These are heuristic review signals—not fact checks, safety clearance, legal approval or training eligibility. See [Dataset Quality Engine v1](docs/dataset-quality-engine.md).
+
+## Dataset Mixture and Training Preparation
+
+After curation and quality analysis, record a human review decision for each source hash before it can enter a foundation-training mixture:
+
+```bash
+python scripts/review_dataset.py \
+  --registry data/manifest.jsonl \
+  --ledger data/review-ledger.jsonl \
+  --dataset-sha256 EXACT_REGISTERED_SOURCE_SHA256 \
+  --reviewer "Reviewer name or role" \
+  --review-basis "Exact licence and permission checks performed" \
+  --decision approved
+```
+
+Then create a mixture config from `configs/training-mixture.example.json` and run:
+
+```bash
+python scripts/build_training_mixture.py \
+  --registry data/manifest.jsonl \
+  --train-manifest data/curated/train.manifest.jsonl \
+  --quality-report data/curated/train-quality.json \
+  --review-ledger data/review-ledger.jsonl \
+  --config configs/training-mixture.json \
+  --output-dir data/training-mixture
+```
+
+The engine uses train-split sources only, requires the latest source-hash-bound human review decision, allocates a deterministic weighted sample without replacement, and writes a text corpus plus provenance manifest and report. A review record is an operator attestation, not legal certification. A successful result is `prepared_not_trained`: no checkpoint has been created and no model training has started. See [Dataset Mixture and Training Preparation v1](docs/dataset-mixture-and-training-preparation.md).
