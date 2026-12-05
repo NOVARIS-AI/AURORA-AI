@@ -10,7 +10,8 @@
 - **Provider-independent core:** the model and its tests do not call commercial AI APIs.
 - **Evidence before claims:** every capability must be measured and documented.
 - **Small, reproducible experiments:** configurations, seeds, data provenance, and evaluation results should be recorded.
-- **Hybrid capability strategy:** train AURORA's own model and integrate approved software through explicit tools; do not confuse tool access with model learning.
+- **Hybrid learning:** combine traditional model training with software-enabled knowledge acquisition, experience-based learning, and independent evaluation.
+- **Capabilities are not weights:** software provides tools and learning environments; algorithms organise tasks and feedback; the model must learn tool-use behaviour through demonstrations, practice, and training.
 - **Hardware-aware:** begin with a small CPU-compatible prototype; use temporary free compute only when available and permitted.
 
 ## First prototype
@@ -91,9 +92,18 @@ python scripts/finetune_chat.py \
 
 See [the chat fine-tuning guide](docs/chat-finetuning.md) for the JSONL format, validation rules and limitations. Small toy datasets are smoke tests, not evidence of general dialogue competence.
 
-## Hybrid learning and software integration
+## Hybrid training and autonomous learning
 
-AURORA's planned direction combines independent model training with software integration and a carefully reviewed experience-to-training pipeline. [Read the hybrid learning and agent capability roadmap](docs/software-integration-and-agent-roadmap.md). OpenClaw-inspired agent abilities are a planning reference only; they are not implemented in the current prototype.
+AURORA's research direction integrates four connected processes:
+
+1. **Traditional training:** establish and improve AURORA's own neural-network weights through pretraining and fine-tuning.
+2. **Software-enabled learning:** provide controlled internet research, document, data and task tools, with demonstrations and feedback that teach the model how to use them.
+3. **Knowledge Ocean → Knowledge River:** acquire permitted raw information, then normalise, group, deduplicate, extract claims, compare evidence, verify, and label uncertainty. Preserve source provenance and disagreements.
+4. **Experience-to-training loop:** turn approved demonstrations and verified material into versioned training datasets, train candidate checkpoints, and evaluate for genuine improvements and regressions.
+
+The software environment provides capabilities; algorithms organise the learning process; AURORA's model must learn the behaviours. Tool access and retrieval do not automatically change model weights. Only an explicit training run does that. Raw internet material is never automatically trusted or automatically fed into training.
+
+Read the [hybrid training and autonomous learning architecture](docs/hybrid-training-and-autonomous-learning.md) and the [software integration roadmap](docs/software-integration-and-agent-roadmap.md). The autonomous research and continual-learning pipeline is a planned architecture, not an implemented capability.
 
 ## Repository map
 
@@ -101,19 +111,20 @@ AURORA's planned direction combines independent model training with software int
 - `scripts/`: training, generation, evaluation, research and local chat commands.
 - `configs/`: versioned training and architecture experiment configurations.
 - `tests/`: automated correctness checks.
-- `docs/`: architecture, research methodology and capability roadmap.
+- `docs/`: architecture, research methodology, hybrid learning design and capability roadmap.
 - Local datasets, checkpoints and experiment outputs are excluded from Git where appropriate.
 
 ## Data and safety
 
-Use datasets with clear licences and provenance. Do not upload private, personal, copyrighted, or otherwise restricted data without the necessary rights and safeguards. Never commit credentials. Keep large datasets and checkpoints outside ordinary Git history.
+Use datasets with clear licences and provenance. Do not upload private, personal, copyrighted, or otherwise restricted data without the necessary rights and safeguards. Respect website access rules, privacy, and usage terms. Never commit credentials. Keep large datasets and checkpoints outside ordinary Git history. Preserve independent evaluation data and never promote a candidate checkpoint based only on training loss.
 
 ## Roadmap
 
 1. Stabilise and verify the reproducible model, training, inference and local-chat foundations.
-2. Audit and repair current CI failures using their actual error output.
+2. Complete end-to-end smoke tests, data-split integrity checks, checkpoint validation and tokenizer research.
 3. Continue rigorous held-out evaluation and architecture experiments.
-4. Define a least-privilege software integration and agent-tool protocol.
-5. Build a verified experience-to-training-data pipeline.
-6. Add memory/retrieval as a separately evaluated subsystem.
-7. Optimise training and inference for available hardware.
+4. Define the least-privilege software tool protocol and read-only research prototype.
+5. Build provenance-preserving Knowledge Ocean intake and Knowledge River processing.
+6. Build a verified experience-to-training-data pipeline.
+7. Add retrieval/memory and continual-learning experiments as separately evaluated subsystems.
+8. Optimise training and inference for available hardware.
