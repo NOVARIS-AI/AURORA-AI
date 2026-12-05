@@ -49,16 +49,6 @@ def register_software_capability(
     artifact_hash = _sha256(artifact)
     test_hash = _sha256(test_report)
     try:
-        test_payload = json.loads(test_report.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise SoftwareRegistryError("Automated test report must be valid UTF-8 JSON.") from exc
-    if not isinstance(test_payload, dict) or test_payload.get("passed") is not True:
-        raise SoftwareRegistryError("Automated test report must explicitly contain passed: true.")
-    if test_payload.get("failed", 0) != 0:
-        raise SoftwareRegistryError("Automated test report records failed tests.")
-    if "tests" in test_payload and (not isinstance(test_payload["tests"], int) or test_payload["tests"] < 1):
-        raise SoftwareRegistryError("Automated test report must record at least one test.")
-    try:
         receipt = verify_learning_gate_approval(
             str(aaia_gate_report_path),
             kind=kind,
@@ -68,6 +58,16 @@ def register_software_capability(
         raise SoftwareRegistryError(str(exc)) from exc
     if receipt.get("test_report_sha256") != test_hash:
         raise SoftwareRegistryError("Test report bytes do not match the test-report hash approved by AAIA.")
+    try:
+        test_payload = json.loads(test_report.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SoftwareRegistryError("Automated test report must be valid UTF-8 JSON.") from exc
+    if not isinstance(test_payload, dict) or test_payload.get("passed") is not True:
+        raise SoftwareRegistryError("Automated test report must explicitly contain passed: true.")
+    if test_payload.get("failed", 0) != 0:
+        raise SoftwareRegistryError("Automated test report records failed tests.")
+    if "tests" in test_payload and (not isinstance(test_payload["tests"], int) or test_payload["tests"] < 1):
+        raise SoftwareRegistryError("Automated test report must record at least one test.")
 
     registry = Path(registry_path)
     records = []
