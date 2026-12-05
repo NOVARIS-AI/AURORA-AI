@@ -124,6 +124,7 @@ def prepare_data_intelligence_batch(
                     "sample_id": sample_id, "source_id": record["source_id"],
                     "modality": record["modality"], "media_type": record["media_type"],
                     "artifact_ref": record["artifact_ref"], "metadata": record["metadata"],
+                    "source_context": record.get("source_context", {}),
                 },
             })
             results.append({
