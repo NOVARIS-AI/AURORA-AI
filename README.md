@@ -229,6 +229,10 @@ AURORA's long-term target covers text and documents, code, mathematics, tables, 
 
 See [the multimodal architecture plan](docs/multimodal-architecture.md). The new `aurora/modalities.py` validates modality-specific sample metadata and requires exact-hash AAIA approval before a staged sample can be treated as learning-eligible. It does not decode media or start training. Implement modalities one by one with dedicated loaders, encoders/decoders, training objectives, and held-out evaluation.
 
+## Multimodal staging intake
+
+Use `python scripts/prepare_multimodal_batch.py --manifest PATH --staging-root DIR --aaia-report PATH --output PATH` to verify staged sample hashes, basic text/JSON/CSV structure, safe relative paths, and exact-hash AAIA approval. See [the intake guide](docs/multimodal-intake.md). This stages samples for future modality adapters; it does not decode binary media or start training.
+
 ## Repository map
 
 - `aurora/`: model, tokenizer, data, evaluation and research primitives.
