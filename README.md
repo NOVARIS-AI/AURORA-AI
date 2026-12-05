@@ -192,3 +192,16 @@ Run `python scripts/prepare_training.py --data path/to/reviewed-corpus.txt --sou
 ## Training curriculum, data policy, and compute
 
 AURORA's multi-stage training plan is documented in [Training Curriculum](docs/training-curriculum.md), with source governance in [Dataset Source Policy](docs/dataset-source-policy.md) and hardware limits in [Compute and Scaling Strategy](docs/compute-and-scaling.md). Pretraining comes first; instruction fine-tuning, tool-use learning, preference/outcome optimisation, and multimodal research are later stages with explicit readiness gates. Only the small text baseline and existing chat fine-tuning path are implemented today.
+
+## Dataset Curation Engine
+
+After registering permitted local text sources, curate and preserve their provenance without silently approving training use:
+
+```bash
+python scripts/curate_dataset.py \\
+  --registry data/manifest.jsonl \\
+  --output-dir data/curated \\
+  --splits train,validation,test
+```
+
+The engine verifies registered source hashes, normalises paragraph documents, removes exact duplicates within each split, blocks exact document overlap across selected splits, and writes per-split text plus provenance manifests. It does not download web data, verify facts, classify language/domain, grant rights clearance, or mark data training-eligible. See [Dataset Curation Engine v1](docs/dataset-curation-engine.md).
