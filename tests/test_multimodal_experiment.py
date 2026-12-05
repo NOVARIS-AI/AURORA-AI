@@ -1,0 +1,69 @@
+import hashlib
+import json
+
+import pytest
+
+from aurora.multimodal_experiment import MultimodalExperimentError, run_multimodal_experiment
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value), encoding="utf-8")
+
+
+def make_corpus(tmp_path):
+    root = tmp_path / "stage"
+    root.mkdir()
+    records = []
+    for split, sid in [("train", "s1"), ("validation", "s2"), ("test", "s3")]:
+        text = f"sample text for {sid} and AURORA."
+        (root / f"{sid}.txt").write_text(text, encoding="utf-8")
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        records.append({
+            "sample_id": sid, "source_id": f"source-{sid}", "modality": "text",
+            "artifact_ref": f"{sid}.txt", "media_type": "text/plain",
+            "content_sha256": digest, "metadata": {"encoding": "utf-8"},
+        })
+    manifest, intake, aaia, splits = [tmp_path / f"{name}.json" for name in ("manifest", "intake", "aaia", "splits")]
+    write_json(manifest, {"records": records})
+    write_json(intake, {"results": [
+        {"sample_id": r["sample_id"], "status": "aaia_approved_staged_for_modality_adapter",
+         "content_sha256": r["content_sha256"], "modality": r["modality"],
+         "artifact_ref": r["artifact_ref"], "aaia_candidate_id": "c-" + r["sample_id"]}
+        for r in records
+    ]})
+    write_json(aaia, {"algorithm": "AURORA_AAIA_UNIVERSAL_INTAKE_V1", "decisions": [
+        {"candidate_id": "c-" + r["sample_id"], "kind": "traditional_training_data",
+         "content_sha256": r["content_sha256"], "decision": "approved_for_learning",
+         "may_enter_training_data": True}
+        for r in records
+    ]})
+    write_json(splits, {"assignments": [
+        {"sample_id": r["sample_id"], "split": split}
+        for r, split in zip(records, ("train", "validation", "test"))
+    ]})
+    return root, manifest, intake, aaia, splits
+
+
+def test_preflight_does_not_start_training(tmp_path):
+    root, manifest, intake, aaia, splits = make_corpus(tmp_path)
+    report = run_multimodal_experiment(
+        manifest_path=manifest, staging_root=root, intake_report_path=intake,
+        aaia_report_path=aaia, split_assignments_path=splits, output_dir=tmp_path / "out",
+        launch=False, d_model=16, n_heads=4, n_layers=1, block_size=32,
+    )
+    assert report["status"] == "preflight_passed_waiting_for_explicit_launch"
+    assert report["training_started"] is False
+    assert report["weights_changed"] is False
+
+
+def test_each_modality_requires_all_three_splits(tmp_path):
+    root, manifest, intake, aaia, splits = make_corpus(tmp_path)
+    data = json.loads(splits.read_text())
+    data["assignments"].pop()
+    write_json(splits, data)
+    with pytest.raises(ValueError, match="exactly one split assignment"):
+        run_multimodal_experiment(
+            manifest_path=manifest, staging_root=root, intake_report_path=intake,
+            aaia_report_path=aaia, split_assignments_path=splits, output_dir=tmp_path / "out",
+            launch=False, d_model=16, n_heads=4, n_layers=1, block_size=32,
+        )
