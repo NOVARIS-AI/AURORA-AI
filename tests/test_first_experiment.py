@@ -76,6 +76,14 @@ def _make_ready_workspace(tmp_path: Path):
         "Independent test material for measuring byte prediction on held-out text. " * 12,
         encoding="utf-8",
     )
+    register_dataset(
+        test_data, registry,
+        source="Independent evaluation material",
+        license_name="CC0-1.0",
+        permission_basis="Public-domain dedication checked for evaluation use",
+        intended_use="Independent final evaluation only",
+        split="test",
+    )
     return registry, ledger, output_dir / "mixture-report.json", training_config, test_data
 
 
