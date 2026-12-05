@@ -103,7 +103,7 @@ AURORA's research direction integrates four connected processes:
 
 The software environment provides capabilities; algorithms organise the learning process; AURORA's model must learn the behaviours. Tool access and retrieval do not automatically change model weights. Only an explicit training run does that. Raw internet material is never automatically trusted or automatically fed into training.
 
-Read the [hybrid training and autonomous learning architecture](docs/hybrid-training-and-autonomous-learning.md) and the [software integration roadmap](docs/software-integration-and-agent-roadmap.md). The autonomous research and continual-learning pipeline is a planned architecture, not an implemented capability.
+Read the [hybrid training and autonomous learning architecture](docs/hybrid-training-and-autonomous-learning.md) and the [software integration roadmap](docs/software-integration-and-agent-roadmap.md). The separate [software capability training track](docs/software-capability-training.md) defines how we build and test the tools, create safe practice tasks, and later turn approved demonstrations into model training data. Its [curriculum template](configs/software-capability-curriculum.example.json) is a specification, not a claim that every connector is already implemented. The autonomous research and continual-learning pipeline is a planned architecture, not an implemented capability.
 
 ## Dataset audit and registry
 
