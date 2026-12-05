@@ -94,8 +94,9 @@ def test_weighted_mixture_is_deterministic_and_train_only(tmp_path: Path):
     assert first["safeguards"]["split_used"] == "train_only"
     assert first["safeguards"]["validation_or_test_consumed"] is False
     assert first["safeguards"]["model_training_started"] is False
-    assert first["sources"][0]["selected_documents"] == 3
-    assert first["sources"][1]["selected_documents"] == 1
+    source_counts = {row["dataset_sha256"]: row["selected_documents"] for row in first["sources"]}
+    assert source_counts[sources[0]["sha256"]] == 3
+    assert source_counts[sources[1]["sha256"]] == 1
     text1 = (tmp_path / "out1/train-mixture.txt").read_text(encoding="utf-8")
     text2 = (tmp_path / "out2/train-mixture.txt").read_text(encoding="utf-8")
     assert text1 == text2
