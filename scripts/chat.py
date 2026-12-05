@@ -46,7 +46,7 @@ def main() -> None:
     history: list[tuple[str, str]] = []
     print("AURORA local chat | external provider APIs: OFF")
     print("Type /exit to quit. Reply quality depends on what this checkpoint learned.")
-    print(f"Checkpoint: {args.checkpoint} | steps: {checkpoint.get('steps', 'unknown')} | device: {device}")
+    print(f"Checkpoint: {args.checkpoint} | steps: {checkpoint.get('fine_tuning_steps', checkpoint.get('steps', 'unknown'))} | device: {device}")
     while True:
         try:
             message = input("\nYou: ").strip()
