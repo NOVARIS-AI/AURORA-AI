@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "purpose": "example_only_not_training_data",
+  "records": [
+    {
+      "sample_id": "example-json-001",
+      "modality": "code",
+      "source_id": "replace-with-reviewed-source-id",
+      "artifact_ref": "code/example.json",
+      "media_type": "application/json",
+      "content_sha256": "replace-with-the-sha256-of-the-exact-file-bytes",
+      "metadata": {"language_or_schema": "json"},
+      "aaia_status": "pending",
+      "training_eligible": false
+    }
+  ]
+}
