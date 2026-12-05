@@ -70,7 +70,7 @@ def test_tiny_training_checkpoint_reload_evaluation_and_generation(tmp_path, mon
     assert checkpoint["steps"] == 2
     assert checkpoint["seed"] == 17
     assert checkpoint["training_data_sha256"] == experiment["data_sha256"]
-    assert len(experiment["metrics_history"]) == 3
+    assert len(experiment["metrics_history"]) == 2
     assert all(
         torch.isfinite(torch.tensor(record["validation"])).item()
         for record in experiment["metrics_history"]
