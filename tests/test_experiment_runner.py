@@ -45,6 +45,6 @@ def test_rejects_modified_plan_after_approval():
 
 def test_rejects_missing_trusted_adapter_and_budget_overrun():
     plan = generate_experiment_plan([{"capability": "math", "failure_rate": 0.8}], max_experiments=1)
-    approval = {"plan_sha256": digest(plan), "approved_experiment_ids": [plan["experiments"][0]["experiment_id"]]}
+    approval = {"human_approved": True, "plan_sha256": digest(plan), "approved_experiment_ids": [plan["experiments"][0]["experiment_id"]]}
     with pytest.raises(ExperimentRunnerError, match="No trusted evaluator"):
         run_approved_experiments(plan, approval, evaluators={})
