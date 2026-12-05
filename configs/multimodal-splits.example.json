@@ -1,0 +1,8 @@
+{
+  "purpose": "example_only_replace_ids_after_source_review",
+  "assignments": [
+    {"sample_id": "replace-with-training-sample-id", "split": "train"},
+    {"sample_id": "replace-with-validation-sample-id", "split": "validation"},
+    {"sample_id": "replace-with-test-sample-id", "split": "test"}
+  ]
+}
