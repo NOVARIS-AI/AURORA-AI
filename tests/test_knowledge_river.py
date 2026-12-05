@@ -44,7 +44,7 @@ def test_exact_duplicate_paragraphs_are_linked_not_lost_without_trace(tmp_path):
     first = tmp_path / "first.txt"
     second = tmp_path / "second.txt"
     first.write_text("A paragraph with enough words to remain a segment.\n", encoding="utf-8")
-    second.write_text("A paragraph with enough words to remain a segment.\nA separate unique paragraph makes this a distinct dataset file.\n", encoding="utf-8")
+    second.write_text("A paragraph with enough words to remain a segment.\n\nA separate unique paragraph makes this a distinct dataset file.\n", encoding="utf-8")
     manifest = tmp_path / "manifest.jsonl"
     _register(first, manifest)
     _register(second, manifest)
