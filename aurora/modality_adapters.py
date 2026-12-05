@@ -28,7 +28,7 @@ Decoder = Callable[[VerifiedSample], dict[str, torch.Tensor]]
 
 def _json_object(sample: VerifiedSample) -> dict[str, Any]:
     try:
-        value = json.loads(sample.raw_bytes.decode("utf-8", errors="strict"))
+        value = json.loads(sample.read_bytes().decode("utf-8", errors="strict"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ModalityAdapterError(f"Invalid UTF-8 JSON sample {sample.sample_id}: {exc}") from exc
     if not isinstance(value, dict):
@@ -60,7 +60,7 @@ def decode_symbolic(sample: VerifiedSample) -> dict[str, torch.Tensor]:
             f"Symbolic decoder does not parse {sample.media_type}; PDF/DOCX need dedicated parsers."
         )
     try:
-        text = sample.raw_bytes.decode("utf-8", errors="strict")
+        text = sample.read_bytes().decode("utf-8", errors="strict")
     except UnicodeDecodeError as exc:
         raise ModalityAdapterError(f"Sample {sample.sample_id} is not valid UTF-8.") from exc
     if not text.strip():
@@ -77,7 +77,7 @@ def decode_numeric_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
 
 def decode_numeric_csv(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     try:
-        rows = list(csv.reader(io.StringIO(sample.raw_bytes.decode("utf-8-sig", errors="strict"))))
+        rows = list(csv.reader(io.StringIO(sample.read_bytes().decode("utf-8-sig", errors="strict"))))
     except (UnicodeDecodeError, csv.Error) as exc:
         raise ModalityAdapterError(f"Invalid numeric CSV: {exc}") from exc
     if len(rows) < 2 or not rows[0]:
@@ -134,7 +134,7 @@ def decode_video(sample: VerifiedSample) -> dict[str, torch.Tensor]:
         raise ModalityAdapterError("Video decoding requires the optional video extra: pip install -e '.[video]'.") from exc
     frames = []
     try:
-        with av.open(io.BytesIO(sample.raw_bytes), mode="r") as container:
+        with av.open(io.BytesIO(sample.read_bytes()), mode="r") as container:
             stream = next((item for item in container.streams if item.type == "video"), None)
             if stream is None:
                 raise ModalityAdapterError("Video container has no video stream.")
@@ -167,7 +167,7 @@ def decode_pcm_wav(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     if sample.media_type != "audio/wav":
         raise ModalityAdapterError("Built-in audio decoder currently supports PCM WAV only.")
     try:
-        with wave.open(io.BytesIO(sample.raw_bytes), "rb") as handle:
+        with wave.open(io.BytesIO(sample.read_bytes()), "rb") as handle:
             channels = handle.getnchannels()
             sample_width = handle.getsampwidth()
             frames = handle.readframes(handle.getnframes())
@@ -196,7 +196,7 @@ def decode_image(sample: VerifiedSample) -> dict[str, torch.Tensor]:
             "Image decoding requires the optional vision extra: pip install -e '.[vision]'."
         ) from exc
     try:
-        with Image.open(io.BytesIO(sample.raw_bytes)) as image:
+        with Image.open(io.BytesIO(sample.read_bytes())) as image:
             image = image.convert("RGB").resize((128, 128))
             pixels = torch.frombuffer(bytearray(image.tobytes()), dtype=torch.uint8)
             pixels = pixels.reshape(128, 128, 3).permute(2, 0, 1).unsqueeze(0)
