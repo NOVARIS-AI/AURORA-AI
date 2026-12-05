@@ -245,3 +245,20 @@ python scripts/build_training_mixture.py \
 ```
 
 The engine uses train-split sources only, requires the latest source-hash-bound human review decision, allocates a deterministic weighted sample without replacement, and writes a text corpus plus provenance manifest and report. A review record is an operator attestation, not legal certification. A successful result is `prepared_not_trained`: no checkpoint has been created and no model training has started. See [Dataset Mixture and Training Preparation v1](docs/dataset-mixture-and-training-preparation.md).
+
+## First Foundation Experiment
+
+Once a reviewed training mixture and a separate held-out test corpus exist, run the guarded first-experiment preflight:
+
+```bash
+python scripts/run_first_experiment.py \
+  --mixture-report data/training-mixture/mixture-report.json \
+  --registry data/manifest.jsonl \
+  --review-ledger data/review-ledger.jsonl \
+  --config configs/tiny.json \
+  --test-data path/to/independent-test-corpus.txt
+```
+
+This rechecks mixture hashes, source registrations, current human approvals, provenance, train-only manifest rows, model configuration and test-set separation. It does not train.
+
+Only when the readiness report passes should an operator explicitly add `--launch` (and optionally `--steps 1000`) to train AURORA's own weights and evaluate on the independent test corpus. Outputs remain local and must not be committed. The first run is a small byte-level engineering baseline, not proof of assistant capability or general intelligence. See [First Foundation Experiment](docs/first-foundation-experiment.md).
