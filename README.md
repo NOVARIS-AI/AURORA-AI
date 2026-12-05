@@ -127,6 +127,21 @@ python scripts/register_dataset.py \
 
 The registry rejects incomplete provenance and duplicate exact content hashes across all splits. Records still require human rights review; the tool does not verify legal permission. See [the dataset registry guide](docs/dataset-registry.md).
 
+## Knowledge River
+
+Process registered knowledge-split datasets into a source-linked JSON bundle:
+
+```bash
+python scripts/process_knowledge_river.py \
+  --registry data/manifest.jsonl \
+  --output knowledge/river-bundle.json
+```
+
+The first pipeline normalises text, segments paragraphs, links exact duplicates,
+groups shared keywords, and extracts sentence candidates. All candidates remain
+unverified. It does not browse the web, prove facts, or train the model. See
+[the Knowledge River guide](docs/knowledge-river.md).
+
 ## Repository map
 
 - `aurora/`: model, tokenizer, data, evaluation and research primitives.
