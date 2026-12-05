@@ -126,6 +126,7 @@ def main() -> None:
         "chat_validation_data_sha256": eval_hash,
         "chat_training_data_provenance": provenance,
         "fine_tuning_steps": args.steps,
+        "base_pretraining_steps": checkpoint.get("steps"),
         "seed": args.seed,
         "final_metrics": history[-1],
         "training_method": "assistant-only byte-level supervised fine-tuning",
