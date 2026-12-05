@@ -22,7 +22,7 @@ def main() -> int:
         raw = source_path.read_bytes()
         digest = hashlib.sha256(raw).hexdigest()
         # Confirm the staged file still represents the text captured in the manifest.
-        extracted_text_hash = hashlib.sha256(source_path.read_text(encoding="utf-8").rstrip("\\n").encode("utf-8")).hexdigest()
+        extracted_text_hash = hashlib.sha256(source_path.read_text(encoding="utf-8").rstrip("\n").encode("utf-8")).hexdigest()
         if extracted_text_hash != item.get("content_sha256"):
             raise ValueError(f"Staged page no longer matches its crawl manifest hash: {source_path}")
         url = item["url"]
@@ -53,7 +53,7 @@ def main() -> int:
     }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"AAIA review candidates: {len(candidates)}")
     print(f"Review worksheet: {output}")
     print("All candidates remain pending until evidence is completed and AAIA is run.")
