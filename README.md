@@ -90,7 +90,7 @@ python scripts/finetune_chat.py \
   --data-permission "permission basis"
 ```
 
-See [the chat fine-tuning guide](docs/chat-finetuning.md) for the JSONL format, validation rules and limitations. Small toy datasets are smoke tests, not evidence of general dialogue competence.
+See [the chat fine-tuning guide](docs/chat-finetuning.md) for the JSONL format, validation rules and limitations. Small toy datasets are smoke tests, not evidence of general dialogue competence. Fine-tuning rejects exact complete-conversation overlap between training and validation files; this does not detect paraphrase or partial-message leakage.
 
 ## Hybrid training and autonomous learning
 
@@ -121,7 +121,7 @@ Use datasets with clear licences and provenance. Do not upload private, personal
 ## Roadmap
 
 1. Stabilise and verify the reproducible model, training, inference and local-chat foundations.
-2. Complete end-to-end smoke tests, data-split integrity checks, checkpoint validation and tokenizer research.
+2. Run end-to-end smoke tests, enforce conversation-level fine-tuning split integrity, validate checkpoint reloads, and benchmark tokenizer candidates ([tokenizer research protocol](docs/tokenizer-research.md)).
 3. Continue rigorous held-out evaluation and architecture experiments.
 4. Define the least-privilege software tool protocol and read-only research prototype.
 5. Build provenance-preserving Knowledge Ocean intake and Knowledge River processing.
