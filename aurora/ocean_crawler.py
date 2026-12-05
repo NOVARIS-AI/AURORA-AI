@@ -127,9 +127,17 @@ def _robots_allowed(url: str, cache: dict[str, urllib.robotparser.RobotFileParse
         parser = urllib.robotparser.RobotFileParser()
         parser.set_url(robots_url)
         try:
-            raw, charset = _read_url(robots_url, max_bytes=max_bytes, timeout=timeout)
-            parser.parse(raw.decode(charset, errors="replace").splitlines())
-        except OceanCrawlError:
+            request = urllib.request.Request(
+                robots_url,
+                headers={"User-Agent": "AURORA-KnowledgeCrawler/0.1", "Accept": "text/plain,*/*;q=0.1"},
+            )
+            opener = urllib.request.build_opener(_NoRedirect())
+            with opener.open(request, timeout=timeout) as response:
+                raw = response.read(max_bytes + 1)
+            if len(raw) > max_bytes:
+                raise OceanCrawlError("robots.txt exceeded the configured byte limit.")
+            parser.parse(raw.decode("utf-8", errors="replace").splitlines())
+        except (OSError, urllib.error.URLError, OceanCrawlError):
             # Fail closed: if robots policy cannot be read, do not crawl this host.
             parser.parse(["User-agent: *", "Disallow: /"])
         cache[origin] = parser
