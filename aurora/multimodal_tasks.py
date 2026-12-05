@@ -37,6 +37,28 @@ def make_patch_mask(
     return mask.to(device)
 
 
+
+def make_video_order_variants(frames: torch.Tensor) -> list[dict[str, torch.Tensor]]:
+    """Create four labelled temporal permutations from one decoded clip."""
+    if frames.ndim != 5 or frames.size(0) != 1 or frames.size(1) < 4:
+        raise ValueError("video frames must be [1,T,3,H,W] with T>=4.")
+    count = frames.size(1)
+    orders = [
+        list(range(count)),
+        list(reversed(range(count))),
+        list(range(0, count, 2)) + list(range(1, count, 2)),
+        list(range(1, count, 2)) + list(range(0, count, 2)),
+    ]
+    variants = []
+    for label, order in enumerate(orders):
+        indices = torch.tensor(order, dtype=torch.long, device=frames.device)
+        variants.append({
+            "frames": frames.index_select(1, indices),
+            "order_labels": torch.tensor([label], dtype=torch.long, device=frames.device),
+        })
+    return variants
+
+
 def _patchify(images: torch.Tensor, patch_size: int) -> torch.Tensor:
     if images.ndim != 4 or images.size(1) != 3:
         raise MultimodalTaskError("Image targets must have shape [B,3,H,W].")
