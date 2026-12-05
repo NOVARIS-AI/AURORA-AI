@@ -10,6 +10,7 @@
 - **Provider-independent core:** the model and its tests do not call commercial AI APIs.
 - **Evidence before claims:** every capability must be measured and documented.
 - **Small, reproducible experiments:** configurations, seeds, data provenance, and evaluation results should be recorded.
+- **Hybrid capability strategy:** train AURORA's own model and integrate approved software through explicit tools; do not confuse tool access with model learning.
 - **Hardware-aware:** begin with a small CPU-compatible prototype; use temporary free compute only when available and permitted.
 
 ## First prototype
@@ -69,13 +70,21 @@ python scripts/research.py report
 
 See [the research protocol](docs/intelligence-research-engine.md) for methodology and limitations.
 
+## Architecture Laboratory
+
+Run controlled width/depth experiments using the documented protocol in [the Architecture Laboratory guide](docs/architecture-lab.md). Remember that equal steps and batch sizes do not imply equal compute.
+
+## Hybrid learning and software integration
+
+AURORA's planned direction combines independent model training with software integration and a carefully reviewed experience-to-training pipeline. [Read the hybrid learning and agent capability roadmap](docs/software-integration-and-agent-roadmap.md). OpenClaw-inspired agent abilities are a planning reference only; they are not implemented in the current prototype.
+
 ## Repository map
 
 - `aurora/`: model, tokenizer, data, evaluation and research primitives.
-- `scripts/`: training, generation, evaluation and research commands.
+- `scripts/`: training, generation, evaluation, research and local chat commands.
 - `configs/`: versioned training and architecture experiment configurations.
 - `tests/`: automated correctness checks.
-- `docs/`: architecture and research methodology.
+- `docs/`: architecture, research methodology and capability roadmap.
 - Local datasets, checkpoints and experiment outputs are excluded from Git where appropriate.
 
 ## Data and safety
@@ -84,9 +93,10 @@ Use datasets with clear licences and provenance. Do not upload private, personal
 
 ## Roadmap
 
-1. Establish a reproducible baseline and verify training/inference.
-2. Build rigorous held-out evaluation and benchmark reports.
-3. Study efficient architectures and compare alternatives.
-4. Build a verified experience-to-training-data pipeline.
-5. Add memory/retrieval as a separately evaluated subsystem.
-6. Optimise training and inference for available hardware.
+1. Stabilise and verify the reproducible model, training, inference and local-chat foundations.
+2. Audit and repair current CI failures using their actual error output.
+3. Continue rigorous held-out evaluation and architecture experiments.
+4. Define a least-privilege software integration and agent-tool protocol.
+5. Build a verified experience-to-training-data pipeline.
+6. Add memory/retrieval as a separately evaluated subsystem.
+7. Optimise training and inference for available hardware.
