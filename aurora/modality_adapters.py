@@ -125,6 +125,44 @@ def decode_graph_json(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     return {"node_features": nodes, "edge_index": edge_index}
 
 
+def decode_video(sample: VerifiedSample) -> dict[str, torch.Tensor]:
+    """Decode up to 16 sampled RGB frames with optional PyAV and Pillow."""
+    try:
+        import av
+        from PIL import Image
+    except ImportError as exc:
+        raise ModalityAdapterError("Video decoding requires the optional video extra: pip install -e '.[video]'.") from exc
+    frames = []
+    try:
+        with av.open(io.BytesIO(sample.raw_bytes), mode="r") as container:
+            stream = next((item for item in container.streams if item.type == "video"), None)
+            if stream is None:
+                raise ModalityAdapterError("Video container has no video stream.")
+            total = int(stream.frames or 0)
+            selected = set(round(index * (total - 1) / 15) for index in range(min(16, total))) if total > 1 else None
+            for index, frame in enumerate(container.decode(video=0)):
+                if selected is None:
+                    if len(frames) >= 16:
+                        break
+                    take = True
+                else:
+                    take = index in selected
+                if take:
+                    image = frame.to_image().convert("RGB").resize((128, 128))
+                    pixels = torch.frombuffer(bytearray(image.tobytes()), dtype=torch.uint8)
+                    pixels = pixels.reshape(128, 128, 3).permute(2, 0, 1)
+                    frames.append(pixels.to(dtype=torch.float32).div_(255.0))
+                if selected is not None and index > max(selected):
+                    break
+    except ModalityAdapterError:
+        raise
+    except Exception as exc:
+        raise ModalityAdapterError(f"Video decoder rejected sample: {exc}") from exc
+    if len(frames) < 4:
+        raise ModalityAdapterError("Video temporal-order learning requires at least four decoded frames.")
+    return {"frames": torch.stack(frames, dim=0).unsqueeze(0)}
+
+
 def decode_pcm_wav(sample: VerifiedSample) -> dict[str, torch.Tensor]:
     if sample.media_type != "audio/wav":
         raise ModalityAdapterError("Built-in audio decoder currently supports PCM WAV only.")
@@ -180,6 +218,9 @@ class ModalityDecoderRegistry:
         )
         for media_type in ("image/jpeg", "image/png", "image/webp"):
             self.register("images", media_type, decode_image)
+        self.register("video", "video/mp4", decode_video)
+        self.register("video", "video/webm", decode_video)
+        self.register("video", "video/quicktime", decode_video)
         self.register("tables", "text/csv", decode_numeric_csv)
         self.register("tables", "application/json", decode_numeric_json)
         for modality in ("scientific_data", "sensor_timeseries", "geospatial"):
