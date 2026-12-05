@@ -28,12 +28,12 @@ def test_symbolic_path_runs_through_shared_core_and_byte_head(system):
 
 
 def test_image_audio_and_video_paths_reach_output_heads(system):
-    image = system("images", {"pixels": torch.randn(2, 3, 16, 16)})
+    image = system("images", {"pixels": torch.randn(2, 3, 16, 16), "patch_mask": torch.tensor([[True, False, False, False], [False, True, False, False]])})
     audio = system("audio", {"waveform": torch.randn(2, 640)})
     video = system("video", {"frames": torch.randn(2, 3, 3, 16, 16)})
-    assert image["reconstruction"].shape == (2, 5, 3, 8, 8)
+    assert image["reconstruction"].shape == (2, 4, 3, 8, 8)
     assert audio["reconstruction"].shape[0] == 2
-    assert video["frame_patch_reconstruction"].shape == (2, 3, 3, 8, 8)
+    assert video["temporal_order_logits"].shape == (2, 4)
 
 
 def test_structured_spatial_and_graph_paths(system):
