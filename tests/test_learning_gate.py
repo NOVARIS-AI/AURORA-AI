@@ -1,6 +1,6 @@
 import pytest
 
-from aurora.learning_gate import LearningGateError, assess_learning_candidate, build_learning_gate_report
+from aurora.learning_gate import LearningGateError, assess_learning_candidate, build_learning_gate_report, verify_learning_gate_approval
 
 
 def complete_candidate(kind="traditional_training_data"):
@@ -49,3 +49,24 @@ def test_every_candidate_is_reported_and_blocked_items_are_not_skipped():
 def test_unknown_kind_is_rejected():
     with pytest.raises(LearningGateError):
         assess_learning_candidate({"candidate_id": "x", "kind": "anything", "evidence": {}})
+
+
+
+def test_training_receipt_is_bound_to_exact_content_hash(tmp_path):
+    candidate = complete_candidate()
+    report = build_learning_gate_report([candidate])
+    path = tmp_path / "gate.json"
+    import json
+    path.write_text(json.dumps(report), encoding="utf-8")
+    receipt = verify_learning_gate_approval(
+        str(path),
+        kind="traditional_training_data",
+        content_sha256="a" * 64,
+    )
+    assert receipt["decision"] == "approved_for_learning"
+    with pytest.raises(LearningGateError, match="has not approved"):
+        verify_learning_gate_approval(
+            str(path),
+            kind="traditional_training_data",
+            content_sha256="b" * 64,
+        )
