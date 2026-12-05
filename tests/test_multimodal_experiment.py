@@ -44,6 +44,17 @@ def make_corpus(tmp_path):
     return root, manifest, intake, aaia, splits
 
 
+def test_balanced_sample_order_equalises_modalities_deterministically():
+    from types import SimpleNamespace
+    from collections import Counter
+    from aurora.multimodal_experiment import _balanced_sample_order
+    samples = [SimpleNamespace(modality='text', sample_id=f't{i}') for i in range(4)]
+    samples += [SimpleNamespace(modality='images', sample_id='i0')]
+    first = _balanced_sample_order(samples, 17)
+    second = _balanced_sample_order(samples, 17)
+    assert Counter(item.modality for item in first) == {'text': 4, 'images': 4}
+    assert [item.sample_id for item in first] == [item.sample_id for item in second]
+
 def test_preflight_does_not_start_training(tmp_path):
     root, manifest, intake, aaia, splits = make_corpus(tmp_path)
     report = run_multimodal_experiment(
