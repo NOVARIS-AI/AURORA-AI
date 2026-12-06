@@ -22,6 +22,8 @@ AURORA's multimodal target is based on a documented comparison of public model d
 
 The initial baseline is a small decoder-only Transformer with UTF-8 byte tokenisation, causal self-attention, next-byte prediction, local training and generation, and held-out evaluation. It is a research starting point, not a claim of broad knowledge or reasoning ability.
 
+The first reproducible CPU bootstrap workflow is now available: [AURORA First Bootstrap Training](.github/workflows/aurora-bootstrap-training.yml). It trains the independently initialised byte-level model on a tiny original project-authored corpus, validates and tests it, and uploads a checkpoint and report. This is a real small optimisation run, not broad-knowledge pretraining. See [the run guide](docs/first-bootstrap-training.md).
+
 ## Quick start
 
 Install PyTorch for your platform, then install the project:
