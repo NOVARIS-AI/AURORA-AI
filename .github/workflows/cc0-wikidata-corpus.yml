@@ -18,11 +18,11 @@ on:
       max_entities:
         description: "Maximum Wikidata entities to inspect (bounded)"
         required: false
-        default: "300"
+        default: "150"
       pause_seconds:
         description: "Delay between API requests"
         required: false
-        default: "0.5"
+        default: "0.25"
 
 permissions:
   contents: read
@@ -46,8 +46,8 @@ jobs:
         run: python -m pip install --no-deps -e .
       - name: Collect bounded Wikidata structured records
         env:
-          MAX_ENTITIES: ${{ github.event.inputs.max_entities || '300' }}
-          PAUSE_SECONDS: ${{ github.event.inputs.pause_seconds || '0.5' }}
+          MAX_ENTITIES: ${{ github.event.inputs.max_entities || '150' }}
+          PAUSE_SECONDS: ${{ github.event.inputs.pause_seconds || '0.25' }}
         run: |
           python scripts/collect_wikidata_knowledge.py \
             --output-dir data/knowledge-ocean/cc0-corpus-build \
