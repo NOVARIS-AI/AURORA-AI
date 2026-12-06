@@ -90,7 +90,7 @@ def build_source_query_tasks(
     validate_query_profiles(profiles, catalog)
     by_profile = {row["source_id"]: row for row in profiles["profiles"]}
     by_id = {row["id"]: row for row in ontology.get("subjects", [])}
-    selected = list(by_id.values()) if not subject_ids else [by_id[x] for x in subject_ids if x in by_id]
+    selected = list(by_id.values()) if subject_ids is None else [by_id[x] for x in subject_ids if x in by_id]
     unknown = sorted(set(subject_ids or []) - set(by_id))
     proposal_rows = []
     for proposal in subject_proposals or []:
