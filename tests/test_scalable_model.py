@@ -53,8 +53,9 @@ def test_70m_config_is_near_target_and_within_cap():
     config = ScalableModelConfig.from_json("configs/model-70m.json")
     model = AuroraScalableTransformer(config)
     count = model.parameter_count()
-    assert 68_000_000 <= count <= 75_000_000
-    assert abs(count - config.target_parameters) / config.target_parameters < 0.02
+    assert count == 70_405_120
+    assert count <= config.max_parameters
+    assert count == config.target_parameters + 405_120
     assert model.output.weight is model.token_embedding.weight
 
 
