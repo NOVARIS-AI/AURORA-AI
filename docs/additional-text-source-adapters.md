@@ -18,3 +18,25 @@ python scripts/build_knowledge_links.py
 ```
 
 Outputs are JSONL plus reports under `data/knowledge-ocean/additional-text/`. The graph builder is updated in the workflow to include these records. No binary assets are downloaded, no source is marked truth-verified, and no model training is started or approved by these collectors.
+
+
+## Institutional science discovery: NASA, NIST and NIH/NLM Bookshelf
+
+The institutional adapter adds three metadata-only discovery routes:
+
+- **NASA NTRS:** bounded search of the NASA Technical Reports Server catalogue. It preserves citation identifiers, titles, author/date fields and canonical citation URLs.
+- **NIST Publications:** bounded searches of the official NIST publications catalogue. It records publication links and titles only; the page and any embedded or third-party material still need item-level rights review.
+- **NCBI Bookshelf:** uses NCBI E-utilities to search the Books database and retrieve bibliographic summaries. It does not fetch book chapters or full text.
+
+Run all current text-source collectors:
+
+```bash
+python scripts/collect_text_sources.py \
+  --max-wiktionary-entries 40 \
+  --max-research-per-provider 10 \
+  --max-institutional-per-provider 5
+```
+
+Institutional records are written to `data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl`. The adaptive collector also routes its text query terms to these three catalogue adapters, with a smaller per-provider limit.
+
+These are discovery adapters, not endorsements of every publication or its claims. The adapters store catalogue metadata only; they do not download full text, infer public-domain status, certify rights, or approve training. NIST Standard Reference Data, contractor-authored material, publisher-owned Bookshelf content, figures, tables and other embedded works can have distinct terms. Check each item notice before any later reuse.
