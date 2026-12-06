@@ -17,6 +17,8 @@ on:
       - "aurora/institutional_metadata.py"
       - "aurora/preprint_metadata.py"
       - "aurora/stackexchange_knowledge.py"
+      - "aurora/open_docs_knowledge.py"
+      - "tests/test_open_docs_knowledge.py"
       - "aurora/europe_pmc_fulltext.py"
       - "aurora/europe_pmc_candidate_audit.py"
       - "aurora/text_ocean_inventory.py"
@@ -150,7 +152,7 @@ jobs:
       - name: Index and sort dictionary and research discoveries immediately
         run: |
           set -euo pipefail
-          python scripts/triage_text_intake.py --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/triage_text_intake.py --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl --output data/knowledge-ocean/triage/incremental-triage.json
           python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/incremental-triage.json --output-dir data/knowledge-ocean/shelves
       - name: Stage rights-matched Europe PMC full-text candidates
         run: |
@@ -335,5 +337,7 @@ jobs:
             data/knowledge-ocean/europe-pmc-fulltext/candidates/*.txt
             data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl
             data/knowledge-ocean/additional-text/institutional/institutional-metadata-report.json
+            data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl
+            data/knowledge-ocean/additional-text/open-docs/open-docs-intake-report.json
           if-no-files-found: error
           retention-days: 90
