@@ -73,6 +73,15 @@ def test_rejects_truncated_tree_and_xml_entity_declarations(tmp_path, monkeypatc
         return {"default_branch": "main", "license": {"spdx_id": "CC-BY-4.0"}}
 
     monkeypatch.setattr(source, "_github_json", fake_json)
+    monkeypatch.setattr(
+        source,
+        "_raw_text",
+        lambda url: (
+            "# OpenStax book\\nLicense: Creative Commons Attribution (CC BY 4.0)"
+            if url.endswith("/README.md")
+            else "Attribution 4.0 International\\nCreative Commons Attribution 4.0 International Public License"
+        ),
+    )
     monkeypatch.setattr(source.time, "sleep", lambda _: None)
     report = source.collect_openstax_textbooks(tmp_path)
     assert report["records"] == 0
