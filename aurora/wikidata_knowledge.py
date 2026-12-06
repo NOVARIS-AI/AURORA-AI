@@ -36,7 +36,9 @@ def _api_request(params: dict[str, Any], *, timeout: float = 20.0) -> dict[str, 
     request = urllib.request.Request(
         url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
     )
-    for attempt in range(3):
+    # Wikimedia can report substantial replica lag. Respect the reported lag
+    # and retry longer instead of failing the entire Knowledge Ocean run.
+    for attempt in range(5):
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 final = urllib.parse.urlparse(response.geturl())
@@ -46,9 +48,9 @@ def _api_request(params: dict[str, Any], *, timeout: float = 20.0) -> dict[str, 
                 if len(raw) > 8_000_000:
                     raise WikidataIntakeError("Wikidata response exceeded the 8 MB safety limit.")
         except (OSError, urllib.error.URLError) as exc:
-            if attempt == 2:
+            if attempt == 4:
                 raise WikidataIntakeError(f"Wikidata API request failed: {exc}") from exc
-            time.sleep(2 ** attempt)
+            time.sleep(min(2 ** attempt, 16))
             continue
         try:
             data = json.loads(raw.decode("utf-8"))
@@ -56,9 +58,12 @@ def _api_request(params: dict[str, Any], *, timeout: float = 20.0) -> dict[str, 
             raise WikidataIntakeError(f"Wikidata returned invalid JSON: {exc}") from exc
         if isinstance(data, dict) and isinstance(data.get("error"), dict):
             error = data["error"]
-            if error.get("code") == "maxlag" and attempt < 2:
-                lag = error.get("lag", 2)
-                time.sleep(min(max(float(lag) + 1.0, 2.0), 20.0))
+            if error.get("code") == "maxlag" and attempt < 4:
+                try:
+                    lag = float(error.get("lag", 2))
+                except (TypeError, ValueError):
+                    lag = 2.0
+                time.sleep(min(max(lag + 2.0, 2.0), 60.0))
                 continue
             raise WikidataIntakeError(f"Wikidata API error: {error}")
         if not isinstance(data, dict):
@@ -84,7 +89,7 @@ def _search_entities(term: str, limit: int) -> list[str]:
     ]
 
 
-def _enrich_statement_labels(records: list[dict[str, Any]]) -> None:
+def _enrich_statement_labels(records: list[dict[str, Any]]) -> list[str]:
     """Resolve labels in bounded shared batches, rather than one request per entity."""
     identifiers: set[str] = set()
     for record in records:
@@ -100,14 +105,21 @@ def _enrich_statement_labels(records: list[dict[str, Any]]) -> None:
                 identifiers.add(value["id"])
     valid = sorted(identifiers)[:500]
     labels: dict[str, str] = {}
+    errors: list[str] = []
     for offset in range(0, len(valid), 50):
         batch = valid[offset:offset + 50]
-        data = _api_request({
-            "action": "wbgetentities",
-            "ids": "|".join(batch),
-            "languages": "en",
-            "props": "labels",
-        })
+        try:
+            data = _api_request({
+                "action": "wbgetentities",
+                "ids": "|".join(batch),
+                "languages": "en",
+                "props": "labels",
+            })
+        except WikidataIntakeError as exc:
+            errors.append(str(exc)[:500])
+            # Keep original Q/P identifiers and all source statements.
+            # Stop requesting labels while the service is lagging.
+            break
         entities = data.get("entities", {})
         if isinstance(entities, dict):
             for identifier, entity in entities.items():
@@ -150,6 +162,7 @@ def _enrich_statement_labels(records: list[dict[str, Any]]) -> None:
         if record.get("reference_urls"):
             lines.append("Reference URLs: " + "; ".join(record["reference_urls"]))
         record["content"] = "\n".join(lines)
+    return errors
 
 
 
@@ -347,7 +360,7 @@ def collect_wikidata_knowledge(
         if offset + batch_size < len(ids):
             time.sleep(pause_seconds)
 
-    _enrich_statement_labels(records)
+    label_enrichment_errors = _enrich_statement_labels(records)
 
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -366,6 +379,7 @@ def collect_wikidata_knowledge(
         "entities_with_reference_urls": sum(bool(row["reference_urls"]) for row in records),
         "search_errors": search_errors,
         "entity_errors": entity_errors,
+        "label_enrichment_errors": label_enrichment_errors,
         "output_file": output.name,
         "modality": "text",
         "source": "Wikidata",
