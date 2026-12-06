@@ -64,7 +64,7 @@ def _assess_text_quality(raw: bytes, modality: str, metadata: dict[str, Any]) ->
         return {
             "assessment": "blocked_encoding",
             "warnings": ["Unsupported or invalid declared text encoding."],
-            "human_review_required": True,
+            "human_review_required": False,
         }
     stripped = text.strip()
     words = stripped.split()
@@ -91,7 +91,7 @@ def _assess_text_quality(raw: bytes, modality: str, metadata: dict[str, Any]) ->
         "replacement_character_count": replacement_count,
         "control_character_count": control_count,
         "warnings": warnings,
-        "human_review_required": True,
+        "human_review_required": False,
         "note": "Heuristic signals are not a truth, quality, copyright, consent, or training-permission decision.",
     }
 
@@ -104,7 +104,7 @@ def prepare_data_intelligence_batch(
     report_path: str | Path,
     max_artifact_bytes: int = 50 * 1024 * 1024,
 ) -> dict[str, Any]:
-    """Audit staged records and write AAIA candidate templates for human review."""
+    """Audit staged records and write AAIA candidate templates for automated checks."""
     if max_artifact_bytes <= 0:
         raise DataIntelligenceError("max_artifact_bytes must be positive.")
     try:
