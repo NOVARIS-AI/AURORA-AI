@@ -70,6 +70,11 @@ def test_candidate_pack_quarantines_privacy_patterns_without_copying_text(tmp_pa
     assert not list((output / "candidates").glob("*.txt"))
 
 
+
+def manifest_sample_id(pack: Path) -> str:
+    manifest = json.loads((pack / "candidate-manifest.json").read_text())
+    return manifest["samples"][0]["sample_id"]
+
 def test_candidate_pack_deduplicates_exact_content(tmp_path):
     source = tmp_path / "source.jsonl"
     text = "The same content from independent source records. " * 12
