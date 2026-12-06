@@ -48,21 +48,22 @@ These are evidence states, **not truth labels**. Source types and independence g
 
 The ledger never auto-promotes a claim, changes weights, or grants training rights. Preserve the original observation and all counterevidence. A human reviewer must inspect the underlying source, context, methods, date, publisher, conflicts of interest and whether the evidence actually entails the claim. Separate factual confidence from copyright/licence, privacy, safety, quality and training-permission decisions.
 
-For learning, AAIA should store claim status as metadata. Contested, uncertain, false, outdated and unsupported observations can remain available as attributed observations for analysis, but must not be represented as established facts. If the system cannot verify a claim, it must say so. The claim verifier is deliberately conservative and does not replace expert review or independent evaluation.
+For learning, AAIA should store claim status as metadata. Contested, uncertain, false, outdated and unsupported observations can remain available as attributed observations for analysis, but must not be represented as established facts. If the system cannot verify a claim, it must say so. The claim verifier is deliberately conservative and does not require a human review queue. Automated evidence routing is a confidence signal, not a guarantee of truth; independent evaluation remains necessary.
 
 
-## Human review decisions and knowledge routing
+## Autonomous evidence routing
 
-A reviewer may attach a `human_review` object to a claim with four required fields: `decision`, `reviewer_id`, `reviewed_at`, and `rationale`. For example, a reviewer can record `decision: misleading` and explain the evidence that supports that judgement.
+The normal Knowledge Ocean pipeline does not wait for human reviewers. It assigns evidence-strength buckets automatically:
 
-| Human decision | Knowledge bucket |
+| Evidence result | Knowledge bucket |
 |---|---|
-| `verified_true` | `verified_knowledge` |
-| `verified_false`, `misleading`, `outdated` | `bad_information` |
-| `contested` | `disputed_information` |
-| `unsupported`, `needs_more_evidence` | `uncertain_information` |
-| No review object | `pending_human_review` |
+| Multiple independent sources, including a declared primary source, refute the claim | `bad_information_candidate` |
+| Multiple independent sources support the claim | `supported_information_candidate` |
+| Evidence supports and refutes the claim | `disputed_information` |
+| Limited evidence against the claim | `suspicious_unverified_information` |
+| Limited evidence for the claim | `weakly_supported_information` |
+| No direct evidence | `unverified_information` |
 
-This prevents a lack of evidence from being mislabeled as false. False, misleading and outdated material is explicitly routed to the bad-information bucket, with the reviewer rationale preserved. Disputed claims retain both sides. Original observations are not erased; they remain attributed so AURORA can learn to recognise misinformation and explain why a claim was rejected.
+These are not absolute truth labels. In particular, no evidence does not mean false. A bad-information candidate can be deprioritised or excluded from factual-answer retrieval while remaining stored as an attributed example of a false or challenged claim. Disputed material retains both sides and their sources.
 
-The module records the reviewer ID and decision but does **not** authenticate the reviewer's identity or authority. A production review queue must enforce reviewer sign-in, role permissions, audit history, appeal/correction paths and reviewer quality checks. Human review does not itself grant copyright permission, privacy clearance or training eligibility. Training approval remains a separate AAIA gate.
+The current claim engine compares evidence records supplied to it. It does **not yet fetch sources, authenticate publisher identities, discover claims, or infer support/refutation from page contents**. Those are the next automation components; the current status must not be mistaken for an end-to-end autonomous fact-checker. No human approval is required, but training still has separate automated rights, privacy, safety, quality and evaluation gates.
