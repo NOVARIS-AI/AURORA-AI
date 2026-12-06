@@ -29,7 +29,7 @@ permissions:
 
 concurrency:
   group: aurora-cc0-wikidata-corpus
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build-corpus:
