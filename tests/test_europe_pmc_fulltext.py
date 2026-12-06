@@ -86,10 +86,10 @@ def test_obvious_personal_data_is_quarantined_without_saving_text(tmp_path, monk
     assert not list((tmp_path / "out/candidates").glob("*.txt"))
 
 
-def test_rejects_dtd_and_entity_declarations(tmp_path, monkeypatch):
+def test_rejects_dtd_and_entity_declarations_even_after_large_prolog_padding(tmp_path, monkeypatch):
     metadata = tmp_path / "metadata.jsonl"
     _metadata(metadata)
-    bad = b'<!DOCTYPE article [<!ENTITY x "boom">]><article/>'
+    bad = b" " * 200_001 + b'<!DOCTYPE article [<!ENTITY x "boom">]><article/>'
     monkeypatch.setattr(module, "_read_xml", lambda pmcid: bad)
     monkeypatch.setattr(module.time, "sleep", lambda _: None)
     report = ingest_europe_pmc_fulltext(metadata, tmp_path / "out")
