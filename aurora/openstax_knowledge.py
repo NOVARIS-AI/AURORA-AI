@@ -127,6 +127,33 @@ def collect_openstax_textbooks(
             if not isinstance(branch, str) or not re.fullmatch(r"[A-Za-z0-9._/-]{1,100}", branch):
                 raise ValueError("missing or invalid default branch")
 
+            readme = _raw_text(
+                f"https://raw.githubusercontent.com/{repository}/{quote(branch, safe='/')}/README.md"
+            )
+            license_text = _raw_text(
+                f"https://raw.githubusercontent.com/{repository}/{quote(branch, safe='/')}/LICENSE"
+            )
+            readme_lower = readme.casefold()
+            license_header = license_text.lstrip().splitlines()[0].casefold() if license_text.strip() else ""
+            book_declares_cc_by = (
+                ("cc by" in readme_lower or "creative commons attribution" in readme_lower)
+                and "noncommercial" not in readme_lower
+                and "sharealike" not in readme_lower
+            )
+            license_is_cc_by = (
+                license_header.startswith("attribution 4.0 international")
+                and "attribution-noncommercial-sharealike" not in license_header
+                and "creative commons attribution 4.0 international public license" in license_text.casefold()
+            )
+            if not book_declares_cc_by or not license_is_cc_by:
+                book_reports.append({
+                    "repository": repository,
+                    "status": "skipped_book_level_license_notice_not_exact_cc_by_4",
+                    "spdx_id": spdx,
+                    "records": 0,
+                })
+                continue
+
             tree_url = (
                 f"https://api.github.com/repos/{repository}/git/trees/"
                 f"{quote(branch, safe='/')}?recursive=1"
