@@ -2,9 +2,16 @@
 
 The crawler persists each extracted page as UTF-8 text under `pages/<sha256>.txt` and records its relative path in both the raw corpus and crawl manifest. This also fixes the previous manifest writer referencing a `staged_text_path` that had not been created.
 
-## Pipeline
+## Two downstream lanes
 
-1. Crawl only reviewed, explicitly allowlisted hosts. The crawler obeys robots.txt and applies bounded page, depth, size and rate limits.
+The crawler output can flow into two distinct systems:
+
+- **Exposure lane:** run `scripts/build_knowledge_exposure.py` to create a provenance-preserving ledger. Ordinary pages do not need individual human approval for exposure; claims remain unverified and privacy/credential patterns can be quarantined. See [Automatic Knowledge Exposure](automatic-knowledge-exposure.md).
+- **Training-candidate lane:** the ADIPE/AAIA workflow below is used only when preparing content for model-weight training. Its rights, privacy, safety, quality and human-review requirements are intentionally stricter.
+
+## Training-candidate pipeline
+
+1. Crawl only public, robots-permitted, explicitly allowlisted hosts. The crawler applies bounded page, depth, size and rate limits.
 2. Convert the crawl into the existing multimodal manifest format:
 
    ```bash
@@ -23,7 +30,7 @@ The crawler persists each extracted page as UTF-8 text under `pages/<sha256>.txt
      --report data/multimodal/ocean-data-report.json
    ```
 
-4. Complete every evidence field with real, specific evidence. Review the source's terms/licence and obtain appropriate permission. Robots.txt permission to crawl is not permission to train.
+4. Complete every evidence field with real, specific evidence before training. Review the source's terms/licence and obtain appropriate permission. Robots.txt permission to crawl is not permission to train.
 5. Run the existing universal AAIA gate against the completed candidate pack. Only exact-hash approved candidates can proceed to multimodal intake and the controlled dataset loader.
 
 ## Provenance and safeguards
