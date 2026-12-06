@@ -415,4 +415,4 @@ obvious email/phone/credential patterns; preserves claims as separate unverified
 observations; and routes staged samples through ADIPE and the universal AAIA gate.
 The resulting AAIA report is a pre-review assessment, not training approval. No
 dataset is automatically approved and no training starts. See
-[Bounded Dataset Discovery](docs/bounded-dataset-discovery.md).
+[Bounded Dataset Discovery](docs/bounded-dataset-discovery.md). To run this bounded discovery on GitHub-hosted compute without setting up Python locally, use the manually triggered [GitHub Actions workflow](docs/running-dataset-discovery-on-github-actions.md). It prints aggregate results only and does not publish raw samples.
