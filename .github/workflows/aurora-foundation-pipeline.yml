@@ -1,6 +1,15 @@
 name: AURORA Foundation Pipeline
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/aurora-foundation-pipeline.yml"
+      - "scripts/audit_foundation.py"
+      - "configs/foundation-reference-models.json"
+      - "aurora/model.py"
+      - "aurora/config.py"
+      - "tests/test_foundation_audit.py"
   workflow_dispatch:
     inputs:
       launch:
@@ -52,8 +61,8 @@ jobs:
 
       - name: Discover bounded public dataset samples
         env:
-          MAX_DATASETS: ${{ inputs.max_datasets }}
-          SAMPLE_ROWS: ${{ inputs.sample_rows }}
+          MAX_DATASETS: ${{ inputs.max_datasets || '4' }}
+          SAMPLE_ROWS: ${{ inputs.sample_rows || '2' }}
         run: |
           set -euo pipefail
           python scripts/run_dataset_discovery.py --catalog configs/training-resource-catalog.json --output-dir data/dataset-discovery --max-datasets "$MAX_DATASETS" --sample-rows "$SAMPLE_ROWS"
