@@ -25,7 +25,9 @@ def main()->int:
   if isinstance(row.get("subject_id"),str): covered.add(row["subject_id"])
   ids=row.get("subject_ids",[])
   if isinstance(ids,list): covered.update(x for x in ids if isinstance(x,str))
- gaps=coverage_gaps(covered,ontology,limit=min(500,a.max_queries*5))
+ known={row["id"] for row in ontology["subjects"]}
+ unknown=sorted(covered-known)
+ gaps=coverage_gaps(covered & known,ontology,limit=min(500,a.max_queries*5))
  subject_queries=[{"query":f'{item["label"]} fundamentals textbook explanations curriculum learning resources',
   "active_modality":"text","supports_modality":"education_and_knowledge",
   "subject_id":item["subject_id"],"coverage_hits":0,
@@ -38,7 +40,7 @@ def main()->int:
  result["subject_coverage"]={"ontology_id":ontology["ontology_id"],"ontology_version":ontology["version"],
   "subjects_in_ontology":len(ontology["subjects"]),"covered_subject_ids":len(covered),
   "uncovered_subjects_considered":len(gaps),"queries_added":sum(x["origin"]=="universal_subject_ontology" for x in result["suggested_queries"]),
-  "coverage_is_verified":False}
+  "unknown_subject_ids_ignored":unknown,"coverage_is_verified":False}
  out=Path(a.output);out.parent.mkdir(parents=True,exist_ok=True)
  out.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
  print(json.dumps({"output":str(out),**result["summary"]},indent=2))
