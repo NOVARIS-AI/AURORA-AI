@@ -13,6 +13,8 @@ on:
       - "aurora/wiktionary_knowledge.py"
       - "aurora/research_metadata.py"
       - "aurora/institutional_metadata.py"
+      - "aurora/preprint_metadata.py"
+      - "tests/test_preprint_metadata.py"
       - "tests/test_institutional_metadata.py"
       - "scripts/collect_text_sources.py"
       - "scripts/build_knowledge_links.py"
@@ -95,7 +97,8 @@ jobs:
             --output-dir data/knowledge-ocean/additional-text \
             --max-wiktionary-entries 40 \
             --max-research-per-provider 10 \
-            --max-institutional-per-provider 5
+            --max-institutional-per-provider 5 \\
+            --max-preprint-per-topic 5
       - name: Link text records to related modality resources
         run: |
           set -euo pipefail
@@ -177,6 +180,10 @@ jobs:
             data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-intake-report.json
             data/knowledge-ocean/adaptive-text/research/research-metadata.jsonl
             data/knowledge-ocean/adaptive-text/research/research-metadata-report.json
+            data/knowledge-ocean/adaptive-text/research/arxiv-metadata.jsonl
+            data/knowledge-ocean/adaptive-text/research/arxiv-metadata-report.json
+            data/knowledge-ocean/adaptive-text/research/europe-pmc-metadata.jsonl
+            data/knowledge-ocean/adaptive-text/research/europe-pmc-metadata-report.json
             data/knowledge-ocean/adaptive-text/institutional/institutional-metadata.jsonl
             data/knowledge-ocean/adaptive-text/institutional/institutional-metadata-report.json
             data/knowledge-ocean/adaptive-text/adaptive-text-collection-report.json
@@ -184,6 +191,10 @@ jobs:
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-intake-report.json
             data/knowledge-ocean/additional-text/research/research-metadata.jsonl
             data/knowledge-ocean/additional-text/research/research-metadata-report.json
+            data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl
+            data/knowledge-ocean/additional-text/research/arxiv-metadata-report.json
+            data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl
+            data/knowledge-ocean/additional-text/research/europe-pmc-metadata-report.json
             data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl
             data/knowledge-ocean/additional-text/institutional/institutional-metadata-report.json
           if-no-files-found: error
