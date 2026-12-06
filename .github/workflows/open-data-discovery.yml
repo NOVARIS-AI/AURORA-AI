@@ -8,6 +8,9 @@ on:
       - "aurora/__init__.py"
       - "aurora/dataset_discovery.py"
       - "aurora/modality_discovery.py"
+      - "aurora/hf_multimodal_ingest.py"
+      - "scripts/ingest_multimodal_candidates.py"
+      - "tests/test_hf_multimodal_ingest.py"
       - "scripts/discover_multimodal_sources.py"
       - "tests/test_modality_discovery.py"
       - "aurora/discovery_rights_bridge.py"
@@ -64,6 +67,14 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/discover_multimodal_sources.py --output data/dataset-discovery/multimodal-source-candidates.json --max-datasets 24
+      - name: Fetch bounded structured rows from discovered modality candidates
+        run: |
+          set -euo pipefail
+          python scripts/ingest_multimodal_candidates.py \\
+            --candidates data/dataset-discovery/multimodal-source-candidates.json \\
+            --output-dir data/multimodal-candidates \\
+            --max-datasets 12 \\
+            --rows-per-dataset 2
       - name: Build fail-closed rights and provenance report
         run: |
           set -euo pipefail
@@ -80,5 +91,7 @@ jobs:
             data/dataset-discovery/adipe-report.json
             data/dataset-discovery/open-data-eligibility.json
             data/dataset-discovery/multimodal-source-candidates.json
+            data/multimodal-candidates/ingest-report.json
+            data/multimodal-candidates/sample-manifest.json
           if-no-files-found: warn
           retention-days: 14
