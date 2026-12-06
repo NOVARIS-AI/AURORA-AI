@@ -9,17 +9,17 @@ This applies to both sides of the hybrid programme:
 
 ## The pipeline
 
-`source → quarantine → provenance/hash → AAIA assessment → human review → approved staging → controlled training or capability registry → independent evaluation → AAIA feedback`
+`source → quarantine → provenance/hash → automated AAIA assessment → approved staging → controlled training or capability registry → independent evaluation → AAIA feedback`
 
-The gate is a mandatory decision boundary, not a claim that an algorithm can independently prove truth, ownership, copyright permission or safety. Human review and source-specific evidence remain required.
+The gate is a mandatory automated decision boundary, not a claim that an algorithm can independently prove truth, ownership, copyright permission or safety. No human review queue is required. Machine-checkable, source-specific evidence remains required.
 
 ## Required evidence
 
-Every candidate has a stable ID, kind, source/version, SHA-256, provenance, permission basis, privacy review, safety review, quality review, human approval and an independent evaluation plan.
+Every candidate has a stable ID, kind, source/version, SHA-256, provenance, permission basis, automated privacy scan, automated safety scan, automated quality assessment and an independent evaluation plan. Human approval is not a required field.
 
 Software capabilities and tool traces additionally require an automated test-report hash and least-privilege/security review. Experiment results additionally require held-out evaluation and regression review.
 
-Missing or failed evidence means **blocked pending review**. No silent skipping, automatic trust, or direct insertion.
+Missing or failed evidence means **blocked pending automated evidence**. No silent skipping, automatic trust, or direct insertion.
 
 ## What approval means
 
@@ -48,3 +48,10 @@ Traditional model weights change only during an explicit training run. Software 
 ## Current limitations
 
 This is an initial policy engine, not a complete autonomous learning platform. Foundation pretraining and supervised chat fine-tuning now enforce exact-hash AAIA receipts. Existing dataset registry/review checks remain in force as an additional layer. Any future connector, browser/document tool, or experience-capture runtime must use the same gate before it is deployed or its traces are retained as learning inputs. The registry is staging only; it is not a live connector execution framework.
+
+
+## Autonomous operation and limitations
+
+AAIA is designed to run without a human review workforce. It must record the rule, signals, source hashes, model/rule version and reasons behind each decision so classifications can be reproduced and corrected when the algorithm improves. Low-confidence and conflicting material remains in uncertain/disputed stores rather than being silently called true or false.
+
+Automated privacy and safety checks are screening systems, not perfect detectors. Rights/permission evidence must be machine-readable and tied to the source/version; a public URL alone is not permission. A failed or unknown permission check blocks weight-training use but does not need to block permitted exposure and retrieval. This preserves broad knowledge exposure without allowing unknown-rights material into the training corpus.
