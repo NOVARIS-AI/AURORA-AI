@@ -53,7 +53,7 @@ def test_load_corpus_verifies_hashes_and_source_isolated_splits(tmp_path):
     manifest, _ = make_corpus(tmp_path)
     samples, streams = load_corpus(manifest, tmp_path)
     assert len(samples) == 3
-    assert all(streams[s].numel() > 2 for s in ("train", "validation", "test"))
+    assert all(streams[s].numel > 2 for s in ("train", "validation", "test"))
 
 
 def test_load_corpus_blocks_changed_bytes(tmp_path):
