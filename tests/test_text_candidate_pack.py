@@ -211,3 +211,26 @@ def test_candidate_pack_quarantines_upstream_privacy_pending_text_and_keeps_righ
     assert quarantine[0]["license"] == "CC BY-SA 4.0"
     assert quarantine[0]["source_url"].endswith("/123")
     assert not list((output / "candidates").glob("*.txt"))
+
+
+
+def test_candidate_pack_locally_screens_docs_marked_for_candidate_pack_screening(tmp_path):
+    source = tmp_path / "official-docs.jsonl"
+    text = "A clean technical explanation of scientific methods and concepts. " * 12
+    source.write_text(json.dumps({
+        "source_id": "github-docs:example:clean",
+        "source": "Official documentation",
+        "content": text,
+        "content_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "privacy_status": "automated_pattern_screen_pending_candidate_pack",
+        "license": "MIT",
+    }) + "\\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    report = build_text_candidate_pack([source], output)
+    manifest = json.loads((output / "candidate-manifest.json").read_text())
+    assert report["candidate_count"] == 1
+    sample = manifest["samples"][0]
+    sidecar = json.loads((output / sample["provenance_path"]).read_text())
+    assert sidecar["upstream_privacy_status"] == "automated_pattern_screen_pending_candidate_pack"
+    assert sidecar["privacy_status"] == "automated_pattern_screen_pass_requires_external_review"
+    assert sample["training_approved"] is False
