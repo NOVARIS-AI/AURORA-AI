@@ -81,3 +81,6 @@ def test_candidate_pack_deduplicates_exact_content(tmp_path):
     report = build_text_candidate_pack([source], tmp_path / "pack")
     assert report["candidate_count"] == 1
     assert report["skipped_counts"]["duplicate_content"] == 1
+    duplicates = json.loads((tmp_path / "pack" / "duplicate-provenance.json").read_text())
+    assert duplicates[0]["duplicate_source_id"] == "source:2"
+    assert duplicates[0]["duplicate_of_sample_id"] == manifest_sample_id(tmp_path / "pack")
