@@ -19,7 +19,7 @@ API_DOCS = "https://ec.europa.eu/esco/api/doc/esco_api_doc.html"
 DOWNLOAD_URL = "https://esco.ec.europa.eu/en/use-esco/download"
 VERSION = "v1.2.0"
 LANGUAGES = (
-    "bg", "es", "cs", "da", "de", "el", "en", "fr", "ga", "hr",
+    "bg", "es", "cs", "da", "de", "et", "el", "en", "fr", "ga", "hr",
     "it", "lv", "lt", "hu", "mt", "nl", "pl", "pt", "ro", "sk",
     "sl", "fi", "sv", "is", "no", "ar", "uk",
 )
