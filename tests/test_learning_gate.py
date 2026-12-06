@@ -33,7 +33,7 @@ def test_software_must_pass_tests_and_security_review(kind):
     candidate = complete_candidate(kind)
     candidate["evidence"]["least_privilege_review"] = "pending"
     result = assess_learning_candidate(candidate)
-    assert result["decision"] == "blocked_pending_review"
+    assert result["decision"] == "blocked_pending_automated_checks"
     assert result["may_enter_software_capability_registry"] is False
 
 
