@@ -13,7 +13,7 @@ def main() -> int:
     report = audit_europe_pmc_candidates(args.candidates, args.corpus_root)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     return 0 if report["records_rejected"] == 0 else 2
 
