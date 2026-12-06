@@ -91,6 +91,7 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
     skipped: dict[str, int] = {}
     seen_sources: set[str] = set()
     seen_hashes: dict[str, str] = {}
+    duplicate_provenance: list[dict[str, Any]] = []
     input_summaries: list[dict[str, Any]] = []
 
     for raw_input in input_paths:
@@ -129,6 +130,13 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
                     continue
                 if digest in seen_hashes:
                     skipped["duplicate_content"] = skipped.get("duplicate_content", 0) + 1
+                    duplicate_provenance.append({
+                        "duplicate_of_sample_id": seen_hashes[digest],
+                        "duplicate_source_id": source_id,
+                        "source_url": provenance.get("source_url"),
+                        "license": provenance.get("license"),
+                        "content_sha256": digest,
+                    })
                     continue
 
                 sample_id = "candidate-" + hashlib.sha256((source_id + ":" + digest).encode()).hexdigest()[:24]
