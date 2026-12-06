@@ -52,9 +52,9 @@ on:
       max_pages:
         description: "Maximum Wikipedia pages to preserve in this run"
         required: true
-        default: "100"
+        default: "150"
         type: choice
-        options: ["30", "50", "100"]
+        options: ["50", "100", "150", "200"]
       topics:
         description: "Comma-separated topics (leave default for AURORA's broad starter set)"
         required: false
@@ -71,7 +71,7 @@ concurrency:
 jobs:
   collect-knowledge:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -81,7 +81,7 @@ jobs:
         run: python -m pip install --no-deps -e .
       - name: Collect Wikipedia pages with provenance
         env:
-          MAX_PAGES: ${{ inputs.max_pages || '100' }}
+          MAX_PAGES: ${{ inputs.max_pages || '150' }}
           TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement' }}
         run: |
           set -euo pipefail
@@ -97,16 +97,18 @@ jobs:
           set -euo pipefail
           python scripts/collect_wikidata_knowledge.py \
             --output-dir data/knowledge-ocean/wikidata \
-            --max-entities 300 \
-            --results-per-topic 5 \
+            --max-entities 600 \
+            --results-per-topic 10 \
             --topics "$TOPICS" \
             --pause-seconds 0.5
       - name: Collect Wiktionary definitions and scholarly discovery metadata
+        env:
+          TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement,cell biology,genetics,immunology,virology,parasitology,organic chemistry,inorganic chemistry,physical chemistry,calculus,linear algebra,probability,statistics,data structures,databases,operating systems,network security,distributed systems,software testing,development economics,agronomy,soil science,hydrology,public policy' }}
         run: |
           set -euo pipefail
           python scripts/collect_text_sources.py \
             --output-dir data/knowledge-ocean/additional-text \
-            --max-wiktionary-entries 100 \
+            --max-wiktionary-entries 200 \
             --max-research-per-provider 20 \
             --max-institutional-per-provider 10 \
             --max-preprint-per-topic 10
