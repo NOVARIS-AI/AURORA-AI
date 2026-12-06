@@ -216,6 +216,7 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
         "training_started": False,
         "weights_changed": False,
     }
+    (output / "duplicate-provenance.json").write_text(json.dumps(duplicate_provenance, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "candidate-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "candidate-quarantine.json").write_text(json.dumps(quarantined, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "candidate-pack-report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
