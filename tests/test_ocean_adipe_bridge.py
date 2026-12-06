@@ -88,5 +88,5 @@ def test_ocean_manifest_flows_into_adipe_with_source_context(tmp_path):
     candidate = pack["candidates"][0]
     assert report["verified_unique_count"] == 1
     assert candidate["sample"]["source_context"]["source_url"] == "https://docs.example.org/research"
-    assert candidate["evidence"]["permission_basis"].startswith("PENDING_HUMAN_REVIEW")
+    assert candidate["evidence"]["permission_basis"] == "pending"
     assert pack["approval_status"] == "not_approved"
