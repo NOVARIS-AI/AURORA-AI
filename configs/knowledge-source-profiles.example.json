@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "description": "Optional source-type metadata. These profiles do not certify truth, reliability, licence, or training permission.",
+  "domains": {
+    "wikipedia.org": {
+      "source_type": "encyclopedia",
+      "evidence_role": "tertiary_reference"
+    },
+    "arxiv.org": {
+      "source_type": "research_repository",
+      "evidence_role": "preprint_or_research_record"
+    },
+    "nature.com": {
+      "source_type": "scientific_publisher",
+      "evidence_role": "published_research_or_commentary"
+    },
+    "who.int": {
+      "source_type": "public_health_institution",
+      "evidence_role": "institutional_guidance_or_reporting"
+    },
+    "data.gov": {
+      "source_type": "government_data_portal",
+      "evidence_role": "government_dataset_or_document"
+    },
+    "stackoverflow.com": {
+      "source_type": "developer_community",
+      "evidence_role": "community_question_or_answer"
+    },
+    "reddit.com": {
+      "source_type": "online_community",
+      "evidence_role": "user_generated_discussion"
+    }
+  }
+}
