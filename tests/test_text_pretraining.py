@@ -125,3 +125,34 @@ def test_training_fails_closed_without_rights_report(tmp_path):
             max_steps=1, eval_interval=1, eval_batches=1, batch_size=1,
             block_size=8, gradient_accumulation=1, device_name="cpu",
         )
+
+
+def test_training_resumes_from_latest_checkpoint(tmp_path):
+    manifest, rights = make_corpus(tmp_path / "corpus")
+    config = tmp_path / "tiny-config.json"
+    config.write_text(json.dumps({
+        "model": {
+            "vocab_size": 256, "block_size": 8, "d_model": 16, "n_heads": 2,
+            "n_layers": 1, "ff_multiplier": 2, "dropout": 0.0,
+            "tokenizer": "byte-v1", "target_parameters": 1, "max_parameters": 100000,
+            "gradient_checkpointing": False,
+        },
+        "training": {"seed": 7},
+    }))
+    output = tmp_path / "resumable-run"
+    first = train_text_model(
+        config_path=config, manifest_path=manifest, corpus_root=tmp_path / "corpus",
+        rights_report_path=rights, output_dir=output, max_steps=1, eval_interval=1,
+        eval_batches=1, batch_size=1, block_size=8, gradient_accumulation=1,
+        learning_rate=1e-3, min_learning_rate=1e-4, warmup_steps=1, device_name="cpu",
+    )
+    assert first["status"] == "completed"
+    resumed = train_text_model(
+        config_path=config, manifest_path=manifest, corpus_root=tmp_path / "corpus",
+        rights_report_path=rights, output_dir=output, max_steps=2, eval_interval=1,
+        eval_batches=1, batch_size=1, block_size=8, gradient_accumulation=1,
+        learning_rate=1e-3, min_learning_rate=1e-4, warmup_steps=1,
+        device_name="cpu", resume_from=output / "aurora-70m-latest.pt",
+    )
+    assert resumed["resumed_from_step"] == 1
+    assert resumed["steps"] == 2
