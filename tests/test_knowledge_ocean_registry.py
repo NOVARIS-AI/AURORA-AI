@@ -17,7 +17,7 @@ class KnowledgeOceanRegistryTests(unittest.TestCase):
     def test_registry_keeps_modalities_separate_and_only_activates_supported_sources(self):
         registry = load_registry("configs/knowledge-ocean-source-registry.json")
         active_text = sources_for_modality(registry, "text")
-        self.assertEqual({row["id"] for row in active_text}, {"wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref", "nasa_publications", "nist_publications", "nih_bookshelf", "arxiv", "europe_pmc", "stackexchange", "github_open_docs", "openstax"})
+        self.assertEqual({row["id"] for row in active_text}, {"wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref", "nasa_publications", "nist_publications", "nih_bookshelf", "arxiv", "europe_pmc", "stackexchange", "github_open_docs", "openstax", "wikibooks"})
         self.assertEqual(sources_for_modality(registry, "image"), [])
         candidates = {row["id"]: row for row in registry["sources"] if row.get("status") == "catalogued_not_ingested"}
         for source_id in ("laion", "datacomp", "obelics", "common_voice", "librispeech", "audioset", "internvid", "webvid"):
