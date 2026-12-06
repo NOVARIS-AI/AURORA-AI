@@ -46,22 +46,39 @@ def merge_cumulative_corpus(candidate_pack: str|Path, shelves_dir: str|Path, out
       "training_splits_assigned":False,"training_started":False,"weights_changed":False,
       "note":"Cumulative preserve-first cache. Every item remains rights/privacy pending and is not training-approved."}
     (pack/"candidate-manifest.json").write_text(json.dumps(manifest,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    # Merge all shelves as one index so a later evidence update can move a
+    # record between Good/Bad/Ugly instead of leaving stale copies behind.
+    shelf_indexes={shelf:{} for shelf in SHELVES}
+    for shelf in SHELVES:
+        old_path=out/"shelves"/(shelf+".jsonl")
+        if old_path.is_file():
+            for line in old_path.read_text(encoding="utf-8").splitlines():
+                try: row=json.loads(line)
+                except json.JSONDecodeError: continue
+                if isinstance(row,dict):
+                    key=(str(row.get("source_id","unknown")),row.get("content_sha256"))
+                    shelf_indexes[shelf][key]=row
+    incoming_by_key={}
+    for shelf in SHELVES:
+        current=shelves/(shelf+".jsonl")
+        if current.is_file():
+            for line in current.read_text(encoding="utf-8").splitlines():
+                try: row=json.loads(line)
+                except json.JSONDecodeError: continue
+                if isinstance(row,dict):
+                    key=(str(row.get("source_id","unknown")),row.get("content_sha256"))
+                    incoming_by_key[key]=(shelf,row)
+    for key,(new_shelf,row) in incoming_by_key.items():
+        for shelf in SHELVES:
+            shelf_indexes[shelf].pop(key,None)
+        shelf_indexes[new_shelf][key]=row
     shelf_counts={}
     for shelf in SHELVES:
         path=out/"shelves"/(shelf+".jsonl"); path.parent.mkdir(parents=True,exist_ok=True)
-        index={}
-        for source in (path,shelves/(shelf+".jsonl")):
-            if source.is_file():
-                for line in source.read_text(encoding="utf-8").splitlines():
-                    try: row=json.loads(line)
-                    except json.JSONDecodeError: continue
-                    if isinstance(row,dict):
-                        key=(str(row.get("source_id","unknown")),row.get("content_sha256"))
-                        index[key]=row
         with path.open("w",encoding="utf-8") as handle:
-            for key in sorted(index,key=lambda x:(x[0],str(x[1]))):
-                handle.write(json.dumps(index[key],ensure_ascii=False,sort_keys=True)+"\n")
-        shelf_counts[shelf]=len(index)
+            for key in sorted(shelf_indexes[shelf],key=lambda x:(x[0],str(x[1]))):
+                handle.write(json.dumps(shelf_indexes[shelf][key],ensure_ascii=False,sort_keys=True)+"\\n")
+        shelf_counts[shelf]=len(shelf_indexes[shelf])
     report={"schema_version":1,"cumulative":True,"new_candidates_added":added,
       "duplicate_candidates_skipped":duplicate,"cumulative_candidate_count":len(ordered),
       "cumulative_candidate_bytes":total_bytes,"new_candidate_bytes":byte_count,
