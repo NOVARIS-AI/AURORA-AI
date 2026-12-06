@@ -247,7 +247,7 @@ def test_candidate_pack_quarantines_wikibooks_pending_privacy_screen(tmp_path):
         "content_sha256": hashlib.sha256(text.encode()).hexdigest(),
         "license": "CC-BY-SA-4.0_OR_GFDL_PROJECT_DEFAULT",
         "privacy_status": "automated_pattern_screen_pending",
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     output = tmp_path / "pack"
     report = build_text_candidate_pack([source], output)
     quarantine = json.loads((output / "candidate-quarantine.json").read_text())
