@@ -20,12 +20,14 @@ MAX_RECORDS=1000
 # privacy review.
 PERSONAL_PROPERTIES={"P19","P20","P21","P22","P25","P26","P27","P3373","P40","P69","P106","P109","P119","P1340","P140","P157","P166","P3373","P451","P509","P551","P569","P570","P6379","P6886"}
 
-def _is_human(record:dict[str,Any])->bool:
+def _entity_type_safe(record:dict[str,Any])->bool:
+    found=False
     for row in record.get("statements",[]):
         if not isinstance(row,dict) or row.get("property")!="P31":continue
+        found=True
         value=row.get("mainsnak",{}).get("datavalue",{}).get("value",{})
-        if isinstance(value,dict) and value.get("id")=="Q5":return True
-    return False
+        if isinstance(value,dict) and value.get("id")=="Q5":return False
+    return found
 
 def _contains_contact_data(values:list[str])->bool:
     text=" ".join(values)
@@ -47,7 +49,7 @@ def build_cc0_wikidata_corpus(source_jsonl:str|Path,output_root:str|Path,*,minim
     source=Path(source_jsonl);root=Path(output_root)
     if not source.is_file():raise FileNotFoundError(source)
     if not 3<=minimum_samples<=MAX_RECORDS:raise ValueError("minimum_samples must be between 3 and 1000")
-    records=[];seen=set();rejected={"wrong_source_or_license":0,"human_entity":0,"missing_text":0,"duplicate":0}
+    records=[];seen=set();rejected={"wrong_source_or_license":0,"human_or_unknown_entity_type":0,"missing_text":0,"duplicate":0}
     for line in source.read_text(encoding="utf-8").splitlines():
         if not line.strip():continue
         row=json.loads(line)
@@ -57,7 +59,7 @@ def build_cc0_wikidata_corpus(source_jsonl:str|Path,output_root:str|Path,*,minim
         if not isinstance(entity_id,str) or not re.fullmatch(r"Q[1-9][0-9]*",entity_id):rejected["missing_text"]+=1;continue
         if entity_id in seen:rejected["duplicate"]+=1;continue
         seen.add(entity_id)
-        if _is_human(row):rejected["human_entity"]+=1;continue
+        if not _entity_type_safe(row):rejected["human_or_unknown_entity_type"]+=1;continue
         label=row.get("label");description=row.get("description")
         if not isinstance(label,str) or not label.strip() or not isinstance(description,str) or not description.strip():
             rejected["missing_text"]+=1;continue
