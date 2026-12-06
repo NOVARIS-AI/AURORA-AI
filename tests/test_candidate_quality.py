@@ -45,3 +45,27 @@ def test_benchmark_is_not_prioritised_for_pretraining():
         "inferred_modalities": ["mathematics"],
     })
     assert result["disposition"] == "exclude_from_foundation_pretraining"
+
+
+def test_filtered_inventory_removes_excluded_candidates(tmp_path):
+    import json
+    from aurora.candidate_quality import build_candidate_triage
+
+    source = {
+        "candidates": [
+            {"dataset_id": "org/math-benchmark", "revision_or_version": "r1",
+             "metadata_status": "captured", "license_claimed_by_card": "cc-by-4.0",
+             "tags": [], "task_categories": [], "inferred_modalities": ["mathematics"]},
+            {"dataset_id": "org/educational-math", "revision_or_version": "r2",
+             "metadata_status": "captured", "license_claimed_by_card": "cc-by-4.0",
+             "tags": [], "task_categories": [], "inferred_modalities": ["mathematics"]},
+        ]
+    }
+    input_path = tmp_path / "input.json"
+    report_path = tmp_path / "triage.json"
+    filtered_path = tmp_path / "filtered.json"
+    input_path.write_text(json.dumps(source), encoding="utf-8")
+    build_candidate_triage(input_path, report_path, filtered_path)
+    filtered = json.loads(filtered_path.read_text(encoding="utf-8"))
+    assert [x["dataset_id"] for x in filtered["candidates"]] == ["org/educational-math"]
+    assert filtered["triage"]["training_approved"] is False
