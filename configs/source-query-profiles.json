@@ -219,18 +219,20 @@
     },
     {
       "source_id": "esco",
-      "method": "official_vocabulary_and_api",
-      "docs_url": "https://esco.ec.europa.eu/en/use-esco",
+      "method": "official_api",
+      "docs_url": "https://ec.europa.eu/esco/api/doc/esco_api_doc.html",
       "query_fields": [
-        "concept",
-        "skill",
-        "occupation",
-        "language"
+        "type",
+        "language",
+        "offset",
+        "limit",
+        "selectedVersion",
+        "full"
       ],
-      "query_template": "{subject_terms}",
-      "pagination": "api_defined",
+      "query_template": "enumerate ESCO occupation and skill concept classes for {subject_terms} across the 28 documented language codes",
+      "pagination": "offset",
       "bounded_pages": 2,
-      "notes": "Regional European classification; do not treat as global subject boundary."
+      "notes": "Uses official full-text search endpoint with pinned version and published language codes; preserves concept URI, language and Commission attribution. ESCO is a European labour-market classification, not a global standard; adapter does not invent translations."
     },
     {
       "source_id": "onet",
