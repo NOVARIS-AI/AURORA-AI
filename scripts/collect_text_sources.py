@@ -36,7 +36,7 @@ def main()->int:
       collect_arxiv_metadata(root/"research",[x.strip() for x in a.terms.split(",") if x.strip()],a.max_preprint_per_topic),
       collect_europe_pmc_metadata(root/"research",[x.strip() for x in a.terms.split(",") if x.strip()],a.max_preprint_per_topic),
       collect_stackexchange_text(root/"community",[x.strip() for x in a.terms.split(",") if x.strip()],max_topics=5,per_topic=3,start_index=int(os.environ.get("GITHUB_RUN_NUMBER","0"))*5),
-      collect_open_docs(root/"open-docs",per_repository=12)
+      collect_open_docs(root/"open-docs",per_repository=12,start_index=int(os.environ.get("GITHUB_RUN_NUMBER","0"))*12)
     ]
     print(json.dumps({"reports":reports,"training_started":False},indent=2))
     return 0
