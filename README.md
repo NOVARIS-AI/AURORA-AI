@@ -90,11 +90,16 @@ python scripts/crawl_knowledge_ocean.py \\
 The crawler stays within the allowlist, checks `robots.txt`, blocks redirects to
 unapproved hosts, rate-limits requests, limits page size, and stores source URLs,
 timestamps and content hashes. It does not bypass logins, paywalls or access controls.
-Its output is **raw_pending_aaia** and is not a training corpus. Every captured
-source must still pass AAIA, rights/privacy/safety/quality review, and the separate
-Knowledge River and training workflows. The crawler does not update model weights.
+Raw output remains untrusted and is not a training corpus. A new automatic exposure lane now catalogs permitted public observations without page-by-page human approval, preserves source attribution and disagreement, and labels claims as unverified. Run it after crawling:
 
-See [Knowledge Ocean crawler](docs/knowledge-ocean-crawler.md).
+```bash
+python scripts/build_knowledge_exposure.py \\
+  --crawl-manifest data/knowledge-ocean/raw/crawl-manifest.json \\
+  --source-profiles configs/knowledge-source-profiles.example.json \\
+  --output-dir data/knowledge-ocean/exposure
+```
+
+Exposure is not endorsement or permission to train. Obvious personal-data/credential patterns are quarantined from normal retrieval; weight updates still require a separate rights, privacy, safety and evaluation process. See [Automatic Knowledge Exposure](docs/automatic-knowledge-exposure.md) and [Knowledge Ocean crawler](docs/knowledge-ocean-crawler.md).
  
 The crawl output can now flow directly into ADIPE. Each page is persisted as a hash-named UTF-8 artifact with a relative path in the crawl manifest. Convert it into a provenance-preserving multimodal manifest, then generate AAIA review candidates:
 
@@ -137,7 +142,7 @@ python scripts/process_knowledge_river.py \
 See [Software Capability Registry](docs/software-capability-registry.md).
 
 
-AURORA's governing rule is that **all candidate learning inputs must pass AAIA before entering AURORA's learning systems**. This includes traditional pretraining/fine-tuning data and software capabilities, connectors, tool traces, generated knowledge and experiment outcomes. The common gate requires provenance, hashes, permission evidence, privacy/safety/quality review, human approval and independent evaluation planning; software also needs tests and least-privilege review.
+AURORA's governing rule is that **all candidates proposed for model-weight updates must pass the appropriate AAIA and training controls**. Broad exposure and source-attributed retrieval do not require page-by-page approval; promotion into a training corpus does. This includes traditional pretraining/fine-tuning data and software capabilities, connectors, tool traces, generated knowledge and experiment outcomes. The common gate requires provenance, hashes, permission evidence, privacy/safety/quality review, human approval and independent evaluation planning; software also needs tests and least-privilege review.
 
 The gate is implemented in `aurora/learning_gate.py` and is now required by both foundation pretraining and supervised chat fine-tuning. Each report must approve the exact SHA-256 of the training file. Run it on a JSON file containing a top-level `candidates` array:
 
@@ -205,7 +210,7 @@ AURORA's research direction integrates four connected processes:
 
 The software environment provides capabilities; algorithms organise the learning process; AURORA's model must learn the behaviours. Tool access and retrieval do not automatically change model weights. Only an explicit training run does that. Raw internet material is never automatically trusted or automatically fed into training.
 
-Read the [hybrid training and autonomous learning architecture](docs/hybrid-training-and-autonomous-learning.md) and the [software integration roadmap](docs/software-integration-and-agent-roadmap.md). The separate [software capability training track](docs/software-capability-training.md) defines how we build and test the tools, create safe practice tasks, and later turn approved demonstrations into model training data. Its [curriculum template](configs/software-capability-curriculum.example.json) is a specification, not a claim that every connector is already implemented. The autonomous research and continual-learning pipeline is a planned architecture, not an implemented capability.
+Read the [hybrid training and autonomous learning architecture](docs/hybrid-training-and-autonomous-learning.md) and the [software integration roadmap](docs/software-integration-and-agent-roadmap.md). The separate [software capability training track](docs/software-capability-training.md) defines how we build and test the tools, create safe practice tasks, and later turn approved demonstrations into model training data. Its [curriculum template](configs/software-capability-curriculum.example.json) is a specification, not a claim that every connector is already implemented. The automatic Knowledge Ocean exposure ledger is implemented as a first-stage pipeline; semantic fact verification, contradiction reasoning, large-scale source discovery and continual weight learning remain research work.
 
 ## Dataset audit and registry
 
