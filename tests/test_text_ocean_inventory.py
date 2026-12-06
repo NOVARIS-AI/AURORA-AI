@@ -22,6 +22,7 @@ def test_inventory_counts_providers_and_keeps_training_locked(tmp_path):
     assert report["unique_provider_names"] == 2
     assert report["duplicate_source_id_groups"] == 1
     assert report["totals"]["metadata_only_records"] == 2
+    assert report["totals"]["records_with_text_payload"] == 0
     assert report["training_readiness"]["training_approved"] is False
     assert report["training_readiness"]["training_corpus_created"] is False
 
@@ -97,3 +98,22 @@ def test_inventory_flags_candidate_pack_hash_mismatch(tmp_path):
     report = build_text_ocean_inventory(root)
     assert report["candidate_pack"]["hash_mismatches"] == 1
     assert report["candidate_pack"]["hashes_verified"] == 0
+
+
+def test_inventory_counts_inline_and_safe_file_text_payloads_separately_from_fetch_flag(tmp_path):
+    root = tmp_path / "ocean"
+    source = root / "wikipedia"
+    source.mkdir(parents=True)
+    (source / "article.txt").write_text("A staged article body.", encoding="utf-8")
+    rows = [
+        {"source_id": "wiki:1", "content": "Inline article text."},
+        {"source_id": "wiki:2", "relative_path": "article.txt"},
+        {"source_id": "meta:1", "metadata_only": True, "title": "Metadata only"},
+    ]
+    (source / "records.jsonl").write_text(
+        "".join(json.dumps(row) + "\\n" for row in rows), encoding="utf-8"
+    )
+    report = build_text_ocean_inventory(root)
+    assert report["totals"]["records_with_text_payload"] == 2
+    assert report["totals"]["full_text_fetched_records"] == 0
+    assert report["totals"]["metadata_only_records"] == 1
