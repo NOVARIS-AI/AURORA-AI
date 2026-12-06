@@ -1,6 +1,16 @@
 name: AURORA Open Data Discovery and Rights Preflight
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/open-data-discovery.yml"
+      - "aurora/__init__.py"
+      - "aurora/dataset_discovery.py"
+      - "aurora/discovery_rights_bridge.py"
+      - "scripts/run_dataset_discovery.py"
+      - "scripts/build_discovery_rights_report.py"
+      - "configs/training-resource-catalog.json"
   workflow_dispatch:
     inputs:
       max_datasets:
@@ -45,8 +55,8 @@ jobs:
             --max-datasets "$MAX_DATASETS" \
             --sample-rows "$SAMPLE_ROWS"
         env:
-          MAX_DATASETS: ${{ inputs.max_datasets }}
-          SAMPLE_ROWS: ${{ inputs.sample_rows }}
+          MAX_DATASETS: ${{ inputs.max_datasets || '4' }}
+          SAMPLE_ROWS: ${{ inputs.sample_rows || '2' }}
       - name: Build fail-closed rights and provenance report
         run: |
           set -euo pipefail
