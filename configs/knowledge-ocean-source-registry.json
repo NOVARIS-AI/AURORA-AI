@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "project": "AURORA Knowledge Ocean",
+  "operating_rule": "one_modality_per_ingestion_run",
+  "active_modality": "text",
+  "modalities": {
+    "text": {
+      "status": "active",
+      "description": "Natural-language articles, definitions, structured text facts, and scientific explanations.",
+      "source_groups": {
+        "encyclopedia": [
+          "wikipedia_en"
+        ],
+        "structured_knowledge": [
+          "wikidata"
+        ],
+        "lexical": [
+          "wiktionary_en"
+        ],
+        "institutional_science": [
+          "nasa_publications",
+          "nist_publications",
+          "nih_bookshelf"
+        ]
+      }
+    },
+    "image": {
+      "status": "planned",
+      "description": "Images and their source metadata, captions, and licence records."
+    },
+    "audio": {
+      "status": "planned",
+      "description": "Speech, environmental audio, and audio annotations."
+    },
+    "music": {
+      "status": "planned",
+      "description": "Music recordings, scores, symbolic music, and metadata."
+    },
+    "video": {
+      "status": "planned",
+      "description": "Video clips, frame sequences, and temporal annotations."
+    },
+    "code": {
+      "status": "planned",
+      "description": "Source code, documentation, and software examples."
+    },
+    "mathematics": {
+      "status": "planned",
+      "description": "Mathematical notation, proofs, and worked examples."
+    },
+    "scientific_data": {
+      "status": "planned",
+      "description": "Machine-readable scientific measurements and datasets."
+    },
+    "biological_sequences": {
+      "status": "planned",
+      "description": "Biological sequence records and associated annotations."
+    },
+    "geospatial": {
+      "status": "planned",
+      "description": "Maps, geographic features, and spatial datasets."
+    },
+    "sensor_timeseries": {
+      "status": "planned",
+      "description": "Time-series observations from sensors and instruments."
+    },
+    "three_d_geometry": {
+      "status": "planned",
+      "description": "3D shapes, meshes, and spatial representations."
+    }
+  },
+  "sources": [
+    {
+      "id": "wikipedia_en",
+      "name": "English Wikipedia",
+      "modality": "text",
+      "group": "encyclopedia",
+      "authority_basis": "Collaboratively edited encyclopaedia with page histories and references; useful for broad coverage, not a primary authority for every claim.",
+      "canonical_domain": "en.wikipedia.org",
+      "access_method": "MediaWiki Action API for bounded collection; Wikimedia dumps for large snapshots.",
+      "content_type": "encyclopedic_prose",
+      "reuse_metadata": "CC BY-SA 4.0 and GFDL generally apply to text; imported content and page-specific notices may differ.",
+      "attribution_required": true,
+      "share_alike_obligation": true,
+      "status": "active_adapter",
+      "independent_fact_verification": false,
+      "training_rights_status": "requires_separate_scope_and_rights_assessment"
+    },
+    {
+      "id": "wikidata",
+      "name": "Wikidata",
+      "modality": "text",
+      "group": "structured_knowledge",
+      "authority_basis": "Structured community-maintained knowledge graph with entity identifiers, statements, qualifiers, and references; statements still require assessment.",
+      "canonical_domain": "www.wikidata.org",
+      "access_method": "Wikidata MediaWiki API; use bulk dumps for large-scale snapshots.",
+      "content_type": "labels_descriptions_aliases_and_structured_statements",
+      "reuse_metadata": "Structured data is published under CC0; check non-data media and third-party material separately.",
+      "attribution_required": false,
+      "share_alike_obligation": false,
+      "status": "active_adapter",
+      "independent_fact_verification": false,
+      "training_rights_status": "recorded_as_cc0_data_but_privacy_and_scope_checks_still_apply"
+    },
+    {
+      "id": "wiktionary_en",
+      "name": "English Wiktionary",
+      "modality": "text",
+      "group": "lexical",
+      "authority_basis": "Community-maintained dictionary with definitions, etymologies, pronunciations, and translations; entries can vary in completeness.",
+      "canonical_domain": "en.wiktionary.org",
+      "access_method": "MediaWiki API and published dumps.",
+      "content_type": "lexical_definitions",
+      "reuse_metadata": "Generally CC BY-SA and GFDL; inspect entry history and imported-content notices.",
+      "attribution_required": true,
+      "share_alike_obligation": true,
+      "status": "planned_adapter",
+      "independent_fact_verification": false,
+      "training_rights_status": "requires_separate_scope_and_rights_assessment"
+    },
+    {
+      "id": "nasa_publications",
+      "name": "NASA public information and datasets",
+      "modality": "text",
+      "group": "institutional_science",
+      "authority_basis": "Primary government science and mission information for NASA's own work and subject areas.",
+      "canonical_domain": "nasa.gov",
+      "access_method": "Official NASA pages and open-data catalogue.",
+      "content_type": "scientific_explanations_and_mission_documentation",
+      "reuse_metadata": "Many U.S. government-authored materials are reusable, but third-party material, logos, images, and specific notices require separate checks.",
+      "attribution_required": "check_item_notice",
+      "share_alike_obligation": false,
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "item_level_rights_check_required"
+    },
+    {
+      "id": "nist_publications",
+      "name": "NIST publications and reference information",
+      "modality": "text",
+      "group": "institutional_science",
+      "authority_basis": "U.S. standards and measurement authority for its published standards and reference work.",
+      "canonical_domain": "nist.gov",
+      "access_method": "Official NIST publications, data, and reference databases.",
+      "content_type": "measurement_standards_and_technical_explanations",
+      "reuse_metadata": "NIST warns that some Standard Reference Data and extramural material have distinct rights; inspect each item notice.",
+      "attribution_required": "check_item_notice",
+      "share_alike_obligation": false,
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "item_level_rights_check_required"
+    },
+    {
+      "id": "nih_bookshelf",
+      "name": "NCBI Bookshelf / NIH-hosted books and reports",
+      "modality": "text",
+      "group": "institutional_science",
+      "authority_basis": "Biomedical books and reports hosted by the U.S. National Library of Medicine; publisher and item rights vary.",
+      "canonical_domain": "ncbi.nlm.nih.gov",
+      "access_method": "Official Bookshelf records and APIs.",
+      "content_type": "biomedical_reference_text",
+      "reuse_metadata": "Hosting by NIH/NLM does not make every book public domain; check item-level copyright and licence statements.",
+      "attribution_required": "check_item_notice",
+      "share_alike_obligation": false,
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "item_level_rights_check_required"
+    }
+  ],
+  "ingestion_policy": {
+    "preserve_original_source_record": true,
+    "preserve_source_and_revision_identifiers": true,
+    "preserve_claims_even_when_unverified": true,
+    "never_convert_source_authority_to_automatic_truth": true,
+    "never_infer_training_permission_from_public_access": true,
+    "separate_source_quality_from_legal_reuse": true,
+    "training_approval_requires_existing_exact_sample_rights_gate": true
+  }
+}
