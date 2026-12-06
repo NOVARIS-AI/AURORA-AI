@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import urllib.error
 import urllib.request
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
@@ -80,7 +81,7 @@ def validate_local_assessment(
         source_id = item.get("source_id")
         stance = item.get("stance")
         quote = item.get("quote")
-        if source_id not in source_map:
+        if not isinstance(source_id, str) or source_id not in source_map:
             raise LocalLobbyReviewError("Local model cited an unknown lobby source.")
         if stance not in _ALLOWED_STANCES:
             raise LocalLobbyReviewError("Local model returned an invalid evidence stance.")
@@ -190,9 +191,12 @@ def review_lobby(
             errors.append({"claim_id": None, "error": "Malformed claim record."})
             continue
         origin = claim.get("origin_source_id")
-        relevant = [source for source in sources if source["source_id"] == origin]
-        if not relevant:
-            relevant = sources
+        ordered_sources = sorted(sources, key=lambda source: source["source_id"] != origin)
+        relevant = []
+        for source in ordered_sources[:5]:
+            bounded = dict(source)
+            bounded["text"] = source["text"][:6000]
+            relevant.append(bounded)
         try:
             raw = call_local_model(
                 endpoint, model, _prompt(claim, relevant), timeout_seconds=timeout_seconds
@@ -222,7 +226,7 @@ def review_lobby(
             "weight_update_allowed": False,
         },
     }
-    destination = __import__("pathlib").Path(output_path)
+    destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return output
