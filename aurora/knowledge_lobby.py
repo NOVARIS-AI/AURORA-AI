@@ -85,7 +85,7 @@ def build_knowledge_lobby(
             "title": str(source.get("title", "")),
             "url": str(source.get("url", "")),
             "published_at": str(source.get("fetched_at", "")),
-            "source_type": str(source.get("evidence_role", "unknown")),
+            "source_type": str(source.get("evidence_role", "unknown")) if source.get("evidence_role") in {"primary", "secondary", "tertiary", "unknown"} else "unknown",
             "content_sha256": actual_hash,
             "text": excerpt,
             "truncated": len(full_text) > len(excerpt),
