@@ -289,13 +289,13 @@ def train_text_model(
                 "tokens_seen": tokens_seen,
                 "history": history,
             }
-            _atomic_torch_save(checkpoint_payload, output / "aurora-70m-latest.pt")
             if metrics["validation"] < best_validation:
                 best_validation = metrics["validation"]
                 best_step = step
                 checkpoint_payload["best_validation_loss"] = best_validation
                 checkpoint_payload["best_step"] = best_step
                 _atomic_torch_save(checkpoint_payload, output / "aurora-70m-best.pt")
+            _atomic_torch_save(checkpoint_payload, output / "aurora-70m-latest.pt")
 
     test_losses = []
     model.eval()
