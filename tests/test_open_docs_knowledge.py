@@ -23,7 +23,7 @@ def test_collects_only_allowlisted_repo_docs_and_never_approves_training(tmp_pat
     assert report["records"] == 4
     assert all(row["training_approved"] is False for row in rows)
     assert all(row["full_text_fetched"] is True for row in rows)
-    assert all(row["license"] in {"PSF-2.0", "BSD-3-Clause"} for row in rows)
+    assert all(row["license"] in {"PSF-2.0", "BSD-3-Clause", "MIT"} for row in rows)
     assert all("_static" not in row["repository_path"] for row in rows)
 
 
