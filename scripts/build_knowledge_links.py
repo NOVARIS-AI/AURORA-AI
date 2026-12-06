@@ -14,6 +14,7 @@ def main() -> int:
     parser.add_argument("--wikipedia", type=Path, default=Path("data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl"))
     parser.add_argument("--wikidata", type=Path, default=Path("data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl"))
     parser.add_argument("--additional-text", type=Path, default=Path("data/knowledge-ocean/additional-text"))
+    parser.add_argument("--adaptive-wikipedia", type=Path, default=None, help="Optional bounded adaptive Wikipedia JSONL to merge into the graph.")
     parser.add_argument("--output", type=Path, default=Path("data/knowledge-ocean/links/knowledge-graph.json"))
     args = parser.parse_args()
     inputs = []
@@ -24,6 +25,8 @@ def main() -> int:
     for name, path in (("wiktionary", extra / "wiktionary" / "wiktionary-knowledge.jsonl"), ("openalex_crossref", extra / "research" / "research-metadata.jsonl")):
         if path.exists():
             inputs.append((name, load_jsonl(path)))
+    if args.adaptive_wikipedia and args.adaptive_wikipedia.exists():
+        inputs.append(("adaptive_wikipedia", load_jsonl(args.adaptive_wikipedia)))
     if not inputs:
         parser.error("No text source JSONL files found; run a text Knowledge Ocean collector first.")
     graph = build_knowledge_graph(inputs)
