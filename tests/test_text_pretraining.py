@@ -182,3 +182,21 @@ def test_preflight_validates_corpus_without_training_or_weight_updates(tmp_path)
     assert report["weights_updated"] is False
     assert report["sample_count"] == 3
     assert report["legal_clearance_certified"] is False
+
+
+def test_corpus_preflight_imports_without_pytorch(tmp_path):
+    import subprocess
+    import sys
+
+    manifest, rights = make_corpus(tmp_path / "corpus")
+    code = (
+        "import sys; sys.modules['torch'] = None; "
+        "from aurora.text_corpus_preflight import validate_text_corpus; "
+        "r = validate_text_corpus(manifest_path=sys.argv[1], corpus_root=sys.argv[2], rights_report_path=sys.argv[3]); "
+        "assert r['status'] == 'preflight_passed'; print(r['sample_count'])"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code, str(manifest), str(tmp_path / "corpus"), str(rights)],
+        capture_output=True, text=True, check=True,
+    )
+    assert result.stdout.strip() == "3"
