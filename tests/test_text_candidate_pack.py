@@ -138,7 +138,7 @@ def test_candidate_pack_quarantines_exposed_credentials_without_copying_text(tmp
     source.write_text(json.dumps({
         "source_id": "source:credential",
         "content": text,
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     output = tmp_path / "pack"
     report = build_text_candidate_pack([source], output)
     quarantine = json.loads((output / "candidate-quarantine.json").read_text())
