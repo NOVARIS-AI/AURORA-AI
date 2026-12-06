@@ -494,3 +494,8 @@ The text Knowledge Ocean now uses coverage-gap query suggestions to drive bounde
 
 
 The active text-source registry also includes bounded metadata discovery for NASA NTRS, NIST Publications and NCBI Bookshelf. These adapters collect catalogue records only; they do not fetch full-text publications or grant training rights. See [additional text-source adapters](docs/additional-text-source-adapters.md).
+
+
+## First 70M text-training lane
+
+A bounded CC0-only Wikidata corpus builder is available at `aurora/cc0_wikidata_corpus.py` and `scripts/build_cc0_wikidata_corpus.py`. It preserves exact hashes and source-isolated splits, applies conservative human/contact-data filters, and emits an automated source-policy receipt whose limitations are explicitly recorded. See [the 70M hosted training guide](docs/free-hosted-70m-training.md) and the [GPU notebook](notebooks/kaggle_free_gpu_70m.ipynb). The corpus-preparation workflow validates and uploads a candidate corpus; actual GPU training runs only when the notebook is executed in an eligible GPU session.
