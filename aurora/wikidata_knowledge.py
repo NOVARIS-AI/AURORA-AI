@@ -258,7 +258,7 @@ def collect_wikidata_knowledge(
             "automatic_fact_verification": False
         }
         (out / "wikidata-intake-report.json").write_text(
-            json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8"
+            json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
         return report
 
