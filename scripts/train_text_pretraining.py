@@ -25,6 +25,7 @@ def main() -> int:
     parser.add_argument("--min-learning-rate", type=float, default=3e-5)
     parser.add_argument("--warmup-steps", type=int, default=100)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    parser.add_argument("--resume-from", default=None, help="Resume from an earlier aurora-70m-latest.pt checkpoint.")
     args = parser.parse_args()
     try:
         report = train_text_model(
@@ -43,6 +44,7 @@ def main() -> int:
             min_learning_rate=args.min_learning_rate,
             warmup_steps=args.warmup_steps,
             device_name=args.device,
+            resume_from=args.resume_from,
         )
     except (OSError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
