@@ -27,7 +27,7 @@ DEFAULT_TOPICS = [
     "history", "geography", "astronomy", "ecology", "engineering",
     "Nigeria", "medicine", "economics", "language", "literature",
 ]
-MAX_PAGES_HARD_LIMIT = 100
+MAX_PAGES_HARD_LIMIT = 200
 MAX_ARTICLE_CHARS_HARD_LIMIT = 60000
 
 
