@@ -234,3 +234,26 @@ def test_candidate_pack_locally_screens_docs_marked_for_candidate_pack_screening
     assert sidecar["upstream_privacy_status"] == "automated_pattern_screen_pending_candidate_pack"
     assert sidecar["privacy_status"] == "automated_pattern_screen_pass_requires_external_review"
     assert sample["training_approved"] is False
+
+
+def test_candidate_pack_quarantines_wikibooks_pending_privacy_screen(tmp_path):
+    source = tmp_path / "wikibooks.jsonl"
+    text = "A multilingual educational explanation with enough detail. " * 12
+    source.write_text(json.dumps({
+        "source_id": "wikibooks:en:123:456",
+        "source": "en.Wikibooks",
+        "source_url": "https://en.wikibooks.org/wiki/Example",
+        "content": text,
+        "content_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "license": "CC-BY-SA-4.0_OR_GFDL_PROJECT_DEFAULT",
+        "privacy_status": "automated_pattern_screen_pending",
+    }) + "\\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    report = build_text_candidate_pack([source], output)
+    quarantine = json.loads((output / "candidate-quarantine.json").read_text())
+    ledger = json.loads((output / "intake-ledger.json").read_text())
+    assert report["candidate_count"] == 0
+    assert quarantine[0]["reason"] == "upstream_privacy_review_required"
+    assert quarantine[0]["license"] == "CC-BY-SA-4.0_OR_GFDL_PROJECT_DEFAULT"
+    assert ledger[0]["intake_status"] == "retained_restricted_quarantine_reference"
+    assert not list((output / "candidates").glob("*.txt"))
