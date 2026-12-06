@@ -421,3 +421,8 @@ dataset is automatically approved and no training starts. See
 ## AAIA-gated multimodal training workflow
 
 A manual GitHub Actions workflow now runs the multimodal experiment preflight on hosted CPU compute and can launch training only when explicitly selected. It requires an exact-hash AAIA-approved manifest, intake report, source-isolated split file and staged files. The default is preflight only. The first dataset-discovery run did not produce training-approved data, so it is not yet eligible for a real training launch. See [the multimodal training workflow guide](docs/aurora-multimodal-training-workflow.md).
+
+
+## AAIA evidence ledger and claim verification
+
+AAIA now has an evidence-led claim review module that records supporting, refuting and contextualising evidence separately, checks declared source independence groups, and flags contested or insufficiently supported claims. Its outputs remain explicitly unverified and never grant training approval. The tool does not independently fetch/authenticate sources or decide truth; human reviewers must inspect source content, context and methods. See [AAIA Evidence Ledger](docs/aaia-evidence-ledger.md).
