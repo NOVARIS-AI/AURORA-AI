@@ -1,0 +1,119 @@
+name: AURORA Foundation Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      launch:
+        description: "Actually update AURORA weights; requires a separate exact-hash cleared corpus"
+        required: true
+        default: false
+        type: boolean
+      max_datasets:
+        description: "Bounded dataset cards to inspect"
+        required: true
+        default: "4"
+        type: choice
+        options: ["2", "4", "6"]
+      sample_rows:
+        description: "Bounded rows per discovered dataset"
+        required: true
+        default: "2"
+        type: choice
+        options: ["1", "2", "3"]
+      epochs:
+        description: "Maximum training epochs"
+        required: true
+        default: "2"
+        type: choice
+        options: ["1", "2", "3", "5"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aurora-foundation-pipeline
+  cancel-in-progress: false
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU training runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-deps -e .
+
+      - name: Discover bounded public dataset samples
+        env:
+          MAX_DATASETS: ${{ inputs.max_datasets }}
+          SAMPLE_ROWS: ${{ inputs.sample_rows }}
+        run: |
+          set -euo pipefail
+          python scripts/run_dataset_discovery.py --catalog configs/training-resource-catalog.json --output-dir data/dataset-discovery --max-datasets "$MAX_DATASETS" --sample-rows "$SAMPLE_ROWS"
+
+      - name: Inventory all target modalities
+        run: |
+          set -euo pipefail
+          python scripts/discover_multimodal_sources.py --output data/dataset-discovery/multimodal-source-candidates.json --max-datasets 24
+
+      - name: Ingest bounded structured rows (candidate-only)
+        run: |
+          set -euo pipefail
+          python scripts/ingest_multimodal_candidates.py --candidates data/dataset-discovery/multimodal-source-candidates.json --output-dir data/multimodal-candidates --max-datasets 12 --rows-per-dataset 2
+
+      - name: Build open-data rights preflight
+        run: |
+          set -euo pipefail
+          python scripts/build_discovery_rights_report.py --discovery data/dataset-discovery/dataset-discovery.json --output data/dataset-discovery/open-data-eligibility.json
+
+      - name: Audit AURORA base foundation against published references
+        run: |
+          set -euo pipefail
+          python scripts/audit_foundation.py --output runs/foundation-audit/foundation-report.json --block-size 64 --d-model 64 --n-heads 4 --n-layers 2
+
+      - name: Verify exact training inputs before any weight update
+        if: inputs.launch
+        run: |
+          set -euo pipefail
+          for file in data/multimodal/manifest.json data/multimodal/intake-report.json data/multimodal/aaia-report.json data/multimodal/splits.json data/multimodal/rights-clearance.json; do
+            test -s "$file" || { echo "::error::Missing required cleared training input: $file"; exit 1; }
+          done
+          test -d data/multimodal/staging || { echo "::error::Missing data/multimodal/staging directory"; exit 1; }
+
+      - name: Launch real multimodal training only when explicitly requested
+        if: inputs.launch
+        env:
+          EPOCHS: ${{ inputs.epochs }}
+        run: |
+          set -euo pipefail
+          python scripts/train_multimodal.py --manifest data/multimodal/manifest.json --staging-root data/multimodal/staging --intake-report data/multimodal/intake-report.json --aaia-report data/multimodal/aaia-report.json --splits data/multimodal/splits.json --rights-report data/multimodal/rights-clearance.json --output-dir runs/first-multimodal --epochs "$EPOCHS" --patience 2 --block-size 128 --d-model 128 --n-heads 4 --n-layers 4 --device cpu --launch
+
+      - name: Record preflight-only status when launch was not selected
+        if: ${{ !inputs.launch }}
+        run: |
+          echo "Preflight completed. No model weights were changed. Set launch=true only after the exact-hash corpus and rights receipt are in place."
+
+      - name: Upload aggregate reports and eligible experiment outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-foundation-pipeline
+          path: |
+            data/dataset-discovery/dataset-discovery.json
+            data/dataset-discovery/adipe-report.json
+            data/dataset-discovery/open-data-eligibility.json
+            data/dataset-discovery/multimodal-source-candidates.json
+            data/multimodal-candidates/ingest-report.json
+            data/multimodal-candidates/sample-manifest.json
+            runs/foundation-audit/foundation-report.json
+            runs/first-multimodal/aurora-multimodal-experiment.json
+            runs/first-multimodal/aurora-multimodal-best.pt
+          if-no-files-found: warn
+          retention-days: 14
