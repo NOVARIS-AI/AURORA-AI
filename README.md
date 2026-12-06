@@ -416,3 +416,8 @@ observations; and routes staged samples through ADIPE and the universal AAIA gat
 The resulting AAIA report is a pre-review assessment, not training approval. No
 dataset is automatically approved and no training starts. See
 [Bounded Dataset Discovery](docs/bounded-dataset-discovery.md). To run this bounded discovery on GitHub-hosted compute without setting up Python locally, use the manually triggered [GitHub Actions workflow](docs/running-dataset-discovery-on-github-actions.md). It prints aggregate results only and does not publish raw samples.
+
+
+## AAIA-gated multimodal training workflow
+
+A manual GitHub Actions workflow now runs the multimodal experiment preflight on hosted CPU compute and can launch training only when explicitly selected. It requires an exact-hash AAIA-approved manifest, intake report, source-isolated split file and staged files. The default is preflight only. The first dataset-discovery run did not produce training-approved data, so it is not yet eligible for a real training launch. See [the multimodal training workflow guide](docs/aurora-multimodal-training-workflow.md).
