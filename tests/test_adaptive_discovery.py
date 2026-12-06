@@ -15,3 +15,12 @@ def test_query_planner_is_bounded_and_marks_suggestions_as_unapproved():
  result=plan_adaptive_text_queries([{"title":"nothing related"}],guidance,max_queries=1)
  assert len(result["suggested_queries"])<=1
  assert all(row["fetch_authorized"] is False for row in result["suggested_queries"])
+
+
+def test_rare_term_suggestions_exclude_metadata_noise_and_identifiers():
+ guidance={"cross_modal_text_topics":{}}
+ rows=[{"title":"DOI 10.1234/biology.2026", "description":"primary sources methods reference DOI PMCID PMC123456"}]
+ result=plan_adaptive_text_queries(rows,guidance,max_queries=20)
+ queries=[x["query"] for x in result["suggested_queries"]]
+ assert not any("doi" in q.lower() or "pmcid" in q.lower() or "reference" in q.lower() for q in queries)
+ assert all(q.split()[0].isalpha() for q in queries)
