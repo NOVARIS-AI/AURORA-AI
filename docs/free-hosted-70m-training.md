@@ -179,3 +179,16 @@ python scripts/validate_text_corpus.py --manifest data/text-corpus/cc0-wikidata/
 ```
 
 GitHub Actions also has a bounded corpus-preparation workflow that uploads the candidate corpus and reports as an artifact. It performs preparation and preflight only; it does not run the 70M trainer. The free-GPU notebook performs collection, preparation, preflight and training in the same session.
+
+
+## Corpus scale audit and artifact reuse
+
+The CC0 corpus workflow now writes corpus-quality-report.json alongside the exact-hash preflight. It reports total byte-token volume, independent source entities, document length distribution, duplicate-content groups, split counts, and how many documents exceed the configured context length. It is a structural/volume audit, not a factuality, privacy, rights, or learning-quality certification.
+
+The Kaggle notebook first looks for an attached dataset at /kaggle/input/aurora-cc0-wikidata-candidate-corpus (or its common nested artifact folders). To reuse the GitHub Actions corpus instead of collecting again:
+
+1. Download the aurora-cc0-wikidata-candidate-corpus artifact from the successful CC0 corpus workflow.
+2. Extract it and create a private Kaggle dataset containing the data/cc0-wikidata-corpus folder (including manifest, rights receipt, and samples).
+3. Attach that dataset as notebook input. The notebook will detect it and skip collection/build.
+
+The notebook runs the volume audit before training. If the corpus is below 10 MB or has fewer than 100 documents long enough for the chosen context, it refuses the 1,000-step 70M run by default. An explicit ALLOW_SMALL_CORPUS_SMOKE_TEST = True switch permits only a 20-step engineering smoke test; that does not count as meaningful pretraining. The current 440-sample candidate corpus should be treated as a small experiment corpus until the audit proves otherwise.
