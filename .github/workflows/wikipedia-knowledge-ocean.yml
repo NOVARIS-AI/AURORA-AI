@@ -104,6 +104,11 @@ jobs:
       - name: Index and sort Wikipedia records immediately
         run: |
           set -euo pipefail
+          python scripts/triage_text_intake.py --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/incremental-triage.json --output-dir data/knowledge-ocean/shelves
+
+        run: |
+          set -euo pipefail
           python scripts/triage_text_intake.py             --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \\
             --output data/knowledge-ocean/triage/incremental-triage.json
           python scripts/route_good_bad_ugly.py \
@@ -122,6 +127,11 @@ jobs:
             --topics "$TOPICS" \
             --pause-seconds 1.0
       - name: Index and sort Wikidata records immediately
+        run: |
+          set -euo pipefail
+          python scripts/triage_text_intake.py --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/incremental-triage.json --output-dir data/knowledge-ocean/shelves
+
         run: |
           set -euo pipefail
           python scripts/triage_text_intake.py             --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \\
@@ -144,6 +154,11 @@ jobs:
       - name: Index and sort dictionary and research discoveries immediately
         run: |
           set -euo pipefail
+          python scripts/triage_text_intake.py --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/incremental-triage.json --output-dir data/knowledge-ocean/shelves
+
+        run: |
+          set -euo pipefail
           python scripts/triage_text_intake.py             --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \\
             --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \\
             --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl \\
@@ -160,7 +175,7 @@ jobs:
             --metadata data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --output-dir data/knowledge-ocean/europe-pmc-fulltext \
             --max-articles 20 \
-      - name: Index and sort newly retrieved Europe PMC full text
+
         run: |
           set -euo pipefail
           python scripts/triage_text_intake.py             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \\
@@ -169,6 +184,11 @@ jobs:
             --input data/knowledge-ocean/triage/incremental-triage.json \
             --output-dir data/knowledge-ocean/shelves
             --pause-seconds 0.75
+      - name: Index and sort newly retrieved Europe PMC full text
+        run: |
+          set -euo pipefail
+          python scripts/triage_text_intake.py --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/incremental-triage.json --output-dir data/knowledge-ocean/shelves
       - name: Audit staged Europe PMC candidate integrity and policy fields
         run: |
           set -euo pipefail
@@ -197,7 +217,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
-      - name: Finalise Good Bad Ugly shelf index from the complete cycle
+
         run: |
           set -euo pipefail
           python scripts/route_good_bad_ugly.py \
@@ -229,7 +249,12 @@ jobs:
             --max-institutional-per-provider 5 \
             --max-preprint-per-topic 4 \
             --execute
-      - name: Index and sort adaptive discoveries while the intake cycle proceeds
+      - name: Index and sort adaptive discoveries immediately
+        run: |
+          set -euo pipefail
+          python scripts/triage_text_intake.py --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl --input data/knowledge-ocean/adaptive-text/research/research-metadata.jsonl --input data/knowledge-ocean/adaptive-text/research/arxiv-metadata.jsonl --input data/knowledge-ocean/adaptive-text/research/europe-pmc-metadata.jsonl --input data/knowledge-ocean/adaptive-text/institutional/institutional-metadata.jsonl --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/incremental-triage.json --output-dir data/knowledge-ocean/shelves
+
         run: |
           set -euo pipefail
           python scripts/triage_text_intake.py             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \\
@@ -268,6 +293,10 @@ jobs:
             --input data/knowledge-ocean/adaptive-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/adaptive-text/institutional/institutional-metadata.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
+      - name: Finalise Good Bad Ugly shelf index from the complete cycle
+        run: |
+          set -euo pipefail
+          python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/text-intake-triage.json --output-dir data/knowledge-ocean/shelves
       - name: Assemble provenance-preserving text candidate pack
         run: |
           set -euo pipefail
