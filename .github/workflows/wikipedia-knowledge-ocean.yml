@@ -54,9 +54,13 @@ on:
       - "scripts/plan_adaptive_discovery.py"
       - "tests/test_adaptive_discovery.py"
       - "configs/universal-subject-ontology.json"
+      - "configs/global-knowledge-discovery.json"
       - "aurora/subject_ontology.py"
+      - "aurora/global_knowledge_discovery.py"
       - "scripts/validate_subject_ontology.py"
+      - "scripts/plan_global_knowledge_discovery.py"
       - "tests/test_subject_ontology.py"
+      - "tests/test_global_knowledge_discovery.py"
       - "scripts/collect_adaptive_wikipedia.py"
       - "tests/test_adaptive_wikipedia_collection.py"
       - "scripts/collect_adaptive_text.py"
@@ -105,6 +109,15 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/validate_subject_ontology.py --input configs/universal-subject-ontology.json
+      - name: Build worldwide source directions for every subject and learning pathway
+        run: |
+          set -euo pipefail
+          python scripts/plan_global_knowledge_discovery.py \\
+            --ontology configs/universal-subject-ontology.json \\
+            --catalog configs/global-knowledge-discovery.json \\
+            --output data/knowledge-ocean/triage/global-source-directions.json \\
+            --geography global \\
+            --per-subject-source-limit 12
       - name: Restore cumulative Knowledge Ocean cache
         uses: actions/cache/restore@v4
         with:
