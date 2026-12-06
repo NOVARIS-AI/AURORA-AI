@@ -246,6 +246,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/research/research-metadata.jsonl \
