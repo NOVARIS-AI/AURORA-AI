@@ -1,0 +1,410 @@
+{
+  "schema_version": 1,
+  "title": "AURORA training resource catalogue",
+  "reviewed_on": "2026-12-06",
+  "policy": {
+    "verification_means": "The official project or provider page was checked for identity and stated purpose. It does not certify every dataset record, copyright status, safety, accuracy, or permission for AURORA's intended use.",
+    "dataset_rule": "Every dataset version and subset must be assessed separately for licence, terms, provenance, personal data, quality, modality, duplication, contamination and permitted use.",
+    "exposure_vs_training": "Publicly accessible material may be studied as source-attributed exposure where access rules permit. It is not automatically eligible for model-weight training.",
+    "compute_rule": "Free compute is quota-limited and may change. Paid compute must not be started without explicit budget approval from the account owner and a parent or guardian where required."
+  },
+  "datasets_and_archives": [
+    {
+      "id": "fineweb",
+      "name": "FineWeb",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb",
+      "modalities": [
+        "text"
+      ],
+      "purpose": "Large-scale cleaned and deduplicated English web-text corpus",
+      "scale_note": "Dataset card currently describes more than 18.5 trillion tokens; originally announced as 15 trillion.",
+      "licence_note": "Dataset card states ODC-By 1.0; verify attribution and terms for the exact version and subset.",
+      "verification": "official_dataset_card_checked",
+      "recommendation": "research_only_until_subset_and_rights_review",
+      "constraints": [
+        "Very large; do not attempt full download on current hardware.",
+        "English-heavy; requires multilingual balancing.",
+        "Quality filters do not make every statement true."
+      ]
+    },
+    {
+      "id": "dolma",
+      "name": "Dolma",
+      "url": "https://huggingface.co/datasets/allenai/dolma",
+      "source_code": "https://github.com/allenai/dolma",
+      "modalities": [
+        "text",
+        "code",
+        "academic_publications",
+        "books",
+        "encyclopedic_material"
+      ],
+      "purpose": "OLMo pretraining corpus and toolkit for data curation",
+      "scale_note": "Project describes a 3-trillion-token corpus.",
+      "licence_note": "Project README describes dataset as ODC-BY; verify individual source restrictions and attribution.",
+      "verification": "official_project_readme_checked",
+      "recommendation": "research_small_permitted_subset",
+      "constraints": [
+        "Large-scale corpus; select a small subset.",
+        "Source-level restrictions and privacy still require review."
+      ]
+    },
+    {
+      "id": "common_crawl",
+      "name": "Common Crawl",
+      "url": "https://commoncrawl.org/",
+      "index_tools": "https://github.com/commoncrawl/cc-index-table",
+      "modalities": [
+        "web_text",
+        "html",
+        "warc"
+      ],
+      "purpose": "Open web crawl archives and URL indexes",
+      "licence_note": "Underlying third-party pages do not become openly licensed merely because they appear in the archive.",
+      "verification": "official_archive_and_index_checked",
+      "recommendation": "exposure_and_research_discovery",
+      "constraints": [
+        "Large WARC files; use index queries and small samples.",
+        "Respect robots, site terms, privacy and source rights.",
+        "Not a blanket training permission."
+      ]
+    },
+    {
+      "id": "arxiv",
+      "name": "arXiv",
+      "url": "https://arxiv.org/",
+      "api": "https://info.arxiv.org/help/api/index.html",
+      "modalities": [
+        "research_text",
+        "math",
+        "figures",
+        "metadata"
+      ],
+      "purpose": "Research-paper discovery and scientific knowledge",
+      "licence_note": "Rights and licences vary by paper; inspect each paper's licence and terms.",
+      "verification": "official_service_checked",
+      "recommendation": "discovery_and_exposure_then_item_level_review",
+      "constraints": [
+        "Preprints may be unreviewed or superseded.",
+        "Paper text, figures and supplementary files have separate rights considerations."
+      ]
+    },
+    {
+      "id": "huggingface_hub",
+      "name": "Hugging Face Datasets Hub",
+      "url": "https://huggingface.co/datasets",
+      "library": "https://github.com/huggingface/datasets",
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video",
+        "tabular",
+        "multimodal"
+      ],
+      "purpose": "Dataset discovery, streaming and loading",
+      "licence_note": "Each dataset has its own card, licence and terms; the hub does not grant a universal licence.",
+      "verification": "official_hub_and_library_checked",
+      "recommendation": "primary_discovery_catalogue",
+      "constraints": [
+        "Do not assume all datasets are suitable or downloadable at full scale."
+      ]
+    },
+    {
+      "id": "kaggle",
+      "name": "Kaggle Datasets",
+      "url": "https://www.kaggle.com/datasets",
+      "notebooks": "https://www.kaggle.com/docs/notebooks",
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video",
+        "tabular"
+      ],
+      "purpose": "Specialised dataset discovery and notebook experiments",
+      "licence_note": "Review each dataset's licence and competition/data-use rules.",
+      "verification": "official_hub_and_notebook_docs_checked",
+      "recommendation": "small_specialised_datasets_and_experiments",
+      "constraints": [
+        "Free GPU availability is limited and can queue.",
+        "Dataset ownership and terms vary."
+      ]
+    },
+    {
+      "id": "common_voice",
+      "name": "Mozilla Common Voice",
+      "url": "https://commonvoice.mozilla.org/",
+      "modalities": [
+        "speech_audio",
+        "transcripts",
+        "language_metadata"
+      ],
+      "purpose": "Speech and language data; investigate Yoruba, Hausa and Igbo coverage by release.",
+      "licence_note": "Check current release dataset licence and language-specific release details.",
+      "verification": "official_project_checked",
+      "recommendation": "candidate_for_speech_research_after_release_review",
+      "constraints": [
+        "Language availability and sample counts vary by release.",
+        "Consent, speaker privacy and split design matter."
+      ]
+    },
+    {
+      "id": "laion",
+      "name": "LAION datasets",
+      "url": "https://laion.ai/",
+      "modalities": [
+        "image_text"
+      ],
+      "purpose": "Research collections pairing image URLs and text metadata",
+      "licence_note": "A dataset record or image URL does not grant rights to download or train on the underlying image; assess source rights and privacy.",
+      "verification": "official_project_checked",
+      "recommendation": "research_only_pending_rights_and_privacy_review",
+      "constraints": [
+        "URL-based datasets may point to removed or restricted images.",
+        "Do not assume all image-text pairs are safe or licensed."
+      ]
+    },
+    {
+      "id": "datacomp",
+      "name": "DataComp",
+      "url": "https://www.datacomp.ai/",
+      "modalities": [
+        "image_text"
+      ],
+      "purpose": "Benchmark and framework for image-text dataset curation",
+      "licence_note": "Review each source dataset and benchmark terms.",
+      "verification": "official_project_checked",
+      "recommendation": "benchmark_and_research",
+      "constraints": [
+        "Not a universal image training licence."
+      ]
+    },
+    {
+      "id": "obelics",
+      "name": "OBELICS",
+      "url": "https://huggingface.co/datasets/HuggingFaceM4/OBELICS",
+      "modalities": [
+        "interleaved_image_text"
+      ],
+      "purpose": "Interleaved web-document image and text research",
+      "licence_note": "Review dataset card and source material rights before training.",
+      "verification": "dataset_card_link_recorded_rights_review_pending",
+      "recommendation": "research_candidate",
+      "constraints": [
+        "Large; inspect sample and data card before selecting."
+      ]
+    },
+    {
+      "id": "internvid",
+      "name": "InternVid",
+      "url": "https://github.com/OpenGVLab/InternVideo",
+      "modalities": [
+        "video_text"
+      ],
+      "purpose": "Video-language research resources",
+      "licence_note": "Check current dataset access, terms and rights; repository presence is not blanket permission.",
+      "verification": "project_repository_recorded_rights_review_pending",
+      "recommendation": "research_candidate",
+      "constraints": [
+        "Large video storage and decode costs."
+      ]
+    }
+  ],
+  "frameworks_and_reference_implementations": [
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "url": "https://pytorch.org/",
+      "tutorials": "https://pytorch.org/tutorials/",
+      "role": "Primary tensor, autograd, model and training framework",
+      "verification": "official_documentation_checked",
+      "recommendation": "primary_training_framework"
+    },
+    {
+      "id": "jax",
+      "name": "JAX",
+      "url": "https://docs.jax.dev/",
+      "role": "Alternative high-performance numerical and ML framework",
+      "verification": "official_documentation_checked",
+      "recommendation": "study_later_not_initial_stack"
+    },
+    {
+      "id": "tensorflow",
+      "name": "TensorFlow",
+      "url": "https://www.tensorflow.org/",
+      "role": "Alternative ML framework",
+      "verification": "official_documentation_checked",
+      "recommendation": "study_later_not_initial_stack"
+    },
+    {
+      "id": "transformers",
+      "name": "Hugging Face Transformers",
+      "url": "https://github.com/huggingface/transformers",
+      "role": "Model architectures, tokenizers, training and evaluation ecosystem",
+      "verification": "official_repository_recorded",
+      "recommendation": "study_and_reuse_components_where_compatible"
+    },
+    {
+      "id": "datatrove",
+      "name": "DataTrove",
+      "url": "https://github.com/huggingface/datatrove",
+      "role": "Large-scale text extraction, filtering, deduplication and tokenization pipelines",
+      "licence_note": "Repository declares Apache-2.0.",
+      "verification": "official_repository_and_license_checked",
+      "recommendation": "high_priority_data_pipeline_reference"
+    },
+    {
+      "id": "dolma_toolkit",
+      "name": "Dolma Toolkit",
+      "url": "https://github.com/allenai/dolma",
+      "role": "Pretraining data curation and inspection",
+      "licence_note": "Repository declares Apache-2.0.",
+      "verification": "official_repository_and_license_checked",
+      "recommendation": "high_priority_data_pipeline_reference"
+    },
+    {
+      "id": "nanogpt",
+      "name": "nanoGPT",
+      "url": "https://github.com/karpathy/nanoGPT",
+      "role": "Compact GPT training and fine-tuning reference",
+      "licence_note": "Repository declares MIT.",
+      "verification": "official_repository_and_license_checked",
+      "recommendation": "study_reference_not_aurora_replacement"
+    },
+    {
+      "id": "llms_from_scratch",
+      "name": "LLMs from Scratch",
+      "url": "https://github.com/rasbt/LLMs-from-scratch",
+      "role": "Step-by-step tokenizer, attention, GPT, pretraining and fine-tuning educational implementation",
+      "verification": "official_repository_checked",
+      "recommendation": "study_reference"
+    },
+    {
+      "id": "nanovlm",
+      "name": "nanoVLM",
+      "url": "https://github.com/huggingface/nanoVLM",
+      "role": "Compact vision-language model training reference",
+      "verification": "official_repository_checked",
+      "recommendation": "high_priority_multimodal_architecture_reference",
+      "constraints": [
+        "Example reports 222M parameters and a single-H100 training experiment; not proof it will run on the user's device.",
+        "Some support scripts changed; pin a commit or release before reproducing."
+      ]
+    },
+    {
+      "id": "prismatic",
+      "name": "Prismatic VLMs",
+      "url": "https://github.com/TRI-ML/prismatic-vlms",
+      "role": "Modular vision-language model research and training reference",
+      "verification": "official_repository_identity_pending_further_check",
+      "recommendation": "research_reference"
+    },
+    {
+      "id": "unsloth",
+      "name": "Unsloth",
+      "url": "https://github.com/unslothai/unsloth",
+      "role": "Optimised fine-tuning and model training workflows",
+      "verification": "official_organisation_checked",
+      "recommendation": "fine_tuning_reference_not_foundation_pretraining_replacement"
+    },
+    {
+      "id": "axolotl",
+      "name": "Axolotl",
+      "url": "https://github.com/axolotl-ai-cloud/axolotl",
+      "role": "Config-driven LLM fine-tuning and post-training workflows",
+      "verification": "official_repository_checked",
+      "recommendation": "fine_tuning_reference_not_foundation_pretraining_replacement"
+    },
+    {
+      "id": "tokenizers",
+      "name": "Hugging Face Tokenizers",
+      "url": "https://github.com/huggingface/tokenizers",
+      "role": "Fast tokenization implementations",
+      "verification": "official_repository_recorded",
+      "recommendation": "candidate_for_tokenizer_benchmark"
+    }
+  ],
+  "compute_options": [
+    {
+      "id": "colab",
+      "name": "Google Colab free tier",
+      "url": "https://colab.research.google.com/",
+      "faq": "https://research.google.com/colaboratory/faq.html",
+      "role": "Notebook experiments and small prototype runs",
+      "cost_class": "free_limited",
+      "verification": "official_faq_checked",
+      "constraints": [
+        "GPU availability and quotas are dynamic, not guaranteed.",
+        "Free sessions have runtime limits; not a dependable long-running pretraining cluster."
+      ]
+    },
+    {
+      "id": "kaggle_notebooks",
+      "name": "Kaggle Notebooks",
+      "url": "https://www.kaggle.com/code",
+      "docs": "https://www.kaggle.com/docs/notebooks",
+      "role": "Notebook experiments and small GPU tests",
+      "cost_class": "free_limited",
+      "verification": "official_docs_checked",
+      "constraints": [
+        "GPU access can queue and is quota-limited."
+      ]
+    },
+    {
+      "id": "runpod",
+      "name": "RunPod",
+      "url": "https://www.runpod.io/pricing",
+      "role": "On-demand GPU rental for controlled experiments",
+      "cost_class": "paid",
+      "verification": "official_pricing_page_checked",
+      "constraints": [
+        "Rates change; check live price, storage, network and taxes before any use.",
+        "Never launch without explicit budget approval."
+      ]
+    },
+    {
+      "id": "lambda",
+      "name": "Lambda GPU Cloud",
+      "url": "https://lambda.ai/service/gpu-cloud",
+      "role": "On-demand GPU infrastructure",
+      "cost_class": "paid",
+      "verification": "official_provider_page_recorded_pricing_not_checked",
+      "recommendation": "compare_later",
+      "constraints": [
+        "Current instance availability and pricing must be checked before use."
+      ]
+    },
+    {
+      "id": "vast",
+      "name": "Vast.ai",
+      "url": "https://vast.ai/",
+      "role": "Marketplace for rented GPU instances",
+      "cost_class": "paid_marketplace",
+      "verification": "official_provider_page_recorded_pricing_not_checked",
+      "recommendation": "compare_later",
+      "constraints": [
+        "Marketplace hosts vary; inspect reliability, storage, network and security carefully."
+      ]
+    }
+  ],
+  "training_references": [
+    {
+      "id": "attention_is_all_you_need",
+      "name": "Attention Is All You Need",
+      "url": "https://arxiv.org/abs/1706.03762",
+      "role": "Transformer architecture foundation"
+    },
+    {
+      "id": "illustrated_transformer",
+      "name": "The Illustrated Transformer",
+      "url": "https://jalammar.github.io/illustrated-transformer/",
+      "role": "Visual explanation of attention and Transformer blocks"
+    }
+  ],
+  "not_yet_approved_for_aurora_training": [
+    "No entry in this catalogue is automatically approved for model-weight training.",
+    "Dataset-level terms, source-level rights, privacy, safety, provenance and quality must be checked for the exact selected version and subset.",
+    "The first experiments should use small, permitted, diverse subsets with independent source-isolated validation and test data."
+  ]
+}
