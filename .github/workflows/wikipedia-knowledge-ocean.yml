@@ -108,6 +108,7 @@ jobs:
           set -euo pipefail
           python scripts/collect_text_sources.py \
             --output-dir data/knowledge-ocean/additional-text \
+            --terms "$TOPICS" \
             --max-wiktionary-entries 200 \
             --max-research-per-provider 20 \
             --max-institutional-per-provider 10 \
