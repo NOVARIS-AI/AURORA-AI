@@ -25,6 +25,12 @@
         "research_discovery": [
           "openalex",
           "crossref"
+        ],
+        "research_preprints": [
+          "arxiv"
+        ],
+        "biomedical_research": [
+          "europe_pmc"
         ]
       }
     },
@@ -281,9 +287,10 @@
       "reuse_metadata": "Only use full text when the specific record exposes a suitable licence; abstracts and linked articles may differ.",
       "attribution_required": "check_item_license",
       "share_alike_obligation": "check_item_license",
-      "status": "catalogued_not_ingested",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "item_level_rights_check_required"
+      "training_rights_status": "item_level_license_check_required",
+      "adapter_path": "aurora/preprint_metadata.py"
     },
     {
       "id": "arxiv",
@@ -297,9 +304,10 @@
       "reuse_metadata": "Submission and article licences vary; repository hosting alone does not grant a blanket training licence.",
       "attribution_required": "check_version_license",
       "share_alike_obligation": "check_version_license",
-      "status": "catalogued_not_ingested",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "version_level_rights_check_required"
+      "training_rights_status": "version_level_rights_check_required",
+      "adapter_path": "aurora/preprint_metadata.py"
     },
     {
       "id": "github_repositories",
