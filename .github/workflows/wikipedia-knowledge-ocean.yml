@@ -102,6 +102,16 @@ jobs:
             --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
+      - name: Plan new text searches from cross-modal coverage gaps
+        run: |
+          set -euo pipefail
+          python scripts/plan_adaptive_discovery.py \
+            --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \
+            --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
+            --output data/knowledge-ocean/triage/adaptive-query-plan.json \
+            --max-queries 30
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
         with:
@@ -112,7 +122,7 @@ jobs:
             data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl
             data/knowledge-ocean/wikidata/wikidata-intake-report.json
             data/knowledge-ocean/links/knowledge-graph.json
-            data/knowledge-ocean/triage/text-intake-triage.json
+            data/knowledge-ocean/triage/text-intake-triage.json\n            data/knowledge-ocean/triage/adaptive-query-plan.json
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-intake-report.json
             data/knowledge-ocean/additional-text/research/research-metadata.jsonl
