@@ -107,6 +107,33 @@ def infer_subject_ids(record: dict[str, Any], ontology: dict[str, Any]) -> list[
     return matches
 
 
+def infer_subject_ids(record: dict[str, Any], ontology: dict[str, Any]) -> list[dict[str, Any]]:
+    """Conservative lexical tagging; returns evidence and never claims semantic verification."""
+    fields = []
+    for key in ("title", "label", "description", "abstract", "content_type", "tags", "keywords", "aliases"):
+        value = record.get(key)
+        if isinstance(value, str):
+            fields.append(value)
+        elif isinstance(value, list):
+            fields.extend(item for item in value if isinstance(item, str))
+    text = " ".join(fields).casefold()
+    matches = []
+    for row in ontology["subjects"]:
+        terms = [row["label"], *row.get("aliases", [])]
+        matched = []
+        for term in terms:
+            term = term.strip().casefold()
+            if len(term) < 3:
+                continue
+            pattern = r"(?<![\\w])" + re.escape(term) + r"(?![\\w])"
+            if re.search(pattern, text):
+                matched.append(term)
+        if matched:
+            matches.append({"subject_id": row["id"], "matched_terms": sorted(set(matched)),
+                            "method": "exact_alias_or_label_match", "verified": False})
+    return matches
+
+
 def find_subject(query: str, ontology: dict[str, Any]) -> list[dict[str, Any]]:
     needle = query.strip().casefold()
     if not needle:
