@@ -103,6 +103,43 @@ def assess_claim(record: dict[str, Any], *, minimum_independent_sources: int = 2
     else:
         status = "insufficient_evidence"
 
+    review = record.get("human_review")
+    if review is not None:
+        if not isinstance(review, dict):
+            raise ClaimVerificationError("human_review must be an object.")
+        decision = _required_text(review.get("decision"), "human_review.decision").lower()
+        allowed_decisions = {
+            "verified_true", "verified_false", "misleading", "outdated",
+            "unsupported", "contested", "needs_more_evidence",
+        }
+        if decision not in allowed_decisions:
+            raise ClaimVerificationError(
+                f"human_review.decision must be one of {sorted(allowed_decisions)}."
+            )
+        reviewer_id = _required_text(review.get("reviewer_id"), "human_review.reviewer_id")
+        reviewed_at = _required_text(review.get("reviewed_at"), "human_review.reviewed_at")
+        rationale = _required_text(review.get("rationale"), "human_review.rationale")
+        if len(rationale) > 3000:
+            raise ClaimVerificationError("human_review.rationale exceeds 3000 characters.")
+        review_record = {
+            "decision": decision,
+            "reviewer_id": reviewer_id,
+            "reviewed_at": reviewed_at,
+            "rationale": rationale,
+            "reviewer_identity_authenticated": False,
+        }
+        if decision == "verified_true":
+            knowledge_bucket = "verified_knowledge"
+        elif decision in {"verified_false", "misleading", "outdated"}:
+            knowledge_bucket = "bad_information"
+        elif decision == "contested":
+            knowledge_bucket = "disputed_information"
+        else:
+            knowledge_bucket = "uncertain_information"
+    else:
+        review_record = None
+        knowledge_bucket = "pending_human_review"
+
     return {
         "claim_id": claim_id,
         "claim": claim_text,
@@ -116,8 +153,10 @@ def assess_claim(record: dict[str, Any], *, minimum_independent_sources: int = 2
             {item["independence_group"] for item in rows if item["stance"] == "contextualises"}
         ),
         "status": status,
-        "truth_status": "unverified",
-        "human_fact_review": "required",
+        "knowledge_bucket": knowledge_bucket,
+        "human_review": review_record,
+        "truth_status": "human_reviewed" if review_record else "unverified",
+        "human_fact_review": "completed_recorded" if review_record else "required",
         "training_eligibility": "not_granted",
         "evidence": rows,
         "limitations": [
@@ -152,12 +191,16 @@ def build_claim_verification_report(
             status: sum(item["status"] == status for item in claims)
             for status in sorted({item["status"] for item in claims})
         },
-        "all_claims_unverified": True,
+        "all_claims_unverified": all(item["truth_status"] == "unverified" for item in claims),
+        "knowledge_bucket_counts": {
+            bucket: sum(item["knowledge_bucket"] == bucket for item in claims)
+            for bucket in sorted({item["knowledge_bucket"] for item in claims})
+        },
         "human_fact_review_required": True,
         "training_eligibility": "not_granted",
         "report_sha256": hashlib.sha256(canonical.encode("utf-8")).hexdigest(),
         "claims": claims,
-        "policy": "Evidence is attributed and compared; no automated truth verdict or training approval is issued.",
+        "policy": "Automated evidence comparison never assigns truth. Recorded human decisions route claims into verified, bad, disputed, uncertain, or pending buckets; reviewer identity is not authenticated by this module and training approval remains separate.",
     }
 
 
