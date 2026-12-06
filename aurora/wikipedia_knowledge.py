@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -88,7 +89,8 @@ def _page_record(title: str, *, max_chars: int) -> dict[str, Any] | None:
         "inprop": "url",
         "cllimit": 50,
         "ellimit": 50,
-        "rvprop": "ids|timestamp",
+        "rvprop": "ids|timestamp|content",
+        "rvslots": "main",
     })
     query = payload.get("query", {})
     pages = query.get("pages", []) if isinstance(query, dict) else []
@@ -103,6 +105,16 @@ def _page_record(title: str, *, max_chars: int) -> dict[str, Any] | None:
     extract = extract[:max_chars]
     revision_rows = page.get("revisions", [])
     revision = revision_rows[0] if revision_rows and isinstance(revision_rows[0], dict) else {}
+    slots = revision.get("slots", {}) if isinstance(revision.get("slots"), dict) else {}
+    main_slot = slots.get("main", {}) if isinstance(slots.get("main"), dict) else {}
+    wikitext = main_slot.get("content", "")
+    if not isinstance(wikitext, str):
+        wikitext = ""
+    ref_blocks = re.findall(r"<ref\\b[^>]*>(.*?)</ref\\s*>", wikitext, flags=re.IGNORECASE | re.DOTALL)
+    citation_urls = []
+    for ref_block in ref_blocks:
+        for found_url in re.findall(r"https?://[^\\s<>\\[\\]{}|]+", ref_block):
+            citation_urls.append(found_url.rstrip(".,;:)"))
     categories = [
         item["title"] for item in page.get("categories", [])
         if isinstance(item, dict) and isinstance(item.get("title"), str)
@@ -129,6 +141,8 @@ def _page_record(title: str, *, max_chars: int) -> dict[str, Any] | None:
         "categories": categories,
         "external_link_urls": external_links,
         "external_link_count": len(external_links),
+        "citation_reference_count": len(ref_blocks),
+        "citation_reference_urls": sorted(set(citation_urls)),
         "license": "CC BY-SA 4.0 (verify page-specific exceptions and imported-content notices)",
         "attribution": {
             "required": True,
@@ -140,7 +154,7 @@ def _page_record(title: str, *, max_chars: int) -> dict[str, Any] | None:
         },
         # An article with references is not thereby independently fact-checked.
         "knowledge_status": "source_attributed_pending_independent_claim_verification",
-        "evidence_status": "external_links_present_not_independently_verified" if external_links else "no_external_links_detected",
+        "evidence_status": "citation_markup_present_not_independently_verified" if ref_blocks else "no_citation_markup_detected",
         "training_status": "not_assessed_not_approved",
         "raw_source_preserved": True,
     }
@@ -215,6 +229,7 @@ def collect_wikipedia_knowledge(
         "pages_requested": len(titles),
         "pages_stored": len(records),
         "pages_with_external_links": sum(bool(row["external_link_urls"]) for row in records),
+        "pages_with_citation_markup": sum(row["citation_reference_count"] > 0 for row in records),
         "pages_without_detected_external_links": sum(not row["external_link_urls"] for row in records),
         "search_errors": search_errors,
         "page_errors": page_errors,
