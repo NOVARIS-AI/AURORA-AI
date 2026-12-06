@@ -45,7 +45,8 @@
           "oer_commons",
           "openstax",
           "open_textbook_library",
-          "learning_equality_channels"
+          "learning_equality_channels",
+          "wikibooks"
         ]
       }
     },
@@ -619,6 +620,23 @@
       "status": "catalogued_not_ingested",
       "independent_fact_verification": false,
       "training_rights_status": "per-channel and per-resource rights review required"
+    },
+    {
+      "id": "wikibooks",
+      "name": "Wikibooks multilingual educational library",
+      "modality": "text",
+      "group": "education_and_curricula",
+      "authority_basis": "Community-authored textbooks and instructional materials across multiple language projects; coverage and editorial quality vary by page.",
+      "canonical_domain": "www.wikibooks.org",
+      "access_method": "Bounded MediaWiki Action API search and plaintext extracts, preserving page and revision identifiers.",
+      "content_type": "multilingual_educational_text_and_textbook_chapters",
+      "reuse_metadata": "Wikimedia project default notices commonly include CC BY-SA and GFDL; page-level exceptions and imported content may differ.",
+      "attribution_required": true,
+      "share_alike_obligation": "check_page_license_and_notice",
+      "status": "active_adapter",
+      "independent_fact_verification": false,
+      "training_rights_status": "page_level_rights_attribution_privacy_and_training_scope_review_required",
+      "adapter_path": "aurora/wikibooks_knowledge.py"
     }
   ],
   "ingestion_policy": {
