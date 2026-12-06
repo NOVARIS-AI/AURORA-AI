@@ -43,3 +43,20 @@ def test_rejects_insufficient_source_rows(tmp_path):
     source.write_text(json.dumps(_record(1))+"\n",encoding="utf-8")
     with pytest.raises(ValueError,match="eligible records"):
         build_cc0_wikidata_corpus(source,tmp_path/"corpus",minimum_samples=3)
+
+def test_duplicate_entities_are_not_reused_and_splits_remain_disjoint(tmp_path):
+    source=tmp_path/"wikidata.jsonl"
+    rows=[_record(i) for i in range(12)]
+    rows.append(_record(0))
+    source.write_text("\\n".join(json.dumps(x) for x in rows)+"\\n",encoding="utf-8")
+    root=tmp_path/"corpus"
+    report=build_cc0_wikidata_corpus(source,root,minimum_samples=12)
+    manifest=json.loads((root/"manifest.json").read_text())
+    ids=[row["sample_id"] for row in manifest["samples"]]
+    assert len(ids)==len(set(ids))==12
+    assert report["rejected"]["duplicate"]==1
+    by_split={name:{row["source_id"] for row in manifest["samples"] if row["split"]==name}
+              for name in ("train","validation","test")}
+    assert by_split["train"].isdisjoint(by_split["validation"])
+    assert by_split["train"].isdisjoint(by_split["test"])
+    assert by_split["validation"].isdisjoint(by_split["test"])
