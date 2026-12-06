@@ -119,22 +119,22 @@ jobs:
       - name: Build worldwide source directions for every subject and learning pathway
         run: |
           set -euo pipefail
-          python scripts/plan_global_knowledge_discovery.py \\
-            --ontology configs/universal-subject-ontology.json \\
-            --catalog configs/global-knowledge-discovery.json \\
-            --output data/knowledge-ocean/triage/global-source-directions.json \\
-            --geography global \\
+          python scripts/plan_global_knowledge_discovery.py \
+            --ontology configs/universal-subject-ontology.json \
+            --catalog configs/global-knowledge-discovery.json \
+            --output data/knowledge-ocean/triage/global-source-directions.json \
+            --geography global \
             --per-subject-source-limit 12
       - name: Build multilingual source-native query directions
         run: |
           set -euo pipefail
-          python scripts/plan_source_queries.py \\
-            --ontology configs/universal-subject-ontology.json \\
-            --catalog configs/global-knowledge-discovery.json \\
-            --profiles configs/source-query-profiles.json \\
-            --output data/knowledge-ocean/triage/source-query-directions.json \\
-            --geography global \\
-            --language en \\
+          python scripts/plan_source_queries.py \
+            --ontology configs/universal-subject-ontology.json \
+            --catalog configs/global-knowledge-discovery.json \
+            --profiles configs/source-query-profiles.json \
+            --output data/knowledge-ocean/triage/source-query-directions.json \
+            --geography global \
+            --language en \
             --per-subject-source-limit 12
       - name: Restore cumulative Knowledge Ocean cache
         uses: actions/cache/restore@v4
@@ -332,22 +332,22 @@ jobs:
       - name: Build open-world subject expansion directions from collected metadata
         run: |
           set -euo pipefail
-          python scripts/plan_subject_expansion.py \\
-            --ontology configs/universal-subject-ontology.json \\
-            --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \\
-            --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \\
-            --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \\
-            --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \\
-            --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl \\
-            --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \\
-            --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \\
-            --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \\
-            --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \\
-            --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \\
-            --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \\
-            --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \\
-            --output data/knowledge-ocean/triage/subject-expansion-directions.json \\
-            --max-proposals 500 \\
+          python scripts/plan_subject_expansion.py \
+            --ontology configs/universal-subject-ontology.json \
+            --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \
+            --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
+            --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
+            --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
+            --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
+            --output data/knowledge-ocean/triage/subject-expansion-directions.json \
+            --max-proposals 500 \
             --max-directions 12000
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
