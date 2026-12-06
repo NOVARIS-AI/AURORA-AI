@@ -1,0 +1,67 @@
+name: AURORA Multilingual Wikibooks Text Intake
+
+on:
+  schedule:
+    - cron: "41 */8 * * *"
+  workflow_dispatch:
+    inputs:
+      topics:
+        description: "Comma-separated global subject queries"
+        required: true
+        default: "biology,mathematics,physics,chemistry,computer science,history,geography,economics,psychology,agriculture,engineering,language"
+        type: string
+      languages:
+        description: "Wikibooks language project codes"
+        required: true
+        default: "en,es,fr,de,pt,sw"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aurora-wikibooks-text-intake
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install project
+        run: python -m pip install --no-deps -e .
+      - name: Collect bounded multilingual educational text
+        env:
+          TOPICS: ${{ inputs.topics || 'biology,mathematics,physics,chemistry,computer science,history,geography,economics,psychology,agriculture,engineering,language' }}
+          LANGUAGES: ${{ inputs.languages || 'en,es,fr,de,pt,sw' }}
+        run: |
+          set -euo pipefail
+          python scripts/collect_wikibooks_knowledge.py \
+            --output-dir data/knowledge-ocean/wikibooks \
+            --topics "$TOPICS" \
+            --languages "$LANGUAGES" \
+            --per-topic-language 2 \
+            --pause-seconds 0.5
+      - name: Validate collected JSONL and preserve report
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("data/knowledge-ocean/wikibooks/wikibooks-knowledge.jsonl")
+          for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+              row = json.loads(line)
+              assert row.get("content") and row.get("content_sha256")
+              assert row.get("training_approved") is False
+          report = json.loads(Path("data/knowledge-ocean/wikibooks/wikibooks-report.json").read_text())
+          print(json.dumps({"records": report["records"], "bytes": report["bytes"], "training_approved": False}))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora-wikibooks-text-${{ github.run_id }}
+          path: data/knowledge-ocean/wikibooks/
+          if-no-files-found: error
+          retention-days: 30
