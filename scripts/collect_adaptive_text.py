@@ -56,8 +56,9 @@ def main()->int:
   lexical_terms=list(dict.fromkeys(lexical_terms))[:a.max_queries]
   wiktionary=collect_wiktionary(root/"wiktionary",lexical_terms,a.max_wiktionary_entries,pause_seconds=.5)
   research=collect_research_metadata(root/"research",topics,a.max_research_per_provider)
+  institutional=collect_institutional_metadata(root/"institutional",topics,a.max_institutional_per_provider)
   result={"status":"completed","queries_executed":len(topics),"queries":topics,
-   "sources":{"wikipedia":wiki,"wiktionary":wiktionary,"research_metadata":research},
+   "sources":{"wikipedia":wiki,"wiktionary":wiktionary,"research_metadata":research,"institutional":institutional},
    "execution_scope":"Only active text adapters in source registry; metadata-only scholarly discovery; no binary media or arbitrary URLs.",
    "training_approved":False,"training_started":False}
  (Path(a.output_dir)).mkdir(parents=True,exist_ok=True)
