@@ -1,8 +1,4 @@
-"""Validation and lookup helpers for the universal learning/knowledge ontology.
-
-The ontology is taxonomy metadata, not a corpus of educational explanations and
-not a training-rights approval.
-"""
+"""Validation and lookup helpers for AURORA's universal subject ontology."""
 from __future__ import annotations
 
 import json
@@ -42,8 +38,7 @@ def validate_ontology(data: dict[str, Any]) -> None:
         if not isinstance(row.get("levels", []), list) or not all(isinstance(x, str) for x in row.get("levels", [])):
             raise ValueError(f"subject {subject_id} levels must be strings")
         by_id[subject_id] = row
-    roots = [row for row in subjects if row.get("parent_id") is None]
-    if not roots:
+    if not any(row.get("parent_id") is None for row in subjects):
         raise ValueError("ontology must contain at least one root")
     for subject_id, row in by_id.items():
         parent = row.get("parent_id")
@@ -51,7 +46,6 @@ def validate_ontology(data: dict[str, Any]) -> None:
             raise ValueError(f"subject {subject_id} has missing parent {parent}")
         if parent == subject_id:
             raise ValueError(f"subject {subject_id} cannot parent itself")
-    # Detect cycles even in disconnected branches.
     for subject_id in by_id:
         seen: set[str] = set()
         current: str | None = subject_id
@@ -61,10 +55,15 @@ def validate_ontology(data: dict[str, Any]) -> None:
             seen.add(current)
             current = by_id[current].get("parent_id")
     frameworks = data.get("frameworks", [])
-    if not isinstance(frameworks, list):
-        raise ValueError("frameworks must be a list")
-    framework_ids = {item.get("id") for item in frameworks if isinstance(item, dict)}
-    for crosswalk in data.get("curriculum_crosswalks", []):
+    if not isinstance(frameworks, list) or any(not isinstance(x, dict) or not isinstance(x.get("id"), str) for x in frameworks):
+        raise ValueError("frameworks must be objects with string ids")
+    framework_ids = [item["id"] for item in frameworks]
+    if len(framework_ids) != len(set(framework_ids)):
+        raise ValueError("duplicate framework id")
+    crosswalks = data.get("curriculum_crosswalks", [])
+    if not isinstance(crosswalks, list):
+        raise ValueError("curriculum_crosswalks must be a list")
+    for crosswalk in crosswalks:
         if not isinstance(crosswalk, dict) or crosswalk.get("subject_id") not in by_id:
             raise ValueError("curriculum crosswalk references an unknown subject")
         if crosswalk.get("framework_id") not in framework_ids:
@@ -74,6 +73,8 @@ def validate_ontology(data: dict[str, Any]) -> None:
         raise ValueError("relationships must be a list")
     allowed = set(data.get("relationship_types", []))
     for edge in relationships:
+        if not isinstance(edge, dict):
+            raise ValueError("each relationship must be an object")
         if edge.get("from_id") not in by_id or edge.get("to_id") not in by_id:
             raise ValueError("relationship references an unknown subject")
         if edge.get("type") not in allowed:
@@ -81,8 +82,8 @@ def validate_ontology(data: dict[str, Any]) -> None:
 
 
 def infer_subject_ids(record: dict[str, Any], ontology: dict[str, Any]) -> list[dict[str, Any]]:
-    """Conservative lexical tagging; returns evidence and never claims semantic verification."""
-    fields = []
+    """Exact label/alias matching for coverage hints; never semantic verification."""
+    fields: list[str] = []
     for key in ("title", "label", "description", "abstract", "content_type", "tags", "keywords", "aliases"):
         value = record.get(key)
         if isinstance(value, str):
@@ -92,41 +93,12 @@ def infer_subject_ids(record: dict[str, Any], ontology: dict[str, Any]) -> list[
     text = " ".join(fields).casefold()
     matches = []
     for row in ontology["subjects"]:
-        terms = [row["label"], *row.get("aliases", [])]
         matched = []
-        for term in terms:
+        for term in [row["label"], *row.get("aliases", [])]:
             term = term.strip().casefold()
             if len(term) < 3:
                 continue
-            pattern = r"(?<![\\w])" + re.escape(term) + r"(?![\\w])"
-            if re.search(pattern, text):
-                matched.append(term)
-        if matched:
-            matches.append({"subject_id": row["id"], "matched_terms": sorted(set(matched)),
-                            "method": "exact_alias_or_label_match", "verified": False})
-    return matches
-
-
-def infer_subject_ids(record: dict[str, Any], ontology: dict[str, Any]) -> list[dict[str, Any]]:
-    """Conservative lexical tagging; returns evidence and never claims semantic verification."""
-    fields = []
-    for key in ("title", "label", "description", "abstract", "content_type", "tags", "keywords", "aliases"):
-        value = record.get(key)
-        if isinstance(value, str):
-            fields.append(value)
-        elif isinstance(value, list):
-            fields.extend(item for item in value if isinstance(item, str))
-    text = " ".join(fields).casefold()
-    matches = []
-    for row in ontology["subjects"]:
-        terms = [row["label"], *row.get("aliases", [])]
-        matched = []
-        for term in terms:
-            term = term.strip().casefold()
-            if len(term) < 3:
-                continue
-            pattern = r"(?<![\\w])" + re.escape(term) + r"(?![\\w])"
-            if re.search(pattern, text):
+            if re.search(r"(?<![\w])" + re.escape(term) + r"(?![\w])", text):
                 matched.append(term)
         if matched:
             matches.append({"subject_id": row["id"], "matched_terms": sorted(set(matched)),
@@ -145,10 +117,8 @@ def find_subject(query: str, ontology: dict[str, Any]) -> list[dict[str, Any]]:
             results.append(row)
     if results:
         return results
-    return [
-        row for row in ontology["subjects"]
-        if any(needle in value.casefold() for value in [row["id"], row["label"], *row.get("aliases", [])])
-    ]
+    return [row for row in ontology["subjects"]
+            if any(needle in value.casefold() for value in [row["id"], row["label"], *row.get("aliases", [])])]
 
 
 def coverage_gaps(covered_subject_ids: set[str], ontology: dict[str, Any], *, limit: int = 50) -> list[dict[str, Any]]:
@@ -158,8 +128,6 @@ def coverage_gaps(covered_subject_ids: set[str], ontology: dict[str, Any], *, li
     unknown = covered_subject_ids - known
     if unknown:
         raise ValueError(f"unknown covered subject ids: {sorted(unknown)}")
-    return [
-        {"subject_id": row["id"], "label": row["label"], "parent_id": row.get("parent_id"),
-         "aliases": row.get("aliases", []), "reason": "no_coverage_signal_yet"}
-        for row in ontology["subjects"] if row["id"] not in covered_subject_ids
-    ][:limit]
+    return [{"subject_id": row["id"], "label": row["label"], "parent_id": row.get("parent_id"),
+             "aliases": row.get("aliases", []), "reason": "no_coverage_signal_yet"}
+            for row in ontology["subjects"] if row["id"] not in covered_subject_ids][:limit]
