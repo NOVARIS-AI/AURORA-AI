@@ -83,6 +83,8 @@ def assess_claim(record: dict[str, Any], *, minimum_independent_sources: int = 2
     evidence = record.get("evidence", [])
     if not isinstance(evidence, list):
         raise ClaimVerificationError("evidence must be a list.")
+    if isinstance(minimum_independent_sources, bool) or not isinstance(minimum_independent_sources, int) or minimum_independent_sources < 2:
+        raise ClaimVerificationError("minimum_independent_sources must be an integer of at least 2.")
     rows = [_validate_evidence(item) for item in evidence]
     ids = [item["source_id"] for item in rows]
     if len(ids) != len(set(ids)):
@@ -92,15 +94,23 @@ def assess_claim(record: dict[str, Any], *, minimum_independent_sources: int = 2
     independent_groups = {item["independence_group"] for item in rows}
     direct = [item for item in rows if item["stance"] in {"supports", "refutes"}]
     direct_groups = {item["independence_group"] for item in direct}
-    primary_groups = {
-        item["independence_group"] for item in direct if item["source_type"] == "primary"
-    }
-    support_groups = {item["independence_group"] for item in rows if item["stance"] == "supports"}
-    refute_groups = {item["independence_group"] for item in rows if item["stance"] == "refutes"}
+    # Exact duplicate excerpts/content hashes are not independent corroboration,
+    # even when copied onto different hostnames. Use the conservative lower bound.
+    direct_hashes = {item["content_sha256"] for item in direct}
+    effective_direct_groups = min(len(direct_groups), len(direct_hashes))
+    primary = [item for item in direct if item["source_type"] == "primary"]
+    primary_groups = {item["independence_group"] for item in primary}
+    effective_primary_groups = min(len(primary_groups), len({item["content_sha256"] for item in primary}))
+    support_rows = [item for item in rows if item["stance"] == "supports"]
+    refute_rows = [item for item in rows if item["stance"] == "refutes"]
+    support_groups = {item["independence_group"] for item in support_rows}
+    refute_groups = {item["independence_group"] for item in refute_rows}
+    effective_support_groups = min(len(support_groups), len({item["content_sha256"] for item in support_rows}))
+    effective_refute_groups = min(len(refute_groups), len({item["content_sha256"] for item in refute_rows}))
 
     if support_groups and refute_groups:
         status = "contested"
-    elif len(direct_groups) >= minimum_independent_sources and primary_groups:
+    elif effective_direct_groups >= minimum_independent_sources and effective_primary_groups >= 1:
         status = "corroborated_support" if support_groups else "corroborated_refutation"
     elif direct:
         status = "provisional_support" if support_groups else "provisional_refutation"
@@ -132,8 +142,13 @@ def assess_claim(record: dict[str, Any], *, minimum_independent_sources: int = 2
         "claim": claim_text,
         "evidence_count": len(rows),
         "independent_source_groups": len(independent_groups),
-        "direct_independent_source_groups": len(direct_groups),
-        "primary_source_groups": len(primary_groups),
+        "direct_independent_source_groups": effective_direct_groups,
+        "hostname_direct_source_groups": len(direct_groups),
+        "unique_direct_evidence_hashes": len(direct_hashes),
+        "primary_source_groups": effective_primary_groups,
+        "hostname_primary_source_groups": len(primary_groups),
+        "supporting_independent_source_groups": effective_support_groups,
+        "refuting_independent_source_groups": effective_refute_groups,
         "supporting_source_groups": sorted(support_groups),
         "refuting_source_groups": sorted(refute_groups),
         "contextualising_source_groups": sorted(
@@ -150,6 +165,8 @@ def assess_claim(record: dict[str, Any], *, minimum_independent_sources: int = 2
         "limitations": [
             "Corroboration is a signal, not proof that a claim is true.",
             "Independence groups are derived from URL hostnames; supplied grouping labels are retained only as untrusted metadata.",
+            "Exact duplicate evidence hashes are not counted as independent corroboration across different hostnames.",
+            "Distinct hashes do not prove distinct authorship; paraphrased syndication and common ownership may still exist across domains.",
             "Hostname grouping is conservative but cannot detect common ownership across different domains or prove publisher independence.",
             "Source types are supplied metadata and are not independently authenticated.",
             "Evidence excerpts and URLs are supplied records; this engine does not fetch or authenticate their contents.",
