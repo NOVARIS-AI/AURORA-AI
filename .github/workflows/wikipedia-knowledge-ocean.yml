@@ -27,6 +27,8 @@ on:
       - "aurora/adaptive_discovery.py"
       - "scripts/plan_adaptive_discovery.py"
       - "tests/test_adaptive_discovery.py"
+      - "scripts/collect_adaptive_wikipedia.py"
+      - "tests/test_adaptive_wikipedia_collection.py"
       - ".github/workflows/wikipedia-knowledge-ocean.yml"
   workflow_dispatch:
     inputs:
@@ -115,6 +117,16 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
             --output data/knowledge-ocean/triage/adaptive-query-plan.json \
             --max-queries 30
+      - name: Execute bounded adaptive text queries against Wikipedia
+        run: |
+          set -euo pipefail
+          python scripts/collect_adaptive_wikipedia.py \
+            --query-plan data/knowledge-ocean/triage/adaptive-query-plan.json \
+            --output-dir data/knowledge-ocean/adaptive-wikipedia \
+            --max-queries 10 \
+            --max-pages 10 \
+            --pause-seconds 1.0 \
+            --execute
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
         with:
@@ -127,6 +139,9 @@ jobs:
             data/knowledge-ocean/links/knowledge-graph.json
             data/knowledge-ocean/triage/text-intake-triage.json
             data/knowledge-ocean/triage/adaptive-query-plan.json
+            data/knowledge-ocean/adaptive-wikipedia/wikipedia-knowledge.jsonl
+            data/knowledge-ocean/adaptive-wikipedia/wikipedia-intake-report.json
+            data/knowledge-ocean/adaptive-wikipedia/adaptive-collection-report.json
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-intake-report.json
             data/knowledge-ocean/additional-text/research/research-metadata.jsonl
