@@ -6,6 +6,7 @@ from pathlib import Path
 from aurora.adaptive_discovery import plan_adaptive_text_queries
 from aurora.intake_guidance import load_guidance
 from aurora.knowledge_links import load_jsonl
+from aurora.subject_ontology import load_ontology, coverage_gaps, infer_subject_ids
 from aurora.subject_ontology import load_ontology, coverage_gaps
 
 def main()->int:
