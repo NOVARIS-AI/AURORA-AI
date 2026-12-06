@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 EXCLUDE_PATTERNS = {
-    "evaluation_only": re.compile(r"\\b(benchmark|leaderboard|evaluation|evals?|test[-_ ]set)\\b", re.I),
+    "evaluation_only": re.compile(r"\b(benchmark|leaderboard|evaluation|evals?|test[-_ ]set)\b", re.I),
     "synthetic_sensitive": re.compile(r"(synthetic.*(sensitive|personal|pii)|sensitive.*synthetic)", re.I),
     "toxicity_specialist": re.compile(r"(toxicity|toxic|detox|hate[-_ ]speech)", re.I),
 }
