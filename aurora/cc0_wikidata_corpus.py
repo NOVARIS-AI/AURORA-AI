@@ -40,9 +40,14 @@ def _safe_statement(row:dict[str,Any])->dict[str,Any]|None:
     if not isinstance(mainsnak,dict):return None
     # Preserve structured values and qualifiers, but not reference payloads or
     # external source text. Bound serialized size to avoid oversized records.
+    datavalue=mainsnak.get("datavalue",{})
+    if isinstance(datavalue,dict) and datavalue.get("type") in {"string","monolingualtext"}:
+        value=datavalue.get("value")
+        candidate=value if isinstance(value,str) else value.get("text") if isinstance(value,dict) else None
+        if isinstance(candidate,str) and _contains_contact_data([candidate]):return None
     result={"property":prop,"rank":row.get("rank"),"mainsnak":mainsnak,"qualifiers":row.get("qualifiers",{})}
     encoded=json.dumps(result,ensure_ascii=False,separators=(",",":"))
-    if len(encoded)>3000 or _contains_contact_data([encoded]):return None
+    if len(encoded)>3000:return None
     return result
 
 def build_cc0_wikidata_corpus(source_jsonl:str|Path,output_root:str|Path,*,minimum_samples:int=12)->dict[str,Any]:
