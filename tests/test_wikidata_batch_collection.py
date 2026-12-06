@@ -3,7 +3,7 @@ from aurora import wikidata_knowledge as wk
 
 def test_entity_payloads_are_collected_in_batches(tmp_path, monkeypatch):
     identifiers = [f"Q{i}" for i in range(1, 56)]
-    monkeypatch.setattr(wk, "_search_entities", lambda term, limit: identifiers[:limit])
+    topics = [f"topic-{i}" for i in range(6)]\n    def fake_search(term, limit):\n        offset = int(term.rsplit("-", 1)[1]) * 10\n        return identifiers[offset:offset + limit]\n    monkeypatch.setattr(wk, "_search_entities", fake_search)
 
     calls = []
 
@@ -28,7 +28,7 @@ def test_entity_payloads_are_collected_in_batches(tmp_path, monkeypatch):
 
     report = wk.collect_wikidata_knowledge(
         output_dir=tmp_path,
-        topics=["biology"],
+        topics=topics,
         max_entities=55,
         results_per_topic=10,
         pause_seconds=0.25,
