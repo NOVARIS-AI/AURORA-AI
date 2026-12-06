@@ -17,6 +17,9 @@ on:
       - "aurora/europe_pmc_fulltext.py"
       - "aurora/europe_pmc_candidate_audit.py"
       - "aurora/text_ocean_inventory.py"
+      - "aurora/text_candidate_pack.py"
+      - "scripts/build_text_candidate_pack.py"
+      - "tests/test_text_candidate_pack.py"
       - "scripts/build_text_ocean_inventory.py"
       - "tests/test_text_ocean_inventory.py"
       - "scripts/audit_europe_pmc_candidates.py"
@@ -200,6 +203,16 @@ jobs:
           python scripts/build_text_ocean_inventory.py \
             --root data/knowledge-ocean \
             --output data/knowledge-ocean/triage/text-ocean-inventory.json
+      - name: Assemble provenance-preserving text candidate pack
+        run: |
+          set -euo pipefail
+          python scripts/build_text_candidate_pack.py \
+            --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
+            --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
+            --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
+            --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
+            --output-dir data/knowledge-ocean/text-candidate-pack
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
         with:
@@ -213,6 +226,11 @@ jobs:
             data/knowledge-ocean/triage/text-intake-triage.json
             data/knowledge-ocean/triage/adaptive-query-plan.json
             data/knowledge-ocean/triage/text-ocean-inventory.json
+            data/knowledge-ocean/text-candidate-pack/candidate-manifest.json
+            data/knowledge-ocean/text-candidate-pack/candidate-quarantine.json
+            data/knowledge-ocean/text-candidate-pack/candidate-pack-report.json
+            data/knowledge-ocean/text-candidate-pack/candidates/*.txt
+            data/knowledge-ocean/text-candidate-pack/provenance/*.json
             data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl
             data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-intake-report.json
             data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl
