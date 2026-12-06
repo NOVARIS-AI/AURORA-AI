@@ -53,7 +53,7 @@ def triage_candidate(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def build_candidate_triage(input_path: str | Path, output_path: str | Path) -> dict[str, Any]:
+def build_candidate_triage(input_path: str | Path, output_path: str | Path, filtered_output_path: str | Path | None = None) -> dict[str, Any]:
     source = json.loads(Path(input_path).read_text(encoding="utf-8"))
     candidates = source.get("candidates", [])
     if not isinstance(candidates, list):
@@ -79,4 +79,11 @@ def build_candidate_triage(input_path: str | Path, output_path: str | Path) -> d
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if filtered_output_path is not None:
+        excluded = {item["dataset_id"] for item in assessments if item["disposition"] == "exclude_from_foundation_pretraining"}
+        filtered = {**source, "candidates": [item for item in candidates if isinstance(item, dict) and item.get("dataset_id") not in excluded],
+                    "triage": {"excluded_dataset_ids": sorted(excluded), "training_approved": False}}
+        filtered_destination = Path(filtered_output_path)
+        filtered_destination.parent.mkdir(parents=True, exist_ok=True)
+        filtered_destination.write_text(json.dumps(filtered, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return report
