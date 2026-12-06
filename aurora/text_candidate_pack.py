@@ -150,7 +150,6 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
                         "needs_content_screening", "privacy_review_required",
                         "possible_personal_data", "unassessed",
                         "automated_pattern_screen_pending",
-                        "automated_pattern_screen_pending_candidate_pack",
                         "privacy_screen_pending",
                     }
                 )
