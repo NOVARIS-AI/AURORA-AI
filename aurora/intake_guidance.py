@@ -18,7 +18,7 @@ def score_text_record(record: dict[str,Any], guidance: dict[str,Any]) -> dict[st
         raise IntakeGuidanceError("Each candidate must be a JSON object.")
     score=0; reasons=[]
     for key,points in guidance["priority_signals"].items():
-        field=key.removeprefix("source_").replace("_"," ")
+        field=key.removeprefix("source_")
         # Map policy signals to common metadata fields, without requiring a specific source schema.
         checks={
             "has_revision_or_publication_identity": any(record.get(k) for k in ("revision_id","revision_timestamp","publication_year","published_at")),
