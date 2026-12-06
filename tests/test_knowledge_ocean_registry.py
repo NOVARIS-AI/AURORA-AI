@@ -85,8 +85,8 @@ class WikidataKnowledgeTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as temp:
             with patch("aurora.wikidata_knowledge._search_entities", return_value=["Q42"]), patch(
-                "aurora.wikidata_knowledge._entity_record", return_value=entity
-            ):
+                "aurora.wikidata_knowledge._api_request", return_value={"entities": {"Q42": {}}}
+            ), patch("aurora.wikidata_knowledge._entity_record", return_value=entity):
                 report = collect_wikidata_knowledge(
                     output_dir=temp, topics=["science"], max_entities=1,
                     results_per_topic=1, pause_seconds=0.25,
