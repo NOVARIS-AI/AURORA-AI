@@ -85,19 +85,32 @@ def build_source_query_tasks(
     languages: list[str] | None = None,
     geography: str = "global",
     per_subject_source_limit: int = 12,
+    subject_proposals: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     validate_query_profiles(profiles, catalog)
     by_profile = {row["source_id"]: row for row in profiles["profiles"]}
     by_id = {row["id"]: row for row in ontology.get("subjects", [])}
     selected = list(by_id.values()) if not subject_ids else [by_id[x] for x in subject_ids if x in by_id]
     unknown = sorted(set(subject_ids or []) - set(by_id))
+    proposal_rows = []
+    for proposal in subject_proposals or []:
+        label = proposal.get("label")
+        proposal_id = proposal.get("proposal_id")
+        if isinstance(label, str) and label.strip() and isinstance(proposal_id, str) and proposal_id.strip():
+            proposal_rows.append({
+                "id": proposal_id,
+                "label": label.strip(),
+                "aliases": [],
+                "subject_type": "unverified_proposal",
+                "proposal_status": proposal.get("status", "proposed_unverified"),
+            })
     pathways = learning_pathways or [
         "formal", "non_formal", "informal", "experiential", "apprenticeship",
         "community_transmitted", "self_directed", "research",
     ]
     languages = [_language_code(code) for code in (languages or ["en"])]
     tasks = []
-    for subject in selected:
+    for subject in [*selected, *proposal_rows]:
         for pathway in pathways:
             routes = route_subject_to_sources(
                 subject, catalog, learning_pathway=pathway,
@@ -116,6 +129,8 @@ def build_source_query_tasks(
                         "task_id": f'{subject["id"]}:{pathway}:{language}:{route["source_id"]}',
                         "subject_id": subject["id"],
                         "subject_label": subject["label"],
+                        "subject_type": subject.get("subject_type", "canonical_subject"),
+                        "proposal_status": subject.get("proposal_status"),
                         "learning_pathway": pathway,
                         "credential_status_filter": None,
                         "certification_required": False,
@@ -147,6 +162,7 @@ def build_source_query_tasks(
         "geography": geography,
         "languages": languages,
         "subject_count": len(selected),
+        "unverified_proposal_count": len(proposal_rows),
         "pathway_count": len(pathways),
         "query_task_count": len(tasks),
         "unknown_subject_ids_preserved_for_extension": unknown,
@@ -155,5 +171,6 @@ def build_source_query_tasks(
         "translation_performed": False,
         "automatic_fetch": False,
         "training_approved": False,
+        "proposal_tasks_are_unverified": True,
         "tasks": tasks,
     }
