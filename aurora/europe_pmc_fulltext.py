@@ -61,7 +61,7 @@ def _read_xml(pmcid: str) -> bytes:
         raise ValueError("Full-text XML exceeds the 8 MB response cap")
     if not data.strip():
         raise ValueError("Europe PMC returned an empty full-text response")
-    upper = data[: min(len(data), 200_000)].upper()
+    upper = data.upper()
     if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
         raise ValueError("DTD/entity declarations are not accepted")
     return data
@@ -70,7 +70,7 @@ def _read_xml(pmcid: str) -> bytes:
 def _parse_article_xml(data: bytes) -> ET.Element:
     if len(data) > MAX_XML_BYTES:
         raise ValueError("Full-text XML exceeds the 8 MB response cap")
-    upper = data[: min(len(data), 200_000)].upper()
+    upper = data.upper()
     if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
         raise ValueError("DTD/entity declarations are not accepted")
     return ET.fromstring(data)
