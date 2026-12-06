@@ -75,7 +75,7 @@ def build_cc0_wikidata_corpus(source_jsonl:str|Path,output_root:str|Path,*,minim
     if len(records)<minimum_samples:raise ValueError(f"Only {len(records)} eligible records; need at least {minimum_samples}. Collect more Wikidata entities before corpus creation.")
     # Stable entity-level splits; no entity/source can cross splits.
     split_map={}
-    for i,(entity_id,_,_,_) in enumerate(records):
+    for i,(entity_id,*_) in enumerate(records):
         split="test" if i%10==0 else "validation" if i%10==1 else "train"
         split_map[entity_id]=split
     samples=[];clearances=[]
