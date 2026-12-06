@@ -53,7 +53,7 @@ def _eligible_path(path: str, prefixes: tuple[str, ...]) -> bool:
     )
 
 
-def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12) -> dict[str, Any]:
+def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12, start_index: int = 0) -> dict[str, Any]:
     if not 1 <= per_repository <= 20:
         raise ValueError("per_repository must be between 1 and 20")
     out = Path(output_dir)
@@ -80,7 +80,7 @@ def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12) -> di
                 raise ValueError("repository tree was truncated; refusing incomplete path inventory")
             tree_sha = tree.get("sha")
             items = tree.get("tree", [])
-            candidates = [
+            candidates = sorted([
                 item for item in items
                 if isinstance(item, dict)
                 and item.get("type") == "blob"
@@ -88,7 +88,11 @@ def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12) -> di
                 and _eligible_path(item["path"], spec["prefixes"])
                 and isinstance(item.get("size"), int)
                 and 200 <= item["size"] <= MAX_FILE_BYTES
-            ][:per_repository]
+            ], key=lambda item: item["path"])
+            if candidates:
+                offset = start_index % len(candidates)
+                candidates = candidates[offset:] + candidates[:offset]
+            candidates = candidates[:per_repository]
             accepted = 0
             repo_bytes = 0
             for item in candidates:
