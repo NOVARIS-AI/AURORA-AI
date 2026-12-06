@@ -1,0 +1,127 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+import torch
+
+from aurora.text_pretraining import TextPretrainingError, load_corpus, train_text_model
+
+
+def make_corpus(root: Path):
+    root.mkdir(parents=True, exist_ok=True)
+    rows = []
+    clearances = []
+    # Each source belongs to exactly one split; every sample has enough bytes
+    # for a short test context and is deliberately authored fixture text.
+    for split, source, sample_id in [
+        ("train", "source-train", "train-1"),
+        ("validation", "source-validation", "validation-1"),
+        ("test", "source-test", "test-1"),
+    ]:
+        rel = f"{sample_id}.txt"
+        raw = (f"{sample_id} independent fixture corpus text " * 8).encode("utf-8")
+        (root / rel).write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        rows.append({
+            "sample_id": sample_id, "source_id": source, "path": rel,
+            "content_sha256": digest, "split": split,
+            "content_origin": "externally_authored", "chatgpt_generated": False,
+            "training_use": "model_training",
+        })
+        clearances.append({
+            "sample_id": sample_id, "source_id": source, "content_sha256": digest,
+            "status": "approved_for_model_training", "scope": "model_training",
+            "permission_basis": "test fixture permission", "rights_holder_or_authority": "fixture author",
+            "license_or_permission_reference": "fixture licence", "reviewed_by": "fixture reviewer",
+            "reviewed_at": "2026-12-06T00:00:00Z", "evidence_urls": ["https://example.org/fixture"],
+        })
+    manifest = root / "manifest.json"
+    manifest.write_text(json.dumps({
+        "schema_version": 1, "purpose": "aurora_text_model_training",
+        "corpus_status": "rights_cleared_candidate_corpus", "samples": rows,
+    }), encoding="utf-8")
+    rights = root / "rights.json"
+    rights.write_text(json.dumps({
+        "schema_version": 1, "purpose": "aurora_model_training", "clearances": clearances,
+    }), encoding="utf-8")
+    return manifest, rights
+
+
+def test_load_corpus_verifies_hashes_and_source_isolated_splits(tmp_path):
+    manifest, _ = make_corpus(tmp_path)
+    samples, streams = load_corpus(manifest, tmp_path)
+    assert len(samples) == 3
+    assert all(streams[s].numel() > 2 for s in ("train", "validation", "test"))
+
+
+def test_load_corpus_blocks_changed_bytes(tmp_path):
+    manifest, _ = make_corpus(tmp_path)
+    (tmp_path / "train-1.txt").write_text("tampered bytes", encoding="utf-8")
+    with pytest.raises(TextPretrainingError, match="SHA-256 mismatch"):
+        load_corpus(manifest, tmp_path)
+
+
+def test_load_corpus_blocks_source_leakage(tmp_path):
+    manifest, _ = make_corpus(tmp_path)
+    payload = json.loads(manifest.read_text())
+    payload["samples"][1]["source_id"] = "source-train"
+    manifest.write_text(json.dumps(payload))
+    with pytest.raises(TextPretrainingError, match="Source leakage"):
+        load_corpus(manifest, tmp_path)
+
+
+def test_load_corpus_blocks_chatgpt_generated_material(tmp_path):
+    manifest, _ = make_corpus(tmp_path)
+    payload = json.loads(manifest.read_text())
+    payload["samples"][0]["chatgpt_generated"] = True
+    manifest.write_text(json.dumps(payload))
+    with pytest.raises(TextPretrainingError, match="externally authored"):
+        load_corpus(manifest, tmp_path)
+
+
+def test_training_updates_weights_and_saves_checkpoint_with_rights_gate(tmp_path):
+    manifest, rights = make_corpus(tmp_path / "corpus")
+    config = tmp_path / "tiny-config.json"
+    config.write_text(json.dumps({
+        "model": {
+            "vocab_size": 256, "block_size": 8, "d_model": 16, "n_heads": 2,
+            "n_layers": 1, "ff_multiplier": 2, "dropout": 0.0,
+            "tokenizer": "byte-v1", "target_parameters": 1, "max_parameters": 100000,
+            "gradient_checkpointing": True,
+        },
+        "training": {"seed": 3},
+    }))
+    report = train_text_model(
+        config_path=config, manifest_path=manifest, corpus_root=tmp_path / "corpus",
+        rights_report_path=rights, output_dir=tmp_path / "run",
+        max_steps=2, eval_interval=1, eval_batches=1, batch_size=1,
+        block_size=8, gradient_accumulation=1, learning_rate=1e-3,
+        min_learning_rate=1e-4, warmup_steps=1, device_name="cpu",
+    )
+    assert report["status"] == "completed"
+    assert report["parameters"] > 0
+    assert report["rights_gate"]["legal_clearance_certified"] is False
+    assert (tmp_path / "run" / "aurora-70m-best.pt").is_file()
+    assert (tmp_path / "run" / "training-report.json").is_file()
+
+
+def test_training_fails_closed_without_rights_report(tmp_path):
+    manifest, _ = make_corpus(tmp_path / "corpus")
+    config = tmp_path / "tiny-config.json"
+    config.write_text(json.dumps({
+        "model": {
+            "vocab_size": 256, "block_size": 8, "d_model": 16, "n_heads": 2,
+            "n_layers": 1, "ff_multiplier": 2, "dropout": 0.0,
+            "tokenizer": "byte-v1", "target_parameters": 1, "max_parameters": 100000,
+            "gradient_checkpointing": False,
+        },
+        "training": {},
+    }))
+    with pytest.raises(ValueError, match="Cannot read training rights report"):
+        train_text_model(
+            config_path=config, manifest_path=manifest, corpus_root=tmp_path / "corpus",
+            rights_report_path=tmp_path / "missing-rights.json", output_dir=tmp_path / "run",
+            max_steps=1, eval_interval=1, eval_batches=1, batch_size=1,
+            block_size=8, gradient_accumulation=1, device_name="cpu",
+        )
