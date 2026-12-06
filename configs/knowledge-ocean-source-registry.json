@@ -137,14 +137,15 @@
       "group": "institutional_science",
       "authority_basis": "Primary government science and mission information for NASA's own work and subject areas.",
       "canonical_domain": "nasa.gov",
-      "access_method": "Official NASA pages and open-data catalogue.",
-      "content_type": "scientific_explanations_and_mission_documentation",
+      "access_method": "Official NASA NTRS search API; bounded bibliographic metadata only.",
+      "content_type": "institutional_publication_catalogue_metadata",
       "reuse_metadata": "Many U.S. government-authored materials are reusable, but third-party material, logos, images, and specific notices require separate checks.",
       "attribution_required": "check_item_notice",
       "share_alike_obligation": false,
-      "status": "catalogued_not_ingested",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "item_level_rights_check_required"
+      "training_rights_status": "item_level_rights_and_embedded_content_review_required",
+      "adapter_path": "aurora/institutional_metadata.py"
     },
     {
       "id": "nist_publications",
@@ -153,14 +154,15 @@
       "group": "institutional_science",
       "authority_basis": "U.S. standards and measurement authority for its published standards and reference work.",
       "canonical_domain": "nist.gov",
-      "access_method": "Official NIST publications, data, and reference databases.",
-      "content_type": "measurement_standards_and_technical_explanations",
+      "access_method": "Official NIST publications search pages; metadata links only.",
+      "content_type": "institutional_publication_catalogue_metadata",
       "reuse_metadata": "NIST warns that some Standard Reference Data and extramural material have distinct rights; inspect each item notice.",
       "attribution_required": "check_item_notice",
       "share_alike_obligation": false,
-      "status": "catalogued_not_ingested",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "item_level_rights_check_required"
+      "training_rights_status": "item_level_rights_and_embedded_content_review_required",
+      "adapter_path": "aurora/institutional_metadata.py"
     },
     {
       "id": "nih_bookshelf",
@@ -169,14 +171,15 @@
       "group": "institutional_science",
       "authority_basis": "Biomedical books and reports hosted by the U.S. National Library of Medicine; publisher and item rights vary.",
       "canonical_domain": "ncbi.nlm.nih.gov",
-      "access_method": "Official Bookshelf records and APIs.",
-      "content_type": "biomedical_reference_text",
+      "access_method": "NCBI E-utilities Books database search and summary APIs; metadata only.",
+      "content_type": "institutional_publication_catalogue_metadata",
       "reuse_metadata": "Hosting by NIH/NLM does not make every book public domain; check item-level copyright and licence statements.",
       "attribution_required": "check_item_notice",
       "share_alike_obligation": false,
-      "status": "catalogued_not_ingested",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "item_level_rights_check_required"
+      "training_rights_status": "item_level_rights_and_embedded_content_review_required",
+      "adapter_path": "aurora/institutional_metadata.py"
     },
     {
       "id": "common_crawl_web",
