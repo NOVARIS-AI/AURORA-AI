@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Build cross-modal reference links from text Knowledge Ocean JSONL records."""
+from __future__ import annotations
+import argparse
+import json
+from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from aurora.knowledge_links import build_knowledge_graph, load_jsonl, write_graph
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wikipedia", type=Path, default=Path("data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl"))
+    parser.add_argument("--wikidata", type=Path, default=Path("data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl"))
+    parser.add_argument("--output", type=Path, default=Path("data/knowledge-ocean/links/knowledge-graph.json"))
+    args = parser.parse_args()
+    inputs = []
+    for name, path in (("wikipedia", args.wikipedia), ("wikidata", args.wikidata)):
+        if path.exists():
+            inputs.append((name, load_jsonl(path)))
+    if not inputs:
+        parser.error("No text source JSONL files found; run a text Knowledge Ocean collector first.")
+    graph = build_knowledge_graph(inputs)
+    write_graph(graph, args.output)
+    print(json.dumps({"output": str(args.output), **graph["summary"],
+                      "binary_assets_downloaded": graph["binary_assets_downloaded"]}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
