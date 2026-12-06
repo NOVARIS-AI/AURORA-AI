@@ -324,6 +324,7 @@ jobs:
             data/knowledge-ocean/triage/text-intake-triage.json
             data/knowledge-ocean/triage/adaptive-query-plan.json
             data/knowledge-ocean/triage/global-source-directions.json
+            data/knowledge-ocean/triage/source-query-directions.json
             data/knowledge-ocean/triage/text-ocean-inventory.json
             data/knowledge-ocean/shelves/good.jsonl
             data/knowledge-ocean/shelves/bad.jsonl
