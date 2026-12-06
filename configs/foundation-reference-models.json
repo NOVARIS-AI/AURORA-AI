@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "purpose": "Architecture-scale references only; not a leaderboard or proof of comparable capability.",
+  "references": [
+    {
+      "name": "Pythia-70M",
+      "publisher": "EleutherAI",
+      "model_id": "EleutherAI/pythia-70m",
+      "parameters": 70426624,
+      "layers": 6,
+      "hidden_size": 512,
+      "attention_heads": 8,
+      "tokenizer": "GPT-NeoX tokenizer",
+      "model_card": "https://huggingface.co/EleutherAI/pythia-70m",
+      "comparison_limit": "Parameter and architecture scale only. Tokenizer, training corpus, compute, and training recipe differ from AURORA."
+    },
+    {
+      "name": "Pythia-160M",
+      "publisher": "EleutherAI",
+      "model_id": "EleutherAI/pythia-160m",
+      "parameters": 162322944,
+      "layers": 12,
+      "hidden_size": 768,
+      "attention_heads": 12,
+      "tokenizer": "GPT-NeoX tokenizer",
+      "model_card": "https://huggingface.co/EleutherAI/pythia-160m",
+      "comparison_limit": "Parameter and architecture scale only. Tokenizer, training corpus, compute, and training recipe differ from AURORA."
+    }
+  ],
+  "evaluation_policy": {
+    "never_copy_published_scores_as_aurora_scores": true,
+    "same_held_out_corpus_required_for_loss_comparison": true,
+    "same_tokenizer_or_token_normalized_metric_required": true,
+    "keep_test_data_out_of_training": true,
+    "benchmark_contamination_audit_required": true
+  }
+}
