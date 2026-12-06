@@ -21,6 +21,10 @@
           "nasa_publications",
           "nist_publications",
           "nih_bookshelf"
+        ],
+        "research_discovery": [
+          "openalex",
+          "crossref"
         ]
       }
     },
@@ -121,9 +125,10 @@
       "reuse_metadata": "Generally CC BY-SA and GFDL; inspect entry history and imported-content notices.",
       "attribution_required": true,
       "share_alike_obligation": true,
-      "status": "planned_adapter",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "requires_separate_scope_and_rights_assessment"
+      "training_rights_status": "requires_separate_scope_and_rights_assessment",
+      "adapter_path": "aurora/wiktionary_knowledge.py"
     },
     {
       "id": "nasa_publications",
@@ -214,12 +219,13 @@
       "canonical_domain": "openalex.org",
       "access_method": "Official API and snapshots; metadata-first discovery.",
       "content_type": "scholarly_metadata_and_open_access_locations",
-      "reuse_metadata": "Metadata and linked full-text works can have different rights; assess each work separately.",
+      "reuse_metadata": "Metadata discovery only; no abstracts/full text fetched; assess individual linked works.",
       "attribution_required": "check_record_and_work",
       "share_alike_obligation": "check_record_and_work",
-      "status": "catalogued_not_ingested",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "metadata_and_full_text_rights_separate"
+      "training_rights_status": "metadata_and_full_text_rights_separate",
+      "adapter_path": "aurora/research_metadata.py"
     },
     {
       "id": "crossref",
@@ -230,12 +236,13 @@
       "canonical_domain": "crossref.org",
       "access_method": "Official REST API; use DOI metadata to locate publisher or repository copies.",
       "content_type": "doi_and_publication_metadata",
-      "reuse_metadata": "Metadata reuse terms differ from linked article full text; assess linked works individually.",
+      "reuse_metadata": "Bibliographic metadata only; linked article text has separate rights.",
       "attribution_required": "check_metadata_terms",
       "share_alike_obligation": false,
-      "status": "catalogued_not_ingested",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "metadata_and_full_text_rights_separate"
+      "training_rights_status": "metadata_and_full_text_rights_separate",
+      "adapter_path": "aurora/research_metadata.py"
     },
     {
       "id": "europe_pmc",
