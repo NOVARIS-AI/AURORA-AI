@@ -248,7 +248,7 @@ def crawl_knowledge_ocean(
         "skipped_count": len(skipped),
         "documents": [{key: doc[key] for key in ("url", "host", "title", "content_sha256", "fetched_at", "crawl_depth", "staged_text_path", "review_status", "training_eligible")} for doc in documents],
         "skipped": skipped,
-        "raw_corpus_path": str(corpus_path),
+        "raw_corpus_path": str(corpus_path.resolve()),
         "next_stage": "AAIA review is mandatory; crawler output is not approved knowledge and cannot be trained directly.",
     }
     (destination / "crawl-manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
