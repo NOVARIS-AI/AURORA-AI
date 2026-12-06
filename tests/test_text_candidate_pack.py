@@ -109,7 +109,7 @@ def test_candidate_pack_converts_wikidata_structured_claims_to_text_and_keeps_re
         "source": "Wikidata", "source_id": "wikidata:Q42", "entity_id": "Q42",
         "entity_url": "https://www.wikidata.org/wiki/Q42",
         "label": "Example entity", "description": "A sufficiently described example entity.",
-        "content": "Entity: Example entity\nDescription: A sufficiently described example entity.\ninstance of: example class\nReference URLs: https://example.org/source",
+        "content": "Entity: Example entity\nDescription: A sufficiently described example entity.\ninstance of: example class\ncountry: Example country\nfield of work: Scientific research\nreference URL: https://example.org/source\nAdditional structured claim: another sufficiently long value for corpus content.",
         "statement_count": 1, "reference_urls": ["https://example.org/source"],
         "license": "CC0-1.0 for Wikidata structured data",
         "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
