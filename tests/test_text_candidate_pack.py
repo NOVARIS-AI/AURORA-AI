@@ -146,3 +146,44 @@ def test_candidate_pack_quarantines_exposed_credentials_without_copying_text(tmp
     assert quarantine[0]["reason"] == "privacy_pattern_quarantine"
     assert "github_access_token" in quarantine[0]["flags"]
     assert not list((output / "candidates").glob("*.txt"))
+
+
+
+def test_candidate_pack_preserves_short_text_and_metadata_only_as_ledger_entries(tmp_path):
+    source = tmp_path / "mixed.jsonl"
+    source.write_text("".join(json.dumps(row) + "\\n" for row in [
+        {"source_id": "source:short", "content": "tiny"},
+        {"source_id": "source:metadata", "metadata_only": True, "title": "Only metadata"},
+    ]), encoding="utf-8")
+    output = tmp_path / "pack"
+    report = build_text_candidate_pack([source], output)
+    ledger = json.loads((output / "intake-ledger.json").read_text())
+    assert report["candidate_count"] == 0
+    assert {item["learning_label"] for item in ledger} == {
+        "low_signal_or_size_review", "insufficient_text_for_assessment"
+    }
+    assert all(item["training_eligible"] is False for item in ledger)
+
+
+def test_candidate_pack_retains_private_material_as_restricted_reference_only(tmp_path):
+    source = tmp_path / "private.jsonl"
+    text = "Contact person@example.org for details. " + ("Research text. " * 20)
+    source.write_text(json.dumps({"source_id": "source:private", "content": text}) + "\\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    build_text_candidate_pack([source], output)
+    ledger = json.loads((output / "intake-ledger.json").read_text())
+    assert ledger[0]["learning_label"] == "sensitive_private_do_not_train"
+    assert ledger[0]["intake_status"] == "retained_restricted_quarantine_reference"
+    assert not list((output / "candidates").glob("*.txt"))
+
+
+def test_candidate_pack_records_good_bad_ugly_as_unclassified_until_evidence_exists(tmp_path):
+    source = tmp_path / "plain.jsonl"
+    text = "A neutral text record with enough content for assessment. " * 8
+    source.write_text(json.dumps({"source_id": "source:plain", "content": text}) + "\\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    build_text_candidate_pack([source], output)
+    manifest = json.loads((output / "candidate-manifest.json").read_text())
+    assert manifest["samples"][0]["good_bad_ugly"] == "unclassified"
+    assert manifest["samples"][0]["truth_status"] == "unverified"
+    assert manifest["samples"][0]["training_approved"] is False
