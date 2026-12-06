@@ -224,7 +224,7 @@ def test_candidate_pack_locally_screens_docs_marked_for_candidate_pack_screening
         "content_sha256": hashlib.sha256(text.encode()).hexdigest(),
         "privacy_status": "automated_pattern_screen_pending_candidate_pack",
         "license": "MIT",
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     output = tmp_path / "pack"
     report = build_text_candidate_pack([source], output)
     manifest = json.loads((output / "candidate-manifest.json").read_text())
