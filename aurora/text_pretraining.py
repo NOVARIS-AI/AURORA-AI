@@ -20,6 +20,16 @@ from aurora.training_rights_gate import verify_training_rights
 
 
 @dataclass(frozen=True)
+class ByteStream:
+    """Disk-backed collection of source-isolated byte sequences."""
+    chunks: list[torch.Tensor]
+
+    @property
+    def numel(self) -> int:
+        return sum(int(chunk.numel()) for chunk in self.chunks)
+
+
+@dataclass(frozen=True)
 class TextSample:
     sample_id: str
     source_id: str
@@ -35,7 +45,7 @@ class TextPretrainingError(ValueError):
     pass
 
 
-def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[list[TextSample], dict[str, torch.Tensor]]:
+def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[list[TextSample], dict[str, ByteStream]]:
     manifest_path = Path(manifest_path)
     root = Path(corpus_root).resolve()
     try:
@@ -55,7 +65,7 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
     samples: list[TextSample] = []
     ids: set[str] = set()
     source_splits: dict[str, set[str]] = {}
-    streams: dict[str, list[bytes]] = {"train": [], "validation": [], "test": []}
+    streams: dict[str, list[torch.Tensor]] = {"train": [], "validation": [], "test": []}
     for row in rows:
         if not isinstance(row, dict):
             raise TextPretrainingError("Each manifest sample must be an object.")
@@ -86,8 +96,11 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
             raise TextPretrainingError(f"Sample {sample_id} is not valid UTF-8 text.") from exc
         if not decoded.strip():
             raise TextPretrainingError(f"Sample {sample_id} is empty.")
-        # Byte-v1 is the model's current tokenizer. Preserve exact UTF-8 bytes.
-        streams[split].append(raw)
+        # Map each sample from disk instead of concatenating/copying the full
+        # corpus into RAM. Each sample remains a separate sequence so batches
+        # never create artificial context across document boundaries.
+        mapped = torch.from_file(str(path), shared=False, size=len(raw), dtype=torch.uint8)
+        streams[split].append(mapped)
         source_splits.setdefault(source_id, set()).add(split)
         samples.append(TextSample(sample_id, source_id, digest, path, split))
 
@@ -98,13 +111,13 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
     if empty:
         raise TextPretrainingError(f"Corpus needs non-empty train, validation and test splits; missing {empty}.")
 
-    tensors: dict[str, torch.Tensor] = {}
-    for split, items in streams.items():
-        joined = b"\n".join(items)
-        if len(joined) < 2:
-            raise TextPretrainingError(f"{split} split needs at least two UTF-8 bytes.")
-        tensors[split] = torch.tensor(list(joined), dtype=torch.long)
-    return samples, tensors
+    byte_streams: dict[str, ByteStream] = {}
+    for split, chunks in streams.items():
+        usable = [chunk for chunk in chunks if chunk.numel() >= 2]
+        if not usable:
+            raise TextPretrainingError(f"{split} split needs at least one sample with two or more UTF-8 bytes.")
+        byte_streams[split] = ByteStream(usable)
+    return samples, byte_streams
 
 
 def _atomic_torch_save(payload: dict[str, Any], destination: Path) -> None:
@@ -119,15 +132,18 @@ def _atomic_torch_save(payload: dict[str, Any], destination: Path) -> None:
             os.unlink(temp_name)
 
 
-def _batch(stream: torch.Tensor, batch_size: int, block_size: int, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
-    if stream.numel() <= block_size:
+def _batch(stream: ByteStream, batch_size: int, block_size: int, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
+    eligible = [chunk for chunk in stream.chunks if chunk.numel() > block_size]
+    if not eligible:
+        longest = max((int(chunk.numel()) for chunk in stream.chunks), default=0)
         raise TextPretrainingError(
-            f"Split has {stream.numel()} bytes but needs more than block_size={block_size}; "
-            "add more independently cleared text or reduce the context length."
+            f"Longest individual sample has {longest} bytes; block_size={block_size} "
+            "requires at least block_size + 1 bytes in one sample. Add longer independently cleared text or reduce context."
         )
-    starts = torch.randint(0, stream.numel() - block_size, (batch_size,))
-    x = torch.stack([stream[int(i):int(i) + block_size] for i in starts]).to(device)
-    y = torch.stack([stream[int(i) + 1:int(i) + block_size + 1] for i in starts]).to(device)
+    chosen = [eligible[random.randrange(len(eligible))] for _ in range(batch_size)]
+    starts = [random.randrange(int(chunk.numel()) - block_size) for chunk in chosen]
+    x = torch.stack([chunk[start:start + block_size].to(dtype=torch.long) for chunk, start in zip(chosen, starts)]).to(device)
+    y = torch.stack([chunk[start + 1:start + block_size + 1].to(dtype=torch.long) for chunk, start in zip(chosen, starts)]).to(device)
     return x, y
 
 
@@ -190,10 +206,11 @@ def train_text_model(
         raise ValueError("CUDA was requested but is unavailable.")
     chosen_block = min(block_size or model_config.block_size, model_config.block_size)
     for split, stream in streams.items():
-        if stream.numel() <= chosen_block:
+        if not any(chunk.numel() > chosen_block for chunk in stream.chunks):
+            longest = max((int(chunk.numel()) for chunk in stream.chunks), default=0)
             raise TextPretrainingError(
-                f"{split} has only {stream.numel()} bytes; chosen block size {chosen_block} "
-                "needs at least block_size + 1 bytes. Set a smaller --block-size."
+                f"{split} longest individual sample has {longest} bytes; chosen block size {chosen_block} "
+                "needs at least block_size + 1 bytes in one sample. Set a smaller --block-size."
             )
 
     model = AuroraScalableTransformer(model_config).to(device)
