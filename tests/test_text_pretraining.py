@@ -99,6 +99,7 @@ def test_training_updates_weights_and_saves_checkpoint_with_rights_gate(tmp_path
         max_steps=2, eval_interval=1, eval_batches=1, batch_size=1,
         block_size=8, gradient_accumulation=1, learning_rate=1e-3,
         min_learning_rate=1e-4, warmup_steps=1, device_name="cpu",
+        allow_small_corpus_experiment=True,
     )
     assert report["status"] == "completed"
     assert report["parameters"] > 0
@@ -106,6 +107,35 @@ def test_training_updates_weights_and_saves_checkpoint_with_rights_gate(tmp_path
     assert (tmp_path / "run" / "aurora-70m-best.pt").is_file()
     assert (tmp_path / "run" / "training-report.json").is_file()
 
+
+
+def test_small_corpus_blocks_training_unless_explicit_smoke_test(tmp_path):
+    manifest, rights = make_corpus(tmp_path / "corpus")
+    config = tmp_path / "tiny-config.json"
+    config.write_text(json.dumps({
+        "model": {
+            "vocab_size": 256, "block_size": 8, "d_model": 16, "n_heads": 2,
+            "n_layers": 1, "ff_multiplier": 2, "dropout": 0.0,
+            "tokenizer": "byte-v1", "target_parameters": 1, "max_parameters": 100000,
+            "gradient_checkpointing": False,
+        },
+        "training": {},
+    }))
+    with pytest.raises(TextPretrainingError, match="too small for meaningful 70M pretraining"):
+        train_text_model(
+            config_path=config, manifest_path=manifest, corpus_root=tmp_path / "corpus",
+            rights_report_path=rights, output_dir=tmp_path / "blocked-run",
+            max_steps=2, eval_interval=1, eval_batches=1, batch_size=1,
+            block_size=8, gradient_accumulation=1, device_name="cpu",
+        )
+    with pytest.raises(TextPretrainingError, match="limited to 20 optimizer steps"):
+        train_text_model(
+            config_path=config, manifest_path=manifest, corpus_root=tmp_path / "corpus",
+            rights_report_path=rights, output_dir=tmp_path / "blocked-long-run",
+            max_steps=21, eval_interval=1, eval_batches=1, batch_size=1,
+            block_size=8, gradient_accumulation=1, device_name="cpu",
+            allow_small_corpus_experiment=True,
+        )
 
 def test_training_fails_closed_without_rights_report(tmp_path):
     manifest, _ = make_corpus(tmp_path / "corpus")
@@ -154,6 +184,7 @@ def test_training_resumes_from_latest_checkpoint(tmp_path):
         eval_batches=1, batch_size=1, block_size=8, gradient_accumulation=1,
         learning_rate=1e-3, min_learning_rate=1e-4, warmup_steps=1,
         device_name="cpu", resume_from=output / "aurora-70m-latest.pt",
+        allow_small_corpus_experiment=True,
     )
     assert resumed["resumed_from_step"] == 1
     assert resumed["steps"] == 2
