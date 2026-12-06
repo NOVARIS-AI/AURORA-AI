@@ -76,6 +76,9 @@ on:
       - "tests/test_subject_expansion.py"
       - "aurora/subject_ontology.py"
       - "aurora/global_knowledge_discovery.py"
+      - "aurora/worldwide_coverage.py"
+      - "scripts/plan_worldwide_coverage.py"
+      - "tests/test_worldwide_coverage.py"
       - "scripts/validate_subject_ontology.py"
       - "scripts/plan_global_knowledge_discovery.py"
       - "tests/test_subject_ontology.py"
@@ -137,6 +140,12 @@ jobs:
             --output data/knowledge-ocean/triage/global-source-directions.json \
             --geography global \
             --per-subject-source-limit 12
+      - name: Build all-region balanced coverage plan (no regional default)
+        run: |
+          set -euo pipefail
+          python scripts/plan_worldwide_coverage.py \
+            --catalog configs/global-knowledge-discovery.json \
+            --output data/knowledge-ocean/triage/worldwide-coverage-plan.json
       - name: Build multilingual source-native query directions
         run: |
           set -euo pipefail
@@ -428,6 +437,7 @@ jobs:
             data/knowledge-ocean/triage/text-intake-triage.json
             data/knowledge-ocean/triage/adaptive-query-plan.json
             data/knowledge-ocean/triage/global-source-directions.json
+            data/knowledge-ocean/triage/worldwide-coverage-plan.json
             data/knowledge-ocean/triage/source-query-directions.json
             data/knowledge-ocean/triage/subject-expansion-directions.json
             data/knowledge-ocean/triage/subject-proposal-query-directions.json
