@@ -18,6 +18,8 @@ def test_candidate_pack_stages_text_with_provenance_but_never_approves(tmp_path)
     report = build_text_candidate_pack([source], output)
     manifest = json.loads((output / "candidate-manifest.json").read_text())
     assert report["candidate_count"] == 1
+    assert report["total_candidate_bytes"] == len(text.encode())
+    assert report["source_counts"]["Wikipedia"] == 1
     assert manifest["training_approved"] is False
     assert manifest["training_manifest_created"] is False
     row = manifest["samples"][0]
