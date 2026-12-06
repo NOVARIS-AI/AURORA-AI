@@ -16,3 +16,16 @@ def test_collect_keeps_licence_and_never_approves_training(tmp_path,monkeypatch)
     assert {r["content_license"] for r in rows}=={"CC BY-SA 4.0"}
     assert all(r["training_approved"] is False for r in rows)
     assert all(r["privacy_status"]=="needs_content_screening" for r in rows)
+
+def test_topics_rotate_between_scheduled_cycles(tmp_path,monkeypatch):
+    calls=[]
+    def fake(site,endpoint,params):
+        calls.append(params.get("q"))
+        return {"items":[]}
+    monkeypatch.setattr(se,"_api",fake); monkeypatch.setattr(se.time,"sleep",lambda _:None)
+    se.collect_stackexchange_text(tmp_path,["a","b","c","d","e","f","g"],max_topics=3,per_topic=1,sites=("math",),start_index=0)
+    first=set(calls); calls.clear()
+    se.collect_stackexchange_text(tmp_path,["a","b","c","d","e","f","g"],max_topics=3,per_topic=1,sites=("math",),start_index=3)
+    second=set(calls)
+    assert first=={"a","b","c"}
+    assert second=={"d","e","f"}
