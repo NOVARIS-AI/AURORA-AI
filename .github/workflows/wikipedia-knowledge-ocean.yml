@@ -16,6 +16,9 @@ on:
       - "aurora/preprint_metadata.py"
       - "aurora/europe_pmc_fulltext.py"
       - "aurora/europe_pmc_candidate_audit.py"
+      - "aurora/text_ocean_inventory.py"
+      - "scripts/build_text_ocean_inventory.py"
+      - "tests/test_text_ocean_inventory.py"
       - "scripts/audit_europe_pmc_candidates.py"
       - "tests/test_europe_pmc_candidate_audit.py"
       - "scripts/ingest_europe_pmc_fulltext.py"
@@ -191,6 +194,12 @@ jobs:
             --input data/knowledge-ocean/adaptive-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/adaptive-text/institutional/institutional-metadata.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
+      - name: Build text Knowledge Ocean inventory and corpus readiness report
+        run: |
+          set -euo pipefail
+          python scripts/build_text_ocean_inventory.py \
+            --root data/knowledge-ocean \
+            --output data/knowledge-ocean/triage/text-ocean-inventory.json
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
         with:
@@ -203,6 +212,7 @@ jobs:
             data/knowledge-ocean/links/knowledge-graph.json
             data/knowledge-ocean/triage/text-intake-triage.json
             data/knowledge-ocean/triage/adaptive-query-plan.json
+            data/knowledge-ocean/triage/text-ocean-inventory.json
             data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl
             data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-intake-report.json
             data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl
