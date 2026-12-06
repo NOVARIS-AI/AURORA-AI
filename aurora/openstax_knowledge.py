@@ -142,7 +142,7 @@ def collect_openstax_textbooks(
                     if isinstance(item, dict)
                     and item.get("type") == "blob"
                     and isinstance(item.get("path"), str)
-                    and re.fullmatch(r"modules/[^/]+/index\\.cnxml", item["path"])
+                    and re.fullmatch(r"modules/[^/]+/index\.cnxml", item["path"])
                     and isinstance(item.get("size"), int)
                     and 200 <= item["size"] <= MAX_FILE_BYTES
                 ],
