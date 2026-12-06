@@ -202,7 +202,7 @@ jobs:
           python scripts/collect_wikibooks_knowledge.py \
             --output-dir data/knowledge-ocean/additional-text/wikibooks \
             --topics "$TOPICS" \
-            --languages "en,es,fr,de,pt,sw" \
+            --languages "en,es,fr,de,pt,sw,ar,zh,hi,ja,ko,id" \
             --per-topic-language 2 \
             --pause-seconds 0.5
       - name: Collect OpenStax CC BY 4.0 textbook full text
