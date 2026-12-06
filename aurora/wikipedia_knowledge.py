@@ -110,10 +110,10 @@ def _page_record(title: str, *, max_chars: int) -> dict[str, Any] | None:
     wikitext = main_slot.get("content", "")
     if not isinstance(wikitext, str):
         wikitext = ""
-    ref_blocks = re.findall(r"<ref\\b[^>]*>(.*?)</ref\\s*>", wikitext, flags=re.IGNORECASE | re.DOTALL)
+    ref_blocks = re.findall(r"<ref\b[^>]*>(.*?)</ref\s*>", wikitext, flags=re.IGNORECASE | re.DOTALL)
     citation_urls = []
     for ref_block in ref_blocks:
-        for found_url in re.findall(r"https?://[^\\s<>\\[\\]{}|]+", ref_block):
+        for found_url in re.findall(r"https?://[^\s<>\\[\\]{}|]+", ref_block):
             citation_urls.append(found_url.rstrip(".,;:)"))
     categories = [
         item["title"] for item in page.get("categories", [])
