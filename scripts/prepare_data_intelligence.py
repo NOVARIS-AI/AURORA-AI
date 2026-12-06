@@ -1,4 +1,4 @@
-"""Audit a curated dataset and create an unapproved AAIA human-review pack."""
+"""Audit a curated dataset and create an unapproved AAIA candidate pack for automated checks."""
 from __future__ import annotations
 
 import argparse
@@ -24,7 +24,7 @@ def main() -> int:
     except (OSError, ValueError, DataIntelligenceError) as exc:
         parser.error(str(exc))
     print(json.dumps({
-        "status": "review_pack_created", "verified_unique": report["verified_unique_count"],
+        "status": "automated_candidate_pack_created", "verified_unique": report["verified_unique_count"],
         "duplicates": report["duplicate_count"], "blocked": report["blocked_count"],
         "aaia_candidates": report["review_pack_candidate_count"],
         "approval_status": report["approval_status"], "training_started": report["training_started"],
