@@ -1,0 +1,309 @@
+"""Rights-gated byte-level causal language-model pretraining for AURORA."""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import os
+import random
+import tempfile
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import torch
+from torch.nn.utils import clip_grad_norm_
+
+from aurora.scalable_model import AuroraScalableTransformer, ScalableModelConfig
+from aurora.training_rights_gate import verify_training_rights
+
+
+@dataclass(frozen=True)
+class TextSample:
+    sample_id: str
+    source_id: str
+    content_sha256: str
+    path: Path
+    split: str
+
+    def read_bytes(self) -> bytes:
+        return self.path.read_bytes()
+
+
+class TextPretrainingError(ValueError):
+    pass
+
+
+def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[list[TextSample], dict[str, torch.Tensor]]:
+    manifest_path = Path(manifest_path)
+    root = Path(corpus_root).resolve()
+    try:
+        payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise TextPretrainingError(f"Cannot read corpus manifest: {exc}") from exc
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        raise TextPretrainingError("Unsupported text corpus manifest schema.")
+    if payload.get("purpose") != "aurora_text_model_training":
+        raise TextPretrainingError("Manifest purpose must be aurora_text_model_training.")
+    if payload.get("corpus_status") != "rights_cleared_candidate_corpus":
+        raise TextPretrainingError("Corpus is not explicitly marked as a rights-cleared candidate corpus.")
+    rows = payload.get("samples")
+    if not isinstance(rows, list) or not rows:
+        raise TextPretrainingError("Manifest must contain a non-empty samples list.")
+
+    samples: list[TextSample] = []
+    ids: set[str] = set()
+    source_splits: dict[str, set[str]] = {}
+    streams: dict[str, list[bytes]] = {"train": [], "validation": [], "test": []}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise TextPretrainingError("Each manifest sample must be an object.")
+        sample_id, source_id = row.get("sample_id"), row.get("source_id")
+        split, relative = row.get("split"), row.get("path")
+        digest = row.get("content_sha256")
+        if not all(isinstance(v, str) and v.strip() for v in (sample_id, source_id, split, relative, digest)):
+            raise TextPretrainingError("Every sample needs sample_id, source_id, split, path and content_sha256.")
+        if sample_id in ids:
+            raise TextPretrainingError(f"Duplicate sample_id: {sample_id}.")
+        ids.add(sample_id)
+        if split not in streams:
+            raise TextPretrainingError(f"Invalid split for {sample_id}: {split}.")
+        if row.get("content_origin") != "externally_authored" or row.get("chatgpt_generated") is not False:
+            raise TextPretrainingError(f"Sample {sample_id} must be externally authored and explicitly not ChatGPT-generated.")
+        if row.get("training_use") != "model_training":
+            raise TextPretrainingError(f"Sample {sample_id} is not declared for model_training.")
+        path = (root / relative).resolve()
+        if root not in path.parents or not path.is_file():
+            raise TextPretrainingError(f"Sample path escapes corpus root or is missing: {relative}.")
+        raw = path.read_bytes()
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != digest:
+            raise TextPretrainingError(f"SHA-256 mismatch for sample {sample_id}.")
+        try:
+            decoded = raw.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise TextPretrainingError(f"Sample {sample_id} is not valid UTF-8 text.") from exc
+        if not decoded.strip():
+            raise TextPretrainingError(f"Sample {sample_id} is empty.")
+        # Byte-v1 is the model's current tokenizer. Preserve exact UTF-8 bytes.
+        streams[split].append(raw)
+        source_splits.setdefault(source_id, set()).add(split)
+        samples.append(TextSample(sample_id, source_id, digest, path, split))
+
+    leakage = {source: sorted(splits) for source, splits in source_splits.items() if len(splits) != 1}
+    if leakage:
+        raise TextPretrainingError(f"Source leakage across train/validation/test splits: {dict(list(leakage.items())[:5])}.")
+    empty = [name for name, items in streams.items() if not items]
+    if empty:
+        raise TextPretrainingError(f"Corpus needs non-empty train, validation and test splits; missing {empty}.")
+
+    tensors: dict[str, torch.Tensor] = {}
+    for split, items in streams.items():
+        joined = b"\n".join(items)
+        if len(joined) < 2:
+            raise TextPretrainingError(f"{split} split needs at least two UTF-8 bytes.")
+        tensors[split] = torch.tensor(list(joined), dtype=torch.long)
+    return samples, tensors
+
+
+def _atomic_torch_save(payload: dict[str, Any], destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temp_name = tempfile.mkstemp(prefix=destination.name, suffix=".tmp", dir=destination.parent)
+    os.close(fd)
+    try:
+        torch.save(payload, temp_name)
+        os.replace(temp_name, destination)
+    finally:
+        if os.path.exists(temp_name):
+            os.unlink(temp_name)
+
+
+def _batch(stream: torch.Tensor, batch_size: int, block_size: int, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
+    if stream.numel() <= block_size:
+        raise TextPretrainingError(
+            f"Split has {stream.numel()} bytes but needs more than block_size={block_size}; "
+            "add more independently cleared text or reduce the context length."
+        )
+    starts = torch.randint(0, stream.numel() - block_size, (batch_size,))
+    x = torch.stack([stream[int(i):int(i) + block_size] for i in starts]).to(device)
+    y = torch.stack([stream[int(i) + 1:int(i) + block_size + 1] for i in starts]).to(device)
+    return x, y
+
+
+@torch.no_grad()
+def evaluate(model: AuroraScalableTransformer, streams: dict[str, torch.Tensor], *, batch_size: int, block_size: int, device: torch.device, batches: int = 8) -> dict[str, float]:
+    model.eval()
+    results: dict[str, float] = {}
+    for split in ("train", "validation"):
+        losses = []
+        for _ in range(batches):
+            x, y = _batch(streams[split], batch_size, block_size, device)
+            _, loss = model(x, y)
+            if loss is None or not torch.isfinite(loss):
+                raise RuntimeError(f"Non-finite {split} evaluation loss.")
+            losses.append(float(loss.item()))
+        results[split] = sum(losses) / len(losses)
+    model.train()
+    return results
+
+
+def train_text_model(
+    *,
+    config_path: str | Path,
+    manifest_path: str | Path,
+    corpus_root: str | Path,
+    rights_report_path: str | Path,
+    output_dir: str | Path,
+    max_steps: int = 1000,
+    eval_interval: int = 100,
+    eval_batches: int = 8,
+    batch_size: int = 1,
+    block_size: int | None = None,
+    gradient_accumulation: int = 32,
+    learning_rate: float = 3e-4,
+    min_learning_rate: float = 3e-5,
+    warmup_steps: int = 100,
+    weight_decay: float = 0.1,
+    gradient_clip: float = 1.0,
+    seed: int = 42,
+    device_name: str = "auto",
+) -> dict[str, Any]:
+    if min(max_steps, eval_interval, eval_batches, batch_size, gradient_accumulation) < 1:
+        raise ValueError("Training step, evaluation, batch and accumulation values must be positive.")
+    if learning_rate <= 0 or min_learning_rate <= 0 or min_learning_rate > learning_rate:
+        raise ValueError("Learning-rate values are invalid.")
+    config_payload = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    model_config = ScalableModelConfig.from_json(config_path)
+    training = config_payload.get("training", {})
+    seed = int(training.get("seed", seed))
+    random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    samples, streams = load_corpus(manifest_path, corpus_root)
+    rights_report = verify_training_rights(samples, rights_report_path)
+    device = torch.device("cuda" if device_name == "auto" and torch.cuda.is_available() else
+                          "cpu" if device_name == "auto" else device_name)
+    if device.type == "cuda" and not torch.cuda.is_available():
+        raise ValueError("CUDA was requested but is unavailable.")
+    chosen_block = min(block_size or model_config.block_size, model_config.block_size)
+    for split, stream in streams.items():
+        if stream.numel() <= chosen_block:
+            raise TextPretrainingError(
+                f"{split} has only {stream.numel()} bytes; chosen block size {chosen_block} "
+                "needs at least block_size + 1 bytes. Set a smaller --block-size."
+            )
+
+    model = AuroraScalableTransformer(model_config).to(device)
+    optimizer = torch.optim.AdamW(
+        model.parameters(), lr=learning_rate, betas=(0.9, 0.95), weight_decay=weight_decay
+    )
+    cuda_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
+    use_bf16 = cuda_bf16
+    use_fp16 = device.type == "cuda" and not cuda_bf16
+    scaler = torch.amp.GradScaler("cuda", enabled=use_fp16)
+    output = Path(output_dir)
+    output.mkdir(parents=True, exist_ok=True)
+    best_validation = math.inf
+    best_step = 0
+    history: list[dict[str, float | int]] = []
+    start = time.perf_counter()
+    tokens_seen = 0
+    model.train()
+
+    for step in range(1, max_steps + 1):
+        if warmup_steps and step <= warmup_steps:
+            lr = learning_rate * step / warmup_steps
+        else:
+            progress = min(1.0, (step - warmup_steps) / max(1, max_steps - warmup_steps))
+            lr = min_learning_rate + 0.5 * (learning_rate - min_learning_rate) * (1 + math.cos(math.pi * progress))
+        for group in optimizer.param_groups:
+            group["lr"] = lr
+        optimizer.zero_grad(set_to_none=True)
+        accumulated_loss = 0.0
+        for _ in range(gradient_accumulation):
+            x, y = _batch(streams["train"], batch_size, chosen_block, device)
+            autocast_dtype = torch.bfloat16 if use_bf16 else torch.float16
+            with torch.autocast(device_type=device.type, dtype=autocast_dtype, enabled=use_bf16 or use_fp16):
+                _, loss = model(x, y)
+            if loss is None or not torch.isfinite(loss):
+                raise RuntimeError(f"Non-finite training loss at step {step}; stopping without checkpoint promotion.")
+            scaled_loss = loss / gradient_accumulation
+            scaler.scale(scaled_loss).backward()
+            accumulated_loss += float(loss.detach().item())
+            tokens_seen += batch_size * chosen_block
+        scaler.unscale_(optimizer)
+        grad_norm = clip_grad_norm_(model.parameters(), gradient_clip, error_if_nonfinite=True)
+        if not torch.isfinite(grad_norm):
+            raise RuntimeError(f"Non-finite gradient norm at step {step}.")
+        scaler.step(optimizer)
+        scaler.update()
+
+        if step == 1 or step % eval_interval == 0 or step == max_steps:
+            metrics = evaluate(model, streams, batch_size=batch_size, block_size=chosen_block, device=device, batches=eval_batches)
+            record = {
+                "step": step,
+                "learning_rate": lr,
+                "train_loss": accumulated_loss / gradient_accumulation,
+                "validation_loss": metrics["validation"],
+                "gradient_norm": float(grad_norm.item()),
+                "tokens_seen": tokens_seen,
+            }
+            history.append(record)
+            checkpoint_payload = {
+                "format": "aurora-scalable-text-v1",
+                "model_config": model_config.to_dict(),
+                "model_state_dict": model.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "step": step,
+                "metrics": record,
+                "seed": seed,
+                "parameter_count": model.parameter_count(),
+                "rights_receipt_status": rights_report["status"],
+            }
+            _atomic_torch_save(checkpoint_payload, output / "aurora-70m-latest.pt")
+            if metrics["validation"] < best_validation:
+                best_validation = metrics["validation"]
+                best_step = step
+                _atomic_torch_save(checkpoint_payload, output / "aurora-70m-best.pt")
+
+    test_losses = []
+    model.eval()
+    with torch.no_grad():
+        for _ in range(eval_batches):
+            x, y = _batch(streams["test"], batch_size, chosen_block, device)
+            _, loss = model(x, y)
+            if loss is None or not torch.isfinite(loss):
+                raise RuntimeError("Non-finite test loss.")
+            test_losses.append(float(loss.item()))
+    elapsed = time.perf_counter() - start
+    report = {
+        "schema_version": 1,
+        "experiment": "AURORA_70M_BYTE_TEXT_PRETRAINING_V1",
+        "status": "completed",
+        "device": str(device),
+        "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
+        "precision": "bf16" if use_bf16 else "fp16" if use_fp16 else "fp32",
+        "parameters": model.parameter_count(),
+        "sample_count": len(samples),
+        "source_count": len({sample.source_id for sample in samples}),
+        "split_sample_counts": {split: sum(sample.split == split for sample in samples) for split in ("train", "validation", "test")},
+        "rights_gate": rights_report,
+        "steps": max_steps,
+        "tokens_seen": tokens_seen,
+        "block_size": chosen_block,
+        "batch_size": batch_size,
+        "gradient_accumulation": gradient_accumulation,
+        "best_validation_loss": best_validation,
+        "best_step": best_step,
+        "final_test_loss": sum(test_losses) / len(test_losses),
+        "elapsed_seconds": elapsed,
+        "tokens_per_second": tokens_seen / elapsed if elapsed > 0 else None,
+        "history": history,
+        "checkpoint_best": "aurora-70m-best.pt",
+        "checkpoint_latest": "aurora-70m-latest.pt",
+        "capability_note": "A completed run on a small corpus is not proof of broad capability; use independent held-out benchmarks and multiple seeds."
+    }
+    (output / "training-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
