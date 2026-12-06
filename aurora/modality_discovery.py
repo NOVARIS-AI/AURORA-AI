@@ -6,7 +6,6 @@ stage samples, verify rights, or approve training.
 from __future__ import annotations
 
 import json
-import re
 import time
 import urllib.parse
 from datetime import datetime, timezone
@@ -144,8 +143,25 @@ def discover_modality_candidates(
             if pause_seconds:
                 time.sleep(pause_seconds)
             # Keep scanning all modality searches so early text hits do not crowd out audio/video.
+    # Round-robin candidate selection prevents text-heavy searches from filling
+    # the inventory before audio, image, video and scientific sources are considered.
+    ordered_ids: list[str] = []
+    for round_index in range(max((len(x.get("search_modalities", [])) for x in candidates.values()), default=0) + 1):
+        for modality in plan:
+            matches = [
+                dataset_id for dataset_id, item in candidates.items()
+                if modality in item["search_modalities"]
+            ]
+            if round_index < len(matches) and matches[round_index] not in ordered_ids:
+                ordered_ids.append(matches[round_index])
+            if len(ordered_ids) >= max_datasets:
+                break
+        if len(ordered_ids) >= max_datasets:
+            break
+
     records: list[dict[str, Any]] = []
-    for dataset_id, candidate in list(candidates.items())[:max_datasets]:
+    for dataset_id in ordered_ids:
+        candidate = candidates[dataset_id]
         record: dict[str, Any] = {
             **candidate,
             "dataset_url": f"https://huggingface.co/datasets/{dataset_id}",
@@ -180,7 +196,7 @@ def discover_modality_candidates(
                 "card_language": card.get("language"),
                 "task_categories": tasks,
                 "feature_names": features[:200],
-                "inferred_modalities": _infer_modalities(tags, features, tasks),
+                "inferred_modalities": sorted(set(_infer_modalities(tags, features, tasks) + candidate["search_modalities"])),
             })
         except DatasetDiscoveryError as exc:
             record["metadata_error"] = str(exc)
