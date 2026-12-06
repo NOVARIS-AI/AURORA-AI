@@ -125,6 +125,31 @@ def _enrich_statement_labels(records: list[dict[str, Any]]) -> None:
             value = datavalue.get("value") if isinstance(datavalue, dict) else None
             if isinstance(value, dict) and isinstance(value.get("id"), str) and value["id"] in labels:
                 statement["value_entity_label"] = labels[value["id"]]
+    # Re-render after labels are enriched so the candidate text uses readable
+    # property/entity names rather than only Wikidata identifiers.
+    for record in records:
+        lines = []
+        if record.get("label"):
+            lines.append(f"Entity: {record['label']}")
+        if record.get("description"):
+            lines.append(f"Description: {record['description']}")
+        if record.get("aliases"):
+            lines.append("Aliases: " + "; ".join(record["aliases"]))
+        for statement in record.get("statements", []):
+            prop = statement.get("property_label") or statement.get("property") or "Property"
+            mainsnak = statement.get("mainsnak", {})
+            datavalue = mainsnak.get("datavalue", {}) if isinstance(mainsnak, dict) else {}
+            value = datavalue.get("value") if isinstance(datavalue, dict) else None
+            if isinstance(value, dict):
+                rendered = statement.get("value_entity_label") or value.get("text") or value.get("amount") or value.get("time") or value.get("id") or json.dumps(value, ensure_ascii=False, sort_keys=True)
+            elif value is not None:
+                rendered = str(value)
+            else:
+                rendered = "value not supplied"
+            lines.append(f"{prop}: {rendered}")
+        if record.get("reference_urls"):
+            lines.append("Reference URLs: " + "; ".join(record["reference_urls"]))
+        record["content"] = "\n".join(lines)
 
 
 
