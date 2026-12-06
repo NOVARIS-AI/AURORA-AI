@@ -31,7 +31,7 @@ def _entity_type_safe(record:dict[str,Any])->bool:
 
 def _contains_contact_data(values:list[str])->bool:
     text=" ".join(values)
-    return bool(re.search(r"(?i)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}\\b",text) or re.search(r"(?<!\\w)(?:\\+?\\d[\\d .()/-]{7,}\\d)(?!\\w)",text))
+    return bool(re.search(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",text) or re.search(r"(?<!\w)(?:\+?\d[\d .()/-]{7,}\d)(?!\w)",text))
 
 def _safe_statement(row:dict[str,Any])->dict[str,Any]|None:
     prop=row.get("property")
