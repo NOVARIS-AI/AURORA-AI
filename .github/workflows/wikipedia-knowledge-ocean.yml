@@ -19,6 +19,9 @@ on:
       - "aurora/stackexchange_knowledge.py"
       - "aurora/open_docs_knowledge.py"
       - "aurora/openstax_knowledge.py"
+      - "aurora/esco_knowledge.py"
+      - "scripts/collect_esco_knowledge.py"
+      - "tests/test_esco_knowledge.py"
       - "aurora/onet_knowledge.py"
       - "scripts/collect_onet_knowledge.py"
       - "tests/test_onet_knowledge.py"
@@ -197,6 +200,16 @@ jobs:
             --max-research-per-provider 20 \
             --max-institutional-per-provider 10 \
             --max-preprint-per-topic 10
+      - name: Collect multilingual ESCO occupation and skill concepts
+        run: |
+          set -euo pipefail
+          python scripts/collect_esco_knowledge.py \
+            --output-dir data/knowledge-ocean/additional-text/esco \
+            --languages "bg,es,cs,da,de,el,en,fr,ga,hr,it,lv,lt,hu,mt,nl,pl,pt,ro,sk,sl,fi,sv,is,no,ar,uk" \
+            --pages-per-type-language 1 \
+            --page-size 20 \
+            --pause-seconds 0.25 \
+            --version v1.2.0
       - name: Collect official O*NET vocational and occupational full text
         run: |
           set -euo pipefail
@@ -242,6 +255,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/esco/esco-knowledge.jsonl \
             --output data/knowledge-ocean/triage/incremental-triage.json
           python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/incremental-triage.json --output-dir data/knowledge-ocean/shelves
       - name: Audit staged Europe PMC candidate integrity and policy fields
@@ -274,6 +288,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/esco/esco-knowledge.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
       - name: Plan new text searches from cross-modal coverage gaps
         run: |
@@ -329,6 +344,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/esco/esco-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/wikibooks/wikibooks-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
@@ -352,6 +368,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/esco/esco-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/wikibooks/wikibooks-knowledge.jsonl \
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
@@ -391,6 +408,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/esco/esco-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
@@ -460,5 +478,7 @@ jobs:
             data/knowledge-ocean/additional-text/wikibooks/wikibooks-report.json
             data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl
             data/knowledge-ocean/additional-text/onet/onet-report.json
+            data/knowledge-ocean/additional-text/esco/esco-knowledge.jsonl
+            data/knowledge-ocean/additional-text/esco/esco-report.json
           if-no-files-found: error
           retention-days: 90
