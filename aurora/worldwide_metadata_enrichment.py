@@ -113,7 +113,7 @@ def load_jsonl(root: str | Path) -> tuple[list[dict[str, Any]], int]:
     path_root = Path(root)
     paths = [path_root] if path_root.is_file() else sorted(path_root.rglob("*.jsonl"))
     for path in paths:
-        if not path.is_file():
+        if not path.is_file() or "triage" in path.parts:
             continue
         with path.open(encoding="utf-8") as stream:
             for line in stream:
