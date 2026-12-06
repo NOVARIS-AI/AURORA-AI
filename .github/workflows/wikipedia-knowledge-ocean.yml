@@ -12,6 +12,8 @@ on:
       - "scripts/collect_wikidata_knowledge.py"
       - "aurora/wiktionary_knowledge.py"
       - "aurora/research_metadata.py"
+      - "aurora/institutional_metadata.py"
+      - "tests/test_institutional_metadata.py"
       - "scripts/collect_text_sources.py"
       - "scripts/build_knowledge_links.py"
       - "tests/test_additional_text_sources.py"
@@ -31,6 +33,7 @@ on:
       - "tests/test_adaptive_wikipedia_collection.py"
       - "scripts/collect_adaptive_text.py"
       - "tests/test_adaptive_text_collection.py"
+      - "aurora/institutional_metadata.py"
       - ".github/workflows/wikipedia-knowledge-ocean.yml"
   workflow_dispatch:
     inputs:
@@ -91,7 +94,8 @@ jobs:
           python scripts/collect_text_sources.py \
             --output-dir data/knowledge-ocean/additional-text \
             --max-wiktionary-entries 40 \
-            --max-research-per-provider 10
+            --max-research-per-provider 10 \\
+            --max-institutional-per-provider 5
       - name: Link text records to related modality resources
         run: |
           set -euo pipefail
@@ -168,10 +172,14 @@ jobs:
             data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-intake-report.json
             data/knowledge-ocean/adaptive-text/research/research-metadata.jsonl
             data/knowledge-ocean/adaptive-text/research/research-metadata-report.json
+            data/knowledge-ocean/adaptive-text/institutional/institutional-metadata.jsonl
+            data/knowledge-ocean/adaptive-text/institutional/institutional-metadata-report.json
             data/knowledge-ocean/adaptive-text/adaptive-text-collection-report.json
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-intake-report.json
             data/knowledge-ocean/additional-text/research/research-metadata.jsonl
             data/knowledge-ocean/additional-text/research/research-metadata-report.json
+            data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl
+            data/knowledge-ocean/additional-text/institutional/institutional-metadata-report.json
           if-no-files-found: error
           retention-days: 30
