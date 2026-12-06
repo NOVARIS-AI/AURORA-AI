@@ -115,7 +115,7 @@ def collect_europe_pmc_metadata(output_dir: str | Path, topics: list[str], max_p
     for topic in [str(x).strip() for x in topics if str(x).strip()][:20]:
         try:
             url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + urlencode({
-                "query": topic, "format": "json", "resultType": "lite", "pageSize": max_per_topic
+                "query": topic, "format": "json", "resultType": "core", "pageSize": max_per_topic
             })
             data = json.loads(_read(url, {"www.ebi.ac.uk"}).decode("utf-8"))
             for item in (data.get("resultList") or {}).get("result", []):
@@ -139,6 +139,7 @@ def collect_europe_pmc_metadata(output_dir: str | Path, topics: list[str], max_p
                     "is_open_access": str(item.get("isOpenAccess") or "").upper() == "Y",
                     "in_europe_pmc_full_text": str(item.get("inEPMC") or "").upper() == "Y",
                     "item_license": item.get("license"),
+                    "license_metadata_source": "Europe PMC core result; must still match article XML licence before staging",
                     "landing_url": landing,
                     "search_topic": topic,
                     "metadata_only": True,
