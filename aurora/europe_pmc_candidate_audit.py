@@ -17,6 +17,7 @@ def audit_europe_pmc_candidates(candidate_file: str | Path, corpus_root: str | P
     errors: list[dict[str, str]] = []
     checked = 0
     seen: set[str] = set()
+    seen_paths: set[str] = set()
     total_bytes = 0
     if not source.is_file():
         raise ValueError("Candidate JSONL file does not exist.")
@@ -48,6 +49,9 @@ def audit_europe_pmc_candidates(candidate_file: str | Path, corpus_root: str | P
         if row.get("training_approved") is not False or row.get("training_status") != "not_assessed_not_approved":
             fail("candidate_must_remain_not_training_approved")
             continue
+        if row.get("privacy_status") != "automated_screen_pass_requires_external_review":
+            fail("privacy_review_must_remain_pending_external_review")
+            continue
         if row.get("rights_status") != "pending_exact_sample_permission_review":
             fail("rights_status_not_pending_review")
             continue
@@ -55,10 +59,24 @@ def audit_europe_pmc_candidates(candidate_file: str | Path, corpus_root: str | P
         if not isinstance(digest, str) or not HEX64.fullmatch(digest) or not isinstance(xml_digest, str) or not HEX64.fullmatch(xml_digest):
             fail("invalid_content_or_source_hash_format")
             continue
+        pmcid = row.get("pmcid")
+        if not isinstance(pmcid, str) or not re.fullmatch(r"PMC[1-9][0-9]{2,12}", pmcid):
+            fail("invalid_pmcid")
+            continue
+        if sample_id != f"europe-pmc-{pmcid.lower()}":
+            fail("sample_id_pmcid_mismatch")
+            continue
+        if row.get("source_url") != f"https://europepmc.org/article/PMC/{pmcid}":
+            fail("source_url_pmcid_mismatch")
+            continue
         relative = row.get("relative_path")
         if not isinstance(relative, str) or not relative.strip():
             fail("missing_relative_path")
             continue
+        if relative in seen_paths:
+            fail("duplicate_candidate_path")
+            continue
+        seen_paths.add(relative)
         target = (root / relative).resolve()
         if root not in target.parents or not target.is_file():
             fail("candidate_path_missing_or_escapes_root")
@@ -80,12 +98,13 @@ def audit_europe_pmc_candidates(candidate_file: str | Path, corpus_root: str | P
             continue
         checked += 1
         total_bytes += len(raw)
-    status = "audit_passed_candidates_still_not_training_approved" if not errors else "audit_blocked_integrity_or_policy_errors"
+    status = ("no_candidates_staged" if checked == 0 and not errors else ("audit_passed_candidates_still_not_training_approved" if not errors else "audit_blocked_integrity_or_policy_errors"))
     return {
         "schema_version": 1,
         "pipeline": "AURORA_EUROPE_PMC_CANDIDATE_AUDIT_V1",
         "status": status,
         "records_checked": checked,
+        "candidate_count": len(seen),
         "records_rejected": len(errors),
         "verified_text_bytes": total_bytes,
         "errors": errors,
