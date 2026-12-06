@@ -7,8 +7,11 @@ AURORA's adaptive query planner analyses the current text graph and proposes bou
 - **Wikipedia:** bounded article search and extract collection with page and revision provenance.
 - **Wiktionary:** bounded dictionary entry search with revision provenance and attribution metadata.
 - **OpenAlex and Crossref:** bibliographic metadata discovery only. The executor does not fetch abstracts or article full text through these providers.
+- **NASA NTRS:** technical report catalogue metadata only.
+- **NIST Publications:** official publication search titles and links only; item notices and embedded rights remain unassessed.
+- **NCBI Bookshelf:** book and report bibliographic summaries through NCBI E-utilities; no chapters or full text are fetched.
 
-The workflow caps one adaptive pass at 10 query terms, 10 Wikipedia pages, 20 Wiktionary entries and 5 metadata records per provider. Each underlying adapter retains its own response-size limits and request pacing. No arbitrary URLs from a query plan are fetched.
+The workflow caps one adaptive pass at 10 query terms, 10 Wikipedia pages, 20 Wiktionary entries, 5 OpenAlex/Crossref metadata records per provider and 3 institutional catalogue records per provider. Each underlying adapter retains its own response-size limits and request pacing. No arbitrary URLs from a query plan are fetched.
 
 ## What this does not mean
 
