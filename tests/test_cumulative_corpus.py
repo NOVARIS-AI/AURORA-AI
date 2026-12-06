@@ -39,3 +39,16 @@ def test_duplicate_content_does_not_inflate_cumulative_corpus(tmp_path):
     assert report["new_candidates_added"]==0
     assert report["duplicate_candidates_skipped"]==1
     assert report["cumulative_candidate_count"]==1
+
+def test_reclassification_moves_record_between_cumulative_shelves(tmp_path):
+    pack=tmp_path/"pack"; shelves=tmp_path/"shelves"; out=tmp_path/"out"
+    _pack(pack,"candidate-one","Z"*240)
+    shelves.mkdir()
+    identity={"source_id":"entity-1","content_sha256":"abc"}
+    (shelves/"good.jsonl").write_text(json.dumps({**identity,"shelf":"good"})+"\\n")
+    merge_cumulative_corpus(pack,shelves,out)
+    (shelves/"good.jsonl").write_text("")
+    (shelves/"bad.jsonl").write_text(json.dumps({**identity,"shelf":"bad"})+"\\n")
+    report=merge_cumulative_corpus(pack,shelves,out)
+    assert report["cumulative_shelf_counts"]["good"]==0
+    assert report["cumulative_shelf_counts"]["bad"]==1
