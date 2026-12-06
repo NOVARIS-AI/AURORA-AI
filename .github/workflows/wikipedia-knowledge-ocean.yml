@@ -59,6 +59,9 @@ on:
       - "aurora/source_query_planner.py"
       - "scripts/plan_source_queries.py"
       - "tests/test_source_query_planner.py"
+      - "aurora/subject_expansion.py"
+      - "scripts/plan_subject_expansion.py"
+      - "tests/test_subject_expansion.py"
       - "aurora/subject_ontology.py"
       - "aurora/global_knowledge_discovery.py"
       - "scripts/validate_subject_ontology.py"
@@ -326,6 +329,26 @@ jobs:
           python scripts/build_text_ocean_inventory.py \
             --root data/knowledge-ocean \
             --output data/knowledge-ocean/triage/text-ocean-inventory.json
+      - name: Build open-world subject expansion directions from collected metadata
+        run: |
+          set -euo pipefail
+          python scripts/plan_subject_expansion.py \\
+            --ontology configs/universal-subject-ontology.json \\
+            --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \\
+            --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \\
+            --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \\
+            --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \\
+            --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl \\
+            --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \\
+            --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \\
+            --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \\
+            --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \\
+            --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \\
+            --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \\
+            --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \\
+            --output data/knowledge-ocean/triage/subject-expansion-directions.json \\
+            --max-proposals 500 \\
+            --max-directions 12000
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
         with:
@@ -340,6 +363,7 @@ jobs:
             data/knowledge-ocean/triage/adaptive-query-plan.json
             data/knowledge-ocean/triage/global-source-directions.json
             data/knowledge-ocean/triage/source-query-directions.json
+            data/knowledge-ocean/triage/subject-expansion-directions.json
             data/knowledge-ocean/triage/text-ocean-inventory.json
             data/knowledge-ocean/shelves/good.jsonl
             data/knowledge-ocean/shelves/bad.jsonl
