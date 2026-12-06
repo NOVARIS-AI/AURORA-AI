@@ -38,10 +38,13 @@ def _api(site: str, endpoint: str, params: dict[str, Any]) -> dict[str, Any]:
     if payload.get("backoff"): time.sleep(min(10,int(payload["backoff"])))
     return payload
 
-def collect_stackexchange_text(output_dir: str|Path, topics: list[str], *, max_topics: int=5, per_topic: int=3, sites: tuple[str,...]=SITES) -> dict[str,Any]:
+def collect_stackexchange_text(output_dir: str|Path, topics: list[str], *, max_topics: int=5, per_topic: int=3, sites: tuple[str,...]=SITES, start_index: int=0) -> dict[str,Any]:
     if not 1<=max_topics<=8 or not 1<=per_topic<=5: raise ValueError("max_topics must be 1..8 and per_topic 1..5")
-    selected=[t.strip() for t in topics if isinstance(t,str) and t.strip()][:max_topics]
-    if not selected: selected=["biology","chemistry","physics","mathematics","computer science"]
+    available=[t.strip() for t in topics if isinstance(t,str) and t.strip()]
+    if not available: available=["biology","chemistry","physics","mathematics","computer science"]
+    offset=start_index % len(available)
+    rotated=available[offset:]+available[:offset]
+    selected=rotated[:max_topics]
     rows=[]; errors=[]; answer_ids={site:set() for site in sites}; questions={}
     for site in sites:
         for topic in selected:
