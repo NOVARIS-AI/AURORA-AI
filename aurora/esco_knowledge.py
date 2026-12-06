@@ -130,7 +130,7 @@ def _concept_record(row: dict[str, Any], language: str, resource_type: str) -> d
         text_fields.insert(0, f"Preferred label: {label}")
     text_fields = list(dict.fromkeys(text_fields))
     content = "\n".join(text_fields).strip()
-    if not uri or not content:
+    if not uri.startswith(("http://data.europa.eu/esco/", "https://data.europa.eu/esco/")) or not content:
         return None
     digest = hashlib.sha256(content.encode("utf-8")).hexdigest()
     return {
