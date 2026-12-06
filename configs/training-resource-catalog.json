@@ -495,13 +495,15 @@
     {
       "id": "minicpm_o",
       "name": "MiniCPM-o",
-      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "url": "https://github.com/OpenBMB/MiniCPM-V",
       "role": "Vision, speech and real-time omni-modal interaction architecture reference",
       "recommendation": "study_architecture_and_streaming_tasks_only",
       "constraints": [
-        "Check the exact release, code licence, model-weight licence and any usage statement separately.",
+        "Official project documentation identifies MiniCPM-o 4.5 as a 9B end-to-end omni-modal model with continuous audio/video input and text/speech output.",
+        "Check the exact release, code licence, model-weight licence and usage statement separately.",
         "Do not treat the model's training corpora or generated outputs as AURORA-owned training data."
-      ]
+      ],
+      "current_release_note": "Official MiniCPM-V repository contains MiniCPM-o series documentation; check the exact release and model card."
     },
     {
       "id": "chameleon_early_fusion",
