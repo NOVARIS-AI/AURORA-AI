@@ -486,3 +486,8 @@ python scripts/build_discovery_rights_report.py \
 ```
 
 The bridge pins each dataset ID and discovered revision, records the dataset-card licence only as an unverified claim, and blocks missing upstream-terms, underlying-content-rights, privacy and provenance evidence. Supplying a complete evidence record still does not grant legal clearance or training eligibility. Run the manual **AURORA Open Data Discovery and Rights Preflight** workflow to discover a small number of public dataset samples and publish aggregate/catalogue reports without uploading staged raw sample text. See [the open-data discovery and rights preflight guide](docs/open-data-discovery-and-rights-preflight.md).
+
+
+## Adaptive multi-source Knowledge Ocean
+
+The text Knowledge Ocean now uses coverage-gap query suggestions to drive bounded searches across the active Wikipedia and Wiktionary adapters, plus metadata-only OpenAlex and Crossref discovery. New records are merged into the cross-modal reference graph and intake triage. The executor uses only registry-approved text adapters; it does not fetch arbitrary URLs or download non-text binaries. All new material remains unverified and training-ineligible pending separate rights and evidence checks. See [Adaptive Multi-Source Text Discovery](docs/adaptive-multi-source-text-discovery.md).
