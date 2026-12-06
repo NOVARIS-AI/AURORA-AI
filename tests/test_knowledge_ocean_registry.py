@@ -17,21 +17,21 @@ class KnowledgeOceanRegistryTests(unittest.TestCase):
     def test_registry_keeps_modalities_separate_and_only_activates_supported_sources(self):
         registry = load_registry("configs/knowledge-ocean-source-registry.json")
         active_text = sources_for_modality(registry, "text")
-        self.assertEqual({row["id"] for row in active_text}, {"wikipedia_en", "wikidata"})
+        self.assertEqual({row["id"] for row in active_text}, {"wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref"})
         self.assertEqual(sources_for_modality(registry, "image"), [])
         self.assertEqual(registry["operating_rule"], "one_modality_per_ingestion_run")
 
     def test_rejects_source_from_another_modality_or_unimplemented_adapter(self):
         registry = load_registry("configs/knowledge-ocean-source-registry.json")
         with self.assertRaises(KnowledgeOceanRegistryError):
-            validate_source_selection(registry, "text", ["wiktionary_en"])
+            validate_source_selection(registry, "text", ["nasa_publications"])
         with self.assertRaises(KnowledgeOceanRegistryError):
             validate_source_selection(registry, "text", ["wikipedia_en", "wikipedia_en"])
 
     def test_accepts_active_text_sources(self):
         registry = load_registry("configs/knowledge-ocean-source-registry.json")
-        selected = validate_source_selection(registry, "text", ["wikipedia_en", "wikidata"])
-        self.assertEqual([row["id"] for row in selected], ["wikipedia_en", "wikidata"])
+        selected = validate_source_selection(registry, "text", ["wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref"])
+        self.assertEqual([row["id"] for row in selected], ["wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref"])
 
 
 class WikidataKnowledgeTests(unittest.TestCase):
