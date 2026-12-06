@@ -72,5 +72,5 @@ def test_end_to_end_routes_bounded_sample_through_adipe_and_blocks_aaia(tmp_path
     manifest = json.loads((tmp_path / "out" / "sample-manifest.json").read_text())
     assert manifest["records"][0]["source_context"]["claim_status"] == "unverified_observation"
     aaia = json.loads((tmp_path / "out" / "aaia-assessment.json").read_text())
-    assert aaia["decisions"][0]["decision"] == "blocked_pending_review"
+    assert aaia["decisions"][0]["decision"] == "blocked_pending_automated_checks"
     assert aaia["decisions"][0]["may_change_model_weights"] is False
