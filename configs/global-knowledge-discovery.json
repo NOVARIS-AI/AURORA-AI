@@ -1,0 +1,591 @@
+{
+  "schema_version": 1,
+  "catalog_id": "aurora.global-knowledge-discovery",
+  "version": "2026.1",
+  "purpose": "Directions and routing metadata for discovering knowledge at its original source. This catalogue contains no educational corpus and does not itself provide training data.",
+  "scope": {
+    "geography": "worldwide",
+    "subject_scope": "open_world_all_disciplines_skills_trades_practices_and_knowledge_systems",
+    "learning_pathways": [
+      "formal",
+      "non_formal",
+      "informal",
+      "experiential",
+      "apprenticeship",
+      "community_transmitted",
+      "self_directed",
+      "research",
+      "mixed",
+      "unknown"
+    ],
+    "certification_policy": "Certification is recorded as contextual metadata, never used as a prerequisite for subject discovery or inclusion.",
+    "discovery_policy": "Use documented public catalogues, APIs, repositories and source-native search. Do not scrape search-engine result pages, bypass access controls, or infer permission from public visibility."
+  },
+  "routing_dimensions": {
+    "subject": "universal-subject-ontology subject IDs plus source-native subject terms",
+    "geography": "global, regional, national, subnational, community, online_transnational or unknown",
+    "language": "preserve original language and source language identifiers; do not assume English",
+    "level": "early_learning, primary, secondary, higher, vocational, professional, lifelong, community, research or unknown",
+    "pathway": "formal, non_formal, informal, experiential, apprenticeship, community_transmitted, self_directed, research, mixed or unknown",
+    "credential_status": "accredited_qualification, recognized_non_degree_credential, provider_certificate, non_certified, no_credential, unknown or not_applicable",
+    "evidence_and_quality": "independent of certification and provider prestige",
+    "rights_privacy_and_protocols": "assess exact item, edition, file, contributor, embedded content and community protocols"
+  },
+  "source_groups": [
+    {
+      "id": "international_classifications",
+      "purpose": "Cross-country subject and qualification mapping; taxonomy only, not lesson content.",
+      "sources": [
+        {
+          "id": "unesco_isced",
+          "name": "UNESCO UIS ISCED / ISCED-F",
+          "url": "https://uis.unesco.org/en/methods-and-tools/isced",
+          "geography": "global",
+          "modes": [
+            "formal"
+          ],
+          "role": "classification_and_crosswalk",
+          "content_fetch": "metadata_and_framework_reference_only",
+          "rights_review": "check_exact_document_notice",
+          "status": "catalogued"
+        },
+        {
+          "id": "esco",
+          "name": "European Skills, Competences, Qualifications and Occupations",
+          "url": "https://esco.ec.europa.eu/",
+          "geography": "regional_europe",
+          "modes": [
+            "formal",
+            "non_formal",
+            "vocational"
+          ],
+          "role": "skills_occupation_qualification_vocabulary",
+          "content_fetch": "documented_api_or_download_only",
+          "rights_review": "check_release_and_dataset_terms",
+          "status": "catalogued"
+        },
+        {
+          "id": "oecd_education",
+          "name": "OECD Education and Skills",
+          "url": "https://www.oecd.org/education/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal"
+          ],
+          "role": "education_research_and_comparative_frameworks",
+          "content_fetch": "metadata_first",
+          "rights_review": "item_level",
+          "status": "catalogued"
+        },
+        {
+          "id": "ilo_skills",
+          "name": "International Labour Organization Skills and Employability",
+          "url": "https://www.ilo.org/topics-and-sectors/skills-and-employability",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal",
+            "vocational",
+            "apprenticeship"
+          ],
+          "role": "work_based_learning_and_skills_frameworks",
+          "content_fetch": "metadata_first",
+          "rights_review": "item_level",
+          "status": "catalogued"
+        }
+      ]
+    },
+    {
+      "id": "open_learning_libraries",
+      "purpose": "Find openly licensed educational materials across disciplines and levels.",
+      "sources": [
+        {
+          "id": "oer_commons",
+          "name": "OER Commons",
+          "url": "https://www.oercommons.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal",
+            "self_directed"
+          ],
+          "role": "oer_discovery_catalogue",
+          "content_fetch": "source_native_item_link_only",
+          "rights_review": "per_resource_license_and_embedded_content",
+          "status": "catalogued"
+        },
+        {
+          "id": "openstax",
+          "name": "OpenStax",
+          "url": "https://openstax.org/subjects",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "self_directed"
+          ],
+          "role": "open_textbooks",
+          "content_fetch": "book_and_edition_specific",
+          "rights_review": "per_title_edition_and_embedded_content",
+          "status": "catalogued"
+        },
+        {
+          "id": "open_textbook_library",
+          "name": "Open Textbook Library",
+          "url": "https://open.umn.edu/opentextbooks",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "self_directed"
+          ],
+          "role": "open_textbook_catalogue",
+          "content_fetch": "source_native_item_link_only",
+          "rights_review": "per_book_and_edition",
+          "status": "catalogued"
+        },
+        {
+          "id": "mit_ocw",
+          "name": "MIT OpenCourseWare",
+          "url": "https://ocw.mit.edu/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal",
+            "self_directed"
+          ],
+          "role": "course_materials_and_learning_paths",
+          "content_fetch": "item_page_and_license_first",
+          "rights_review": "per_course_asset_and_embedded_content",
+          "status": "catalogued"
+        },
+        {
+          "id": "openlearn",
+          "name": "The Open University OpenLearn",
+          "url": "https://www.open.edu/openlearn/",
+          "geography": "global",
+          "modes": [
+            "non_formal",
+            "self_directed"
+          ],
+          "role": "free_courses_and_learning_resources",
+          "content_fetch": "item_page_and_license_first",
+          "rights_review": "per_item_terms",
+          "status": "catalogued"
+        },
+        {
+          "id": "saylor",
+          "name": "Saylor Academy",
+          "url": "https://www.saylor.org/",
+          "geography": "global",
+          "modes": [
+            "non_formal",
+            "self_directed"
+          ],
+          "role": "open_course_catalogue",
+          "content_fetch": "course_and_asset_license_first",
+          "rights_review": "per_course_and_asset",
+          "status": "catalogued"
+        },
+        {
+          "id": "pressbooks",
+          "name": "Pressbooks Directory",
+          "url": "https://pressbooks.directory/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal",
+            "self_directed"
+          ],
+          "role": "open_book_discovery",
+          "content_fetch": "follow_to_original_book",
+          "rights_review": "per_book_license_and_embedded_content",
+          "status": "catalogued"
+        },
+        {
+          "id": "doab",
+          "name": "Directory of Open Access Books",
+          "url": "https://www.doabooks.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "research",
+            "self_directed"
+          ],
+          "role": "open_access_book_discovery",
+          "content_fetch": "follow_to_publisher_or_repository",
+          "rights_review": "per_book_license",
+          "status": "catalogued"
+        },
+        {
+          "id": "doaj",
+          "name": "Directory of Open Access Journals",
+          "url": "https://doaj.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "research",
+            "self_directed"
+          ],
+          "role": "journal_and_article_discovery",
+          "content_fetch": "metadata_then_original_article",
+          "rights_review": "per_article_license",
+          "status": "catalogued"
+        },
+        {
+          "id": "learning_equality",
+          "name": "Learning Equality Kolibri / Studio",
+          "url": "https://learningequality.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal",
+            "informal",
+            "community_transmitted"
+          ],
+          "role": "learning_channel_and_pathway_discovery",
+          "content_fetch": "channel_and_resource_provenance_first",
+          "rights_review": "per_channel_and_resource; privacy_and_community_protocols",
+          "status": "catalogued"
+        }
+      ]
+    },
+    {
+      "id": "research_and_reference",
+      "purpose": "Locate research, reference works and primary scientific resources.",
+      "sources": [
+        {
+          "id": "openalex",
+          "name": "OpenAlex",
+          "url": "https://openalex.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "research"
+          ],
+          "role": "scholarly_work_and_repository_discovery",
+          "content_fetch": "metadata_api_then_original_location",
+          "rights_review": "metadata_and_full_text_separate",
+          "status": "existing_adapter"
+        },
+        {
+          "id": "crossref",
+          "name": "Crossref",
+          "url": "https://www.crossref.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "research"
+          ],
+          "role": "doi_and_publication_discovery",
+          "content_fetch": "metadata_api_then_publisher_or_repository",
+          "rights_review": "metadata_and_full_text_separate",
+          "status": "existing_adapter"
+        },
+        {
+          "id": "europe_pmc",
+          "name": "Europe PMC",
+          "url": "https://europepmc.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "research"
+          ],
+          "role": "life_sciences_and_biomedical_research",
+          "content_fetch": "oa_subset_and_exact_fulltext_license",
+          "rights_review": "per_article_license_and_privacy",
+          "status": "existing_adapter"
+        },
+        {
+          "id": "arxiv",
+          "name": "arXiv",
+          "url": "https://arxiv.org/",
+          "geography": "global",
+          "modes": [
+            "research",
+            "self_directed"
+          ],
+          "role": "research_preprint_discovery",
+          "content_fetch": "versioned_source_native_records",
+          "rights_review": "per_version_license_and_embedded_content",
+          "status": "existing_adapter"
+        },
+        {
+          "id": "zenodo",
+          "name": "Zenodo",
+          "url": "https://zenodo.org/",
+          "geography": "global",
+          "modes": [
+            "research",
+            "formal",
+            "self_directed"
+          ],
+          "role": "research_outputs_datasets_and_software",
+          "content_fetch": "record_api_then_exact_files",
+          "rights_review": "per_record_and_file_license",
+          "status": "catalogued"
+        },
+        {
+          "id": "pubmed",
+          "name": "PubMed",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/",
+          "geography": "global",
+          "modes": [
+            "research",
+            "formal"
+          ],
+          "role": "biomedical_literature_discovery",
+          "content_fetch": "metadata_then_publisher_or_repository",
+          "rights_review": "metadata_and_full_text_separate",
+          "status": "catalogued"
+        },
+        {
+          "id": "worldbank_openknowledge",
+          "name": "World Bank Open Knowledge Repository",
+          "url": "https://openknowledge.worldbank.org/",
+          "geography": "global",
+          "modes": [
+            "research",
+            "formal",
+            "non_formal"
+          ],
+          "role": "development_economics_and_policy_research",
+          "content_fetch": "repository_record_and_license_first",
+          "rights_review": "per_record_and_embedded_content",
+          "status": "catalogued"
+        },
+        {
+          "id": "fao_knowledge",
+          "name": "FAO Knowledge Repository",
+          "url": "https://openknowledge.fao.org/",
+          "geography": "global",
+          "modes": [
+            "research",
+            "formal",
+            "vocational",
+            "community_transmitted"
+          ],
+          "role": "agriculture_food_forestry_fisheries",
+          "content_fetch": "repository_record_and_license_first",
+          "rights_review": "per_item_and_embedded_content",
+          "status": "catalogued"
+        },
+        {
+          "id": "who_publications",
+          "name": "WHO Publications",
+          "url": "https://www.who.int/publications",
+          "geography": "global",
+          "modes": [
+            "research",
+            "formal",
+            "non_formal"
+          ],
+          "role": "health_and_public_health",
+          "content_fetch": "publication_page_and_license_first",
+          "rights_review": "per_item_and_embedded_content",
+          "status": "catalogued"
+        }
+      ]
+    },
+    {
+      "id": "vocational_professional_and_work_based",
+      "purpose": "Discover occupational skills, practical training, trades and work-based learning without requiring degree status.",
+      "sources": [
+        {
+          "id": "unesco_unevoc",
+          "name": "UNESCO-UNEVOC TVET",
+          "url": "https://unevoc.unesco.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal",
+            "vocational",
+            "apprenticeship"
+          ],
+          "role": "technical_vocational_education_and_training",
+          "content_fetch": "resource_catalogue_and_item_rights_first",
+          "rights_review": "per_item",
+          "status": "catalogued"
+        },
+        {
+          "id": "cedefop",
+          "name": "Cedefop",
+          "url": "https://www.cedefop.europa.eu/",
+          "geography": "regional_europe",
+          "modes": [
+            "formal",
+            "non_formal",
+            "vocational",
+            "apprenticeship"
+          ],
+          "role": "vocational_education_skills_and_qualifications",
+          "content_fetch": "publication_and_dataset_catalogue",
+          "rights_review": "per_item",
+          "status": "catalogued"
+        },
+        {
+          "id": "onet",
+          "name": "O*NET Resource Center",
+          "url": "https://www.onetcenter.org/",
+          "geography": "national_us",
+          "modes": [
+            "formal",
+            "non_formal",
+            "vocational"
+          ],
+          "role": "occupations_tasks_skills_and_knowledge",
+          "content_fetch": "documented_download_or_api",
+          "rights_review": "dataset_release_terms_and_scope",
+          "status": "catalogued"
+        },
+        {
+          "id": "skillscommons",
+          "name": "SkillsCommons",
+          "url": "https://www.skillscommons.org/",
+          "geography": "global",
+          "modes": [
+            "non_formal",
+            "vocational",
+            "self_directed"
+          ],
+          "role": "workforce_training_and_open_learning_materials",
+          "content_fetch": "item_record_and_license_first",
+          "rights_review": "per_resource_license_and_embedded_content",
+          "status": "catalogued"
+        }
+      ]
+    },
+    {
+      "id": "community_and_informal_knowledge",
+      "purpose": "Find non-certified, local, lived, oral, craft and community knowledge while respecting consent and cultural protocols.",
+      "sources": [
+        {
+          "id": "wikiversity",
+          "name": "Wikiversity",
+          "url": "https://www.wikiversity.org/",
+          "geography": "global",
+          "modes": [
+            "non_formal",
+            "informal",
+            "self_directed"
+          ],
+          "role": "community_created_learning_projects",
+          "content_fetch": "source_native_page_and_revision",
+          "rights_review": "per_page_license_and_contributor_scope",
+          "status": "catalogued"
+        },
+        {
+          "id": "wikibooks",
+          "name": "Wikibooks",
+          "url": "https://www.wikibooks.org/",
+          "geography": "global",
+          "modes": [
+            "non_formal",
+            "informal",
+            "self_directed"
+          ],
+          "role": "community_authored_textbooks",
+          "content_fetch": "source_native_page_and_revision",
+          "rights_review": "per_page_license_and_embedded_content",
+          "status": "catalogued"
+        },
+        {
+          "id": "internet_archive",
+          "name": "Internet Archive",
+          "url": "https://archive.org/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal",
+            "informal",
+            "research"
+          ],
+          "role": "historical_and_archival_discovery",
+          "content_fetch": "metadata_and_rights_checked_item_only",
+          "rights_review": "item_rights_and_access_status",
+          "status": "catalogued"
+        },
+        {
+          "id": "local_community_collections",
+          "name": "Community archives, cultural institutions and local knowledge holders",
+          "url": "",
+          "geography": "community_specific",
+          "modes": [
+            "informal",
+            "experiential",
+            "community_transmitted",
+            "apprenticeship"
+          ],
+          "role": "community_knowledge_discovery",
+          "content_fetch": "only_with_source_or_community_authorized_access",
+          "rights_review": "consent_cultural_protocols_attribution_and_restricted_knowledge",
+          "status": "discovery_route_not_single_provider"
+        }
+      ]
+    },
+    {
+      "id": "technical_and_software_knowledge",
+      "purpose": "Discover technical explanations, standards, documentation and practical examples.",
+      "sources": [
+        {
+          "id": "github_open_docs",
+          "name": "Curated official documentation repositories",
+          "url": "https://github.com/",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "non_formal",
+            "self_directed",
+            "research"
+          ],
+          "role": "maintainer_documentation_and_examples",
+          "content_fetch": "repository_tree_then_exact_files",
+          "rights_review": "repository_and_file_level_notices",
+          "status": "existing_adapter"
+        },
+        {
+          "id": "stackexchange",
+          "name": "Stack Exchange network",
+          "url": "https://stackexchange.com/",
+          "geography": "global",
+          "modes": [
+            "non_formal",
+            "informal",
+            "self_directed"
+          ],
+          "role": "community_question_answer_and_explanations",
+          "content_fetch": "official_api_and_post_ids",
+          "rights_review": "per_post_license_attribution_privacy_and_quality",
+          "status": "existing_adapter"
+        },
+        {
+          "id": "nist",
+          "name": "NIST",
+          "url": "https://www.nist.gov/publications",
+          "geography": "global",
+          "modes": [
+            "formal",
+            "research",
+            "vocational"
+          ],
+          "role": "measurement_standards_and_reference_material",
+          "content_fetch": "official_catalogue_and_item_notice",
+          "rights_review": "item_level_and_embedded_content",
+          "status": "existing_adapter"
+        }
+      ]
+    }
+  ],
+  "discovery_contract": {
+    "output_is_source_directions_not_corpus": true,
+    "never_embed_source_content_in_discovery_plan": true,
+    "never_fetch_arbitrary_urls_from_model_generated_queries": true,
+    "source_must_be_registered_and_access_method_documented": true,
+    "preserve_source_ids_urls_revision_ids_language_and_retrieval_time": true,
+    "preserve_non_certified_candidates": true,
+    "unknown_certification_is_not_a_rejection_reason": true,
+    "source_discovery_never_grants_training_permission": true,
+    "every_resource_requires_exact_item_rights_privacy_safety_and_quality_assessment": true,
+    "community_knowledge_requires_consent_and_protocol_review": true,
+    "no_authentication_paywall_or_access_control_bypass": true
+  }
+}
