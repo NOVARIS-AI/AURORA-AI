@@ -577,16 +577,16 @@
       "name": "OpenStax",
       "modality": "text",
       "group": "education_and_curricula",
-      "authority_basis": "Openly licensed textbooks across mathematics, science, computing, humanities, business and social sciences.",
+      "authority_basis": "OpenStax textbooks published by Rice University; selected book repositories identify CC BY 4.0 and expose source modules.",
       "canonical_domain": "openstax.org",
-      "access_method": "Discovery and metadata-first; only retrieve exact resources through documented public interfaces and bounded requests.",
-      "content_type": "curriculum_taxonomy_or_educational_resource_references",
-      "reuse_metadata": "Most titles use Creative Commons terms but exact book, edition, figures and third-party content notices must be checked.",
+      "access_method": "Curated OpenStax GitHub repositories; retrieve bounded modules/index.cnxml files only when repository SPDX metadata is exactly CC-BY-4.0.",
+      "content_type": "CC-BY-4.0 full-text CNXML textbook modules",
+      "reuse_metadata": "Only selected books with exact CC BY 4.0 book and repository declarations are fetched; third-party exclusions, attribution completeness and training scope still require separate review.",
       "attribution_required": "check_item_notice",
       "share_alike_obligation": "check_item_notice",
-      "status": "catalogued_not_ingested",
+      "status": "active_adapter",
       "independent_fact_verification": false,
-      "training_rights_status": "per-title and embedded-content rights review required"
+      "training_rights_status": "CC BY 4.0 identified for selected books; no automatic training approval; third-party and scope review required"
     },
     {
       "id": "open_textbook_library",
