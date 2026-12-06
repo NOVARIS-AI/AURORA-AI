@@ -51,7 +51,13 @@ def score_text_record(record: dict[str,Any], guidance: dict[str,Any]) -> dict[st
         "preserve_record":True,
         "truth_status":"unverified",
         "training_status":"not_assessed_not_approved",
-        "training_approved":False
+        "training_approved":False,
+        **classify_learning_record(
+            record,
+            evidence_status=record.get("evidence_status", "unknown"),
+            quality_status=record.get("quality_status", "unknown"),
+            safety_status=record.get("safety_status", "unknown"),
+        )
     }
 
 def triage_records(records:list[dict[str,Any]],guidance:dict[str,Any])->dict[str,Any]:
