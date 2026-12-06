@@ -7,7 +7,19 @@ from __future__ import annotations
 import re
 from typing import Any
 
-TOKEN_RE=re.compile(r"[a-z0-9][a-z0-9+.-]{2,}",re.I)
+TOKEN_RE=re.compile(r"(?<![a-z0-9])[a-z][a-z-]{3,}(?![a-z0-9])",re.I)
+NOISE_TERMS={
+ "https","http","www","source","record","wikipedia","wikidata","primary","sources",
+ "methods","reference","references","article","articles","journal","study","studies",
+ "research","data","dataset","datasets","documentation","explanations","annotations",
+ "abstract","background","results","conclusion","conclusions","introduction","copyright",
+ "license","licensed","available","online","published","publication","publisher","authors",
+ "author","doi","pmid","pmcid","open","access","full","text","metadata","knowledge",
+ "title","description","content","retrieved","updated","version","page","pages","external",
+ "link","links","category","categories","biology","chemistry","physics","mathematics",
+ "science","scientific","general","language","history","geography","medicine","computer",
+ "engineering","environmental","health","public","theory","system","systems"
+}
 
 def _record_blob(record:dict[str,Any])->str:
     parts=[]
@@ -31,7 +43,7 @@ def plan_adaptive_text_queries(records:list[dict[str,Any]],guidance:dict[str,Any
         topic_hits=[]
         for topic in topics:
             terms=[t for t in TOKEN_RE.findall(str(topic).lower()) if len(t)>2]
-            hits=sum(1 for blob in blobs if any(term in blob for term in terms))
+            hits=sum(1 for blob in blobs if any(re.search(r"(?<![a-z0-9])"+re.escape(term)+r"(?![a-z0-9])",blob) for term in terms))
             topic_hits.append((hits,str(topic)))
         topic_hits.sort(key=lambda item:(item[0],item[1]))
         # Add the least-covered useful topics first. The whole modality stays a text query.
@@ -47,12 +59,13 @@ def plan_adaptive_text_queries(records:list[dict[str,Any]],guidance:dict[str,Any
     term_counts={}
     for blob in blobs:
         for term in set(TOKEN_RE.findall(blob)):
-            if term not in {"https","http","www","source","record","wikipedia","wikidata"}:
+            if term not in NOISE_TERMS and not term.isdigit():
                 term_counts[term]=term_counts.get(term,0)+1
-    rare_terms=sorted((term for term,count in term_counts.items() if count==1 and len(term)>5))
-    for term in rare_terms[:max_queries]:
+    rare_terms=sorted((term for term,count in term_counts.items() if count==1 and len(term)>=6))
+    for term in rare_terms:
+        if len(suggestions)>=max_queries*4: break
         suggestions.append({
-            "query":f"{term} primary sources methods reference",
+            "query":f"{term} scholarly overview textbook primary source",
             "active_modality":"text","supports_modality":"general_text",
             "coverage_hits":1,"reason":"single_record_topic_may_need_independent_source_discovery",
             "origin":"corpus_coverage_gap","fetch_authorized":False
@@ -68,5 +81,6 @@ def plan_adaptive_text_queries(records:list[dict[str,Any]],guidance:dict[str,Any
         "content_fetched":False,"truth_verified":False,"training_approved":False,"training_started":False},
       "limitations":["Coverage is estimated from available text metadata and excerpts.",
         "Absence from this corpus does not mean a topic is unknown globally.",
+        "Rare-term suggestions exclude common metadata, citation identifiers and generic corpus vocabulary.",
         "Suggestions are leads only; source allowlists, robots, rights and privacy gates still apply."]
     }
