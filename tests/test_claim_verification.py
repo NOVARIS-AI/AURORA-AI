@@ -75,3 +75,67 @@ def test_invalid_http_url_and_hash_are_rejected():
     item["url"] = "http://bad.example"
     with pytest.raises(ClaimVerificationError):
         assess_claim({"claim_id": "c5", "claim": "Claim", "evidence": [item]})
+
+
+def test_human_review_routes_false_or_misleading_claims_to_bad_information():
+    result = assess_claim({
+        "claim_id": "c6",
+        "claim": "A claim reviewed and found misleading.",
+        "evidence": [evidence("A", "source.example", "supports", "secondary")],
+        "human_review": {
+            "decision": "misleading",
+            "reviewer_id": "reviewer-01",
+            "reviewed_at": "2026-12-06T12:00:00Z",
+            "rationale": "The source omits essential context and the full record contradicts its framing.",
+        },
+    })
+    assert result["knowledge_bucket"] == "bad_information"
+    assert result["human_review"]["decision"] == "misleading"
+    assert result["truth_status"] == "human_reviewed"
+    assert result["training_eligibility"] == "not_granted"
+
+
+def test_human_review_routes_verified_claim_to_verified_knowledge():
+    result = assess_claim({
+        "claim_id": "c7",
+        "claim": "A claim checked against authoritative evidence.",
+        "evidence": [],
+        "human_review": {
+            "decision": "verified_true",
+            "reviewer_id": "reviewer-02",
+            "reviewed_at": "2026-12-06T12:00:00Z",
+            "rationale": "Checked against the cited primary record and independent supporting evidence.",
+        },
+    })
+    assert result["knowledge_bucket"] == "verified_knowledge"
+    assert result["human_fact_review"] == "completed_recorded"
+
+
+def test_human_review_routes_unsupported_claim_to_uncertain_not_false():
+    result = assess_claim({
+        "claim_id": "c8",
+        "claim": "A claim with insufficient evidence.",
+        "evidence": [],
+        "human_review": {
+            "decision": "unsupported",
+            "reviewer_id": "reviewer-03",
+            "reviewed_at": "2026-12-06T12:00:00Z",
+            "rationale": "The available material does not establish this claim.",
+        },
+    })
+    assert result["knowledge_bucket"] == "uncertain_information"
+
+
+def test_invalid_human_review_decision_is_rejected():
+    with pytest.raises(ClaimVerificationError):
+        assess_claim({
+            "claim_id": "c9",
+            "claim": "A claim.",
+            "evidence": [],
+            "human_review": {
+                "decision": "probably_true",
+                "reviewer_id": "reviewer-04",
+                "reviewed_at": "2026-12-06",
+                "rationale": "Not an allowed review outcome.",
+            },
+        })
