@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from aurora.subject_ontology import coverage_gaps, find_subject, load_ontology, validate_ontology
+from aurora.subject_ontology import coverage_gaps, find_subject, infer_subject_ids, load_ontology, validate_ontology
 
 
 def test_repository_ontology_loads_and_covers_multiple_learning_paths():
@@ -62,3 +62,17 @@ def test_ontology_is_metadata_not_permission_or_training_approval():
     policy = ontology["source_policy"]
     assert policy["taxonomy_metadata_is_not_training_text"] is True
     assert policy["public_access_does_not_imply_training_permission"] is True
+
+
+
+def test_subject_inference_uses_exact_aliases_and_marks_tags_unverified():
+    ontology = load_ontology()
+    matches = infer_subject_ids({
+        "title": "Introduction to biology and chemistry",
+        "description": "A study of cell biology and organic chemistry"
+    }, ontology)
+    ids = {row["subject_id"] for row in matches}
+    assert "science.biology" in ids
+    assert "science.chemistry" in ids
+    assert all(row["verified"] is False for row in matches)
+    assert infer_subject_ids({"title": "biologicalish unrelated text"}, ontology) == []
