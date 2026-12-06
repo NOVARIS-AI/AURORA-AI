@@ -192,6 +192,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
       - name: Plan new text searches from cross-modal coverage gaps
         run: |
