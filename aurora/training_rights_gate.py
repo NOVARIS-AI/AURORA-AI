@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any, Iterable
+from urllib.parse import urlparse
 
 
 class TrainingRightsGateError(ValueError):
@@ -24,6 +26,25 @@ _REQUIRED_TEXT = (
     "reviewed_by",
     "reviewed_at",
 )
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _valid_evidence_url(value: Any) -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    try:
+        parsed = urlparse(value.strip())
+        # Accessing .port also validates malformed port syntax.
+        _ = parsed.port
+    except ValueError:
+        return False
+    return (
+        parsed.scheme == "https"
+        and bool(parsed.hostname)
+        and parsed.username is None
+        and parsed.password is None
+        and not any(char.isspace() for char in value)
+    )
 
 
 def verify_training_rights(
@@ -60,13 +81,25 @@ def verify_training_rights(
             raise TrainingRightsGateError(f"Duplicate rights clearance for {sample_id}.")
         by_sample[sample_id] = item
 
+    try:
+        sample_rows = list(samples)
+    except TypeError as exc:
+        raise TrainingRightsGateError("Training samples must be iterable.") from exc
+    if not sample_rows:
+        raise TrainingRightsGateError("Refusing an empty training sample set.")
+
     checked: list[str] = []
-    for sample in samples:
+    for sample in sample_rows:
         sample_id = getattr(sample, "sample_id", None)
         source_id = getattr(sample, "source_id", None)
         digest = getattr(sample, "content_sha256", None)
-        if not all(isinstance(value, str) and value for value in (sample_id, source_id, digest)):
+        if not all(isinstance(value, str) and value.strip() for value in (sample_id, source_id, digest)):
             raise TrainingRightsGateError("Training sample is missing identity or SHA-256 metadata.")
+        digest = digest.lower()
+        if not _SHA256_RE.fullmatch(digest):
+            raise TrainingRightsGateError(f"Sample {sample_id} has an invalid SHA-256 digest.")
+        if sample_id in checked:
+            raise TrainingRightsGateError(f"Duplicate training sample_id: {sample_id}.")
         item = by_sample.get(sample_id)
         if item is None:
             raise TrainingRightsGateError(f"No rights clearance exists for sample {sample_id}.")
@@ -84,9 +117,14 @@ def verify_training_rights(
         evidence_urls = item.get("evidence_urls")
         if not isinstance(evidence_urls, list) or not evidence_urls:
             raise TrainingRightsGateError(f"Rights clearance for {sample_id} needs evidence_urls.")
-        if any(not isinstance(url, str) or not url.startswith("https://") for url in evidence_urls):
-            raise TrainingRightsGateError(f"Rights evidence URLs must use HTTPS for {sample_id}.")
-        raw = sample.read_bytes()
+        if any(not _valid_evidence_url(url) for url in evidence_urls):
+            raise TrainingRightsGateError(f"Rights evidence URLs must be valid HTTPS URLs without credentials for {sample_id}.")
+        if len(set(evidence_urls)) != len(evidence_urls):
+            raise TrainingRightsGateError(f"Rights evidence URLs contain duplicates for {sample_id}.")
+        try:
+            raw = sample.read_bytes()
+        except (AttributeError, OSError, TypeError) as exc:
+            raise TrainingRightsGateError(f"Cannot read exact sample bytes for {sample_id}.") from exc
         if hashlib.sha256(raw).hexdigest() != digest:
             raise TrainingRightsGateError(f"Sample bytes changed after rights clearance for {sample_id}.")
         checked.append(sample_id)
