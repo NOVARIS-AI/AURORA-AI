@@ -86,7 +86,9 @@ def _fetch_rows(dataset_id: str, config: str, split: str, limit: int) -> list[di
     return [x["row"] for x in rows[:limit] if isinstance(x, dict) and isinstance(x.get("row"), dict)]
 
 def _safe_id(value: str) -> str:
-    slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", value).strip("-")[:60] or "dataset"\n    suffix = hashlib.sha256(value.encode("utf-8")).hexdigest()[:10]\n    return f"{slug}-{suffix}"
+    slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", value).strip("-")[:60] or "dataset"
+    suffix = hashlib.sha256(value.encode("utf-8")).hexdigest()[:10]
+    return f"{slug}-{suffix}"
 
 def discover_and_prepare_datasets(catalog_path: str | Path, *, output_dir: str | Path,
     search_terms: list[str] | None = None, max_datasets: int = 4,
