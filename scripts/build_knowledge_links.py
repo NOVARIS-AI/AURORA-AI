@@ -23,13 +23,13 @@ def main() -> int:
         if path.exists():
             inputs.append((name, load_jsonl(path)))
     extra = args.additional_text
-    for name, path in (("wiktionary", extra / "wiktionary" / "wiktionary-knowledge.jsonl"), ("openalex_crossref", extra / "research" / "research-metadata.jsonl")):
+    for name, path in (("wiktionary", extra / "wiktionary" / "wiktionary-knowledge.jsonl"), ("openalex_crossref", extra / "research" / "research-metadata.jsonl"), ("institutional_metadata", extra / "institutional" / "institutional-metadata.jsonl")):
         if path.exists():
             inputs.append((name, load_jsonl(path)))
     if args.adaptive_wikipedia and args.adaptive_wikipedia.exists():
         inputs.append(("adaptive_wikipedia", load_jsonl(args.adaptive_wikipedia)))
     if args.adaptive_text:
-        for name, path in (("adaptive_wiktionary", args.adaptive_text / "wiktionary" / "wiktionary-knowledge.jsonl"), ("adaptive_research", args.adaptive_text / "research" / "research-metadata.jsonl")):
+        for name, path in (("adaptive_wiktionary", args.adaptive_text / "wiktionary" / "wiktionary-knowledge.jsonl"), ("adaptive_research", args.adaptive_text / "research" / "research-metadata.jsonl"), ("adaptive_institutional", args.adaptive_text / "institutional" / "institutional-metadata.jsonl")):
             if path.exists(): inputs.append((name, load_jsonl(path)))
     if not inputs:
         parser.error("No text source JSONL files found; run a text Knowledge Ocean collector first.")
