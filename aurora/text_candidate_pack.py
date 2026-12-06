@@ -87,7 +87,8 @@ def _text_and_metadata(row: dict[str, Any], input_path: Path) -> tuple[str | Non
         "retrieved_at": row.get("retrieved_at"),
         "upstream_content_sha256": row.get("content_sha256"),
         "upstream_rights_status": row.get("rights_status") or row.get("training_status"),
-        "upstream_privacy_status": row.get("privacy_status"),\n        "possible_personal_data": row.get("possible_personal_data") is True,
+        "upstream_privacy_status": row.get("privacy_status"),
+        "possible_personal_data": row.get("possible_personal_data") is True,
     }
     return text, metadata, "text_payload"
 
