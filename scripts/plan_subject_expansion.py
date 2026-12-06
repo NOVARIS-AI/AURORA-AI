@@ -9,6 +9,8 @@ from aurora.subject_expansion import (
     build_subject_expansion_plan, collect_unmapped_subject_proposals, read_jsonl,
 )
 from aurora.subject_ontology import load_ontology
+from aurora.global_knowledge_discovery import load_global_catalog
+from aurora.source_query_planner import load_query_profiles, build_source_query_tasks
 
 
 def main() -> int:
@@ -18,6 +20,9 @@ def main() -> int:
     parser.add_argument("--output", default="data/knowledge-ocean/triage/subject-expansion-directions.json")
     parser.add_argument("--max-proposals", type=int, default=500)
     parser.add_argument("--max-directions", type=int, default=5000)
+    parser.add_argument("--catalog", default="configs/global-knowledge-discovery.json")
+    parser.add_argument("--profiles", default="configs/source-query-profiles.json")
+    parser.add_argument("--proposal-query-output", default="data/knowledge-ocean/triage/subject-proposal-query-directions.json")
     args = parser.parse_args()
     ontology = load_ontology(args.ontology)
     records = read_jsonl(args.input)
@@ -30,7 +35,7 @@ def main() -> int:
         "canonical_subject_count": plan["canonical_subject_count"],
         "unverified_proposal_count": plan["unverified_proposal_count"],
         "direction_count": plan["direction_count"],
-        "output": str(output),
+        "output": str(output),\n        "proposal_query_task_count": proposal_queries["query_task_count"],\n        "proposal_query_output": str(proposal_output),
         "fetch_authorized": False,
         "training_approved": False,
     }, ensure_ascii=False))
