@@ -8,10 +8,12 @@ def test_collects_only_allowlisted_repo_docs_and_never_approves_training(tmp_pat
             repo = url.rsplit("/", 1)[-1]
             lic = "PSF-2.0" if repo == "cpython" else "BSD-3-Clause"
             return {"default_branch": "main", "license": {"spdx_id": lic}}
+        repo = url.split("/repos/", 1)[1].split("/git/trees/", 1)[0]
+        prefix = {"python/cpython": "Doc/", "numpy/numpy": "doc/", "django/django": "docs/", "rust-lang/book": "src/"}[repo]
         return {"sha": "abc123", "truncated": False, "tree": [
-            {"type": "blob", "path": "Doc/tutorial.rst", "size": 500},
-            {"type": "blob", "path": "Doc/_static/ignored.rst", "size": 500},
-            {"type": "blob", "path": "src/not-doc.txt", "size": 500},
+            {"type": "blob", "path": prefix + "tutorial.rst", "size": 500},
+            {"type": "blob", "path": prefix + "_static/ignored.rst", "size": 500},
+            {"type": "blob", "path": "vendor/not-doc.txt", "size": 500},
         ]}
     monkeypatch.setattr(docs, "_github_json", fake_json)
     monkeypatch.setattr(docs, "_raw_text", lambda url: "A detailed official documentation explanation. " * 12)
