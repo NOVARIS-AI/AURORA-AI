@@ -101,6 +101,14 @@ jobs:
             --max-pages "$MAX_PAGES" \
             --topics "$TOPICS" \
             --pause-seconds 0.5
+      - name: Index and sort Wikipedia records immediately
+        run: |
+          set -euo pipefail
+          python scripts/triage_text_intake.py             --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \\
+            --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py \
+            --input data/knowledge-ocean/triage/incremental-triage.json \
+            --output-dir data/knowledge-ocean/shelves
       - name: Collect Wikidata structured text knowledge
         env:
           MAX_ENTITIES: ${{ inputs.max_entities || '1000' }}
@@ -113,6 +121,14 @@ jobs:
             --results-per-topic 10 \
             --topics "$TOPICS" \
             --pause-seconds 1.0
+      - name: Index and sort Wikidata records immediately
+        run: |
+          set -euo pipefail
+          python scripts/triage_text_intake.py             --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \\
+            --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py \
+            --input data/knowledge-ocean/triage/incremental-triage.json \
+            --output-dir data/knowledge-ocean/shelves
       - name: Collect Wiktionary definitions and scholarly discovery metadata
         env:
           TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement,genetics,cell biology,molecular biology,immunology,virology,epidemiology,pathology,pharmacology,toxicology,medical laboratory science,analytical chemistry,organic chemistry,inorganic chemistry,physical chemistry,quantum mechanics,electromagnetism,fluid mechanics,statistical mechanics,calculus,linear algebra,number theory,discrete mathematics,probability,data science,cybersecurity,database systems,operating systems,computer networking,distributed computing,programming languages,compilers,information theory,cryptography,digital signal processing,control systems,civil engineering,mechanical engineering,electrical engineering,chemical engineering,biomedical engineering,aerospace engineering,materials engineering,soil science,crop science,animal science,fisheries,forestry,biodiversity,marine biology,hydrology,seismology,volcanology,paleontology,archaeology,anthropology,sociology,psychology,philosophy,political science,education,pedagogy,accounting,finance,public administration,African history,Nigerian history,African geography,Yoruba language,Igbo language,Hausa language,Swahili language,environmental chemistry,biotechnology,food science,nutrition science,occupational health,health informatics,medical microbiology,clinical chemistry,parasitology,entomology,plant pathology,ecological restoration,conservation biology,remote sensing,geographic information systems,urban planning,transport engineering,manufacturing engineering,computational linguistics,natural language processing,information retrieval,software testing,computer architecture,web technologies,computer graphics,game development,mathematical logic,topology,geometry,operations research,actuarial science,development economics,macroeconomics,microeconomics,international relations,comparative politics,educational technology,learning science,library science,archival science,communication studies,media studies,ethics,history of science,history of technology,world geography,West African history,West African geography,data structures,databases,network security,distributed systems,agronomy,public policy' }}
@@ -125,6 +141,18 @@ jobs:
             --max-research-per-provider 20 \
             --max-institutional-per-provider 10 \
             --max-preprint-per-topic 10
+      - name: Index and sort dictionary and research discoveries immediately
+        run: |
+          set -euo pipefail
+          python scripts/triage_text_intake.py             --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \\
+            --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \\
+            --input data/knowledge-ocean/additional-text/research/arxiv-metadata.jsonl \\
+            --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \\
+            --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \\
+            --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py \
+            --input data/knowledge-ocean/triage/incremental-triage.json \
+            --output-dir data/knowledge-ocean/shelves
       - name: Stage rights-matched Europe PMC full-text candidates
         run: |
           set -euo pipefail
@@ -132,6 +160,14 @@ jobs:
             --metadata data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --output-dir data/knowledge-ocean/europe-pmc-fulltext \
             --max-articles 20 \
+      - name: Index and sort newly retrieved Europe PMC full text
+        run: |
+          set -euo pipefail
+          python scripts/triage_text_intake.py             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \\
+            --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py \
+            --input data/knowledge-ocean/triage/incremental-triage.json \
+            --output-dir data/knowledge-ocean/shelves
             --pause-seconds 0.75
       - name: Audit staged Europe PMC candidate integrity and policy fields
         run: |
@@ -161,6 +197,12 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
+      - name: Finalise Good Bad Ugly shelf index from the complete cycle
+        run: |
+          set -euo pipefail
+          python scripts/route_good_bad_ugly.py \
+            --input data/knowledge-ocean/triage/text-intake-triage.json \
+            --output-dir data/knowledge-ocean/shelves
       - name: Plan new text searches from cross-modal coverage gaps
         run: |
           set -euo pipefail
@@ -187,6 +229,19 @@ jobs:
             --max-institutional-per-provider 5 \
             --max-preprint-per-topic 4 \
             --execute
+      - name: Index and sort adaptive discoveries while the intake cycle proceeds
+        run: |
+          set -euo pipefail
+          python scripts/triage_text_intake.py             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \\
+            --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \\
+            --input data/knowledge-ocean/adaptive-text/research/research-metadata.jsonl \\
+            --input data/knowledge-ocean/adaptive-text/research/arxiv-metadata.jsonl \\
+            --input data/knowledge-ocean/adaptive-text/research/europe-pmc-metadata.jsonl \\
+            --input data/knowledge-ocean/adaptive-text/institutional/institutional-metadata.jsonl \\
+            --output data/knowledge-ocean/triage/incremental-triage.json
+          python scripts/route_good_bad_ugly.py \
+            --input data/knowledge-ocean/triage/incremental-triage.json \
+            --output-dir data/knowledge-ocean/shelves
       - name: Merge adaptive discoveries into the knowledge graph
         run: |
           set -euo pipefail
