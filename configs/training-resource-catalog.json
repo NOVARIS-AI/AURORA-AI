@@ -133,36 +133,40 @@
     },
     {
       "id": "common_voice",
-      "name": "Mozilla Common Voice",
-      "url": "https://commonvoice.mozilla.org/",
+      "name": "Mozilla Common Voice (current language-specific releases)",
+      "url": "https://commonvoice.mozilla.org/en/datasets",
       "modalities": [
         "speech_audio",
         "transcripts",
         "language_metadata"
       ],
-      "purpose": "Speech and language data; investigate Yoruba, Hausa and Igbo coverage by release.",
-      "licence_note": "Check current release dataset licence and language-specific release details.",
-      "verification": "official_project_checked",
-      "recommendation": "candidate_for_speech_research_after_release_review",
+      "purpose": "Community-contributed speech and transcript data for ASR and multilingual speech research",
+      "licence_note": "Mozilla Data Collective currently lists language datasets as CC0-1.0; verify exact release, locale and terms at download time.",
+      "verification": "official_mozilla_data_collective_catalog_checked",
+      "recommendation": "high_priority_speech_candidate_after_release_and_privacy_preflight",
       "constraints": [
-        "Language availability and sample counts vary by release.",
-        "Consent, speaker privacy and split design matter."
+        "Current release catalogue includes Hausa (ha), Igbo (ig) and Yoruba (yo); sizes and availability can change by release.",
+        "Do not attempt to identify speakers; keep speaker metadata minimised and use source-defined splits where appropriate.",
+        "Do not infer speaker demographics or identity from audio."
       ]
     },
     {
       "id": "laion",
-      "name": "LAION datasets",
-      "url": "https://laion.ai/",
+      "name": "LAION image-text index datasets",
+      "url": "https://laion.ai/faq/",
       "modalities": [
-        "image_text"
+        "image_text",
+        "image_metadata",
+        "alt_text"
       ],
-      "purpose": "Research collections pairing image URLs and text metadata",
-      "licence_note": "A dataset record or image URL does not grant rights to download or train on the underlying image; assess source rights and privacy.",
-      "verification": "official_project_checked",
-      "recommendation": "research_only_pending_rights_and_privacy_review",
+      "purpose": "Image URL and associated text/ALT metadata indexes for image-text research",
+      "licence_note": "LAION states its datasets are indexes to internet images and ALT text; the LAION software/repository licence is not a blanket licence for underlying images. Each original image URL requires its own rights, privacy and safety checks.",
+      "verification": "official_laion_faq_checked",
+      "recommendation": "metadata_discovery_only_until_original_image_rights_and_safety_are_checked",
       "constraints": [
-        "URL-based datasets may point to removed or restricted images.",
-        "Do not assume all image-text pairs are safe or licensed."
+        "Do not bulk-download linked images as if LAION's MIT code licence covered them.",
+        "URLs may be removed, restricted or point to unsafe material; use strict safety filters and quarantine uncertain items.",
+        "Preserve original URL, caption provenance and retrieval metadata; no training approval from index membership."
       ]
     },
     {
@@ -170,14 +174,17 @@
       "name": "DataComp",
       "url": "https://www.datacomp.ai/",
       "modalities": [
-        "image_text"
+        "image_text",
+        "image_metadata",
+        "benchmark"
       ],
-      "purpose": "Benchmark and framework for image-text dataset curation",
-      "licence_note": "Review each source dataset and benchmark terms.",
-      "verification": "official_project_checked",
-      "recommendation": "benchmark_and_research",
+      "purpose": "Benchmark and framework for comparing image-text dataset curation methods",
+      "licence_note": "The benchmark/framework and any released metadata have their own terms; underlying source images and captions retain separate rights. Inspect the exact dataset release and subset.",
+      "verification": "official_project_page_recorded_rights_review_pending",
+      "recommendation": "benchmark_and_curation_research_not_automatic_training_source",
       "constraints": [
-        "Not a universal image training licence."
+        "Keep benchmark/evaluation splits out of pretraining.",
+        "Do not treat benchmark access as permission to train on the underlying image corpus."
       ]
     },
     {
@@ -185,29 +192,91 @@
       "name": "OBELICS",
       "url": "https://huggingface.co/datasets/HuggingFaceM4/OBELICS",
       "modalities": [
-        "interleaved_image_text"
+        "interleaved_image_text",
+        "web_documents"
       ],
-      "purpose": "Interleaved web-document image and text research",
-      "licence_note": "Review dataset card and source material rights before training.",
-      "verification": "dataset_card_link_recorded_rights_review_pending",
-      "recommendation": "research_candidate",
+      "purpose": "Large interleaved image-text web-document dataset for multimodal document understanding research",
+      "licence_note": "Dataset card declares CC-BY-4.0 but also requires compliance with original source-content licences and disclosure of dataset use when releasing a model/application. Item-level source rights still need assessment.",
+      "verification": "official_huggingface_dataset_card_checked",
+      "recommendation": "research_candidate_pending_original_source_rights_privacy_and_safety_review",
       "constraints": [
-        "Large; inspect sample and data card before selecting."
+        "Dataset card warns that some documents may contain sensitive or unsuitable material; apply strong content screening and quarantine.",
+        "Large-scale dataset: do not attempt full download on current hardware.",
+        "Preserve document/image order and source provenance; no blanket training approval."
       ]
     },
     {
       "id": "internvid",
-      "name": "InternVid",
+      "name": "InternVid / InternVideo data resources",
       "url": "https://github.com/OpenGVLab/InternVideo",
       "modalities": [
-        "video_text"
+        "video",
+        "video_text",
+        "temporal_annotations"
       ],
-      "purpose": "Video-language research resources",
-      "licence_note": "Check current dataset access, terms and rights; repository presence is not blanket permission.",
-      "verification": "project_repository_recorded_rights_review_pending",
-      "recommendation": "research_candidate",
+      "purpose": "Video-language and temporal understanding research resources",
+      "licence_note": "The repository code is Apache-2.0; that licence does not automatically cover videos linked or referenced by datasets. Inspect each dataset release and original video rights.",
+      "verification": "official_opengvlab_repository_and_code_license_checked",
+      "recommendation": "research_metadata_and_recipe_reference_until_video_item_rights_are_checked",
       "constraints": [
-        "Large video storage and decode costs."
+        "Video downloads and decoding are storage- and compute-intensive.",
+        "Do not assume linked YouTube or third-party videos are licensed for training.",
+        "Retain timestamps, captions, source IDs and split provenance."
+      ]
+    },
+    {
+      "id": "webvid",
+      "name": "WebVid",
+      "url": "https://github.com/m-bain/webvid/blob/main/TERMS.md",
+      "modalities": [
+        "video",
+        "video_text",
+        "captions"
+      ],
+      "purpose": "Video-caption research dataset",
+      "licence_note": "Published WebVid terms describe a free, non-transferable, non-commercial research licence for 12 months, with deletion when permission ends; re-check current terms and do not treat it as general-purpose or commercial training clearance.",
+      "verification": "official_webvid_terms_checked",
+      "recommendation": "not_approved_for_general_model_training_without_current_explicit_permission",
+      "constraints": [
+        "Terms are time-limited and restricted to non-commercial research.",
+        "Underlying video URLs point to third-party content; verify item-level rights and access conditions.",
+        "No video downloading in the current text-only Knowledge Ocean lane."
+      ]
+    },
+    {
+      "id": "librispeech",
+      "name": "LibriSpeech ASR corpus",
+      "url": "https://www.openslr.org/12/",
+      "modalities": [
+        "speech_audio",
+        "transcripts"
+      ],
+      "purpose": "Approximately 1,000 hours of read English speech for automatic speech recognition research",
+      "licence_note": "OpenSLR lists LibriSpeech under CC-BY-4.0; preserve attribution and verify the exact subset, release files and source notices.",
+      "verification": "official_openslr_dataset_page_checked",
+      "recommendation": "speech_training_candidate_after_exact_release_rights_and_split_preflight",
+      "constraints": [
+        "Large archive; begin with a small permitted subset and stream/decode rather than extracting everything to limited storage.",
+        "Maintain source-defined train/dev/test separation and do not train on evaluation sets."
+      ]
+    },
+    {
+      "id": "audioset",
+      "name": "Google AudioSet",
+      "url": "https://research.google.com/audioset/download.html",
+      "modalities": [
+        "audio_event_labels",
+        "audio_metadata",
+        "audio_features"
+      ],
+      "purpose": "Human-labelled sound-event ontology and segment metadata for audio event understanding",
+      "licence_note": "Google states AudioSet dataset metadata is CC-BY-4.0 and the ontology CC-BY-SA-4.0. YouTube audio/video content is separate third-party media and is not covered automatically by the dataset metadata licence.",
+      "verification": "official_google_audioset_download_page_checked",
+      "recommendation": "labels_and_ontology_research_only_until_media_rights_are_independently_resolved",
+      "constraints": [
+        "Download page provides video IDs, time ranges, labels and precomputed features; underlying media rights remain separate.",
+        "Do not download linked videos or audio under the assumption that the annotation licence covers them.",
+        "Preserve the evaluation split as evaluation-only."
       ]
     }
   ],
@@ -282,23 +351,29 @@
     },
     {
       "id": "nanovlm",
-      "name": "nanoVLM",
+      "name": "Hugging Face nanoVLM",
       "url": "https://github.com/huggingface/nanoVLM",
-      "role": "Compact vision-language model training reference",
+      "role": "Small, readable PyTorch vision-language model reference: vision encoder, language decoder, projector and training loop",
       "verification": "official_repository_checked",
-      "recommendation": "high_priority_multimodal_architecture_reference",
+      "recommendation": "highest_priority_educational_vlm_reference",
       "constraints": [
-        "Example reports 222M parameters and a single-H100 training experiment; not proof it will run on the user's device.",
-        "Some support scripts changed; pin a commit or release before reproducing."
+        "Repository describes an approximately 750-line core implementation and a 222M-parameter example built from SigLIP-B/16 and SmolLM2-135M.",
+        "Its published training example used about 1.7M samples and a single H100 for roughly six hours; not a realistic run on AURORA's current free CPU/phone setup.",
+        "Study architecture and training flow; do not copy pretrained weights or treat its training data as automatically reusable."
       ]
     },
     {
       "id": "prismatic",
       "name": "Prismatic VLMs",
       "url": "https://github.com/TRI-ML/prismatic-vlms",
-      "role": "Modular vision-language model research and training reference",
-      "verification": "official_repository_identity_pending_further_check",
-      "recommendation": "research_reference"
+      "role": "Modular VLM research codebase with interchangeable CLIP, SigLIP and DINOv2 vision backbones, projector choices, language backbones and staged training",
+      "verification": "official_repository_and_readme_checked",
+      "recommendation": "high_priority_vision_language_training_reference",
+      "constraints": [
+        "Code is MIT-licensed, but pretrained model and base-language-model licences can carry additional restrictions.",
+        "Published recipes use large backbones and distributed FSDP/FlashAttention training; use as a design reference, not as a direct small-device recipe.",
+        "Inspect every base model and training dataset licence independently."
+      ]
     },
     {
       "id": "unsloth",
@@ -399,7 +474,46 @@
       "id": "illustrated_transformer",
       "name": "The Illustrated Transformer",
       "url": "https://jalammar.github.io/illustrated-transformer/",
-      "role": "Visual explanation of attention and Transformer blocks"
+      "role": "Visual educational explanation of attention and Transformer blocks",
+      "recommendation": "learning_reference_only",
+      "constraints": [
+        "Educational explanation, not a dataset or a model implementation to copy wholesale."
+      ]
+    },
+    {
+      "id": "qwen2_5_omni",
+      "name": "Qwen2.5-Omni Technical Report and official repository",
+      "url": "https://github.com/QwenLM/Qwen2.5-Omni",
+      "paper": "https://arxiv.org/abs/2503.20215",
+      "role": "Omni-model architecture reference: Thinker-Talker separation, text/audio/vision/video input, streaming speech output, chunked encoders and time-aligned multimodal position encoding",
+      "recommendation": "study_architecture_and_task_design_only",
+      "constraints": [
+        "Do not copy model weights or assume repository code, checkpoints and training corpora share one licence.",
+        "Use as a systems-design reference; AURORA must implement and benchmark its own components."
+      ]
+    },
+    {
+      "id": "minicpm_o",
+      "name": "MiniCPM-o",
+      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "role": "Vision, speech and real-time omni-modal interaction architecture reference",
+      "recommendation": "study_architecture_and_streaming_tasks_only",
+      "constraints": [
+        "Check the exact release, code licence, model-weight licence and any usage statement separately.",
+        "Do not treat the model's training corpora or generated outputs as AURORA-owned training data."
+      ]
+    },
+    {
+      "id": "chameleon_early_fusion",
+      "name": "Chameleon: Mixed-Modal Early-Fusion Foundation Models",
+      "url": "https://arxiv.org/abs/2405.09818",
+      "code": "https://github.com/facebookresearch/chameleon",
+      "role": "Research reference for early-fusion mixed-modal token sequences and unified image-text modelling",
+      "recommendation": "research_paper_and_inference_artifact_reference_only",
+      "constraints": [
+        "Paper and inference repository are reference material, not a ready-to-run AURORA training corpus.",
+        "Do not assume access to checkpoints or training data from the code repository."
+      ]
     }
   ],
   "not_yet_approved_for_aurora_training": [
