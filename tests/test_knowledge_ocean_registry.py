@@ -19,6 +19,11 @@ class KnowledgeOceanRegistryTests(unittest.TestCase):
         active_text = sources_for_modality(registry, "text")
         self.assertEqual({row["id"] for row in active_text}, {"wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref", "nasa_publications", "nist_publications", "nih_bookshelf"})
         self.assertEqual(sources_for_modality(registry, "image"), [])
+        candidates = {row["id"]: row for row in registry["sources"] if row.get("status") == "catalogued_not_ingested"}
+        for source_id in ("laion", "datacomp", "obelics", "common_voice", "librispeech", "audioset", "internvid", "webvid"):
+            self.assertEqual(candidates[source_id]["training_rights_status"] != "", True)
+        self.assertEqual(registry["modalities"]["audio"]["source_groups"]["speech_recognition"], ["common_voice", "librispeech"])
+        self.assertEqual(registry["modalities"]["video"]["source_groups"]["video_language"], ["internvid", "webvid"])
         self.assertEqual(registry["operating_rule"], "one_modality_per_ingestion_run")
 
     def test_rejects_source_from_another_modality_or_unimplemented_adapter(self):
