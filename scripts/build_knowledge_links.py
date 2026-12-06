@@ -13,10 +13,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wikipedia", type=Path, default=Path("data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl"))
     parser.add_argument("--wikidata", type=Path, default=Path("data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl"))
+    parser.add_argument("--additional-text", type=Path, default=Path("data/knowledge-ocean/additional-text"))
     parser.add_argument("--output", type=Path, default=Path("data/knowledge-ocean/links/knowledge-graph.json"))
     args = parser.parse_args()
     inputs = []
     for name, path in (("wikipedia", args.wikipedia), ("wikidata", args.wikidata)):
+        if path.exists():
+            inputs.append((name, load_jsonl(path)))
+    extra = args.additional_text
+    for name, path in (("wiktionary", extra / "wiktionary" / "wiktionary-knowledge.jsonl"), ("openalex_crossref", extra / "research" / "research-metadata.jsonl")):
         if path.exists():
             inputs.append((name, load_jsonl(path)))
     if not inputs:
