@@ -12,6 +12,12 @@ def test_collects_only_allowlisted_repo_docs_and_never_approves_training(tmp_pat
         "pandas-dev/pandas": ("BSD-3-Clause", "doc/"),
         "fastapi/fastapi": ("MIT", "docs/"),
         "rust-lang/rust-by-example": ("Apache-2.0", "src/"),
+        "pytest-dev/pytest": ("MIT", "doc/"),
+        "pallets/flask": ("BSD-3-Clause", "docs/"),
+        "pydantic/pydantic": ("MIT", "docs/"),
+        "seaborn/seaborn": ("BSD-3-Clause", "doc/"),
+        "jupyter/notebook": ("BSD-3-Clause", "docs/"),
+        "scipy/scipy": ("BSD-3-Clause", "doc/"),
     }
 
     def fake_json(url):
@@ -32,7 +38,7 @@ def test_collects_only_allowlisted_repo_docs_and_never_approves_training(tmp_pat
     monkeypatch.setattr(docs.time, "sleep", lambda _: None)
     report = docs.collect_open_docs(tmp_path, per_repository=1)
     rows = [json.loads(line) for line in (tmp_path / "open-docs-knowledge.jsonl").read_text().splitlines()]
-    assert report["records"] == 8
+    assert report["records"] == 14
     assert all(row["training_approved"] is False for row in rows)
     assert all(row["full_text_fetched"] is True for row in rows)
     assert all(row["license"] in {spec[0] for spec in repo_specs.values()} for row in rows)
