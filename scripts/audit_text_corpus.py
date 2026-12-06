@@ -15,7 +15,7 @@ def main() -> int:
     report = audit_text_corpus(args.manifest, args.corpus_root, context_bytes=args.context_bytes)
     destination = Path(args.output)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    destination.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
     return 0 if report["invalid_samples"] == 0 and report["invalid_metadata_sidecars"] == 0 else 2
 
