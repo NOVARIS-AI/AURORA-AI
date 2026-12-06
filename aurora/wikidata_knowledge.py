@@ -84,6 +84,32 @@ def _search_entities(term: str, limit: int) -> list[str]:
     ]
 
 
+def _labels_for_ids(identifiers: set[str]) -> dict[str, str]:
+    """Fetch English labels for referenced Wikidata properties/entities in bounded batches."""
+    labels: dict[str, str] = {}
+    valid = sorted(x for x in identifiers if isinstance(x, str) and (x.startswith("Q") or x.startswith("P")))
+    for offset in range(0, min(len(valid), 500), 50):
+        batch = valid[offset:offset + 50]
+        if not batch:
+            continue
+        data = _api_request({
+            "action": "wbgetentities",
+            "ids": "|".join(batch),
+            "languages": "en",
+            "props": "labels",
+        })
+        entities = data.get("entities", {})
+        if not isinstance(entities, dict):
+            continue
+        for identifier, entity in entities.items():
+            label = entity.get("labels", {}).get("en", {}).get("value") if isinstance(entity, dict) else None
+            if isinstance(label, str) and label.strip():
+                labels[identifier] = label.strip()[:300]
+        if offset + 50 < min(len(valid), 500):
+            time.sleep(0.25)
+    return labels
+
+
 def _entity_record(entity_id: str) -> dict[str, Any] | None:
     data = _api_request({
         "action": "wbgetentities",
@@ -135,6 +161,24 @@ def _entity_record(entity_id: str) -> dict[str, Any] | None:
                             value = snak.get("datavalue", {}).get("value") if isinstance(snak, dict) else None
                             if isinstance(value, str) and value.startswith("https://"):
                                 reference_urls.add(value)
+
+    referenced_ids: set[str] = set()
+    for statement in statement_rows:
+        if isinstance(statement.get("property"), str):
+            referenced_ids.add(statement["property"])
+        datavalue = statement.get("mainsnak", {}).get("datavalue", {})
+        value = datavalue.get("value") if isinstance(datavalue, dict) else None
+        if isinstance(value, dict) and isinstance(value.get("id"), str):
+            referenced_ids.add(value["id"])
+    statement_labels = _labels_for_ids(referenced_ids)
+    for statement in statement_rows:
+        property_id = statement.get("property")
+        if isinstance(property_id, str) and property_id in statement_labels:
+            statement["property_label"] = statement_labels[property_id]
+        datavalue = statement.get("mainsnak", {}).get("datavalue", {})
+        value = datavalue.get("value") if isinstance(datavalue, dict) else None
+        if isinstance(value, dict) and isinstance(value.get("id"), str) and value["id"] in statement_labels:
+            statement["value_entity_label"] = statement_labels[value["id"]]
 
     sitelinks = entity.get("sitelinks", {})
     enwiki = sitelinks.get("enwiki", {}) if isinstance(sitelinks, dict) else {}
