@@ -70,11 +70,7 @@ jobs:
       - name: Fetch bounded structured rows from discovered modality candidates
         run: |
           set -euo pipefail
-          python scripts/ingest_multimodal_candidates.py \\
-            --candidates data/dataset-discovery/multimodal-source-candidates.json \\
-            --output-dir data/multimodal-candidates \\
-            --max-datasets 12 \\
-            --rows-per-dataset 2
+          python scripts/ingest_multimodal_candidates.py --candidates data/dataset-discovery/multimodal-source-candidates.json --output-dir data/multimodal-candidates --max-datasets 12 --rows-per-dataset 2
       - name: Build fail-closed rights and provenance report
         run: |
           set -euo pipefail
