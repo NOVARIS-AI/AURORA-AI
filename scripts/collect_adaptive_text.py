@@ -29,7 +29,11 @@ def main()->int:
  a=p.parse_args()
  if not a.execute:p.error("Refusing to fetch: explicit --execute is required.")
  if not 1<=a.max_queries<=20:p.error("max-queries must be between 1 and 20.")
- for name,value in (("max-wikipedia-pages",a.max_wikipedia_pages),("max-wiktionary-entries",a.max_wiktionary_entries),("max-research-per-provider",a.max_research_per_provider),("max-institutional-per-provider",a.max_institutional_per_provider)):
+ # Wiktionary's adapter supports up to 200 entries; this bounded discovery
+ # pass deliberately allows 40. Other adapters retain their 30-item cap.
+ if not 1<=a.max_wiktionary_entries<=40:
+  p.error("max-wiktionary-entries must be between 1 and 40.")
+ for name,value in (("max-wikipedia-pages",a.max_wikipedia_pages),("max-research-per-provider",a.max_research_per_provider),("max-institutional-per-provider",a.max_institutional_per_provider)):
   if not 1<=value<=30:p.error(f"{name} must be between 1 and 30.")
  registry=load_registry(a.registry)
  validate_source_selection(registry,"text",["wikipedia_en"])
