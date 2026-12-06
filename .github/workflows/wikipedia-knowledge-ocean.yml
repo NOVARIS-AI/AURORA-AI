@@ -216,6 +216,7 @@ jobs:
           python scripts/triage_text_intake.py \
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
             --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --output data/knowledge-ocean/triage/incremental-triage.json
           python scripts/route_good_bad_ugly.py --input data/knowledge-ocean/triage/incremental-triage.json --output-dir data/knowledge-ocean/shelves
       - name: Audit staged Europe PMC candidate integrity and policy fields
@@ -246,6 +247,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
       - name: Plan new text searches from cross-modal coverage gaps
         run: |
@@ -299,6 +301,7 @@ jobs:
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/research/research-metadata.jsonl \
@@ -318,7 +321,9 @@ jobs:
             --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
@@ -354,7 +359,9 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
