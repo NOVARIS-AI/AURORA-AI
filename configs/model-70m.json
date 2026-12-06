@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "purpose": "Configurable AURORA ~70M text-backbone architecture target; initialization only, not pretrained weights.",
+  "model": {
+    "vocab_size": 256,
+    "block_size": 2048,
+    "d_model": 640,
+    "n_heads": 10,
+    "n_layers": 14,
+    "ff_multiplier": 4,
+    "dropout": 0.1,
+    "tokenizer": "byte-v1",
+    "target_parameters": 70000000,
+    "max_parameters": 75000000,
+    "gradient_checkpointing": true
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "learning_rate_peak": 0.0003,
+    "minimum_learning_rate": 0.00003,
+    "weight_decay": 0.1,
+    "betas": [0.9, 0.95],
+    "warmup_steps": 2000,
+    "gradient_clip_norm": 1.0,
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 32,
+    "effective_tokens_per_step": 65536,
+    "precision": "bf16_when_supported_else_fp16_or_fp32",
+    "planned_initial_tokens": 50000000,
+    "max_epochs": 3,
+    "early_stopping_patience": 2,
+    "seed": 42
+  },
+  "safety": {
+    "require_exact_sample_hashes": true,
+    "require_source_isolated_train_validation_test_splits": true,
+    "require_external_rights_receipt": true,
+    "require_privacy_and_safety_screening": true,
+    "test_split_never_used_for_optimization": true,
+    "no_automatic_checkpoint_promotion": true,
+    "no_training_on_chatgpt_generated_material": true,
+    "no_training_on_unapproved_discovery_samples": true
+  },
+  "resource_guidance": {
+    "inference_weight_storage_fp32_bytes": 281620480,
+    "training_device_recommended": "NVIDIA GPU with 16 GB VRAM or more, BF16 support preferred",
+    "training_device_constrained": "8-12 GB VRAM may require smaller sequence length, micro-batch 1, activation checkpointing, and gradient accumulation; benchmark before committing",
+    "system_ram_recommended": "32 GB",
+    "cpu_only": "Use for tests, small-scale experiments and evaluation; full pretraining will be very slow",
+    "note": "Memory estimates are planning guidance, not measured requirements. Optimizer states, gradients, activations, temporary attention buffers and dataloader memory add substantial overhead."
+  }
+}
