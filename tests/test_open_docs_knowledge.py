@@ -3,28 +3,41 @@ from aurora import open_docs_knowledge as docs
 
 
 def test_collects_only_allowlisted_repo_docs_and_never_approves_training(tmp_path, monkeypatch):
+    repo_specs = {
+        "python/cpython": ("PSF-2.0", "Doc/"),
+        "numpy/numpy": ("BSD-3-Clause", "doc/"),
+        "django/django": ("BSD-3-Clause", "docs/"),
+        "rust-lang/book": ("MIT", "src/"),
+        "scikit-learn/scikit-learn": ("BSD-3-Clause", "doc/"),
+        "pandas-dev/pandas": ("BSD-3-Clause", "doc/"),
+        "fastapi/fastapi": ("MIT", "docs/"),
+        "rust-lang/rust-by-example": ("Apache-2.0", "src/"),
+    }
+
     def fake_json(url):
         if "/repos/" in url and "/git/trees/" not in url:
             repo = url.split("/repos/", 1)[1]
-            lic = "PSF-2.0" if repo == "python/cpython" else ("MIT" if repo == "rust-lang/book" else "BSD-3-Clause")
+            lic, _ = repo_specs[repo]
             return {"default_branch": "main", "license": {"spdx_id": lic}}
         repo = url.split("/repos/", 1)[1].split("/git/trees/", 1)[0]
-        prefix = {"python/cpython": "Doc/", "numpy/numpy": "doc/", "django/django": "docs/", "rust-lang/book": "src/"}[repo]
+        _, prefix = repo_specs[repo]
         return {"sha": "abc123", "truncated": False, "tree": [
             {"type": "blob", "path": prefix + "tutorial.rst", "size": 500},
             {"type": "blob", "path": prefix + "_static/ignored.rst", "size": 500},
             {"type": "blob", "path": "vendor/not-doc.txt", "size": 500},
         ]}
+
     monkeypatch.setattr(docs, "_github_json", fake_json)
     monkeypatch.setattr(docs, "_raw_text", lambda url: "A detailed official documentation explanation. " * 12)
     monkeypatch.setattr(docs.time, "sleep", lambda _: None)
     report = docs.collect_open_docs(tmp_path, per_repository=1)
     rows = [json.loads(line) for line in (tmp_path / "open-docs-knowledge.jsonl").read_text().splitlines()]
-    assert report["records"] == 4
+    assert report["records"] == 8
     assert all(row["training_approved"] is False for row in rows)
     assert all(row["full_text_fetched"] is True for row in rows)
-    assert all(row["license"] in {"PSF-2.0", "BSD-3-Clause", "MIT"} for row in rows)
+    assert all(row["license"] in {spec[0] for spec in repo_specs.values()} for row in rows)
     assert all("_static" not in row["repository_path"] for row in rows)
+    assert {row["repository"] for row in rows} == set(repo_specs)
 
 
 def test_skips_unknown_or_unapproved_repository_license(tmp_path, monkeypatch):
