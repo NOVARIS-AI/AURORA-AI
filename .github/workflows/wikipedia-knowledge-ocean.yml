@@ -14,7 +14,10 @@ on:
       - "aurora/research_metadata.py"
       - "aurora/institutional_metadata.py"
       - "aurora/preprint_metadata.py"
-      - "aurora/europe_pmc_fulltext.py"\n      - "aurora/europe_pmc_candidate_audit.py"\n      - "scripts/audit_europe_pmc_candidates.py"\n      - "tests/test_europe_pmc_candidate_audit.py"
+      - "aurora/europe_pmc_fulltext.py"
+      - "aurora/europe_pmc_candidate_audit.py"
+      - "scripts/audit_europe_pmc_candidates.py"
+      - "tests/test_europe_pmc_candidate_audit.py"
       - "scripts/ingest_europe_pmc_fulltext.py"
       - "tests/test_europe_pmc_fulltext.py"
       - "tests/test_preprint_metadata.py"
@@ -25,7 +28,6 @@ on:
       - "tests/test_wikipedia_knowledge.py"
       - "tests/test_knowledge_ocean_registry.py"
       - "aurora/knowledge_links.py"
-      - "scripts/build_knowledge_links.py"
       - "tests/test_knowledge_links.py"
       - "aurora/intake_guidance.py"
       - "scripts/triage_text_intake.py"
@@ -38,7 +40,6 @@ on:
       - "tests/test_adaptive_wikipedia_collection.py"
       - "scripts/collect_adaptive_text.py"
       - "tests/test_adaptive_text_collection.py"
-      - "aurora/institutional_metadata.py"
       - ".github/workflows/wikipedia-knowledge-ocean.yml"
   workflow_dispatch:
     inputs:
@@ -224,7 +225,8 @@ jobs:
             data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl
             data/knowledge-ocean/additional-text/research/europe-pmc-metadata-report.json
             data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl
-            data/knowledge-ocean/europe-pmc-fulltext/fulltext-intake-report.json\n            data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidate-audit.json
+            data/knowledge-ocean/europe-pmc-fulltext/fulltext-intake-report.json
+            data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidate-audit.json
             data/knowledge-ocean/europe-pmc-fulltext/candidates/*.txt
             data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl
             data/knowledge-ocean/additional-text/institutional/institutional-metadata-report.json
