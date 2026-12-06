@@ -25,7 +25,7 @@ def main() -> int:
     plan = build_subject_expansion_plan(ontology, proposals, max_directions=args.max_directions)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "canonical_subject_count": plan["canonical_subject_count"],
         "unverified_proposal_count": plan["unverified_proposal_count"],
