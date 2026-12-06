@@ -1,0 +1,83 @@
+import hashlib
+import json
+from pathlib import Path
+
+from aurora.text_candidate_pack import build_text_candidate_pack
+
+
+def test_candidate_pack_stages_text_with_provenance_but_never_approves(tmp_path):
+    source = tmp_path / "wiki.jsonl"
+    text = "An externally authored scientific explanation. " * 12
+    source.write_text(json.dumps({
+        "source": "Wikipedia", "source_id": "wikipedia:123", "title": "Science",
+        "article_url": "https://en.wikipedia.org/wiki/Science",
+        "content": text, "content_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "license": "CC BY-SA 4.0",
+    }) + "\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    report = build_text_candidate_pack([source], output)
+    manifest = json.loads((output / "candidate-manifest.json").read_text())
+    assert report["candidate_count"] == 1
+    assert manifest["training_approved"] is False
+    assert manifest["training_manifest_created"] is False
+    row = manifest["samples"][0]
+    assert row["split"] is None
+    assert row["rights_status"] == "pending_external_review"
+    assert (output / row["path"]).read_text() == text
+
+
+def test_candidate_pack_excludes_metadata_only_records(tmp_path):
+    source = tmp_path / "metadata.jsonl"
+    source.write_text(json.dumps({
+        "provider": "OpenAlex", "source_id": "openalex:abc",
+        "title": "Paper title", "landing_url": "https://example.org/paper",
+        "metadata_only": True, "full_text_fetched": False,
+    }) + "\n", encoding="utf-8")
+    report = build_text_candidate_pack([source], tmp_path / "pack")
+    assert report["candidate_count"] == 0
+    assert report["skipped_counts"]["metadata_only"] == 1
+
+
+def test_candidate_pack_resolves_europe_pmc_text_relative_to_source_file(tmp_path):
+    source_dir = tmp_path / "europe-pmc"
+    (source_dir / "candidates").mkdir(parents=True)
+    text = "Full text article section with sufficient content. " * 12
+    rel = "candidates/article.txt"
+    (source_dir / rel).write_text(text, encoding="utf-8")
+    source = source_dir / "fulltext-candidates.jsonl"
+    source.write_text(json.dumps({
+        "source_id": "europe-pmc:PMC1234", "provider": "Europe PMC",
+        "title": "Research article", "source_url": "https://europepmc.org/article/PMC/PMC1234",
+        "relative_path": rel, "content_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "license": "CC-BY-4.0", "privacy_status": "automated_screen_pass_requires_external_review",
+    }) + "\n", encoding="utf-8")
+    report = build_text_candidate_pack([source], tmp_path / "pack")
+    assert report["candidate_count"] == 1
+
+
+def test_candidate_pack_quarantines_privacy_patterns_without_copying_text(tmp_path):
+    source = tmp_path / "source.jsonl"
+    text = "Contact researcher at person@example.org. " + ("Additional text. " * 20)
+    source.write_text(json.dumps({
+        "source_id": "source:privacy", "content": text,
+        "content_sha256": hashlib.sha256(text.encode()).hexdigest(),
+    }) + "\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    report = build_text_candidate_pack([source], output)
+    quarantine = json.loads((output / "candidate-quarantine.json").read_text())
+    assert report["candidate_count"] == 0
+    assert quarantine[0]["reason"] == "privacy_pattern_quarantine"
+    assert not list((output / "candidates").glob("*.txt"))
+
+
+def test_candidate_pack_deduplicates_exact_content(tmp_path):
+    source = tmp_path / "source.jsonl"
+    text = "The same content from independent source records. " * 12
+    rows = [
+        {"source_id": "source:1", "content": text},
+        {"source_id": "source:2", "content": text},
+    ]
+    source.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    report = build_text_candidate_pack([source], tmp_path / "pack")
+    assert report["candidate_count"] == 1
+    assert report["skipped_counts"]["duplicate_content"] == 1
