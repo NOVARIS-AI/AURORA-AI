@@ -95,7 +95,7 @@ def test_candidate_pack_counts_malformed_jsonl_rows_without_crashing(tmp_path):
     source = tmp_path / "mixed.jsonl"
     text = "A valid text candidate with enough material. " * 10
     valid = {"source_id": "source:valid", "content": text}
-    source.write_text("{not-json}\\n" + json.dumps(valid) + "\\n", encoding="utf-8")
+    source.write_text("{not-json}\n" + json.dumps(valid) + "\n", encoding="utf-8")
     report = build_text_candidate_pack([source], tmp_path / "pack")
     assert report["candidate_count"] == 1
     assert report["skipped_counts"]["malformed_jsonl_line:1"] == 1
