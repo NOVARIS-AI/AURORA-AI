@@ -89,3 +89,39 @@ def test_lobby_integration_keeps_missing_provider_key_unverified(tmp_path):
     })
     assert output["claims"][0]["knowledge_bucket"] == "unverified_information"
     assert output["summary"]["training_started"] is False
+
+
+def test_one_available_provider_can_make_only_a_provisional_candidate(tmp_path, monkeypatch):
+    import aurora.ai_knowledge_review as review
+    lobby = tmp_path / "lobby.json"
+    lobby.write_text(json.dumps({
+        "schema_version": 1,
+        "claims": [{"claim_id": "c1", "text": "Programme began in 2019."}],
+        "sources": _sources(),
+    }), encoding="utf-8")
+    monkeypatch.setattr(review, "call_provider", lambda provider, **kwargs: {
+        "claim_id": "c1",
+        "provider": provider["name"],
+        "provider_model": provider["model"],
+        "verdict": "refutes",
+        "rationale": "The source gives a different year.",
+        "evidence": [{
+            "source_id": "s1", "stance": "refutes",
+            "excerpt": "The official report states that the programme began in 2020.",
+            "url": "https://example.org/report",
+            "source_type": "primary",
+            "content_sha256": "a" * 64,
+        }],
+        "review_status": "ai_assessed_citations_validated",
+    })
+    env = {
+        "GROQ_API_KEY": "test-key",
+        "GROQ_MODEL": "model-a",
+    }
+    output = review.investigate_lobby(lobby, tmp_path / "result.json", env=env)
+    item = output["claims"][0]
+    assert item["knowledge_bucket"] == "bad_information_candidate"
+    assert item["provider_status"] == "single_provider_provisional_refutation"
+    assert item["assessment_strength"] == "single_provider_provisional"
+    assert item["training_eligibility"] == "not_granted"
+    assert output["summary"]["training_started"] is False
