@@ -31,7 +31,7 @@ class WikidataIntakeError(ValueError):
 
 def _api_request(params: dict[str, Any], *, timeout: float = 20.0) -> dict[str, Any]:
     query = dict(params)
-    query.update({"format": "json", "formatversion": 2, "maxlag": 5})
+    query.update({"format": "json", "formatversion": 2, "maxlag": 10})
     url = API_URL + "?" + urllib.parse.urlencode(query)
     request = urllib.request.Request(
         url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
