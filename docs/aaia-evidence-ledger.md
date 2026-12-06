@@ -49,3 +49,20 @@ These are evidence states, **not truth labels**. Source types and independence g
 The ledger never auto-promotes a claim, changes weights, or grants training rights. Preserve the original observation and all counterevidence. A human reviewer must inspect the underlying source, context, methods, date, publisher, conflicts of interest and whether the evidence actually entails the claim. Separate factual confidence from copyright/licence, privacy, safety, quality and training-permission decisions.
 
 For learning, AAIA should store claim status as metadata. Contested, uncertain, false, outdated and unsupported observations can remain available as attributed observations for analysis, but must not be represented as established facts. If the system cannot verify a claim, it must say so. The claim verifier is deliberately conservative and does not replace expert review or independent evaluation.
+
+
+## Human review decisions and knowledge routing
+
+A reviewer may attach a `human_review` object to a claim with four required fields: `decision`, `reviewer_id`, `reviewed_at`, and `rationale`. For example, a reviewer can record `decision: misleading` and explain the evidence that supports that judgement.
+
+| Human decision | Knowledge bucket |
+|---|---|
+| `verified_true` | `verified_knowledge` |
+| `verified_false`, `misleading`, `outdated` | `bad_information` |
+| `contested` | `disputed_information` |
+| `unsupported`, `needs_more_evidence` | `uncertain_information` |
+| No review object | `pending_human_review` |
+
+This prevents a lack of evidence from being mislabeled as false. False, misleading and outdated material is explicitly routed to the bad-information bucket, with the reviewer rationale preserved. Disputed claims retain both sides. Original observations are not erased; they remain attributed so AURORA can learn to recognise misinformation and explain why a claim was rejected.
+
+The module records the reviewer ID and decision but does **not** authenticate the reviewer's identity or authority. A production review queue must enforce reviewer sign-in, role permissions, audit history, appeal/correction paths and reviewer quality checks. Human review does not itself grant copyright permission, privacy clearance or training eligibility. Training approval remains a separate AAIA gate.
