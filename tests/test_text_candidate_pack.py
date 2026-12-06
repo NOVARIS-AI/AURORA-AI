@@ -151,7 +151,7 @@ def test_candidate_pack_quarantines_exposed_credentials_without_copying_text(tmp
 
 def test_candidate_pack_preserves_short_text_and_metadata_only_as_ledger_entries(tmp_path):
     source = tmp_path / "mixed.jsonl"
-    source.write_text("".join(json.dumps(row) + "\\n" for row in [
+    source.write_text("".join(json.dumps(row) + "\n" for row in [
         {"source_id": "source:short", "content": "tiny"},
         {"source_id": "source:metadata", "metadata_only": True, "title": "Only metadata"},
     ]), encoding="utf-8")
@@ -168,7 +168,7 @@ def test_candidate_pack_preserves_short_text_and_metadata_only_as_ledger_entries
 def test_candidate_pack_retains_private_material_as_restricted_reference_only(tmp_path):
     source = tmp_path / "private.jsonl"
     text = "Contact person@example.org for details. " + ("Research text. " * 20)
-    source.write_text(json.dumps({"source_id": "source:private", "content": text}) + "\\n", encoding="utf-8")
+    source.write_text(json.dumps({"source_id": "source:private", "content": text}) + "\n", encoding="utf-8")
     output = tmp_path / "pack"
     build_text_candidate_pack([source], output)
     ledger = json.loads((output / "intake-ledger.json").read_text())
@@ -180,7 +180,7 @@ def test_candidate_pack_retains_private_material_as_restricted_reference_only(tm
 def test_candidate_pack_records_good_bad_ugly_as_unclassified_until_evidence_exists(tmp_path):
     source = tmp_path / "plain.jsonl"
     text = "A neutral text record with enough content for assessment. " * 8
-    source.write_text(json.dumps({"source_id": "source:plain", "content": text}) + "\\n", encoding="utf-8")
+    source.write_text(json.dumps({"source_id": "source:plain", "content": text}) + "\n", encoding="utf-8")
     output = tmp_path / "pack"
     build_text_candidate_pack([source], output)
     manifest = json.loads((output / "candidate-manifest.json").read_text())
