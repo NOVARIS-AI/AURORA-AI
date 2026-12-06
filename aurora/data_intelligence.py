@@ -1,7 +1,7 @@
 """AAIA-first data intelligence preparation for multimodal learning candidates.
 
 Audits curated staged files, computes hashes, detects exact duplicates, and creates
-a human-review pack for AAIA. It never approves data, assigns final splits, executes
+an automated AAIA candidate pack for AAIA. It never approves data, assigns final splits, executes
 content, or starts training.
 """
 from __future__ import annotations
