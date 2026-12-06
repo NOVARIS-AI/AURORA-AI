@@ -1,0 +1,67 @@
+name: bounded-dataset-discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_datasets:
+        description: "Maximum public dataset cards to inspect (1-4)"
+        required: true
+        default: "4"
+        type: choice
+        options: ["1", "2", "3", "4"]
+      sample_rows:
+        description: "Maximum viewer rows per dataset (1-3)"
+        required: true
+        default: "3"
+        type: choice
+        options: ["1", "2", "3"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aurora-bounded-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-deps -e .
+      - name: Run bounded discovery and ADIPE/AAIA pre-review
+        env:
+          MAX_DATASETS: ${{ inputs.max_datasets }}
+          SAMPLE_ROWS: ${{ inputs.sample_rows }}
+        run: |
+          set -euo pipefail
+          RUN_DIR="$(mktemp -d)"
+          trap 'rm -rf "$RUN_DIR"' EXIT
+          python scripts/run_dataset_discovery.py \
+            --output-dir "$RUN_DIR/output" \
+            --max-datasets "$MAX_DATASETS" \
+            --sample-rows "$SAMPLE_ROWS"
+          python - "$RUN_DIR/output" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          discovery = json.loads((root / "dataset-discovery.json").read_text())
+          adipe = json.loads((root / "adipe-report.json").read_text())
+          aaia = json.loads((root / "aaia-assessment.json").read_text())
+          print("AURORA BOUNDED DISCOVERY SUMMARY")
+          print("datasets_discovered:", discovery.get("dataset_count", 0))
+          print("samples_staged_for_review:", sum(1 for x in discovery.get("sample_results", []) if x.get("status") == "staged_for_adipe_review"))
+          print("adipe_verified_unique:", adipe.get("verified_unique_count", 0))
+          print("aaia_blocked:", aaia.get("blocked_count", 0))
+          print("training_approved: 0")
+          print("training_started: false")
+          print("weights_changed: false")
+          print("Raw samples and review packs are intentionally not uploaded as workflow artifacts.")
+          PY
