@@ -24,6 +24,7 @@ def audit_text_corpus(manifest_path: str | Path, corpus_root: str | Path, *, con
     splits: Counter[str] = Counter()
     total_bytes = 0
     invalid = 0
+    invalid_metadata_sidecars = 0
     for row in rows:
         if not isinstance(row, dict):
             invalid += 1
@@ -73,6 +74,8 @@ def audit_text_corpus(manifest_path: str | Path, corpus_root: str | Path, *, con
         warnings.append(f"{duplicate_groups} exact duplicate-content groups detected.")
     if invalid:
         warnings.append(f"{invalid} manifest entries failed path, hash, or UTF-8 checks.")
+    if invalid_metadata_sidecars:
+        warnings.append(f"{invalid_metadata_sidecars} structured metadata sidecars failed path or hash checks.")
     if any(split_counts[name] == 0 for name in ("train", "validation", "test")):
         warnings.append("One or more train/validation/test splits are empty.")
     return {
@@ -81,6 +84,7 @@ def audit_text_corpus(manifest_path: str | Path, corpus_root: str | Path, *, con
         "corpus_samples_declared": len(rows),
         "valid_samples": len(lengths),
         "invalid_samples": invalid,
+        "invalid_metadata_sidecars": invalid_metadata_sidecars,
         "unique_source_entities": unique_sources,
         "exact_duplicate_content_groups": duplicate_groups,
         "total_bytes": total_bytes,
