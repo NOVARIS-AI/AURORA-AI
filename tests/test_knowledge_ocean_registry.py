@@ -95,7 +95,7 @@ class WikidataKnowledgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(ValueError):
                 collect_wikidata_knowledge(
-                    output_dir=temp, topics=["science"], max_entities=101,
+                    output_dir=temp, topics=["science"], max_entities=1001,
                 )
 
 
