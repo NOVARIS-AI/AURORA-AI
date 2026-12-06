@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect Wiktionary definitions and metadata-only scholarly discovery records."""
 from __future__ import annotations
-import argparse,json
+import argparse,json,os
 from pathlib import Path
 from aurora.knowledge_ocean_registry import load_registry,validate_source_selection
 from aurora.wiktionary_knowledge import collect_wiktionary,DEFAULT_TERMS
@@ -33,7 +33,7 @@ def main()->int:
       collect_institutional_metadata(root/"institutional",[x.strip() for x in a.terms.split(",") if x.strip()],a.max_institutional_per_provider),
       collect_arxiv_metadata(root/"research",[x.strip() for x in a.terms.split(",") if x.strip()],a.max_preprint_per_topic),
       collect_europe_pmc_metadata(root/"research",[x.strip() for x in a.terms.split(",") if x.strip()],a.max_preprint_per_topic),
-      collect_stackexchange_text(root/"community",[x.strip() for x in a.terms.split(",") if x.strip()],max_topics=5,per_topic=3)
+      collect_stackexchange_text(root/"community",[x.strip() for x in a.terms.split(",") if x.strip()],max_topics=5,per_topic=3,start_index=int(os.environ.get("GITHUB_RUN_NUMBER","0"))*5)
     ]
     print(json.dumps({"reports":reports,"training_started":False},indent=2))
     return 0
