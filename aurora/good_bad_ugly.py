@@ -46,7 +46,7 @@ def route_text_shelves(triage_path: str|Path, output_dir: str|Path) -> dict[str,
     payload=json.loads(Path(triage_path).read_text(encoding="utf-8")); rows=payload.get("records")
     if not isinstance(rows,list): raise ValueError("Triage input must contain a records list")
     out=Path(output_dir); out.mkdir(parents=True,exist_ok=True)
-    buckets={k:[] for k in ("good","bad","ugly")}; seen=set()
+    buckets={k:[] for k in ("good","bad","ugly")}; seen={}
     # Merge incremental shelves written after earlier collector stages in this run.
     for shelf in buckets:
         existing=out/f"{shelf}.jsonl"
@@ -56,15 +56,18 @@ def route_text_shelves(triage_path: str|Path, output_dir: str|Path) -> dict[str,
                 except json.JSONDecodeError: continue
                 if isinstance(old,dict):
                     identity=(str(old.get("source_id","unknown")),old.get("content_sha256"))
-                    if identity not in seen: seen.add(identity); buckets[shelf].append(old)
+                    if identity not in seen: seen[identity]=shelf; buckets[shelf].append(old)
     for item in rows:
         if not isinstance(item,dict) or not isinstance(item.get("record"),dict) or not isinstance(item.get("triage"),dict): continue
         r,t=item["record"],item["triage"]; ref=_reference(r,t,"ugly","pending")
         if ref["privacy_status"]=="restricted_quarantine_reference": t={**t,"privacy_flagged":True}
         shelf,reason=_shelf_for(t); ref=_reference(r,t,shelf,reason)
         identity=(ref["source_id"],ref["content_sha256"])
-        if identity in seen: continue
-        seen.add(identity); buckets[shelf].append(ref)
+        previous=seen.get(identity)
+        if previous is not None:
+            buckets[previous]=[old for old in buckets[previous] if (str(old.get("source_id","unknown")),old.get("content_sha256"))!=identity]
+        seen[identity]=shelf
+        buckets[shelf].append(ref)
     counts={}
     for shelf,entries in buckets.items():
         with (out/f"{shelf}.jsonl").open("w",encoding="utf-8") as f:
