@@ -50,6 +50,24 @@ def audit_text_corpus(manifest_path: str | Path, corpus_root: str | Path, *, con
         n = len(raw)
         lengths.append(n)
         total_bytes += n
+        metadata_path = row.get("metadata_record_path")
+        metadata_digest = row.get("metadata_record_sha256")
+        if metadata_path is not None or metadata_digest is not None:
+            if not isinstance(metadata_path, str) or not metadata_path.strip() or not isinstance(metadata_digest, str) or not metadata_digest.strip():
+                invalid_metadata_sidecars += 1
+            else:
+                sidecar = (root / metadata_path).resolve()
+                if root not in sidecar.parents or not sidecar.is_file():
+                    invalid_metadata_sidecars += 1
+                else:
+                    sidecar_raw = sidecar.read_bytes()
+                    if hashlib.sha256(sidecar_raw).hexdigest() != metadata_digest:
+                        invalid_metadata_sidecars += 1
+                    else:
+                        try:
+                            json.loads(sidecar_raw.decode("utf-8"))
+                        except (UnicodeDecodeError, json.JSONDecodeError):
+                            invalid_metadata_sidecars += 1
         digests[digest] += 1
         sources[source_id] += 1
         splits[split] += 1
@@ -80,7 +98,7 @@ def audit_text_corpus(manifest_path: str | Path, corpus_root: str | Path, *, con
         warnings.append("One or more train/validation/test splits are empty.")
     return {
         "schema_version": 1,
-        "status": "audit_completed" if invalid == 0 else "audit_completed_with_invalid_rows",
+        "status": "audit_completed" if invalid == 0 and invalid_metadata_sidecars == 0 else "audit_completed_with_invalid_rows",
         "corpus_samples_declared": len(rows),
         "valid_samples": len(lengths),
         "invalid_samples": invalid,
@@ -99,7 +117,7 @@ def audit_text_corpus(manifest_path: str | Path, corpus_root: str | Path, *, con
         },
         "split_sample_counts": split_counts,
         "top_source_entity_sample_counts": dict(sources.most_common(10)),
-        "training_suitability": "small_engineering_experiment_only" if total_bytes < 10_000_000 or eligible_context < 100 else "candidate_for_further_benchmarking",
+        "training_suitability": "blocked_integrity_errors" if invalid or invalid_metadata_sidecars else ("small_engineering_experiment_only" if total_bytes < 10_000_000 or eligible_context < 100 else "candidate_for_further_benchmarking"),
         "warnings": warnings,
         "training_started": False,
         "weights_updated": False,
