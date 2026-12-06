@@ -1,3 +1,5 @@
+See [Text Knowledge Ocean inventory](docs/text-knowledge-ocean-inventory.md) for the post-ingestion source, duplicate, rights-state and corpus-readiness report. This report is observational and never approves training.
+
 # AURORA 0.1
 
 **An independent AI-model research project.** AURORA is being developed around its own model architecture, tokenizer, trainable weights, inference runtime, learning systems, and evaluation—not as a frontend that forwards prompts to another AI provider.
