@@ -108,7 +108,7 @@ def test_preparation_flags_repetitive_text_for_automated_quality_checks(tmp_path
     assessment = report["results"][0]["preliminary_quality_assessment"]
     assert assessment["assessment"] == "needs_automated_quality_checks"
     assert any("repeated token" in warning for warning in assessment["warnings"])
-    assert report["quality_signal_counts"]["needs_human_review"] == 1
+    assert report["quality_signal_counts"]["needs_automated_quality_checks"] == 1
     pack = json.loads((tmp_path / "pack.json").read_text(encoding="utf-8"))
     assert pack["candidates"][0]["preliminary_quality_assessment"]["human_review_required"] is False
 
