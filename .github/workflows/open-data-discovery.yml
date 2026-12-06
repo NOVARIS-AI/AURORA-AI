@@ -7,6 +7,9 @@ on:
       - ".github/workflows/open-data-discovery.yml"
       - "aurora/__init__.py"
       - "aurora/dataset_discovery.py"
+      - "aurora/modality_discovery.py"
+      - "scripts/discover_multimodal_sources.py"
+      - "tests/test_modality_discovery.py"
       - "aurora/discovery_rights_bridge.py"
       - "scripts/run_dataset_discovery.py"
       - "scripts/build_discovery_rights_report.py"
@@ -57,6 +60,10 @@ jobs:
         env:
           MAX_DATASETS: ${{ inputs.max_datasets || '4' }}
           SAMPLE_ROWS: ${{ inputs.sample_rows || '2' }}
+      - name: Inventory candidates across all modalities
+        run: |
+          set -euo pipefail
+          python scripts/discover_multimodal_sources.py --output data/dataset-discovery/multimodal-source-candidates.json --max-datasets 24
       - name: Build fail-closed rights and provenance report
         run: |
           set -euo pipefail
@@ -72,5 +79,6 @@ jobs:
             data/dataset-discovery/dataset-discovery.json
             data/dataset-discovery/adipe-report.json
             data/dataset-discovery/open-data-eligibility.json
+            data/dataset-discovery/multimodal-source-candidates.json
           if-no-files-found: warn
           retention-days: 14
