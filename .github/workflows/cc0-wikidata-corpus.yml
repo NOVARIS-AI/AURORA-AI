@@ -21,11 +21,11 @@ on:
       max_entities:
         description: "Maximum Wikidata entities to inspect (bounded)"
         required: false
-        default: "600"
+        default: "1000"
       topics:
         description: "Comma-separated science, education and cross-modal supporting text topics"
         required: false
-        default: "biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement"
+        default: "biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement,genetics,cell biology,molecular biology,immunology,virology,epidemiology,pathology,pharmacology,toxicology,medical laboratory science,analytical chemistry,organic chemistry,inorganic chemistry,physical chemistry,quantum mechanics,electromagnetism,fluid mechanics,statistical mechanics,calculus,linear algebra,number theory,discrete mathematics,probability,data science,cybersecurity,database systems,operating systems,computer networking,distributed computing,programming languages,compilers,information theory,cryptography,digital signal processing,control systems,civil engineering,mechanical engineering,electrical engineering,chemical engineering,biomedical engineering,aerospace engineering,materials engineering,soil science,crop science,animal science,fisheries,forestry,biodiversity,marine biology,hydrology,seismology,volcanology,paleontology,archaeology,anthropology,sociology,psychology,philosophy,political science,education,pedagogy,accounting,finance,public administration,African history,Nigerian history,African geography,Yoruba language,Igbo language,Hausa language,Swahili language,acoustics,renewable energy systems,statistics education,environmental chemistry,biotechnology,food science,nutrition science,occupational health,health informatics,medical microbiology,clinical chemistry,parasitology,entomology,plant pathology,ecological restoration,conservation biology,meteorological science,remote sensing,geographic information systems,urban planning,transport engineering,manufacturing engineering,robotics engineering,computational linguistics,natural language processing,information retrieval,software testing,computer architecture,web technologies,computer graphics,game development,mathematical logic,topology,geometry,operations research,actuarial science,development economics,macroeconomics,microeconomics,international relations,comparative politics,educational technology,learning science,library science,archival science,communication studies,media studies,ethics,history of science,history of technology,world geography,West African history,West African geography"
       pause_seconds:
         description: "Delay between API requests"
         required: false
@@ -41,7 +41,7 @@ concurrency:
 jobs:
   build-corpus:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,7 +53,7 @@ jobs:
         run: python -m pip install --no-deps -e .
       - name: Collect bounded Wikidata structured records
         env:
-          MAX_ENTITIES: ${{ github.event.inputs.max_entities || '600' }}
+          MAX_ENTITIES: ${{ github.event.inputs.max_entities || '1000' }}
           PAUSE_SECONDS: ${{ github.event.inputs.pause_seconds || '0.25' }}
           TOPICS: ${{ github.event.inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement' }}
         run: |
