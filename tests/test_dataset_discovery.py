@@ -74,3 +74,14 @@ def test_end_to_end_routes_bounded_sample_through_adipe_and_blocks_aaia(tmp_path
     aaia = json.loads((tmp_path / "out" / "aaia-assessment.json").read_text())
     assert aaia["decisions"][0]["decision"] == "blocked_pending_automated_checks"
     assert aaia["decisions"][0]["may_change_model_weights"] is False
+
+def test_dataset_discovery_import_does_not_require_torch():
+    """The lightweight discovery job must not import the model runtime."""
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "-c", "import sys; sys.modules['torch'] = None; import aurora.dataset_discovery"],
+        capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0, result.stderr
