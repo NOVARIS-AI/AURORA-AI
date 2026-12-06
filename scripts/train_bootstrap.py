@@ -98,6 +98,8 @@ def main() -> int:
         "model_initialisation": "random",
         "model_config": config.to_dict(),
         "training_data": {
+            "lobby_review_output_used": False,
+            "external_provider_output_used": False,
             "origin": "original project-authored instructional bootstrap text embedded in scripts/train_bootstrap.py",
             "document_count": len(BOOTSTRAP_DOCUMENTS),
             "split_documents": {"train": 3, "validation": 1, "test": 1},
@@ -116,7 +118,8 @@ def main() -> int:
             "This tiny CPU run validates the from-scratch training path only.",
             "The corpus is small and project-authored; it is not a broad knowledge corpus.",
             "It does not establish useful language ability, factual accuracy, or multimodal capability.",
-            "Groq is used by the separate knowledge-investigation workflow, not as AURORA's training engine.",
+            "Knowledge Lobby assessments are not included in this bootstrap corpus or used as training labels.",
+            "This run uses only the small project-authored corpus embedded in this script.",
         ],
     }
     (output / "aurora-bootstrap-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
