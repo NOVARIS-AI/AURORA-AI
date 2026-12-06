@@ -77,6 +77,27 @@ The first actual training benchmark must record GPU model, VRAM, precision,
 sequence length, micro-batch, accumulation, tokens/second, peak allocated
 memory, wall time and checkpoint size.
 
+
+## Hardware benchmark command
+
+After the audit, measure runtime on the machine that will actually be used:
+
+```bash
+python scripts/benchmark_scalable_model.py \\
+  --config configs/model-70m.json \\
+  --device auto --mode inference \\
+  --batch-size 1 --sequence-length 128 \\
+  --warmup-steps 1 --steps 3 \\
+  --output runs/scalable-audit/runtime-benchmark.json
+```
+
+For a short training-step memory/throughput check, change `--mode inference` to
+`--mode training`. Start with a short sequence length. The training benchmark
+uses synthetic random token IDs and updates only its temporary in-memory model;
+it does not save or promote a checkpoint. CUDA peak allocated memory is reported
+when CUDA is selected. CPU memory is not measured by this script. Benchmark
+results should be recorded with the exact hardware, PyTorch version and config.
+
 ## Training scale and compute
 
 The config's initial planning budget is 50 million byte tokens. A rough dense
