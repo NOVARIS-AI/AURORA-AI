@@ -234,17 +234,20 @@
     },
     {
       "source_id": "onet",
-      "method": "official_download_or_api",
-      "docs_url": "https://www.onetcenter.org/developer.html",
+      "method": "official_versioned_json_download",
+      "docs_url": "https://www.onetcenter.org/database.html",
       "query_fields": [
-        "keyword",
-        "occupation",
-        "skill"
+        "occupation_data",
+        "task_statements",
+        "essential_skills",
+        "knowledge",
+        "work_activities",
+        "license.spdx_id"
       ],
-      "query_template": "{subject_terms}",
-      "pagination": "api_defined",
-      "bounded_pages": 2,
-      "notes": "US occupational taxonomy; use as one regional source among many."
+      "query_template": "download official O*NET 31.0 JSON tables; join rows by onetsoc_code",
+      "pagination": "bounded_table_download",
+      "bounded_pages": 1,
+      "notes": "US occupational reference, not global standard or certification system. Collector uses official JSON tables, preserves version and CC BY 4.0 attribution; item exceptions, privacy, quality and training scope remain separate reviews."
     },
     {
       "source_id": "wikiversity",
