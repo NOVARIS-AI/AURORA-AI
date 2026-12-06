@@ -38,6 +38,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: aurora-foundation-pipeline
@@ -82,10 +83,19 @@ jobs:
           set -euo pipefail
           python scripts/build_discovery_rights_report.py --discovery data/dataset-discovery/dataset-discovery.json --output data/dataset-discovery/open-data-eligibility.json
 
-      - name: Audit AURORA base foundation against published references
+      - name: Retrieve the previous bootstrap checkpoint for inspection
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-first-bootstrap-training
+          repository: ${{ github.repository }}
+          run-id: 47602774022
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: runs/bootstrap
+
+      - name: Audit the trained bootstrap checkpoint against published references
         run: |
           set -euo pipefail
-          python scripts/audit_foundation.py --output runs/foundation-audit/foundation-report.json --block-size 64 --d-model 64 --n-heads 4 --n-layers 2
+          python scripts/audit_foundation.py --checkpoint runs/bootstrap/aurora-bootstrap-best.pt --output runs/foundation-audit/foundation-report.json --block-size 64 --d-model 64 --n-heads 4 --n-layers 2
 
       - name: Verify exact training inputs before any weight update
         if: inputs.launch
