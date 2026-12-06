@@ -31,7 +31,7 @@ class WikidataIntakeError(ValueError):
 
 def _api_request(params: dict[str, Any], *, timeout: float = 20.0) -> dict[str, Any]:
     query = dict(params)
-    query.update({"format": "json", "maxlag": 5})
+    query.update({"format": "json", "formatversion": 2, "maxlag": 5})
     url = API_URL + "?" + urllib.parse.urlencode(query)
     request = urllib.request.Request(
         url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
@@ -187,7 +187,11 @@ def collect_wikidata_knowledge(
             break
         time.sleep(pause_seconds)
     if not ids:
-        raise WikidataIntakeError("No Wikidata entities discovered for the requested topics.")
+        detail = "; ".join(str(row.get("topic")) + ": " + str(row.get("error")) for row in search_errors[:3])
+        message = "No Wikidata entities discovered for the requested topics."
+        if detail:
+            message += " API details: " + detail
+        raise WikidataIntakeError(message)
 
     records = []
     for index, entity_id in enumerate(ids):
