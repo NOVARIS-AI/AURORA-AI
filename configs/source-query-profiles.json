@@ -323,15 +323,15 @@
       "notes": "Only discover or access with community authorization, consent and cultural protocol checks."
     },
     {
-      "source_id": "openstax_cc_by_textbooks",
-      "method": "github_api_git_tree_and_raw_cnxml",
+      "source_id": "openstax",
+      "method": "official_api_and_repository_tree",
       "docs_url": "https://docs.github.com/en/rest/git/trees",
       "query_fields": [
         "curated_repository_allowlist",
         "license.spdx_id",
         "modules/*/index.cnxml"
       ],
-      "query_template": "Fetch only allowlisted OpenStax books whose repository SPDX metadata is exactly CC-BY-4.0; collect bounded CNXML module files.",
+      "query_template": "Use {subject_terms} to select relevant OpenStax subject coverage, then fetch only allowlisted book repositories whose SPDX metadata is exactly CC-BY-4.0.",
       "pagination": "recursive_tree_snapshot",
       "bounded_pages": 1,
       "notes": "Full-text textbook intake. Non-CC-BY-4.0 books are skipped. Embedded third-party exclusions, privacy and model-training scope remain separately reviewed; training_approved is always false."
