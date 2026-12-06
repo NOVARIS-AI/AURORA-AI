@@ -18,7 +18,7 @@ def _fixture(tmp_path):
       "training_status":"not_assessed_not_approved","training_approved":False
     }
     manifest=root/"fulltext-candidates.jsonl"
-    manifest.write_text(json.dumps(row)+"\\n",encoding="utf-8")
+    manifest.write_text(json.dumps(row)+"\n",encoding="utf-8")
     return root,manifest,row
 
 def test_candidate_audit_checks_hash_and_preserves_pending_status(tmp_path):
@@ -39,7 +39,7 @@ def test_candidate_audit_blocks_tampered_text(tmp_path):
 def test_candidate_audit_blocks_false_training_approval(tmp_path):
     root,manifest,row=_fixture(tmp_path)
     row["training_approved"]=True
-    manifest.write_text(json.dumps(row)+"\\n",encoding="utf-8")
+    manifest.write_text(json.dumps(row)+"\n",encoding="utf-8")
     report=audit_europe_pmc_candidates(manifest,root)
     assert report["records_rejected"]==1
     assert report["errors"][0]["reason"]=="candidate_must_remain_not_training_approved"
@@ -47,6 +47,6 @@ def test_candidate_audit_blocks_false_training_approval(tmp_path):
 def test_candidate_audit_blocks_licence_url_mismatch(tmp_path):
     root,manifest,row=_fixture(tmp_path)
     row["license_url"]="https://example.org/license"
-    manifest.write_text(json.dumps(row)+"\\n",encoding="utf-8")
+    manifest.write_text(json.dumps(row)+"\n",encoding="utf-8")
     report=audit_europe_pmc_candidates(manifest,root)
     assert report["errors"][0]["reason"]=="unsupported_or_inconsistent_license_evidence"
