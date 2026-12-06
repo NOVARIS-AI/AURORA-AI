@@ -286,6 +286,14 @@ jobs:
             --additional-text data/knowledge-ocean/additional-text \
             --adaptive-text data/knowledge-ocean/adaptive-text \
             --output data/knowledge-ocean/links/knowledge-graph.json
+      - name: Build evidence-labelled worldwide concept relationships
+        run: |
+          set -euo pipefail
+          python scripts/build_worldwide_relationships.py \\
+            --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \\
+            --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \\
+            --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \\
+            --output data/knowledge-ocean/links/worldwide-relationships.json
       - name: Guide text intake priority without discarding candidates
         run: |
           set -euo pipefail
