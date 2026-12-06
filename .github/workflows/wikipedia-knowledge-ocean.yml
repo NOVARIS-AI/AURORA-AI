@@ -1,4 +1,4 @@
-name: AURORA Wikipedia Knowledge Ocean Intake
+name: AURORA Text Knowledge Ocean Intake
 
 on:
   push:
