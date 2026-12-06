@@ -67,6 +67,15 @@ def _read_xml(pmcid: str) -> bytes:
     return data
 
 
+def _parse_article_xml(data: bytes) -> ET.Element:
+    if len(data) > MAX_XML_BYTES:
+        raise ValueError("Full-text XML exceeds the 8 MB response cap")
+    upper = data[: min(len(data), 200_000)].upper()
+    if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
+        raise ValueError("DTD/entity declarations are not accepted")
+    return ET.fromstring(data)
+
+
 def _normalise_license(value: Any) -> str | None:
     if not isinstance(value, str):
         return None
@@ -191,7 +200,7 @@ def ingest_europe_pmc_fulltext(
         try:
             xml_bytes = _read_xml(pmcid)
             fetched += 1
-            root = ET.fromstring(xml_bytes)
+            root = _parse_article_xml(xml_bytes)
             article_license = _xml_license(root)
             if article_license != metadata_license:
                 rejected.append({
