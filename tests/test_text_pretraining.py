@@ -176,6 +176,7 @@ def test_training_resumes_from_latest_checkpoint(tmp_path):
         rights_report_path=rights, output_dir=output, max_steps=1, eval_interval=1,
         eval_batches=1, batch_size=1, block_size=8, gradient_accumulation=1,
         learning_rate=1e-3, min_learning_rate=1e-4, warmup_steps=1, device_name="cpu",
+        allow_small_corpus_experiment=True,
     )
     assert first["status"] == "completed"
     resumed = train_text_model(
