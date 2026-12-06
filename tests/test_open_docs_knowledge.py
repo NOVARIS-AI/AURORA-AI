@@ -41,6 +41,7 @@ def test_collects_only_allowlisted_repo_docs_and_never_approves_training(tmp_pat
     assert report["records"] == 14
     assert all(row["training_approved"] is False for row in rows)
     assert all(row["full_text_fetched"] is True for row in rows)
+    assert all(row["privacy_status"] == "automated_pattern_screen_pending_candidate_pack" for row in rows)
     assert all(row["license"] in {spec[0] for spec in repo_specs.values()} for row in rows)
     assert all("_static" not in row["repository_path"] for row in rows)
     assert {row["repository"] for row in rows} == set(repo_specs)
