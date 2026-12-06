@@ -1,0 +1,76 @@
+name: AURORA CC0 Wikidata Corpus Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cc0-wikidata-corpus.yml"
+      - "aurora/cc0_wikidata_corpus.py"
+      - "aurora/wikidata_knowledge.py"
+      - "aurora/training_rights_gate.py"
+      - "aurora/text_corpus_preflight.py"
+      - "scripts/collect_wikidata_knowledge.py"
+      - "scripts/build_cc0_wikidata_corpus.py"
+      - "scripts/validate_text_corpus.py"
+      - "tests/test_cc0_wikidata_corpus.py"
+  workflow_dispatch:
+    inputs:
+      max_entities:
+        description: "Maximum Wikidata entities to inspect (bounded)"
+        required: false
+        default: "300"
+      pause_seconds:
+        description: "Delay between API requests"
+        required: false
+        default: "0.5"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aurora-cc0-wikidata-corpus
+  cancel-in-progress: false
+
+jobs:
+  build-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Collect bounded Wikidata structured records
+        env:
+          MAX_ENTITIES: ${{ github.event.inputs.max_entities || '300' }}
+          PAUSE_SECONDS: ${{ github.event.inputs.pause_seconds || '0.5' }}
+        run: |
+          python scripts/collect_wikidata_knowledge.py \
+            --output-dir data/knowledge-ocean/cc0-corpus-build \
+            --max-entities "$MAX_ENTITIES" \
+            --results-per-topic 10 \
+            --pause-seconds "$PAUSE_SECONDS"
+      - name: Build exact-hash CC0 candidate corpus
+        run: |
+          python scripts/build_cc0_wikidata_corpus.py \
+            --input data/knowledge-ocean/cc0-corpus-build/wikidata-knowledge.jsonl \
+            --output-root data/cc0-wikidata-corpus \
+            --minimum-samples 12
+      - name: Validate exact samples and receipts
+        run: |
+          python scripts/validate_text_corpus.py \
+            --manifest data/cc0-wikidata-corpus/manifest.json \
+            --corpus-root data/cc0-wikidata-corpus \
+            --rights-report data/cc0-wikidata-corpus/rights-clearance.json \
+            --output data/cc0-wikidata-corpus/corpus-preflight-report.json
+      - name: Upload corpus and audit reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-cc0-wikidata-candidate-corpus
+          path: |
+            data/cc0-wikidata-corpus/
+            data/knowledge-ocean/cc0-corpus-build/wikidata-intake-report.json
+          if-no-files-found: error
+          retention-days: 30
