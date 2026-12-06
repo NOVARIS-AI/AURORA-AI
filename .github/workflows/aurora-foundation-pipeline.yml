@@ -9,6 +9,10 @@ on:
       - "configs/foundation-reference-models.json"
       - "aurora/model.py"
       - "aurora/config.py"
+      - "aurora/scalable_model.py"
+      - "configs/model-70m.json"
+      - "scripts/audit_scalable_model.py"
+      - "tests/test_scalable_model.py"
       - "tests/test_foundation_audit.py"
       - "aurora/candidate_quality.py"
       - "scripts/triage_dataset_candidates.py"
@@ -105,6 +109,11 @@ jobs:
           set -euo pipefail
           python scripts/audit_foundation.py --checkpoint runs/bootstrap/aurora-bootstrap-best.pt --output runs/foundation-audit/foundation-report.json --block-size 64 --d-model 64 --n-heads 4 --n-layers 2
 
+      - name: Audit configurable 70M architecture (initialization only)
+        run: |
+          set -euo pipefail
+          python scripts/audit_scalable_model.py --config configs/model-70m.json --output runs/scalable-audit/scalable-model-report.json
+
       - name: Verify exact training inputs before any weight update
         if: inputs.launch
         run: |
@@ -142,6 +151,7 @@ jobs:
             data/multimodal-candidates/ingest-report.json
             data/multimodal-candidates/sample-manifest.json
             runs/foundation-audit/foundation-report.json
+            runs/scalable-audit/scalable-model-report.json
             runs/first-multimodal/aurora-multimodal-experiment.json
             runs/first-multimodal/aurora-multimodal-best.pt
           if-no-files-found: warn
