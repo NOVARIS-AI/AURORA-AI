@@ -414,9 +414,9 @@ jobs:
       - name: Enrich explicit worldwide source metadata without geographic guessing
         run: |
           set -euo pipefail
-          python scripts/enrich_worldwide_metadata.py \\
-            --input-root data/knowledge-ocean \\
-            --output data/knowledge-ocean/triage/worldwide-metadata-enriched.jsonl \\
+          python scripts/enrich_worldwide_metadata.py \
+            --input-root data/knowledge-ocean \
+            --output data/knowledge-ocean/triage/worldwide-metadata-enriched.jsonl \
             --report data/knowledge-ocean/triage/worldwide-metadata-enrichment-report.json
       - name: Build open-world subject expansion directions from collected metadata
         run: |
