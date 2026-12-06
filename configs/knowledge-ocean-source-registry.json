@@ -34,6 +34,9 @@
         ],
         "community_knowledge": [
           "stackexchange"
+        ],
+        "software_documentation": [
+          "github_open_docs"
         ]
       }
     },
@@ -472,6 +475,29 @@
       "independent_fact_verification": false,
       "training_rights_status": "per_post_license_and_obligation_review_required",
       "adapter_path": "aurora/stackexchange_knowledge.py"
+    },
+    {
+      "id": "github_open_docs",
+      "name": "Curated official software documentation repositories",
+      "modality": "text",
+      "group": "software_documentation",
+      "authority_basis": "Maintainer-published language and framework documentation from curated repositories; authoritative for project-specific APIs but not general factual claims.",
+      "canonical_domain": "github.com",
+      "access_method": "GitHub repository metadata and recursive Git tree API, then bounded raw Markdown/reStructuredText files.",
+      "content_type": "official_technical_documentation_and_learning_guides",
+      "reuse_metadata": "Repository SPDX identifiers are checked against a narrow allowlist; repository-level labels do not establish file-level rights, contributor scope, or model-training permission. Preserve notices and assess exact files.",
+      "attribution_required": "repository_and_file_notice_review_required",
+      "share_alike_obligation": "check_exact_spdx_and_file_notices",
+      "status": "active_adapter",
+      "independent_fact_verification": false,
+      "training_rights_status": "repository_license_label_captured_exact_file_and_training_scope_review_required",
+      "adapter_path": "aurora/open_docs_knowledge.py",
+      "repositories": [
+        "python/cpython",
+        "numpy/numpy",
+        "django/django",
+        "rust-lang/book"
+      ]
     }
   ],
   "ingestion_policy": {
