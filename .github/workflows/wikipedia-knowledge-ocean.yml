@@ -266,7 +266,7 @@ jobs:
       - name: Merge this run into the cumulative corpus
         run: |
           set -euo pipefail
-          python -m aurora.cumulative_corpus \\
+          python -m aurora.cumulative_corpus \
             --candidate-pack data/knowledge-ocean/text-candidate-pack \\
             --shelves data/knowledge-ocean/shelves \\
             --output-dir data/knowledge-ocean/cumulative
