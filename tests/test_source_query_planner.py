@@ -60,3 +60,30 @@ def test_invalid_language_tag_rejected():
         assert "language tag" in str(exc)
     else:
         raise AssertionError("invalid language tag accepted")
+
+
+def test_unverified_subject_proposals_generate_global_source_queries_without_approval():
+    from aurora.global_knowledge_discovery import load_global_catalog
+    from aurora.source_query_planner import build_source_query_tasks, load_query_profiles
+    from aurora.subject_ontology import load_ontology
+
+    plan = build_source_query_tasks(
+        load_ontology(),
+        load_global_catalog(),
+        load_query_profiles(),
+        subject_ids=[],
+        subject_proposals=[{
+            "proposal_id": "proposal.community-seed-saving",
+            "label": "Community seed saving",
+            "status": "proposed_unverified",
+        }],
+        learning_pathways=["formal", "informal", "community_transmitted"],
+        languages=["en"],
+        geography="global",
+    )
+    assert plan["unverified_proposal_count"] == 1
+    assert plan["query_task_count"] > 0
+    assert all(row["subject_type"] == "unverified_proposal" for row in plan["tasks"])
+    assert all(row["training_approved"] is False for row in plan["tasks"])
+    assert all(row["fetch_authorized"] is False for row in plan["tasks"])
+    assert any("Community seed saving" in row["query"] for row in plan["tasks"])
