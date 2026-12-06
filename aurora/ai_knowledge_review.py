@@ -194,6 +194,24 @@ def call_provider(
     try:
         with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
             body = response.read(MAX_RESPONSE_BYTES + 1)
+    except urllib.error.HTTPError as exc:
+        # Preserve the provider's actionable error code/message without ever
+        # echoing request headers or credentials into logs.
+        try:
+            error_body = exc.read(16_384).decode("utf-8", errors="replace")
+            error_payload = json.loads(error_body)
+            detail = error_payload.get("error", {})
+            if isinstance(detail, dict):
+                message = str(detail.get("message") or detail.get("code") or "permission denied")
+                code = str(detail.get("code") or "")
+            else:
+                message, code = "permission denied", ""
+        except (OSError, json.JSONDecodeError, AttributeError):
+            message, code = "provider returned a non-JSON error body", ""
+        suffix = f" [{code}]" if code else ""
+        raise AIKnowledgeReviewError(
+            f"Provider {provider['name']} HTTP {exc.code}{suffix}: {message[:500]}"
+        ) from exc
     except (urllib.error.URLError, TimeoutError) as exc:
         raise AIKnowledgeReviewError(f"Provider {provider['name']} request failed: {exc}") from exc
     if len(body) > MAX_RESPONSE_BYTES:
