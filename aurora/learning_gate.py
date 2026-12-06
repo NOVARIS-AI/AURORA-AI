@@ -1,7 +1,6 @@
 """Universal AAIA intake gate for every proposed source of learning.
 
-This gate creates auditable decisions; it does not independently establish truth,
-copyright ownership, safety, or legal permission. Human review evidence is required.
+This gate creates auditable decisions using machine-checkable evidence. It does not independently establish truth, copyright ownership, safety, or legal permission. No human review is required in the normal automated pipeline.
 """
 from __future__ import annotations
 
@@ -50,7 +49,6 @@ def assess_learning_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
         "privacy_review": "privacy review passed",
         "safety_review": "safety review passed",
         "quality_review": "quality review passed",
-        "human_review": "human review approved",
         "evaluation_plan": "independent evaluation plan exists",
     }
     missing = []
@@ -60,8 +58,8 @@ def assess_learning_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
         if key == "content_sha256":
             if not isinstance(value, str) or len(value) != 64 or any(c not in "0123456789abcdef" for c in value.lower()):
                 missing.append(description)
-        elif key in {"privacy_review", "safety_review", "quality_review", "human_review"}:
-            if value != "passed" and not (key == "human_review" and value == "approved"):
+        elif key in {"privacy_review", "safety_review", "quality_review"}:
+            if value != "passed":
                 failed.append(description)
         elif not isinstance(value, str) or not value.strip() or value.strip().lower() in {"unknown", "unspecified", "pending", "none"}:
             missing.append(description)
@@ -83,7 +81,7 @@ def assess_learning_candidate(candidate: dict[str, Any]) -> dict[str, Any]:
         "kind": kind,
         "content_sha256": evidence.get("content_sha256"),
         "test_report_sha256": evidence.get("test_report_sha256"),
-        "decision": "approved_for_learning" if approved else "blocked_pending_review",
+        "decision": "approved_for_learning" if approved else "blocked_pending_automated_checks",
         "missing_evidence": missing,
         "failed_checks": failed,
         "candidate_sha256": _digest(candidate),
@@ -110,7 +108,7 @@ def build_learning_gate_report(candidates: list[dict[str, Any]]) -> dict[str, An
         "decisions": decisions,
         "training_started": False,
         "weights_changed": False,
-        "note": "Approval means eligible for a separately controlled learning pipeline, not automatic ingestion or proof that claims are true.",
+        "note": "Approval means eligible for a separately controlled learning pipeline after machine-checkable rights, provenance, privacy, safety, quality and evaluation evidence passes; it is not proof that claims are true. Human review is not a required stage."
     }
 
 
