@@ -9,6 +9,9 @@ on:
       - "aurora/wikidata_knowledge.py"
       - "aurora/training_rights_gate.py"
       - "aurora/text_corpus_preflight.py"
+      - "aurora/corpus_quality.py"
+      - "scripts/audit_text_corpus.py"
+      - "tests/test_corpus_quality.py"
       - "scripts/collect_wikidata_knowledge.py"
       - "scripts/build_cc0_wikidata_corpus.py"
       - "scripts/validate_text_corpus.py"
@@ -73,6 +76,13 @@ jobs:
             --corpus-root data/cc0-wikidata-corpus \
             --rights-report data/cc0-wikidata-corpus/rights-clearance.json \
             --output data/cc0-wikidata-corpus/corpus-preflight-report.json
+      - name: Audit corpus volume, diversity and context coverage
+        run: |
+          python scripts/audit_text_corpus.py \
+            --manifest data/cc0-wikidata-corpus/manifest.json \
+            --corpus-root data/cc0-wikidata-corpus \
+            --context-bytes 512 \
+            --output data/cc0-wikidata-corpus/corpus-quality-report.json
       - name: Upload corpus and audit reports
         uses: actions/upload-artifact@v4
         with:
