@@ -135,7 +135,7 @@ def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12, start
                         "license_url": f"https://github.com/{repo}/blob/{branch}/LICENSE",
                         "attribution": repo,
                         "rights_status": "repository_spdx_label_captured_file_level_and_scope_review_required",
-                        "privacy_status": "needs_content_screening",
+                        "privacy_status": "automated_pattern_screen_pending_candidate_pack",
                         "truth_status": "unverified",
                         "quality_status": "unknown",
                         "safety_status": "unknown",
@@ -165,7 +165,7 @@ def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12, start
         "errors": errors,
         "full_text_fetched": True,
         "training_approved": False,
-        "note": "Curated official documentation text only; repository SPDX labels do not establish file-level or model-training permission. All records remain rights, privacy, quality and safety pending."
+        "note": "Curated official documentation text only; repository SPDX labels do not establish file-level or model-training permission. All records remain rights, quality and safety pending. Candidate-pack intake performs local pattern-based privacy screening; a clean pattern scan is not a privacy guarantee."
     }
     (out / "open-docs-intake-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
