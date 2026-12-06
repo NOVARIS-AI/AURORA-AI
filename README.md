@@ -33,7 +33,7 @@ The Wikidata candidate-corpus builder now creates readable UTF-8 text from struc
 
 ## Configurable 70M text backbone
 
-A configurable ~70M-parameter decoder-only text architecture is now implemented alongside the original tiny baseline. The initial config has 14 layers, width 640, 10 heads, a 2,048-byte-token context, tied embeddings and a 75M hard parameter ceiling. Audit the actual instantiated parameter count with `python scripts/audit_scalable_model.py --config configs/model-70m.json --output runs/scalable-audit/report.json`. This architecture audit is not pretraining and does not establish capability. See [the 70M architecture and compute plan](docs/70m-architecture-plan.md).
+A configurable decoder-only text architecture is now implemented alongside the original tiny baseline. The exact instantiated model has **70,405,120 trainable parameters** (70.4M), with 14 layers, width 640, 10 heads, a 2,048-byte-token context, tied embeddings and a 75M hard parameter ceiling. A regression test pins this exact count. These are randomly initialised parameters until a valid training run updates them. Audit the actual instantiated parameter count with `python scripts/audit_scalable_model.py --config configs/model-70m.json --output runs/scalable-audit/report.json`. This architecture audit is not pretraining and does not establish capability. See [the 70M architecture and compute plan](docs/70m-architecture-plan.md).
 
 ## First prototype
 
