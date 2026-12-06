@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from aurora.knowledge_ocean_registry import load_registry, validate_source_selection
 from aurora.wikidata_knowledge import collect_wikidata_knowledge
 
 DEFAULT_TOPICS = [
@@ -17,12 +18,14 @@ DEFAULT_TOPICS = [
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", default="configs/knowledge-ocean-source-registry.json")
     parser.add_argument("--output-dir", default="data/knowledge-ocean/wikidata")
     parser.add_argument("--topics", default=",".join(DEFAULT_TOPICS))
     parser.add_argument("--max-entities", type=int, default=30)
     parser.add_argument("--results-per-topic", type=int, default=3)
     parser.add_argument("--pause-seconds", type=float, default=0.5)
     args = parser.parse_args()
+    validate_source_selection(load_registry(args.registry), "text", ["wikidata"])
     report = collect_wikidata_knowledge(
         output_dir=Path(args.output_dir),
         topics=[item.strip() for item in args.topics.split(",") if item.strip()],
