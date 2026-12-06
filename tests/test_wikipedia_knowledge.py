@@ -108,7 +108,7 @@ class WikipediaKnowledgeTests(unittest.TestCase):
                 )
 
     def test_accepts_expanded_page_limit(self):
-        page = {"source_id": "wikipedia:123", "content": "A source extract."}
+        page = {"source_id": "wikipedia:123", "content": "A source extract.", "external_link_urls": [], "citation_reference_count": 0}
         with tempfile.TemporaryDirectory() as temp:
             with patch("aurora.wikipedia_knowledge._search_titles", return_value=["Test"]), patch(
                 "aurora.wikipedia_knowledge._page_record", return_value=page
