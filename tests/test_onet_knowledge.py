@@ -42,8 +42,12 @@ def test_handles_missing_table_without_claiming_full_coverage(tmp_path: Path, mo
     assert report["training_started"] is False
 
 
-def test_rejects_non_table_payload(monkeypatch):
+def test_rejects_non_table_payload_without_claiming_success(tmp_path: Path, monkeypatch):
     def fake(_name):
         raise ValueError("unexpected schema")
     monkeypatch.setattr(onet, "_download_table", fake)
-    # Collection remains a reportable partial run, not a false success.
+    monkeypatch.setattr(onet.time, "sleep", lambda _seconds: None)
+    report = onet.collect_onet(tmp_path)
+    assert report["records"] == 0
+    assert report["full_text_fetched"] is False
+    assert len(report["errors"]) == len(onet.TABLES)
