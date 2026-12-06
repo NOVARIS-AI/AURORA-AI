@@ -55,6 +55,10 @@ on:
       - "tests/test_adaptive_discovery.py"
       - "configs/universal-subject-ontology.json"
       - "configs/global-knowledge-discovery.json"
+      - "configs/source-query-profiles.json"
+      - "aurora/source_query_planner.py"
+      - "scripts/plan_source_queries.py"
+      - "tests/test_source_query_planner.py"
       - "aurora/subject_ontology.py"
       - "aurora/global_knowledge_discovery.py"
       - "scripts/validate_subject_ontology.py"
@@ -117,6 +121,17 @@ jobs:
             --catalog configs/global-knowledge-discovery.json \\
             --output data/knowledge-ocean/triage/global-source-directions.json \\
             --geography global \\
+            --per-subject-source-limit 12
+      - name: Build multilingual source-native query directions
+        run: |
+          set -euo pipefail
+          python scripts/plan_source_queries.py \\
+            --ontology configs/universal-subject-ontology.json \\
+            --catalog configs/global-knowledge-discovery.json \\
+            --profiles configs/source-query-profiles.json \\
+            --output data/knowledge-ocean/triage/source-query-directions.json \\
+            --geography global \\
+            --language en \\
             --per-subject-source-limit 12
       - name: Restore cumulative Knowledge Ocean cache
         uses: actions/cache/restore@v4
