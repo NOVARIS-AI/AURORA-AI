@@ -1,6 +1,13 @@
 name: AURORA Wikipedia Knowledge Ocean Intake
 
 on:
+  push:
+    branches: ["main"]
+    paths:
+      - "aurora/wikipedia_knowledge.py"
+      - "scripts/collect_wikipedia_knowledge.py"
+      - "tests/test_wikipedia_knowledge.py"
+      - ".github/workflows/wikipedia-knowledge-ocean.yml"
   workflow_dispatch:
     inputs:
       max_pages:
@@ -33,8 +40,8 @@ jobs:
           python-version: "3.11"
       - name: Collect Wikipedia pages with provenance
         env:
-          MAX_PAGES: ${{ inputs.max_pages }}
-          TOPICS: ${{ inputs.topics }}
+          MAX_PAGES: ${{ inputs.max_pages || '30' }}
+          TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature' }}
         run: |
           set -euo pipefail
           python scripts/collect_wikipedia_knowledge.py \
