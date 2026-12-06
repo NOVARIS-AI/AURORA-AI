@@ -91,3 +91,40 @@ def test_changed_bytes_block_even_if_receipt_matches_old_hash(tmp_path):
     (tmp_path / "sample.txt").write_bytes(b"changed")
     with pytest.raises(TrainingRightsGateError):
         verify_training_rights([sample], report)
+
+
+
+def test_empty_training_set_is_rejected(tmp_path):
+    report = tmp_path / "rights.json"
+    report.write_text(json.dumps({
+        "schema_version": 1,
+        "purpose": "aurora_model_training",
+        "clearances": [],
+    }), encoding="utf-8")
+    with pytest.raises(TrainingRightsGateError, match="empty"):
+        verify_training_rights([], report)
+
+
+@pytest.mark.parametrize("url", [
+    "http://example.org/permission",
+    "https://user:pass@example.org/permission",
+    "https://example.org:bad/permission",
+    "https://example.org/permission with spaces",
+    "not-a-url",
+])
+def test_malformed_or_unsafe_evidence_urls_block(tmp_path, url):
+    sample = _sample(tmp_path)
+    clearance = _clearance(sample)
+    clearance["evidence_urls"] = [url]
+    report = tmp_path / "rights.json"
+    _write_report(report, sample, clearance)
+    with pytest.raises(TrainingRightsGateError):
+        verify_training_rights([sample], report)
+
+
+def test_duplicate_training_sample_ids_block(tmp_path):
+    sample = _sample(tmp_path)
+    report = tmp_path / "rights.json"
+    _write_report(report, sample)
+    with pytest.raises(TrainingRightsGateError, match="Duplicate training sample_id"):
+        verify_training_rights([sample, sample], report)
