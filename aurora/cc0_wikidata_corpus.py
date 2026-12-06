@@ -42,7 +42,7 @@ def _safe_statement(row:dict[str,Any])->dict[str,Any]|None:
     # external source text. Bound serialized size to avoid oversized records.
     result={"property":prop,"rank":row.get("rank"),"mainsnak":mainsnak,"qualifiers":row.get("qualifiers",{})}
     encoded=json.dumps(result,ensure_ascii=False,separators=(",",":"))
-    if len(encoded)>3000:return None
+    if len(encoded)>3000 or _contains_contact_data([encoded]):return None
     return result
 
 def build_cc0_wikidata_corpus(source_jsonl:str|Path,output_root:str|Path,*,minimum_samples:int=12)->dict[str,Any]:
@@ -70,7 +70,7 @@ def build_cc0_wikidata_corpus(source_jsonl:str|Path,output_root:str|Path,*,minim
         document={"source":"Wikidata","entity_id":entity_id,"label":label[:300],"description":description[:1000],"aliases":[x[:200] for x in row.get("aliases",[])[:20] if isinstance(x,str)],"statements":statements,"source_record_url":row.get("entity_url") or WIKIDATA_SOURCE_URL+entity_id,"license":"CC0-1.0"}
         content=(json.dumps(document,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode("utf-8")
         if len(content)<513:rejected["missing_text"]+=1;continue
-        records.append((entity_id,str(row["source_id"]),content,document["source_record_url"]))
+        records.append((entity_id,str(row["source_id"]),content,document["source_record_url"],row.get("record_sha256"),row.get("retrieved_at")) )
     records.sort(key=lambda x:x[0])
     if len(records)<minimum_samples:raise ValueError(f"Only {len(records)} eligible records; need at least {minimum_samples}. Collect more Wikidata entities before corpus creation.")
     # Stable entity-level splits; no entity/source can cross splits.
@@ -79,11 +79,11 @@ def build_cc0_wikidata_corpus(source_jsonl:str|Path,output_root:str|Path,*,minim
         split="test" if i%10==0 else "validation" if i%10==1 else "train"
         split_map[entity_id]=split
     samples=[];clearances=[]
-    for entity_id,source_id,content,source_url in records:
+    for entity_id,source_id,content,source_url,source_record_sha256,source_retrieved_at in records:
         split=split_map[entity_id];relative=f"samples/{split}/{entity_id}.json"
         path=root/relative;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(content)
         digest=hashlib.sha256(content).hexdigest();sample_id=f"wikidata-cc0-{entity_id}"
-        samples.append({"sample_id":sample_id,"source_id":source_id,"content_sha256":digest,"path":relative,"split":split,"content_origin":"externally_authored","chatgpt_generated":False,"training_use":"model_training","source_url":source_url,"license":"CC0-1.0","privacy_screen":"human-entity exclusion and personal-property filter; not comprehensive"})
+        samples.append({"sample_id":sample_id,"source_id":source_id,"content_sha256":digest,"path":relative,"split":split,"content_origin":"externally_authored","chatgpt_generated":False,"training_use":"model_training","source_url":source_url,"source_record_sha256":source_record_sha256,"source_retrieved_at":source_retrieved_at,"license":"CC0-1.0","privacy_screen":"human-entity exclusion and personal-property filter; not comprehensive"})
         clearances.append({"sample_id":sample_id,"source_id":source_id,"content_sha256":digest,"status":"approved_for_model_training","scope":"model_training","permission_basis":"Wikidata main-namespace structured data is designated CC0-1.0 under the official Wikidata copyright policy; automated source-policy allowlist only.","rights_holder_or_authority":"Wikidata contributor submissions under the project's CC0 dedication; authority statement recorded from official Wikidata policy, not independently authenticated.","license_or_permission_reference":"CC0-1.0; "+WIKIDATA_COPYRIGHT_URL,"reviewed_by":"AURORA automated CC0 source-policy v1 (not a human or legal review)","reviewed_at":datetime.now(timezone.utc).isoformat(),"evidence_urls":[WIKIDATA_COPYRIGHT_URL,WIKIDATA_LICENSE_URL,source_url],"automated_policy":"wikidata-main-namespace-cc0-v1","legal_clearance_certified":False})
     manifest={"schema_version":1,"purpose":"aurora_text_model_training","corpus_status":"automated_policy_screened_candidate_corpus","corpus_policy":"wikidata-main-namespace-cc0-v1","license":"CC0-1.0","samples":samples}
     rights={"schema_version":1,"purpose":"aurora_model_training","clearances":clearances,"policy_notice":"Automated CC0 source-policy assessment only. It matches official source policy and exact bytes but does not authenticate contributors, determine local legal questions, or certify privacy/publicity rights."}
