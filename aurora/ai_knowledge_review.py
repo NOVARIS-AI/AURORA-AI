@@ -281,6 +281,16 @@ def investigate_lobby(
             bucket, status = "supported_information_candidate", result["status"]
         elif result["status"] == "provisional_provider_refutation":
             bucket, status = "bad_information_candidate", result["status"]
+        elif result["status"] == "insufficient_provider_reviews" and len(result.get("assessments", [])) == 1:
+            single = result["assessments"][0]
+            if single["verdict"] == "supports":
+                bucket, status = "supported_information_candidate", "single_provider_provisional_support"
+            elif single["verdict"] == "refutes":
+                bucket, status = "bad_information_candidate", "single_provider_provisional_refutation"
+            elif single["verdict"] == "mixed":
+                bucket, status = "disputed_information", "single_provider_mixed_assessment"
+            else:
+                bucket, status = "unverified_information", "single_provider_insufficient"
         elif result["status"] == "provider_disagreement":
             bucket, status = "disputed_information", result["status"]
         elif result["status"] == "mixed_provider_assessments":
@@ -292,6 +302,15 @@ def investigate_lobby(
             "assessments": result.get("assessments", []) if result else [],
             "truth_status": "not_established",
             "training_eligibility": "not_granted",
+            "assessment_strength": (
+                "multi_provider_provisional"
+                if result and result.get("provider_count", 0) >= 2 and result.get("status") in {
+                    "provisional_provider_support", "provisional_provider_refutation"
+                }
+                else "single_provider_provisional"
+                if result and result.get("provider_count", 0) == 1
+                else "unverified"
+            ),
         })
 
     output = {
