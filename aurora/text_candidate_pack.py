@@ -143,9 +143,29 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
                     intake_ledger.append({"source_file": source_file.name, "source_id": source_id, "content_sha256": digest, "intake_status": "retained_quarantine_reference", "learning_label": "integrity_conflict", "training_eligible": False})
                     continue
                 flags = [name for name, pattern in PRIVACY_PATTERNS.items() if pattern.search(text)]
-                if flags:
-                    quarantined.append({"source_id": source_id, "content_sha256": digest, "reason": "privacy_pattern_quarantine", "learning_label": "sensitive_private_do_not_train", "flags": flags, "training_eligible": False})
-                    intake_ledger.append({"source_file": source_file.name, "source_id": source_id, "content_sha256": digest, "intake_status": "retained_restricted_quarantine_reference", "learning_label": "sensitive_private_do_not_train", "reason": "privacy_pattern_quarantine", "training_eligible": False})
+                upstream_privacy_pending = (
+                    provenance.get("possible_personal_data") is True
+                    or provenance.get("upstream_privacy_status") in {
+                        "needs_content_screening", "privacy_review_required",
+                        "possible_personal_data", "unassessed",
+                    }
+                )
+                if flags or upstream_privacy_pending:
+                    reason = "privacy_pattern_quarantine" if flags else "upstream_privacy_review_required"
+                    quarantine_flags = flags or ["upstream_privacy_screening_required"]
+                    quarantined.append({
+                        "source_id": source_id,
+                        "source_url": provenance.get("source_url"),
+                        "license": provenance.get("license"),
+                        "license_url": provenance.get("license_url"),
+                        "upstream_privacy_status": provenance.get("upstream_privacy_status"),
+                        "content_sha256": digest,
+                        "reason": reason,
+                        "learning_label": "sensitive_private_do_not_train",
+                        "flags": quarantine_flags,
+                        "training_eligible": False,
+                    })
+                    intake_ledger.append({"source_file": source_file.name, "source_id": source_id, "content_sha256": digest, "intake_status": "retained_restricted_quarantine_reference", "learning_label": "sensitive_private_do_not_train", "reason": reason, "training_eligible": False})
                     continue
                 if source_id in seen_sources:
                     skipped["duplicate_source_id"] = skipped.get("duplicate_source_id", 0) + 1
