@@ -42,7 +42,14 @@
     },
     "code": {
       "status": "planned",
-      "description": "Source code, documentation, and software examples."
+      "description": "Source code, documentation, and software examples.",
+      "source_groups": {
+        "software_repositories": [
+          "github_repositories",
+          "gitlab_repositories",
+          "codeberg_repositories"
+        ]
+      }
     },
     "mathematics": {
       "status": "planned",
@@ -165,6 +172,150 @@
       "status": "catalogued_not_ingested",
       "independent_fact_verification": false,
       "training_rights_status": "item_level_rights_check_required"
+    },
+    {
+      "id": "common_crawl_web",
+      "name": "Common Crawl web archive",
+      "modality": "text",
+      "group": "web_archives",
+      "authority_basis": "Large-scale archived web snapshots useful for broad discovery; source quality and page currency vary.",
+      "canonical_domain": "commoncrawl.org",
+      "access_method": "Official index and WARC records; bounded, source-attributed retrieval.",
+      "content_type": "archived_web_pages",
+      "reuse_metadata": "Underlying page rights vary by original publisher; archive availability is not a training licence.",
+      "attribution_required": "check_original_item",
+      "share_alike_obligation": "check_original_item",
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "item_level_rights_check_required"
+    },
+    {
+      "id": "internet_archive",
+      "name": "Internet Archive",
+      "modality": "text",
+      "group": "web_archives",
+      "authority_basis": "Preserves books, web pages, and other digital materials; metadata and provenance vary by item.",
+      "canonical_domain": "archive.org",
+      "access_method": "Official metadata and item APIs; retrieve only items with suitable access and rights evidence.",
+      "content_type": "archived_books_and_web_material",
+      "reuse_metadata": "Rights vary item by item; access or lending availability is not permission for model training.",
+      "attribution_required": "check_item_notice",
+      "share_alike_obligation": "check_item_notice",
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "item_level_rights_check_required"
+    },
+    {
+      "id": "openalex",
+      "name": "OpenAlex scholarly works metadata",
+      "modality": "text",
+      "group": "research_discovery",
+      "authority_basis": "Scholarly works, authors, institutions, and citation metadata; useful for locating research, not a truth authority.",
+      "canonical_domain": "openalex.org",
+      "access_method": "Official API and snapshots; metadata-first discovery.",
+      "content_type": "scholarly_metadata_and_open_access_locations",
+      "reuse_metadata": "Metadata and linked full-text works can have different rights; assess each work separately.",
+      "attribution_required": "check_record_and_work",
+      "share_alike_obligation": "check_record_and_work",
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "metadata_and_full_text_rights_separate"
+    },
+    {
+      "id": "crossref",
+      "name": "Crossref",
+      "modality": "text",
+      "group": "research_discovery",
+      "authority_basis": "Publisher-deposited scholarly metadata and DOI records; metadata does not independently validate article claims.",
+      "canonical_domain": "crossref.org",
+      "access_method": "Official REST API; use DOI metadata to locate publisher or repository copies.",
+      "content_type": "doi_and_publication_metadata",
+      "reuse_metadata": "Metadata reuse terms differ from linked article full text; assess linked works individually.",
+      "attribution_required": "check_metadata_terms",
+      "share_alike_obligation": false,
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "metadata_and_full_text_rights_separate"
+    },
+    {
+      "id": "europe_pmc",
+      "name": "Europe PMC",
+      "modality": "text",
+      "group": "biomedical_research",
+      "authority_basis": "Biomedical literature and life-sciences records; publication status and evidence quality vary.",
+      "canonical_domain": "europepmc.org",
+      "access_method": "Official REST API and OA subset; filter for explicit full-text reuse permissions.",
+      "content_type": "biomedical_abstracts_and_open_access_full_text",
+      "reuse_metadata": "Only use full text when the specific record exposes a suitable licence; abstracts and linked articles may differ.",
+      "attribution_required": "check_item_license",
+      "share_alike_obligation": "check_item_license",
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "item_level_rights_check_required"
+    },
+    {
+      "id": "arxiv",
+      "name": "arXiv",
+      "modality": "text",
+      "group": "research_preprints",
+      "authority_basis": "Research preprints and manuscripts; not all papers are peer reviewed and claims may change.",
+      "canonical_domain": "arxiv.org",
+      "access_method": "Official export API and bulk access; preserve version identifiers.",
+      "content_type": "research_preprints",
+      "reuse_metadata": "Submission and article licences vary; repository hosting alone does not grant a blanket training licence.",
+      "attribution_required": "check_version_license",
+      "share_alike_obligation": "check_version_license",
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "version_level_rights_check_required"
+    },
+    {
+      "id": "github_repositories",
+      "name": "GitHub public repositories",
+      "modality": "code",
+      "group": "software_repositories",
+      "authority_basis": "Public source-code repositories with commit history, maintainers, issues, and metadata; public visibility is not a licence.",
+      "canonical_domain": "github.com",
+      "access_method": "Official GitHub REST API and git transport; first discover metadata, then inspect exact repository licence and file-level notices.",
+      "content_type": "source_code_docs_tests_and_commit_history",
+      "reuse_metadata": "Require an identifiable applicable licence; check dependencies, vendored files, generated assets, and contributor notices separately.",
+      "attribution_required": "check_repository_license",
+      "share_alike_obligation": "check_repository_license",
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "repository_and_file_level_rights_review_required"
+    },
+    {
+      "id": "gitlab_repositories",
+      "name": "GitLab public projects",
+      "modality": "code",
+      "group": "software_repositories",
+      "authority_basis": "Public software projects with repository history and metadata; project visibility is not a licence.",
+      "canonical_domain": "gitlab.com",
+      "access_method": "Official GitLab API and git transport; inspect project licence and file-level notices.",
+      "content_type": "source_code_docs_tests_and_commit_history",
+      "reuse_metadata": "Require an identifiable applicable licence and inspect dependencies and third-party files.",
+      "attribution_required": "check_project_license",
+      "share_alike_obligation": "check_project_license",
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "project_and_file_level_rights_review_required"
+    },
+    {
+      "id": "codeberg_repositories",
+      "name": "Codeberg public repositories",
+      "modality": "code",
+      "group": "software_repositories",
+      "authority_basis": "Community-hosted Git repositories; inspect each project's provenance and licence.",
+      "canonical_domain": "codeberg.org",
+      "access_method": "Official Forgejo-compatible APIs and git transport; inspect exact repository licence and file notices.",
+      "content_type": "source_code_docs_tests_and_commit_history",
+      "reuse_metadata": "Require an identifiable applicable licence; dependencies and bundled third-party files need separate review.",
+      "attribution_required": "check_repository_license",
+      "share_alike_obligation": "check_repository_license",
+      "status": "catalogued_not_ingested",
+      "independent_fact_verification": false,
+      "training_rights_status": "repository_and_file_level_rights_review_required"
     }
   ],
   "ingestion_policy": {
@@ -175,5 +326,31 @@
     "never_infer_training_permission_from_public_access": true,
     "separate_source_quality_from_legal_reuse": true,
     "training_approval_requires_existing_exact_sample_rights_gate": true
+  },
+  "discovery_providers": {
+    "policy": "Search providers locate candidate source URLs; they are not treated as the underlying content source and their result pages are not bulk-copied.",
+    "providers": [
+      {
+        "id": "google_search",
+        "name": "Google Search",
+        "role": "discovery_only",
+        "access": "manual discovery or an authorised search interface; no scraping of Google result pages",
+        "content_ingestion": false
+      },
+      {
+        "id": "bing_search",
+        "name": "Bing Search",
+        "role": "discovery_only",
+        "access": "manual discovery or an authorised search interface; no scraping of Bing result pages",
+        "content_ingestion": false
+      },
+      {
+        "id": "common_crawl_index",
+        "name": "Common Crawl Index",
+        "role": "web_snapshot_discovery",
+        "access": "official index and crawl files; obey crawl metadata and item-level rights review",
+        "content_ingestion": "candidate snapshots only; preserve WARC record identifiers"
+      }
+    ]
   }
 }
