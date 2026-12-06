@@ -38,8 +38,6 @@ def validate_ontology(data: dict[str, Any]) -> None:
         if not isinstance(row.get("levels", []), list) or not all(isinstance(x, str) for x in row.get("levels", [])):
             raise ValueError(f"subject {subject_id} levels must be strings")
         by_id[subject_id] = row
-    if not any(row.get("parent_id") is None for row in subjects):
-        raise ValueError("ontology must contain at least one root")
     for subject_id, row in by_id.items():
         parent = row.get("parent_id")
         if parent is not None and parent not in by_id:
@@ -54,6 +52,8 @@ def validate_ontology(data: dict[str, Any]) -> None:
                 raise ValueError(f"parent cycle detected at {current}")
             seen.add(current)
             current = by_id[current].get("parent_id")
+    if not any(row.get("parent_id") is None for row in subjects):
+        raise ValueError("ontology must contain at least one root after cycle validation")
     frameworks = data.get("frameworks", [])
     if not isinstance(frameworks, list) or any(not isinstance(x, dict) or not isinstance(x.get("id"), str) for x in frameworks):
         raise ValueError("frameworks must be objects with string ids")
