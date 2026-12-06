@@ -401,6 +401,13 @@ jobs:
           python scripts/build_text_ocean_inventory.py \
             --root data/knowledge-ocean \
             --output data/knowledge-ocean/triage/text-ocean-inventory.json
+      - name: Measure observed worldwide knowledge coverage from collected records
+        run: |
+          set -euo pipefail
+          python scripts/plan_worldwide_coverage.py \
+            --catalog configs/global-knowledge-discovery.json \
+            --inventory-root data/knowledge-ocean \
+            --output data/knowledge-ocean/triage/worldwide-coverage-plan.json
       - name: Build open-world subject expansion directions from collected metadata
         run: |
           set -euo pipefail
