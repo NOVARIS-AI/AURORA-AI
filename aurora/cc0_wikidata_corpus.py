@@ -109,8 +109,8 @@ def _safe_statement(row:dict[str,Any])->dict[str,Any]|None:
     if not isinstance(prop,str) or prop in PERSONAL_PROPERTIES:return None
     mainsnak=row.get("mainsnak")
     if not isinstance(mainsnak,dict):return None
-    # Preserve structured values and qualifiers, but not reference payloads or
-    # external source text. Bound serialized size to avoid oversized records.
+    # Preserve structured values, qualifiers, and bounded HTTPS reference URLs.
+    # External source text is never fetched. Bound size to avoid oversized records.
     datavalue=mainsnak.get("datavalue",{})
     if isinstance(datavalue,dict) and datavalue.get("type") in {"string","monolingualtext"}:
         value=datavalue.get("value")
