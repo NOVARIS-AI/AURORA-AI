@@ -65,3 +65,37 @@ def triage_records(records:list[dict[str,Any]],guidance:dict[str,Any])->dict[str
         "high_priority":sum(x["triage"]["intake_priority"]=="high" for x in assessed),
         "training_approved":False,"training_started":False,"binary_assets_downloaded":False}
     }
+
+
+# Preserve-first label vocabulary for the text Knowledge Ocean.
+GOOD_BAD_UGLY_LABELS = {
+    'good': 'supported_with_independent_evidence',
+    'bad': 'refuted_or_contradicted_with_evidence',
+    'ugly': 'low_quality_or_misleading_or_harmful_context',
+    'disputed': 'credible_sources_disagree',
+    'unknown': 'insufficient_evidence_or_not_assessed',
+}
+
+
+def classify_learning_record(record, *, evidence_status='unknown', quality_status='unknown', safety_status='unknown'):
+    """Assign provisional learning labels; never discard or certify a record."""
+    if evidence_status == 'supported':
+        label = 'good'
+    elif evidence_status == 'refuted':
+        label = 'bad'
+    elif evidence_status == 'disputed':
+        label = 'disputed'
+    elif quality_status in {'low_quality', 'spam', 'misleading'} or safety_status == 'sensitive':
+        label = 'ugly'
+    else:
+        label = 'unknown'
+    return {
+        'learning_label': label,
+        'learning_label_meaning': GOOD_BAD_UGLY_LABELS[label],
+        'preserve_record': True,
+        'truth_status': evidence_status if evidence_status in {'supported', 'refuted', 'disputed'} else 'unverified',
+        'quality_status': quality_status,
+        'safety_status': safety_status,
+        'training_eligible': False,
+        'note': 'Labels are provisional evidence-aware annotations, not a verdict from popularity or model agreement.'
+    }
