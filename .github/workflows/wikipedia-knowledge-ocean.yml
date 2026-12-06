@@ -39,6 +39,8 @@ on:
       - "tests/test_knowledge_links.py"
       - "aurora/intake_guidance.py"
       - "aurora/good_bad_ugly.py"
+      - "aurora/cumulative_corpus.py"
+      - "tests/test_cumulative_corpus.py"
       - "scripts/route_good_bad_ugly.py"
       - "tests/test_good_bad_ugly.py"
       - "scripts/triage_text_intake.py"
@@ -74,10 +76,11 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: aurora-wikipedia-knowledge-intake
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   collect-knowledge:
@@ -90,6 +93,13 @@ jobs:
           python-version: "3.11"
       - name: Install project package
         run: python -m pip install --no-deps -e .
+      - name: Restore cumulative Knowledge Ocean cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/knowledge-ocean/cumulative
+          key: aurora-knowledge-ocean-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            aurora-knowledge-ocean-
       - name: Collect Wikipedia pages with provenance
         env:
           MAX_PAGES: ${{ inputs.max_pages || '200' }}
@@ -253,6 +263,18 @@ jobs:
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
             --output-dir data/knowledge-ocean/text-candidate-pack
+      - name: Merge this run into the cumulative corpus
+        run: |
+          set -euo pipefail
+          python -m aurora.cumulative_corpus \\
+            --candidate-pack data/knowledge-ocean/text-candidate-pack \\
+            --shelves data/knowledge-ocean/shelves \\
+            --output-dir data/knowledge-ocean/cumulative
+      - name: Save cumulative Knowledge Ocean cache
+        uses: actions/cache/save@v4
+        with:
+          path: data/knowledge-ocean/cumulative
+          key: aurora-knowledge-ocean-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Build text Knowledge Ocean inventory and corpus readiness report
         run: |
           set -euo pipefail
@@ -272,6 +294,11 @@ jobs:
             data/knowledge-ocean/triage/text-intake-triage.json
             data/knowledge-ocean/triage/adaptive-query-plan.json
             data/knowledge-ocean/triage/text-ocean-inventory.json
+            data/knowledge-ocean/shelves/good.jsonl
+            data/knowledge-ocean/shelves/bad.jsonl
+            data/knowledge-ocean/shelves/ugly.jsonl
+            data/knowledge-ocean/shelves/shelf-report.json
+            data/knowledge-ocean/cumulative/**
             data/knowledge-ocean/text-candidate-pack/candidate-manifest.json
             data/knowledge-ocean/text-candidate-pack/candidate-quarantine.json
             data/knowledge-ocean/text-candidate-pack/duplicate-provenance.json
