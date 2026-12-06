@@ -198,12 +198,6 @@ jobs:
             --input data/knowledge-ocean/adaptive-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/adaptive-text/institutional/institutional-metadata.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
-      - name: Build text Knowledge Ocean inventory and corpus readiness report
-        run: |
-          set -euo pipefail
-          python scripts/build_text_ocean_inventory.py \
-            --root data/knowledge-ocean \
-            --output data/knowledge-ocean/triage/text-ocean-inventory.json
       - name: Assemble provenance-preserving text candidate pack
         run: |
           set -euo pipefail
@@ -215,6 +209,12 @@ jobs:
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
             --output-dir data/knowledge-ocean/text-candidate-pack
+      - name: Build text Knowledge Ocean inventory and corpus readiness report
+        run: |
+          set -euo pipefail
+          python scripts/build_text_ocean_inventory.py \
+            --root data/knowledge-ocean \
+            --output data/knowledge-ocean/triage/text-ocean-inventory.json
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
         with:
