@@ -148,7 +148,7 @@ def _concept_record(row: dict[str, Any], language: str, resource_type: str) -> d
         "content": content,
         "content_sha256": digest,
         "license": "European Commission reuse terms for ESCO classification",
-        "license_url": "https://ec.europa.eu/esco/portal/terms-of-use",
+        "license_url": "https://esco.ec.europa.eu/en/about-esco/faq",
         "attribution": "This service uses the ESCO classification of the European Commission.",
         "adaptation_notice": "Any modified or adapted version of ESCO must be clearly indicated as such.",
         "geographic_scope": "European labour-market classification",
