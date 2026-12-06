@@ -42,7 +42,8 @@ def main()->int:
  report["execution_scope"]="Wikipedia API only; generated text queries; no arbitrary URLs"
  report["training_approved"]=False
  report["training_started"]=False
- Path(a.output_dir,"adaptive-collection-report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+ out_dir=Path(a.output_dir); out_dir.mkdir(parents=True,exist_ok=True)
+ (out_dir/"adaptive-collection-report.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
  print(json.dumps({"status":"completed","queries_executed":len(topics),"pages_stored":report["pages_stored"],"training_approved":False,"training_started":False},indent=2))
  return 0
 if __name__=="__main__": raise SystemExit(main())
