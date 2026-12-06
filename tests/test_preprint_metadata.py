@@ -29,10 +29,17 @@ def test_europe_pmc_metadata_only_keeps_open_access_distinct_from_rights(tmp_pat
         "authorString": "A. Author, B. Author", "pubYear": "2025",
         "isOpenAccess": "Y", "inEPMC": "Y", "license": "CC BY"
     }]}}
-    monkeypatch.setattr(m, "_read", lambda *args: json.dumps(payload).encode())
+    requested = []
+    def fake_read(url, *args):
+        requested.append(url)
+        return json.dumps(payload).encode()
+    monkeypatch.setattr(m, "_read", fake_read)
     monkeypatch.setattr(m.time, "sleep", lambda _: None)
     report = collect_europe_pmc_metadata(tmp_path, ["biology"], 1)
     row = json.loads((tmp_path / "europe-pmc-metadata.jsonl").read_text().splitlines()[0])
+    from urllib.parse import parse_qs, urlparse
+    assert parse_qs(urlparse(requested[0]).query)["resultType"] == ["core"]
+    assert row["license_metadata_source"].startswith("Europe PMC core result")
     assert row["is_open_access"] is True
     assert row["item_license"] == "CC BY"
     assert row["full_text_fetched"] is False
