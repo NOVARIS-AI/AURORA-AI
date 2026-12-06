@@ -50,8 +50,8 @@ def load_provider_config(env: dict[str, str] | None = None) -> list[dict[str, st
     else:
         providers = [{
             "name": "groq",
-            "base_url": values.get("GROQ_BASE_URL", "https://api.groq.com/openai/v1"),
-            "model": values.get("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            "base_url": values.get("GROQ_BASE_URL") or "https://api.groq.com/openai/v1",
+            "model": values.get("GROQ_MODEL") or "llama-3.3-70b-versatile",
             "api_key_env": "GROQ_API_KEY",
         }]
 
