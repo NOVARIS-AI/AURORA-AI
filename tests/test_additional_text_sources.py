@@ -13,6 +13,7 @@ def test_wiktionary_collector_preserves_provenance_and_no_training(tmp_path,monk
     row=json.loads((tmp_path/"wiktionary-knowledge.jsonl").read_text().splitlines()[0])
     assert report["entries_collected"]==1
     assert row["revision_id"]==9 and row["attribution_required"] is True
+    assert row["source"] == "Wiktionary" and row["provider"] == "wiktionary_en"
     assert row["training_approved"] is False and report["training_started"] is False
 
 def test_research_metadata_is_metadata_only_and_deduplicated(tmp_path,monkeypatch):
