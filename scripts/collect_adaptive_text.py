@@ -12,6 +12,7 @@ from aurora.wikipedia_knowledge import collect_wikipedia_knowledge
 from aurora.wiktionary_knowledge import collect_wiktionary
 from aurora.research_metadata import collect_research_metadata
 from aurora.institutional_metadata import collect_institutional_metadata
+from aurora.preprint_metadata import collect_arxiv_metadata, collect_europe_pmc_metadata
 
 def main()->int:
  p=argparse.ArgumentParser(description=__doc__)
@@ -23,6 +24,7 @@ def main()->int:
  p.add_argument("--max-wiktionary-entries",type=int,default=20)
  p.add_argument("--max-research-per-provider",type=int,default=5)
  p.add_argument("--max-institutional-per-provider",type=int,default=3)
+ p.add_argument("--max-preprint-per-topic",type=int,default=2)
  p.add_argument("--execute",action="store_true")
  a=p.parse_args()
  if not a.execute:p.error("Refusing to fetch: explicit --execute is required.")
@@ -34,6 +36,7 @@ def main()->int:
  validate_source_selection(registry,"text",["wiktionary_en"])
  validate_source_selection(registry,"text",["openalex","crossref"])
  validate_source_selection(registry,"text",["nasa_publications","nist_publications","nih_bookshelf"])
+ validate_source_selection(registry,"text",["arxiv","europe_pmc"])
  plan=json.loads(Path(a.query_plan).read_text(encoding="utf-8"))
  if plan.get("active_modality")!="text":p.error("Only text-lane query plans are accepted.")
  topics=[]
@@ -57,8 +60,10 @@ def main()->int:
   wiktionary=collect_wiktionary(root/"wiktionary",lexical_terms,a.max_wiktionary_entries,pause_seconds=.5)
   research=collect_research_metadata(root/"research",topics,a.max_research_per_provider)
   institutional=collect_institutional_metadata(root/"institutional",topics,a.max_institutional_per_provider)
+  arxiv=collect_arxiv_metadata(root/"research",topics,a.max_preprint_per_topic)
+  europe_pmc=collect_europe_pmc_metadata(root/"research",topics,a.max_preprint_per_topic)
   result={"status":"completed","queries_executed":len(topics),"queries":topics,
-   "sources":{"wikipedia":wiki,"wiktionary":wiktionary,"research_metadata":research,"institutional":institutional},
+   "sources":{"wikipedia":wiki,"wiktionary":wiktionary,"research_metadata":research,"institutional":institutional,"arxiv":arxiv,"europe_pmc":europe_pmc},
    "execution_scope":"Only active text adapters in source registry; metadata-only scholarly discovery; no binary media or arbitrary URLs.",
    "training_approved":False,"training_started":False}
  (Path(a.output_dir)).mkdir(parents=True,exist_ok=True)
