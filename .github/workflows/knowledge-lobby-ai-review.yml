@@ -8,6 +8,8 @@ on:
       - 'scripts/run_knowledge_lobby_pipeline.py'
       - 'aurora/ai_knowledge_review.py'
       - 'aurora/knowledge_lobby.py'
+      - 'aurora/knowledge_exposure.py'
+      - 'aurora/ocean_crawler.py'
   workflow_dispatch:
     inputs:
       seed_urls:
