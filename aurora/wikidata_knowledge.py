@@ -84,14 +84,24 @@ def _search_entities(term: str, limit: int) -> list[str]:
     ]
 
 
-def _labels_for_ids(identifiers: set[str]) -> dict[str, str]:
-    """Fetch English labels for referenced Wikidata properties/entities in bounded batches."""
+def _enrich_statement_labels(records: list[dict[str, Any]]) -> None:
+    """Resolve labels in bounded shared batches, rather than one request per entity."""
+    identifiers: set[str] = set()
+    for record in records:
+        for statement in record.get("statements", []):
+            if not isinstance(statement, dict):
+                continue
+            prop = statement.get("property")
+            if isinstance(prop, str) and prop.startswith("P"):
+                identifiers.add(prop)
+            datavalue = statement.get("mainsnak", {}).get("datavalue", {})
+            value = datavalue.get("value") if isinstance(datavalue, dict) else None
+            if isinstance(value, dict) and isinstance(value.get("id"), str) and value["id"].startswith("Q"):
+                identifiers.add(value["id"])
+    valid = sorted(identifiers)[:500]
     labels: dict[str, str] = {}
-    valid = sorted(x for x in identifiers if isinstance(x, str) and (x.startswith("Q") or x.startswith("P")))
-    for offset in range(0, min(len(valid), 500), 50):
+    for offset in range(0, len(valid), 50):
         batch = valid[offset:offset + 50]
-        if not batch:
-            continue
         data = _api_request({
             "action": "wbgetentities",
             "ids": "|".join(batch),
@@ -99,15 +109,23 @@ def _labels_for_ids(identifiers: set[str]) -> dict[str, str]:
             "props": "labels",
         })
         entities = data.get("entities", {})
-        if not isinstance(entities, dict):
-            continue
-        for identifier, entity in entities.items():
-            label = entity.get("labels", {}).get("en", {}).get("value") if isinstance(entity, dict) else None
-            if isinstance(label, str) and label.strip():
-                labels[identifier] = label.strip()[:300]
-        if offset + 50 < min(len(valid), 500):
+        if isinstance(entities, dict):
+            for identifier, entity in entities.items():
+                label = entity.get("labels", {}).get("en", {}).get("value") if isinstance(entity, dict) else None
+                if isinstance(label, str) and label.strip():
+                    labels[identifier] = label.strip()[:300]
+        if offset + 50 < len(valid):
             time.sleep(0.25)
-    return labels
+    for record in records:
+        for statement in record.get("statements", []):
+            prop = statement.get("property")
+            if isinstance(prop, str) and prop in labels:
+                statement["property_label"] = labels[prop]
+            datavalue = statement.get("mainsnak", {}).get("datavalue", {})
+            value = datavalue.get("value") if isinstance(datavalue, dict) else None
+            if isinstance(value, dict) and isinstance(value.get("id"), str) and value["id"] in labels:
+                statement["value_entity_label"] = labels[value["id"]]
+
 
 
 def _entity_record(entity_id: str) -> dict[str, Any] | None:
@@ -161,24 +179,6 @@ def _entity_record(entity_id: str) -> dict[str, Any] | None:
                             value = snak.get("datavalue", {}).get("value") if isinstance(snak, dict) else None
                             if isinstance(value, str) and value.startswith("https://"):
                                 reference_urls.add(value)
-
-    referenced_ids: set[str] = set()
-    for statement in statement_rows:
-        if isinstance(statement.get("property"), str):
-            referenced_ids.add(statement["property"])
-        datavalue = statement.get("mainsnak", {}).get("datavalue", {})
-        value = datavalue.get("value") if isinstance(datavalue, dict) else None
-        if isinstance(value, dict) and isinstance(value.get("id"), str):
-            referenced_ids.add(value["id"])
-    statement_labels = _labels_for_ids(referenced_ids)
-    for statement in statement_rows:
-        property_id = statement.get("property")
-        if isinstance(property_id, str) and property_id in statement_labels:
-            statement["property_label"] = statement_labels[property_id]
-        datavalue = statement.get("mainsnak", {}).get("datavalue", {})
-        value = datavalue.get("value") if isinstance(datavalue, dict) else None
-        if isinstance(value, dict) and isinstance(value.get("id"), str) and value["id"] in statement_labels:
-            statement["value_entity_label"] = statement_labels[value["id"]]
 
     sitelinks = entity.get("sitelinks", {})
     enwiki = sitelinks.get("enwiki", {}) if isinstance(sitelinks, dict) else {}
@@ -272,6 +272,8 @@ def collect_wikidata_knowledge(
             entity_errors.append({"entity_id": entity_id, "error": str(exc)})
         if index + 1 < len(ids):
             time.sleep(pause_seconds)
+
+    _enrich_statement_labels(records)
 
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
