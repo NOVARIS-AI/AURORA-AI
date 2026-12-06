@@ -53,19 +53,14 @@ jobs:
           python scripts/build_discovery_rights_report.py \
             --discovery data/dataset-discovery/dataset-discovery.json \
             --output data/dataset-discovery/open-data-eligibility.json
-      - name: Upload metadata reports only (never raw staged sample text)
+      - name: Upload aggregate and catalogue reports only
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: aurora-open-data-discovery-reports
           path: |
             data/dataset-discovery/dataset-discovery.json
-            data/dataset-discovery/sample-manifest.json
             data/dataset-discovery/adipe-report.json
-            data/dataset-discovery/aaia-review-pack.json
-            data/dataset-discovery/aaia-assessment.json
             data/dataset-discovery/open-data-eligibility.json
-          exclude: |
-            **/staging/**
           if-no-files-found: warn
           retention-days: 14
