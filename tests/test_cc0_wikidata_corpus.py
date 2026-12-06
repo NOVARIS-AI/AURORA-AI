@@ -8,7 +8,7 @@ from aurora.training_rights_gate import verify_training_rights
 LICENSE_URL="https://creativecommons.org/publicdomain/zero/1.0/"
 
 def _record(i,*,human=False,license="CC0-1.0 for Wikidata structured data"):
-    statements=[{"property":"P31","rank":"normal","mainsnak":{"datavalue":{"value":{"id":"Q5" if human else "Q5"}}},"qualifiers":{} }]
+    statements=[{"property":"P31","rank":"normal","mainsnak":{"datavalue":{"value":{"id":"Q5" if human else "Q11344"}}},"qualifiers":{} }]
     statements += [{"property":f"P{200+i+j}","rank":"normal","mainsnak":{"datavalue":{"type":"string","value":("scientific structured fact " * 12)+str(j)}},"qualifiers":{}} for j in range(8)]
     return {"source":"Wikidata","source_id":f"wikidata:Q{1000+i}","entity_id":f"Q{1000+i}","entity_url":f"https://www.wikidata.org/wiki/Q{1000+i}","label":f"Science concept {i}","description":"A scientific concept used in an educational reference corpus.","aliases":[],"statements":statements,"license":license,"license_url":LICENSE_URL}
 
