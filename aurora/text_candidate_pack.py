@@ -20,6 +20,11 @@ PRIVACY_PATTERNS = {
     "phone_like_data": re.compile(r"(?<!\w)(?:\+?\d[\d .()/-]{7,}\d)(?!\w)"),
     "patient_identifier_language": re.compile(r"(?i)\b(?:patient name|medical record number|hospital number|date of birth)\b"),
     "case_report_personal_detail": re.compile(r"(?i)\b(?:case report|case presentation)\b.{0,180}\b(?:aged?\s+\d{1,3}|\d{1,3}[- ]year[- ]old)\b"),
+    "github_access_token": re.compile(r"\\bgh[pousr]_[A-Za-z0-9]{30,}\\b"),
+    "aws_access_key_id": re.compile(r"\\bAKIA[0-9A-Z]{16}\\b"),
+    "openai_style_api_key": re.compile(r"\\bsk-[A-Za-z0-9_-]{20,}\\b"),
+    "bearer_credential": re.compile(r"(?i)\\bauthorization\\s*:\\s*bearer\\s+[A-Za-z0-9._~+/-]{20,}"),
+    "private_key_header": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
 }
 
 
