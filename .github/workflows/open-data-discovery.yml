@@ -1,0 +1,57 @@
+name: AURORA Open Data Discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_datasets:
+        description: Maximum number of dataset cards to inspect (1-4)
+        required: false
+        default: "3"
+        type: string
+      search_term:
+        description: Optional Hugging Face dataset search term
+        required: false
+        default: "multilingual educational text"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  discover-and-assess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-deps -e .
+      - name: Discover bounded samples and assess source evidence
+        env:
+          MAX_DATASETS: ${{ inputs.max_datasets }}
+          SEARCH_TERM: ${{ inputs.search_term }}
+        run: |
+          python - <<'PY'
+          import os
+          value = int(os.environ.get("MAX_DATASETS", "3"))
+          if not 1 <= value <= 4:
+              raise SystemExit("max_datasets must be between 1 and 4")
+          PY
+          python scripts/run_open_data_pipeline.py \
+            --max-datasets "$MAX_DATASETS" \
+            --sample-rows 1 \
+            --search-term "$SEARCH_TERM" \
+            --output-dir data/open-data-pipeline
+      - name: Upload discovery and assessment reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-open-data-discovery
+          path: data/open-data-pipeline/
+          if-no-files-found: warn
+          retention-days: 7
