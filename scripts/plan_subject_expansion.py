@@ -32,7 +32,7 @@ def main() -> int:
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     proposal_queries = build_source_query_tasks(
         ontology,
@@ -51,7 +51,7 @@ def main() -> int:
     proposal_output = Path(args.proposal_query_output)
     proposal_output.parent.mkdir(parents=True, exist_ok=True)
     proposal_output.write_text(
-        json.dumps(proposal_queries, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(proposal_queries, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
