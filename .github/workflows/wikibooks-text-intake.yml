@@ -1,8 +1,8 @@
 name: AURORA Multilingual Wikibooks Text Intake
 
 on:
-  schedule:
-    - cron: "41 */8 * * *"
+  # The main Knowledge Ocean workflow owns scheduled Wikibooks collection.
+  # Keep this workflow manual-only to prevent duplicate API traffic.
   workflow_dispatch:
     inputs:
       topics:
