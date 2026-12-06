@@ -48,7 +48,7 @@ def test_duplicate_entities_are_not_reused_and_splits_remain_disjoint(tmp_path):
     source=tmp_path/"wikidata.jsonl"
     rows=[_record(i) for i in range(12)]
     rows.append(_record(0))
-    source.write_text("\\n".join(json.dumps(x) for x in rows)+"\\n",encoding="utf-8")
+    source.write_text("\n".join(json.dumps(x) for x in rows)+"\n",encoding="utf-8")
     root=tmp_path/"corpus"
     report=build_cc0_wikidata_corpus(source,root,minimum_samples=12)
     manifest=json.loads((root/"manifest.json").read_text())
