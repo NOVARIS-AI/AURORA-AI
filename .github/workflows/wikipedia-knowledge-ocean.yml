@@ -24,6 +24,9 @@ on:
       - "scripts/triage_text_intake.py"
       - "tests/test_intake_guidance.py"
       - "configs/knowledge-ocean-intake-guidance.json"
+      - "aurora/adaptive_discovery.py"
+      - "scripts/plan_adaptive_discovery.py"
+      - "tests/test_adaptive_discovery.py"
       - ".github/workflows/wikipedia-knowledge-ocean.yml"
   workflow_dispatch:
     inputs:
