@@ -168,6 +168,7 @@ def train_text_model(
     gradient_clip: float = 1.0,
     seed: int = 42,
     device_name: str = "auto",
+    resume_from: str | Path | None = None,
 ) -> dict[str, Any]:
     if min(max_steps, eval_interval, eval_batches, batch_size, gradient_accumulation) < 1:
         raise ValueError("Training step, evaluation, batch and accumulation values must be positive.")
@@ -208,11 +209,33 @@ def train_text_model(
     best_validation = math.inf
     best_step = 0
     history: list[dict[str, float | int]] = []
-    start = time.perf_counter()
     tokens_seen = 0
+    start_step = 0
+    if resume_from is not None:
+        resume_path = Path(resume_from)
+        if not resume_path.is_file():
+            raise TextPretrainingError(f"Resume checkpoint does not exist: {resume_path}")
+        try:
+            saved = torch.load(resume_path, map_location=device, weights_only=True)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise TextPretrainingError(f"Cannot safely load resume checkpoint: {exc}") from exc
+        if saved.get("format") != "aurora-scalable-text-v1":
+            raise TextPretrainingError("Resume checkpoint format is not supported.")
+        if saved.get("model_config") != model_config.to_dict():
+            raise TextPretrainingError("Resume checkpoint model configuration does not match this run.")
+        model.load_state_dict(saved["model_state_dict"], strict=True)
+        optimizer.load_state_dict(saved["optimizer_state_dict"])
+        start_step = int(saved.get("step", 0))
+        best_validation = float(saved.get("best_validation_loss", math.inf))
+        best_step = int(saved.get("best_step", 0))
+        history = list(saved.get("history", []))
+        tokens_seen = int(saved.get("tokens_seen", 0))
+        if start_step < 0 or start_step >= max_steps:
+            raise TextPretrainingError("Resume checkpoint step must be less than requested max_steps.")
+    start = time.perf_counter()
     model.train()
 
-    for step in range(1, max_steps + 1):
+    for step in range(start_step + 1, max_steps + 1):
         if warmup_steps and step <= warmup_steps:
             lr = learning_rate * step / warmup_steps
         else:
@@ -261,11 +284,17 @@ def train_text_model(
                 "seed": seed,
                 "parameter_count": model.parameter_count(),
                 "rights_receipt_status": rights_report["status"],
+                "best_validation_loss": best_validation,
+                "best_step": best_step,
+                "tokens_seen": tokens_seen,
+                "history": history,
             }
             _atomic_torch_save(checkpoint_payload, output / "aurora-70m-latest.pt")
             if metrics["validation"] < best_validation:
                 best_validation = metrics["validation"]
                 best_step = step
+                checkpoint_payload["best_validation_loss"] = best_validation
+                checkpoint_payload["best_step"] = best_step
                 _atomic_torch_save(checkpoint_payload, output / "aurora-70m-best.pt")
 
     test_losses = []
@@ -291,6 +320,7 @@ def train_text_model(
         "split_sample_counts": {split: sum(sample.split == split for sample in samples) for split in ("train", "validation", "test")},
         "rights_gate": rights_report,
         "steps": max_steps,
+        "resumed_from_step": start_step,
         "tokens_seen": tokens_seen,
         "block_size": chosen_block,
         "batch_size": batch_size,
