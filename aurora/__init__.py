@@ -1,7 +1,24 @@
-"""AURORA 0.1 independent model research package."""
+"""AURORA research package with lazy model-runtime imports.
 
-from aurora.config import ModelConfig
-from aurora.model import AuroraTransformer
-from aurora.tokenizer import ByteTokenizer
+Data discovery, rights checks, and other lightweight utilities must remain
+usable without installing the optional PyTorch training runtime.
+"""
+from __future__ import annotations
+
+from typing import Any
 
 __all__ = ["AuroraTransformer", "ByteTokenizer", "ModelConfig"]
+
+
+def __getattr__(name: str) -> Any:
+    """Load model-related exports only when a caller explicitly requests them."""
+    if name == "ModelConfig":
+        from aurora.config import ModelConfig
+        return ModelConfig
+    if name == "AuroraTransformer":
+        from aurora.model import AuroraTransformer
+        return AuroraTransformer
+    if name == "ByteTokenizer":
+        from aurora.tokenizer import ByteTokenizer
+        return ByteTokenizer
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
