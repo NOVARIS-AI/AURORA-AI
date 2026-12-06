@@ -17,6 +17,7 @@ def main() -> int:
     parser.add_argument("--splits", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--launch", action="store_true", help="Actually change model weights; omitted means preflight only.")
+    parser.add_argument("--rights-report", help="Externally supplied exact-sample model-training rights clearance; required with --launch.")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--patience", type=int, default=2)
     parser.add_argument("--block-size", type=int, default=128)
@@ -45,6 +46,7 @@ def main() -> int:
             learning_rate=args.learning_rate,
             seed=args.seed,
             device_name=args.device,
+            rights_report_path=args.rights_report,
         )
     except (OSError, ValueError, MultimodalExperimentError) as exc:
         parser.error(str(exc))
