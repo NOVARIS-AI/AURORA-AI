@@ -42,6 +42,9 @@ jobs:
             test -s "$file" || { echo "::error::Missing required reviewed input: $file"; exit 1; }
           done
           test -d data/multimodal/staging || { echo "::error::Missing data/multimodal/staging directory"; exit 1; }
+          if [ "${{ inputs.launch }}" = "true" ]; then
+            test -s data/multimodal/rights-clearance.json || { echo "::error::A rights-holder/authorised-reviewer clearance receipt is required before training."; exit 1; }
+          fi
       - name: Install CPU training runtime
         run: |
           python -m pip install --upgrade pip
@@ -69,6 +72,9 @@ jobs:
             --n-layers 4
             --device cpu
           )
+          if [ "$LAUNCH" = "true" ]; then
+            args+=(--rights-report data/multimodal/rights-clearance.json)
+          fi
           if [ "$LAUNCH" = "true" ]; then
             echo "Explicit launch requested; the trainer will re-verify exact-hash AAIA approvals and source-isolated splits."
             python scripts/train_multimodal.py "${args[@]}" --launch
