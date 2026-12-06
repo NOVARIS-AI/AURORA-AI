@@ -5,7 +5,8 @@ from pathlib import Path
 import pytest
 import torch
 
-from aurora.text_pretraining import TextPretrainingError, load_corpus, train_text_model
+from aurora.text_pretraining import ByteStream, TextPretrainingError, _batch, load_corpus, train_text_model
+from aurora.text_corpus_preflight import validate_text_corpus
 
 
 def make_corpus(root: Path):
@@ -156,3 +157,28 @@ def test_training_resumes_from_latest_checkpoint(tmp_path):
     )
     assert resumed["resumed_from_step"] == 1
     assert resumed["steps"] == 2
+
+
+
+def test_corpus_streams_are_disk_backed_and_keep_documents_separate(tmp_path):
+    manifest, _ = make_corpus(tmp_path)
+    _, streams = load_corpus(manifest, tmp_path)
+    train = streams["train"]
+    assert isinstance(train, ByteStream)
+    assert len(train.chunks) == 1
+    assert train.chunks[0].dtype == torch.uint8
+    x, y = _batch(train, batch_size=2, block_size=8, device=torch.device("cpu"))
+    assert x.shape == (2, 8)
+    assert torch.equal(x[:, 1:], y[:, :-1])
+
+
+def test_preflight_validates_corpus_without_training_or_weight_updates(tmp_path):
+    manifest, rights = make_corpus(tmp_path / "corpus")
+    report = validate_text_corpus(
+        manifest_path=manifest, corpus_root=tmp_path / "corpus", rights_report_path=rights
+    )
+    assert report["status"] == "preflight_passed"
+    assert report["training_started"] is False
+    assert report["weights_updated"] is False
+    assert report["sample_count"] == 3
+    assert report["legal_clearance_certified"] is False
