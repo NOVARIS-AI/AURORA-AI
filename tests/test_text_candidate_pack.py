@@ -99,3 +99,31 @@ def test_candidate_pack_counts_malformed_jsonl_rows_without_crashing(tmp_path):
     report = build_text_candidate_pack([source], tmp_path / "pack")
     assert report["candidate_count"] == 1
     assert report["skipped_counts"]["malformed_jsonl_line:1"] == 1
+
+
+def test_candidate_pack_converts_wikidata_structured_claims_to_text_and_keeps_references(tmp_path):
+    source = tmp_path / "wikidata.jsonl"
+    row = {
+        "source": "Wikidata", "source_id": "wikidata:Q42", "entity_id": "Q42",
+        "entity_url": "https://www.wikidata.org/wiki/Q42",
+        "label": "Example entity", "description": "A sufficiently described example entity.",
+        "content": "Entity: Example entity\nDescription: A sufficiently described example entity.\ninstance of: example class\nReference URLs: https://example.org/source",
+        "statement_count": 1, "reference_urls": ["https://example.org/source"],
+        "license": "CC0-1.0 for Wikidata structured data",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "evidence_status": "references_present_not_independently_verified",
+        "knowledge_status": "source_attributed_pending_independent_claim_verification",
+    }
+    source.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    report = build_text_candidate_pack([source], output)
+    manifest = json.loads((output / "candidate-manifest.json").read_text())
+    assert report["candidate_count"] == 1
+    sample = manifest["samples"][0]
+    sidecar = json.loads((output / sample["provenance_path"]).read_text())
+    assert sample["source_id"] == "wikidata:Q42"
+    assert sample["license"] == "CC0-1.0 for Wikidata structured data"
+    assert sidecar["entity_id"] == "Q42"
+    assert sidecar["reference_urls"] == ["https://example.org/source"]
+    assert sidecar["evidence_status"] == "references_present_not_independently_verified"
+    assert sample["training_approved"] is False
