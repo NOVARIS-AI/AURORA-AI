@@ -15,11 +15,11 @@ The workflow uses CPU PyTorch and needs no API key. It initialises AURORA's own 
 
 The small built-in corpus is original project-authored instructional text. Train, validation and test documents are separate. The run is designed to prove that the independent model's optimiser, validation, checkpointing and evaluation path actually execute.
 
-It is **not** large-scale pretraining, a useful general-purpose assistant, or evidence of factual reasoning. It does not use Groq to train model weights. Groq is used by the separate Knowledge Lobby workflow to investigate candidate information. Once the Knowledge Ocean has collected sources and automated investigation has assessed them, each proposed training subset still needs machine-checkable rights, provenance, privacy, safety, quality and evaluation evidence before the gated multimodal training workflow can accept it.
+It is **not** large-scale pretraining, a useful general-purpose assistant, or evidence of factual reasoning. The bootstrap run does not use an external AI provider or Knowledge Lobby assessments. The local Knowledge Lobby reviewer is a separate research tool; its provisional assessments never become training data or grant training permission. Any later training corpus must independently pass the rights, provenance, privacy, safety, quality and evaluation gates.
 
-## API key
+## External provider credentials
 
-For Knowledge Lobby AI investigation only, add `GROQ_API_KEY` under repository **Settings → Secrets and variables → Actions**. Do not place it in workflow inputs, source files, commits, or chat. GitHub Actions secrets are separate from Cloudflare Worker secrets. Check the provider's age and usage terms and involve a parent/guardian where required.
+This bootstrap workflow requires no API key. The local Knowledge Lobby review path is designed for a model already running on your own device and does not need hosted provider credentials. Remove any obsolete `GROQ_API_KEY` repository secret; never paste credentials into chat or commit them.
 
 ## Expected outputs
 
