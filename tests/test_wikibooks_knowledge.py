@@ -56,3 +56,7 @@ def test_deduplicates_same_content_across_results(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(wk.time, "sleep", lambda _seconds: None)
     report = wk.collect_wikibooks(tmp_path, topics=["science"], languages=("en",))
     assert report["records"] == 1
+
+
+def test_default_language_coverage_includes_major_global_language_projects():
+    assert {"en", "es", "fr", "de", "pt", "sw", "ar", "zh", "hi", "ja", "ko", "id"} <= set(wk.LANGUAGES)
