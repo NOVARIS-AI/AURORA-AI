@@ -430,9 +430,21 @@ A manual GitHub Actions workflow now runs the multimodal experiment preflight on
 AAIA now has an evidence-led claim review module that records supporting, refuting and contextualising evidence separately, checks declared source independence groups, and flags contested or insufficiently supported claims. Its outputs remain explicitly unverified and never grant training approval. The evidence ledger compares structured evidence records but does not fetch sources or authenticate publishers. See the [AI-powered Knowledge Lobby](docs/ai-powered-knowledge-lobby.md) and [end-to-end lobby pipeline](docs/ai-powered-knowledge-lobby-pipeline.md) for provider-backed investigation. See [AAIA Evidence Ledger](docs/aaia-evidence-ledger.md).
 
 
-## AI-powered Knowledge Lobby
+## Local AI Knowledge Lobby reviewer
 
-Knowledge Ocean observations flow into a Knowledge Lobby, where configured AI providers (Groq by default, with additional OpenAI-compatible providers supported) investigate source-attributed claims. The pipeline validates source IDs and exact quoted excerpts, compares provider assessments, and routes provisional supported, bad-information, disputed, or unverified candidates. One provider can make a provisional assessment; multiple providers allow comparison. Provider agreement is not proof of truth, and no model output alone grants training permission. See [AI-powered Knowledge Lobby](docs/ai-powered-knowledge-lobby.md) and [pipeline guide](docs/ai-powered-knowledge-lobby-pipeline.md).
+AURORA now includes a local-model reviewer for source-attributed Knowledge Lobby claims. It accepts only loopback endpoints, so it cannot send Lobby text to a hosted AI provider. It needs a local OpenAI-compatible model server already running on the user's device and does not download model weights automatically.
 
+```bash
+python scripts/review_lobby_local.py \
+  --lobby data/knowledge-ocean/knowledge-lobby.json \
+  --output data/knowledge-ocean/local-review.json \
+  --model YOUR_INSTALLED_LOCAL_MODEL
+```
 
-Run the full bounded Knowledge Ocean → Exposure → Lobby → AI-provider investigation on GitHub with the manually triggered [AURORA Knowledge Ocean AI Investigation workflow](.github/workflows/knowledge-lobby-ai-review.yml). It requires the provider API key to be stored as a GitHub Actions secret; application Worker secrets are not shared with GitHub Actions. See [the GitHub run guide](docs/running-knowledge-lobby-on-github.md).
+The reviewer validates that cited source IDs exist and every quotation occurs exactly in the staged source text. It sends the originating source first plus a bounded set of other Lobby sources so the model can consider possible counterevidence. Its verdict remains provisional and unverified. It never grants training eligibility, and no ChatGPT output or assessment is used as AURORA training material. See [Local Knowledge Lobby Review](docs/local-knowledge-lobby.md).
+
+The former hosted-provider Knowledge Lobby workflow has been removed. The older provider adapter code is retained for compatibility/testing, but it is not part of the active workflow. Remove any obsolete `GROQ_API_KEY` repository secret; do not paste credentials into chat or commit them.
+
+## Automated learning boundary
+
+The local AI reviewer assesses evidence; it does not determine copyright permission, privacy clearance, or training eligibility. AURORA must fail closed when rights or safety evidence is missing. The existing universal AAIA gate checks submitted evidence fields and exact hashes, but those checks do not independently authenticate a licence or prove a permission claim. The older dataset-registration and mixture workflows still include operator attestations; they are not a fully autonomous rights-verification system. No Lobby assessment automatically enters a training corpus.
