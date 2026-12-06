@@ -359,7 +359,6 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/community/stackexchange-knowledge.jsonl \
-            --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
