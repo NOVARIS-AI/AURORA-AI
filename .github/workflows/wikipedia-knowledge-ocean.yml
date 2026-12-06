@@ -53,6 +53,10 @@ on:
       - "aurora/adaptive_discovery.py"
       - "scripts/plan_adaptive_discovery.py"
       - "tests/test_adaptive_discovery.py"
+      - "configs/universal-subject-ontology.json"
+      - "aurora/subject_ontology.py"
+      - "scripts/validate_subject_ontology.py"
+      - "tests/test_subject_ontology.py"
       - "scripts/collect_adaptive_wikipedia.py"
       - "tests/test_adaptive_wikipedia_collection.py"
       - "scripts/collect_adaptive_text.py"
@@ -97,6 +101,10 @@ jobs:
           python-version: "3.11"
       - name: Install project package
         run: python -m pip install --no-deps -e .
+      - name: Validate universal learning and knowledge subject ontology
+        run: |
+          set -euo pipefail
+          python scripts/validate_subject_ontology.py --input configs/universal-subject-ontology.json
       - name: Restore cumulative Knowledge Ocean cache
         uses: actions/cache/restore@v4
         with:
@@ -208,7 +216,8 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --output data/knowledge-ocean/triage/adaptive-query-plan.json \
-            --max-queries 30
+            --max-queries 30 \\
+            --ontology configs/universal-subject-ontology.json
       - name: Execute bounded adaptive discovery across active text sources
         run: |
           set -euo pipefail
