@@ -63,7 +63,7 @@ permissions:
 
 concurrency:
   group: aurora-wikipedia-knowledge-intake
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   collect-knowledge:
