@@ -1,21 +1,29 @@
 import hashlib, json
-from pathlib import Path
 from aurora.europe_pmc_candidate_audit import audit_europe_pmc_candidates
 
 def _fixture(tmp_path):
-    root=tmp_path/"ocean"; (root/"candidates").mkdir(parents=True)
+    root=tmp_path/"ocean"
+    (root/"candidates").mkdir(parents=True)
     content=("Scientific text. " * 60).encode()
-    path=root/"candidates"/"sample.txt"; path.write_bytes(content)
+    path=root/"candidates"/"sample.txt"
+    path.write_bytes(content)
     row={
-      "sample_id":"europe-pmc-pmc12345","source_id":"europepmc:PMC:12345","pmcid":"PMC12345",
-      "provider":"Europe PMC","license":"CC-BY-4.0",
+      "sample_id":"europe-pmc-pmc12345",
+      "source_id":"europepmc:PMC:12345",
+      "pmcid":"PMC12345",
+      "provider":"Europe PMC",
+      "license":"CC-BY-4.0",
       "license_url":"https://creativecommons.org/licenses/by/4.0/",
       "article_xml_license_matches_metadata":True,
       "content_sha256":hashlib.sha256(content).hexdigest(),
-      "source_xml_sha256":"a"*64,"byte_count":len(content),
-      "relative_path":"candidates/sample.txt",\n      "source_url":"https://europepmc.org/article/PMC/PMC12345",\n      "privacy_status":"automated_screen_pass_requires_external_review",
+      "source_xml_sha256":"a"*64,
+      "byte_count":len(content),
+      "relative_path":"candidates/sample.txt",
+      "source_url":"https://europepmc.org/article/PMC/PMC12345",
+      "privacy_status":"automated_screen_pass_requires_external_review",
       "rights_status":"pending_exact_sample_permission_review",
-      "training_status":"not_assessed_not_approved","training_approved":False
+      "training_status":"not_assessed_not_approved",
+      "training_approved":False
     }
     manifest=root/"fulltext-candidates.jsonl"
     manifest.write_text(json.dumps(row)+"\n",encoding="utf-8")
@@ -54,7 +62,7 @@ def test_candidate_audit_blocks_licence_url_mismatch(tmp_path):
 def test_candidate_audit_requires_external_privacy_review(tmp_path):
     root,manifest,row=_fixture(tmp_path)
     row["privacy_status"]="approved"
-    manifest.write_text(json.dumps(row)+"\\n",encoding="utf-8")
+    manifest.write_text(json.dumps(row)+"\n",encoding="utf-8")
     report=audit_europe_pmc_candidates(manifest,root)
     assert report["errors"][0]["reason"]=="privacy_review_must_remain_pending_external_review"
 
@@ -68,6 +76,6 @@ def test_candidate_audit_reports_empty_candidate_manifest_without_false_pass(tmp
 def test_candidate_audit_checks_pmcid_and_source_url_consistency(tmp_path):
     root,manifest,row=_fixture(tmp_path)
     row["source_url"]="https://example.org/not-the-article"
-    manifest.write_text(json.dumps(row)+"\\n",encoding="utf-8")
+    manifest.write_text(json.dumps(row)+"\n",encoding="utf-8")
     report=audit_europe_pmc_candidates(manifest,root)
     assert report["errors"][0]["reason"]=="source_url_pmcid_mismatch"
