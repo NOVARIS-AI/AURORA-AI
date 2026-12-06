@@ -115,7 +115,7 @@ def collect_europe_pmc_metadata(output_dir: str | Path, topics: list[str], max_p
     for topic in [str(x).strip() for x in topics if str(x).strip()][:20]:
         try:
             url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?" + urlencode({
-                "query": topic, "format": "json", "resultType": "core", "pageSize": max_per_topic
+                "query": f"({topic}) AND OPEN_ACCESS:Y AND IN_EPMC:Y", "format": "json", "resultType": "core", "pageSize": max_per_topic
             })
             data = json.loads(_read(url, {"www.ebi.ac.uk"}).decode("utf-8"))
             for item in (data.get("resultList") or {}).get("result", []):
@@ -164,7 +164,7 @@ def collect_europe_pmc_metadata(output_dir: str | Path, topics: list[str], max_p
         "provider": "europe_pmc", "metadata_records": len(rows), "errors": errors,
         "abstract_fetched": False, "full_text_fetched": False,
         "training_approved": False, "training_started": False, "output": str(path),
-        "rights_note": "Open-access status is not itself a training licence; only an exact item licence and applicable terms can support later assessment."
+        "rights_note": "Search is restricted to Europe PMC open-access full-text records, but open-access status is not itself a training licence; exact item and XML licence matching plus later rights/privacy review remain mandatory."
     }
     (out / "europe-pmc-metadata-report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
