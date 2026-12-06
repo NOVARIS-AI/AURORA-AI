@@ -15,6 +15,7 @@ from aurora.multimodal_dataset import VerifiedSample, load_verified_dataset
 from aurora.multimodal_system import AuroraMultimodalSystem
 from aurora.multimodal_tasks import compute_modality_loss, make_patch_mask, make_video_order_variants
 from aurora.training_loop import fit
+from aurora.training_rights_gate import TrainingRightsGateError, verify_training_rights
 
 
 class MultimodalExperimentError(RuntimeError):
@@ -199,6 +200,7 @@ def run_multimodal_experiment(
     seed: int = 42,
     device_name: str = "auto",
     registry: ModalityDecoderRegistry | None = None,
+    rights_report_path: str | Path | None = None,
 ) -> dict[str, Any]:
     """Preflight all approved samples; train only when launch=True is explicit."""
     if epochs < 1 or patience < 1 or learning_rate <= 0:
@@ -310,7 +312,16 @@ def run_multimodal_experiment(
         "note": "Preflight validates AAIA receipts, file hashes, split isolation and installed decoders. Use --launch only after reviewing the corpus and experiment settings.",
     }
     if not launch:
+        report["rights_gate"] = "not_checked_preflight_only"
         return report
+
+    if rights_report_path is None:
+        raise MultimodalExperimentError("A rights-clearance report is required before any model-weight update.")
+    try:
+        rights_report = verify_training_rights(samples, rights_report_path)
+    except TrainingRightsGateError as exc:
+        raise MultimodalExperimentError(f"Training rights gate blocked launch: {exc}") from exc
+    report["rights_gate"] = rights_report
 
     epoch_counter = [0]
     def train_factory():
