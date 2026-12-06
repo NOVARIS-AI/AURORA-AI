@@ -50,8 +50,10 @@ def _validate_evidence(item: dict[str, Any]) -> dict[str, Any]:
         raise ClaimVerificationError("Evidence excerpt exceeds 1200 characters.")
     host = parsed.hostname.lower()
     publisher = str(item.get("publisher", "")).strip()
-    # Conservative grouping: same host is never counted as independent.
-    independence_group = str(item.get("independence_group") or host).strip().casefold()
+    # Independence is derived from the URL host, never from caller-supplied labels.
+    # Strip only the common www prefix; do not attempt an unreliable public-suffix guess.
+    host_group = host.removeprefix("www.")
+    supplied_group = str(item.get("independence_group", "")).strip()
     return {
         "source_id": source_id,
         "url": url,
@@ -61,7 +63,9 @@ def _validate_evidence(item: dict[str, Any]) -> dict[str, Any]:
         "content_sha256": digest,
         "stance": stance,
         "excerpt": excerpt,
-        "independence_group": independence_group,
+        "independence_group": host_group,
+        "supplied_independence_group_untrusted": supplied_group or None,
+        "independence_group_basis": "normalized_url_hostname",
         "checked_at": str(item.get("checked_at", "")).strip(),
         "source_authentication": "not_independently_verified",
         "source_metadata": "self_reported_unless_human_checked",
@@ -145,7 +149,9 @@ def assess_claim(record: dict[str, Any], *, minimum_independent_sources: int = 2
         "evidence": rows,
         "limitations": [
             "Corroboration is a signal, not proof that a claim is true.",
-            "Source independence groups and source types require verification; defaults are conservative metadata, not authentication.",
+            "Independence groups are derived from URL hostnames; supplied grouping labels are retained only as untrusted metadata.",
+            "Hostname grouping is conservative but cannot detect common ownership across different domains or prove publisher independence.",
+            "Source types are supplied metadata and are not independently authenticated.",
             "Evidence excerpts and URLs are supplied records; this engine does not fetch or authenticate their contents.",
             "Claims may be time-sensitive, context-dependent, ambiguous, or outside the evidence scope.",
             "AI-provider agreement is not counted as independent evidence.",
