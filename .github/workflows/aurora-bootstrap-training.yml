@@ -2,6 +2,15 @@ name: AURORA First Bootstrap Training
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/aurora-bootstrap-training.yml'
+      - 'scripts/train_bootstrap.py'
+      - 'aurora/model.py'
+      - 'aurora/config.py'
+      - 'aurora/tokenizer.py'
+      - 'aurora/training_loop.py'
 
 permissions:
   contents: read
