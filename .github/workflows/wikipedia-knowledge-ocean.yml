@@ -1,0 +1,53 @@
+name: AURORA Wikipedia Knowledge Ocean Intake
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Maximum Wikipedia pages to preserve in this run"
+        required: true
+        default: "30"
+        type: choice
+        options: ["10", "30", "50", "100"]
+      topics:
+        description: "Comma-separated topics (leave default for AURORA's broad starter set)"
+        required: false
+        default: "biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aurora-wikipedia-knowledge-intake
+  cancel-in-progress: false
+
+jobs:
+  collect-knowledge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Collect Wikipedia pages with provenance
+        env:
+          MAX_PAGES: ${{ inputs.max_pages }}
+          TOPICS: ${{ inputs.topics }}
+        run: |
+          set -euo pipefail
+          python scripts/collect_wikipedia_knowledge.py \
+            --output-dir data/knowledge-ocean/wikipedia \
+            --max-pages "$MAX_PAGES" \
+            --topics "$TOPICS" \
+            --pause-seconds 0.5
+      - name: Upload Knowledge Ocean snapshot and report
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-wikipedia-knowledge-ocean
+          path: |
+            data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl
+            data/knowledge-ocean/wikipedia/wikipedia-intake-report.json
+          if-no-files-found: error
+          retention-days: 30
