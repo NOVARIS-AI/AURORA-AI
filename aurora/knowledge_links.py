@@ -24,9 +24,12 @@ QID_RE = re.compile(r"(?:wikidata\.org/wiki/)(Q\d+)", re.I)
 
 
 def canonical_url(value: str) -> str | None:
-    if not isinstance(value, str) or not value.startswith(("http://", "https://")):
+    if not isinstance(value, str):
         return None
-    p = urlsplit(value.strip())
+    value = value.strip()
+    p = urlsplit(value)
+    if p.scheme.lower() not in {"http", "https"}:
+        return None
     if not p.hostname:
         return None
     host = p.hostname.lower()
