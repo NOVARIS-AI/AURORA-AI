@@ -5,8 +5,8 @@ from aurora import open_docs_knowledge as docs
 def test_collects_only_allowlisted_repo_docs_and_never_approves_training(tmp_path, monkeypatch):
     def fake_json(url):
         if "/repos/" in url and "/git/trees/" not in url:
-            repo = url.rsplit("/", 1)[-1]
-            lic = "PSF-2.0" if repo == "cpython" else "BSD-3-Clause"
+            repo = url.split("/repos/", 1)[1]
+            lic = "PSF-2.0" if repo == "python/cpython" else ("MIT" if repo == "rust-lang/book" else "BSD-3-Clause")
             return {"default_branch": "main", "license": {"spdx_id": lic}}
         repo = url.split("/repos/", 1)[1].split("/git/trees/", 1)[0]
         prefix = {"python/cpython": "Doc/", "numpy/numpy": "doc/", "django/django": "docs/", "rust-lang/book": "src/"}[repo]
