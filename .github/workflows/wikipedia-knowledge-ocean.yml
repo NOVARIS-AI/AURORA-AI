@@ -196,7 +196,8 @@ jobs:
           set -euo pipefail
           python scripts/collect_openstax_textbooks.py \
             --output-dir data/knowledge-ocean/additional-text/openstax \
-            --per-book 10
+            --per-book 10 \
+            --start-index "${GITHUB_RUN_NUMBER}"
       - name: Index and sort dictionary and research discoveries immediately
         run: |
           set -euo pipefail
