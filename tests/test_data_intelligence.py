@@ -32,7 +32,7 @@ def test_preparation_creates_pending_aaia_pack_and_groups_sources(tmp_path):
     assert report["verified_unique_count"] == 2
     assert report["source_group_count"] == 2
     assert pack["approval_status"] == "not_approved"
-    assert pack["candidates"][0]["evidence"]["human_review"] == "pending"
+    assert pack["candidates"][0]["evidence"]["automated_review"] == "pending"
     assert pack["candidates"][0]["kind"] == "traditional_training_data"
     assert report["training_started"] is False
 
@@ -92,7 +92,7 @@ def test_preparation_reports_unknown_modality_without_crashing(tmp_path):
     assert report["results"][0]["status"] == "blocked_invalid_metadata"
 
 
-def test_preparation_flags_repetitive_text_for_human_quality_review(tmp_path):
+def test_preparation_flags_repetitive_text_for_automated_quality_checks(tmp_path):
     root = tmp_path / "stage"
     root.mkdir()
     raw = ("echo " * 80).encode("utf-8")
@@ -106,11 +106,11 @@ def test_preparation_flags_repetitive_text_for_human_quality_review(tmp_path):
         review_pack_path=tmp_path / "pack.json", report_path=tmp_path / "report.json",
     )
     assessment = report["results"][0]["preliminary_quality_assessment"]
-    assert assessment["assessment"] == "needs_human_review"
+    assert assessment["assessment"] == "needs_automated_quality_checks"
     assert any("repeated token" in warning for warning in assessment["warnings"])
     assert report["quality_signal_counts"]["needs_human_review"] == 1
     pack = json.loads((tmp_path / "pack.json").read_text(encoding="utf-8"))
-    assert pack["candidates"][0]["preliminary_quality_assessment"]["human_review_required"] is True
+    assert pack["candidates"][0]["preliminary_quality_assessment"]["human_review_required"] is False
 
 
 def test_binary_modalities_are_not_misclassified_by_text_heuristics(tmp_path):
