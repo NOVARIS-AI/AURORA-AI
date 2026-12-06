@@ -228,6 +228,7 @@ jobs:
             data/knowledge-ocean/triage/text-ocean-inventory.json
             data/knowledge-ocean/text-candidate-pack/candidate-manifest.json
             data/knowledge-ocean/text-candidate-pack/candidate-quarantine.json
+            data/knowledge-ocean/text-candidate-pack/duplicate-provenance.json
             data/knowledge-ocean/text-candidate-pack/candidate-pack-report.json
             data/knowledge-ocean/text-candidate-pack/candidates/*.txt
             data/knowledge-ocean/text-candidate-pack/provenance/*.json
