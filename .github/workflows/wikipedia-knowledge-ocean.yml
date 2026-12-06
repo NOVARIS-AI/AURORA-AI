@@ -5,8 +5,13 @@ on:
     branches: ["main"]
     paths:
       - "aurora/wikipedia_knowledge.py"
+      - "aurora/wikidata_knowledge.py"
+      - "aurora/knowledge_ocean_registry.py"
+      - "configs/knowledge-ocean-source-registry.json"
       - "scripts/collect_wikipedia_knowledge.py"
+      - "scripts/collect_wikidata_knowledge.py"
       - "tests/test_wikipedia_knowledge.py"
+      - "tests/test_knowledge_ocean_registry.py"
       - ".github/workflows/wikipedia-knowledge-ocean.yml"
   workflow_dispatch:
     inputs:
@@ -51,6 +56,16 @@ jobs:
             --max-pages "$MAX_PAGES" \
             --topics "$TOPICS" \
             --pause-seconds 0.5
+      - name: Collect Wikidata structured text knowledge
+        env:
+          TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature' }}
+        run: |
+          set -euo pipefail
+          python scripts/collect_wikidata_knowledge.py \
+            --output-dir data/knowledge-ocean/wikidata \
+            --max-entities 30 \
+            --topics "$TOPICS" \
+            --pause-seconds 0.5
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
         with:
@@ -58,5 +73,7 @@ jobs:
           path: |
             data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl
             data/knowledge-ocean/wikipedia/wikipedia-intake-report.json
+            data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl
+            data/knowledge-ocean/wikidata/wikidata-intake-report.json
           if-no-files-found: error
           retention-days: 30
