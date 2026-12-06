@@ -23,6 +23,12 @@ REPOSITORIES = (
     {"name": "pandas-dev/pandas", "prefixes": ("doc/",), "license_allow": {"BSD-3-Clause"}},
     {"name": "fastapi/fastapi", "prefixes": ("docs/",), "license_allow": {"MIT"}},
     {"name": "rust-lang/rust-by-example", "prefixes": ("src/",), "license_allow": {"Apache-2.0"}},
+    {"name": "pytest-dev/pytest", "prefixes": ("doc/",), "license_allow": {"MIT"}},
+    {"name": "pallets/flask", "prefixes": ("docs/",), "license_allow": {"BSD-3-Clause"}},
+    {"name": "pydantic/pydantic", "prefixes": ("docs/",), "license_allow": {"MIT"}},
+    {"name": "seaborn/seaborn", "prefixes": ("doc/",), "license_allow": {"BSD-3-Clause"}},
+    {"name": "jupyter/notebook", "prefixes": ("docs/",), "license_allow": {"BSD-3-Clause"}},
+    {"name": "scipy/scipy", "prefixes": ("doc/",), "license_allow": {"BSD-3-Clause"}},
 )
 MAX_FILE_BYTES = 100_000
 MAX_TOTAL_BYTES = 3_000_000
