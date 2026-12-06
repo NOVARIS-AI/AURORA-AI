@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 import time
+import email.utils
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -42,16 +43,34 @@ def _api_request(params: dict[str, Any], *, timeout: float = 20.0) -> dict[str, 
         url,
         headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
     )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            final = urllib.parse.urlparse(response.geturl())
-            if final.scheme != "https" or final.hostname != "en.wikipedia.org":
-                raise WikipediaIntakeError("Wikipedia API redirected outside en.wikipedia.org.")
-            raw = response.read(8_000_001)
-            if len(raw) > 8_000_000:
-                raise WikipediaIntakeError("Wikipedia API response exceeded the 8 MB safety limit.")
-    except (OSError, urllib.error.URLError) as exc:
-        raise WikipediaIntakeError(f"Wikipedia API request failed: {exc}") from exc
+    raw = b""
+    last_error: Exception | None = None
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                final = urllib.parse.urlparse(response.geturl())
+                if final.scheme != "https" or final.hostname != "en.wikipedia.org":
+                    raise WikipediaIntakeError("Wikipedia API redirected outside en.wikipedia.org.")
+                raw = response.read(8_000_001)
+            last_error = None
+            break
+        except urllib.error.HTTPError as exc:
+            # Retry only transient throttling/server errors; never hide permanent 4xx failures.
+            if exc.code not in {429, 500, 502, 503, 504} or attempt == 3:
+                raise WikipediaIntakeError(f"Wikipedia API HTTP {exc.code}: {exc.reason}") from exc
+            retry_after = exc.headers.get("Retry-After")
+            delay = min(10.0, max(0.5, float(retry_after))) if retry_after and retry_after.isdigit() else min(8.0, 0.75 * (2 ** attempt))
+            last_error = exc
+            time.sleep(delay)
+        except (OSError, urllib.error.URLError) as exc:
+            if attempt == 3:
+                raise WikipediaIntakeError(f"Wikipedia API request failed after retries: {exc}") from exc
+            last_error = exc
+            time.sleep(min(8.0, 0.75 * (2 ** attempt)))
+    if last_error is not None:
+        raise WikipediaIntakeError(f"Wikipedia API request failed: {last_error}") from last_error
+    if len(raw) > 8_000_000:
+        raise WikipediaIntakeError("Wikipedia API response exceeded the 8 MB safety limit.")
     try:
         payload = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
