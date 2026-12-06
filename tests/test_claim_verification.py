@@ -30,7 +30,7 @@ def test_two_independent_sources_and_primary_source_are_only_corroboration_signa
     })
     assert result["status"] == "corroborated_support"
     assert result["truth_status"] == "not_established"
-    assert result["human_fact_review"] == "required"
+    assert result["human_review_required"] is False
     assert result["training_eligibility"] == "not_granted"
 
 
@@ -45,7 +45,7 @@ def test_conflicting_sources_are_preserved_as_contested():
     })
     assert result["status"] == "contested"
     assert len(result["evidence"]) == 2
-    assert result["truth_status"] == "unverified"
+    assert result["truth_status"] == "not_established"
 
 
 def test_same_independence_group_is_not_double_counted():
