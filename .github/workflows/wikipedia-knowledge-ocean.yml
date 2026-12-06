@@ -1,6 +1,8 @@
 name: AURORA Text Knowledge Ocean Intake
 
 on:
+  schedule:
+    - cron: "17 */6 * * *"
   push:
     branches: ["main"]
     paths:
@@ -36,6 +38,9 @@ on:
       - "aurora/knowledge_links.py"
       - "tests/test_knowledge_links.py"
       - "aurora/intake_guidance.py"
+      - "aurora/good_bad_ugly.py"
+      - "scripts/route_good_bad_ugly.py"
+      - "tests/test_good_bad_ugly.py"
       - "scripts/triage_text_intake.py"
       - "tests/test_intake_guidance.py"
       - "configs/knowledge-ocean-intake-guidance.json"
@@ -238,6 +243,10 @@ jobs:
             data/knowledge-ocean/triage/text-intake-triage.json
             data/knowledge-ocean/triage/adaptive-query-plan.json
             data/knowledge-ocean/triage/text-ocean-inventory.json
+            data/knowledge-ocean/shelves/good.jsonl
+            data/knowledge-ocean/shelves/bad.jsonl
+            data/knowledge-ocean/shelves/ugly.jsonl
+            data/knowledge-ocean/shelves/shelf-report.json
             data/knowledge-ocean/text-candidate-pack/candidate-manifest.json
             data/knowledge-ocean/text-candidate-pack/candidate-quarantine.json
             data/knowledge-ocean/text-candidate-pack/duplicate-provenance.json
