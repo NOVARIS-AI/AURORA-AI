@@ -1,24 +1,43 @@
 # Knowledge Ocean crawler
 
-The Knowledge Ocean crawler is a bounded, permission-aware collection tool. It does not itself teach the model. It fetches raw HTML from a user-specified list of seed URLs, restricted to an explicit domain allowlist, and stores text plus provenance metadata in a staging JSONL file.
+The Knowledge Ocean crawler is a bounded, permission-aware collection tool. It fetches raw HTML from user-specified seed URLs, restricted to an explicit domain allowlist, and stores extracted text plus provenance metadata.
 
-See the [Knowledge River pipeline](knowledge-river.md) for the next processing stage and the [AAIA universal gate](aaia-universal-learning-gate.md) for mandatory intake review.
+The crawler's job is collection, not truth judgement. Its output can enter AURORA's automatic **exposure lane** without a human approving every individual page. Exposure is separate from endorsement and model-weight training.
 
 ## Run
 
-Copy `configs/knowledge-ocean-seeds.example.txt` to `configs/knowledge-ocean-seeds.txt`, add reviewed URLs, and then run:
+Copy `configs/knowledge-ocean-seeds.example.txt` to `configs/knowledge-ocean-seeds.txt`, add source URLs you are permitted to access, and run:
 
 ```bash
-python scripts/crawl_knowledge_ocean.py \\
-  --seeds configs/knowledge-ocean-seeds.txt \\
-  --allow-domain example.org \\
-  --max-pages 20 --max-depth 1 \\
+python scripts/crawl_knowledge_ocean.py \
+  --seeds configs/knowledge-ocean-seeds.txt \
+  --allow-domain example.org \
+  --max-pages 20 --max-depth 1 \
   --output-dir data/knowledge-ocean/raw
 ```
 
-Use only domains and content whose terms, licence, and permissions allow this collection and intended research use. Never attempt to access private accounts, login-only pages, paywalls, or disallowed paths.
+Then build the exposure ledger:
 
-## Controls
+```bash
+python scripts/build_knowledge_exposure.py \
+  --crawl-manifest data/knowledge-ocean/raw/crawl-manifest.json \
+  --source-profiles configs/knowledge-source-profiles.example.json \
+  --output-dir data/knowledge-ocean/exposure
+```
+
+## What exposure means
+
+- Each observation retains its source URL, publisher host, title, fetch time, crawl depth and exact content hash.
+- Source statements are stored as unverified observations, not facts.
+- Content labels and mechanical quality signals help organise the information.
+- Disagreements and low-quality material can be retained as attributed counterevidence.
+- Obvious email, phone-number and credential patterns are quarantined from normal retrieval.
+- **No page-by-page human approval is required for ordinary exposure.**
+- Source profiles describe source type and evidence role; they do not certify reliability, truth or training rights.
+
+See [Automatic Knowledge Exposure](automatic-knowledge-exposure.md) for the ledger schema and limitations.
+
+## Collection controls
 
 - Explicit host allowlist; only same-allowlist links are followed.
 - `robots.txt` is checked and a policy read failure blocks crawling that host.
@@ -27,22 +46,14 @@ Use only domains and content whose terms, licence, and permissions allow this co
 - Only HTML/XHTML is extracted; scripts, styles, navigation and footer regions are skipped.
 - Default 20 pages, depth 1, two-second delay, 1 MB maximum per page.
 - Hard limits: 500 pages, depth 5, minimum one-second delay.
-- Each captured document records URL, host, title, fetch timestamp, crawl depth and SHA-256.
+- No login, paywall, robots or other access-control bypass.
 
-## AAIA gate: no bypass
+## Exposure is not training approval
 
-Output is labelled `raw_pending_aaia`, with `training_eligible: false`. The crawler never creates an AAIA approval receipt, registers training data, installs software, or changes model weights. Each document must be individually assessed using its exact content hash and evidence for source/version, provenance, permission basis, privacy, safety, quality, human review and evaluation plan. A human must confirm the relevant source terms and rights; the gate's metadata checks do not independently prove copyright ownership or factual truth.
+The exposure lane does not claim that statements are true, does not infer copyright or privacy permission, and does not update model weights. Before training, the project must assemble a dataset whose intended use is permitted, complete appropriate rights/privacy/safety checks, isolate train/validation/test sources, and pass a successful training preflight. This is a dataset-level governance process, not manual approval of every page for ordinary exposure.
 
-After approval, a source can be registered in the knowledge split and processed by Knowledge River. Extracted claims remain unverified until separately checked. Any training use requires a distinct approved training corpus and independent held-out evaluation corpus.
+The existing ADIPE/AAIA path remains available for preparing and approving material for weight training. Its strict checks apply to promotion into training, not to basic source-attributed exposure.
 
 ## Current limitations
 
-This is an initial bounded crawler, not a general-purpose search engine. It does not render JavaScript, parse PDFs, discover sitemaps, crawl the whole web, rank source credibility, semantically cluster pages, or verify facts. It requires an explicit seed list and domain allowlist.
-
-
-For each approved page, register the corresponding `staged_text_path` as a
-`knowledge` split using `scripts/register_dataset.py`, with the actual source,
-licence and permission basis. Record a separate human rights review with
-`scripts/review_dataset.py`. Then process the registered knowledge sources
-through Knowledge River using the AAIA report. The exact page file hash is what
-AAIA approves and what the registry/Knowledge River verify.
+This is an initial bounded crawler and heuristic exposure ledger, not a general-purpose search engine or semantic fact-checker. It does not render JavaScript, parse PDFs, discover sitemaps, crawl the whole web, rank source credibility, semantically cluster pages, or verify facts. It requires explicit seed URLs and a domain allowlist.
