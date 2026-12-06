@@ -26,6 +26,7 @@ def main() -> int:
     parser.add_argument("--warmup-steps", type=int, default=100)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--resume-from", default=None, help="Resume from an earlier aurora-70m-latest.pt checkpoint.")
+    parser.add_argument("--allow-small-corpus-experiment", action="store_true", help="Permit a clearly labelled smoke test of at most 20 steps on a small corpus; not meaningful pretraining.")
     args = parser.parse_args()
     try:
         report = train_text_model(
@@ -45,6 +46,7 @@ def main() -> int:
             warmup_steps=args.warmup_steps,
             device_name=args.device,
             resume_from=args.resume_from,
+            allow_small_corpus_experiment=args.allow_small_corpus_experiment,
         )
     except (OSError, ValueError, RuntimeError) as exc:
         parser.error(str(exc))
