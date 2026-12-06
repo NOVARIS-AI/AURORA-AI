@@ -431,3 +431,6 @@ AAIA now has an evidence-led claim review module that records supporting, refuti
 ## AI-powered Knowledge Lobby
 
 Knowledge Ocean observations flow into a Knowledge Lobby, where configured AI providers (Groq by default, with additional OpenAI-compatible providers supported) investigate source-attributed claims. The pipeline validates source IDs and exact quoted excerpts, compares provider assessments, and routes provisional supported, bad-information, disputed, or unverified candidates. One provider can make a provisional assessment; multiple providers allow comparison. Provider agreement is not proof of truth, and no model output alone grants training permission. See [AI-powered Knowledge Lobby](docs/ai-powered-knowledge-lobby.md) and [pipeline guide](docs/ai-powered-knowledge-lobby-pipeline.md).
+
+
+Run the full bounded Knowledge Ocean → Exposure → Lobby → AI-provider investigation on GitHub with the manually triggered [AURORA Knowledge Ocean AI Investigation workflow](.github/workflows/knowledge-lobby-ai-review.yml). It requires the provider API key to be stored as a GitHub Actions secret; application Worker secrets are not shared with GitHub Actions. See [the GitHub run guide](docs/running-knowledge-lobby-on-github.md).
