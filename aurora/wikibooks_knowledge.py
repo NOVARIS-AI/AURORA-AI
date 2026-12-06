@@ -16,7 +16,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 USER_AGENT = "AURORA-KnowledgeOcean/1.0 (https://github.com/NOVARIS-AI/AURORA-AI)"
-LANGUAGES = ("en", "es", "fr", "de", "pt", "sw")
+LANGUAGES = ("en", "es", "fr", "de", "pt", "sw", "ar", "zh", "hi", "ja", "ko", "id")
 MAX_RESPONSE_BYTES = 2_000_000
 MAX_CONTENT_BYTES = 80_000
 MAX_TOTAL_BYTES = 1_500_000
