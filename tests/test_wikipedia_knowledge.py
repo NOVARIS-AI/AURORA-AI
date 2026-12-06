@@ -28,6 +28,8 @@ class WikipediaKnowledgeTests(unittest.TestCase):
             "categories": ["Category:Biology"],
             "external_link_urls": ["https://example.org/paper"],
             "external_link_count": 1,
+            "citation_reference_count": 1,
+            "citation_reference_urls": ["https://example.org/paper"],
             "license": "CC BY-SA 4.0",
             "attribution": {"required": True, "credit": "Wikipedia contributors"},
             "knowledge_status": "source_attributed_pending_independent_claim_verification",
@@ -50,6 +52,32 @@ class WikipediaKnowledgeTests(unittest.TestCase):
             self.assertEqual(row["training_status"], "not_assessed_not_approved")
             self.assertFalse(report["training_approved"])
             self.assertFalse(report["automatic_fact_verification"])
+
+    def test_page_parser_extracts_reference_markup_but_does_not_call_it_verified(self):
+        payload = {
+            "query": {
+                "pages": [{
+                    "pageid": 7,
+                    "title": "Test page",
+                    "fullurl": "https://en.wikipedia.org/wiki/Test_page",
+                    "extract": "A sample article extract.",
+                    "categories": [{"title": "Category:Science"}],
+                    "extlinks": [{"url": "https://example.org"}],
+                    "revisions": [{
+                        "revid": 42,
+                        "timestamp": "2026-01-01T00:00:00Z",
+                        "slots": {"main": {"content": '<ref>{{cite web|url=https://evidence.example/paper}}</ref>'}},
+                    }],
+                }]
+            }
+        }
+        with patch("aurora.wikipedia_knowledge._api_request", return_value=payload):
+            from aurora.wikipedia_knowledge import _page_record
+            row = _page_record("Test page", max_chars=1000)
+        self.assertEqual(row["citation_reference_count"], 1)
+        self.assertEqual(row["citation_reference_urls"], ["https://evidence.example/paper"])
+        self.assertEqual(row["knowledge_status"], "source_attributed_pending_independent_claim_verification")
+        self.assertEqual(row["training_status"], "not_assessed_not_approved")
 
     def test_rejects_unbounded_page_requests(self):
         with tempfile.TemporaryDirectory() as temp:
