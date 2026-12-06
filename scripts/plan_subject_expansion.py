@@ -1,0 +1,41 @@
+"""Create open-world subject expansion directions from existing metadata."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from aurora.subject_expansion import (
+    build_subject_expansion_plan, collect_unmapped_subject_proposals, read_jsonl,
+)
+from aurora.subject_ontology import load_ontology
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ontology", default="configs/universal-subject-ontology.json")
+    parser.add_argument("--input", action="append", default=[], help="Existing JSONL metadata input; repeatable")
+    parser.add_argument("--output", default="data/knowledge-ocean/triage/subject-expansion-directions.json")
+    parser.add_argument("--max-proposals", type=int, default=500)
+    parser.add_argument("--max-directions", type=int, default=5000)
+    args = parser.parse_args()
+    ontology = load_ontology(args.ontology)
+    records = read_jsonl(args.input)
+    proposals = collect_unmapped_subject_proposals(records, ontology, limit=args.max_proposals)
+    plan = build_subject_expansion_plan(ontology, proposals, max_directions=args.max_directions)
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    print(json.dumps({
+        "canonical_subject_count": plan["canonical_subject_count"],
+        "unverified_proposal_count": plan["unverified_proposal_count"],
+        "direction_count": plan["direction_count"],
+        "output": str(output),
+        "fetch_authorized": False,
+        "training_approved": False,
+    }, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
