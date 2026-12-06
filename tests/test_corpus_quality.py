@@ -40,3 +40,33 @@ def test_audit_rejects_empty_manifest(tmp_path):
     manifest.write_text(json.dumps({"samples":[]}))
     with pytest.raises(ValueError,match="must contain samples"):
         audit_text_corpus(manifest,tmp_path)
+
+
+def test_audit_verifies_structured_metadata_sidecar_hash(tmp_path):
+    manifest=_make(tmp_path,[("a","train","a"*600),("b","validation","b"*600),("c","test","c"*600)])
+    rows=json.loads(manifest.read_text())
+    sidecar=tmp_path/"metadata"/"a.json"
+    sidecar.parent.mkdir(parents=True,exist_ok=True)
+    sidecar.write_text(json.dumps({"source":"Wikidata","entity_id":"Q1"}),encoding="utf-8")
+    rows["samples"][0]["metadata_record_path"]="metadata/a.json"
+    rows["samples"][0]["metadata_record_sha256"]=hashlib.sha256(sidecar.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(rows),encoding="utf-8")
+    report=audit_text_corpus(manifest,tmp_path)
+    assert report["invalid_metadata_sidecars"]==0
+    assert report["status"]=="audit_completed"
+
+
+def test_audit_blocks_tampered_metadata_sidecar(tmp_path):
+    manifest=_make(tmp_path,[("a","train","a"*600),("b","validation","b"*600),("c","test","c"*600)])
+    rows=json.loads(manifest.read_text())
+    sidecar=tmp_path/"metadata"/"a.json"
+    sidecar.parent.mkdir(parents=True,exist_ok=True)
+    sidecar.write_text(json.dumps({"source":"Wikidata","entity_id":"Q1"}),encoding="utf-8")
+    rows["samples"][0]["metadata_record_path"]="metadata/a.json"
+    rows["samples"][0]["metadata_record_sha256"]=hashlib.sha256(sidecar.read_bytes()).hexdigest()
+    manifest.write_text(json.dumps(rows),encoding="utf-8")
+    sidecar.write_text('{"source":"tampered"}',encoding="utf-8")
+    report=audit_text_corpus(manifest,tmp_path)
+    assert report["invalid_metadata_sidecars"]==1
+    assert report["status"]=="audit_completed_with_invalid_rows"
+    assert report["training_suitability"]=="blocked_integrity_errors"
