@@ -52,7 +52,13 @@ def assess_open_data_record(record: dict[str, Any]) -> dict[str, Any]:
     }:
         warnings.append("intended_use_not_recognized")
 
-    evidence_complete = not missing and not warnings
+    # Structural caveats (e.g. a database licence may not cover underlying works)
+    # remain visible but do not make a metadata-completeness check impossible.
+    blocking_warnings = [warning for warning in warnings if warning not in {
+        "software_license_does_not_license_training_examples_or_model_outputs",
+        "dataset_or_database_license_may_not_cover_underlying_works",
+    }]
+    evidence_complete = not missing and not blocking_warnings
     return {
         "source_id": record.get("source_id"),
         "status": "evidence_complete_external_rights_review_still_required" if evidence_complete
