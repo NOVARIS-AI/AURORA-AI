@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "purpose": "Teach the Knowledge Ocean how to discover and prioritise useful text; this is guidance, not a supplied training corpus.",
+  "mode": "discover_score_preserve",
+  "active_modality": "text",
+  "selection_principles": {
+    "discover_from_sources": true,
+    "do_not_require_user_supplied_corpus": true,
+    "do_not_treat_seed_topics_as_the_complete_knowledge_universe": true,
+    "preserve_raw_source_records_before_scoring": true,
+    "scoring_is_not_truth_verification": true,
+    "scoring_is_not_training_rights_approval": true,
+    "never_discard_uncertain_or_disputed_records_at_intake": true
+  },
+  "high_value_content_signals": [
+    "clear definitions and explanations",
+    "primary research and reproducible methods",
+    "technical documentation and standards",
+    "well-referenced educational material",
+    "structured facts with references and qualifiers",
+    "examples, worked problems, proofs and derivations",
+    "historical context and source attribution",
+    "captions, transcripts, annotations and descriptions linked to other modalities",
+    "text explaining image, audio, speech, music, video, code, mathematics, scientific, biological, geospatial, sensor or 3D concepts"
+  ],
+  "cross_modal_text_topics": {
+    "image": ["image captions", "visual descriptions", "image annotations", "computer vision", "optics"],
+    "audio": ["audio descriptions", "acoustics", "speech transcripts", "phonetics", "sound annotations"],
+    "music": ["music theory", "notation", "harmony", "rhythm", "instrument documentation"],
+    "video": ["subtitles", "transcripts", "scene descriptions", "temporal annotations", "cinematography"],
+    "code": ["source code documentation", "API references", "algorithms", "software manuals"],
+    "mathematics": ["definitions", "theorems", "proofs", "worked examples", "mathematical notation"],
+    "scientific_data": ["experimental methods", "measurement protocols", "data dictionaries", "research papers"],
+    "biological_sequences": ["gene annotations", "protein descriptions", "sequence documentation", "taxonomy"],
+    "geospatial": ["place descriptions", "map documentation", "coordinate systems", "geographic metadata"],
+    "sensor_timeseries": ["sensor manuals", "measurement definitions", "calibration", "time-series documentation"],
+    "three_d_geometry": ["mesh descriptions", "CAD documentation", "spatial geometry", "3D annotations"]
+  },
+  "priority_signals": {
+    "source_has_revision_or_publication_identity": 2,
+    "source_has_author_or_institution": 2,
+    "source_has_references_or_citations": 2,
+    "source_has_method_or_evidence_detail": 2,
+    "source_has_stable_identifiers": 1,
+    "source_has_relevant_cross_modal_metadata": 2,
+    "source_is_primary_or_official_for_its_claim_scope": 2
+  },
+  "caution_signals": {
+    "missing_author_or_origin": "lower_priority_not_auto_reject",
+    "missing_references": "lower_priority_not_auto_reject",
+    "conflicting_claims": "preserve_and_link_counterevidence",
+    "outdated_content": "preserve_with_date_warning",
+    "possible_personal_data": "quarantine_for_privacy_assessment",
+    "unknown_reuse_terms": "preserve_in_discovery_but_block_training_eligibility",
+    "spam_or_malware_or_non_text_payload": "exclude_from_text_intake"
+  },
+  "minimum_policy": {
+    "source_provenance_required": true,
+    "content_hash_required": true,
+    "retrieval_timestamp_required": true,
+    "training_eligibility_default": "not_assessed_not_approved",
+    "truth_status_default": "unverified",
+    "binary_media_download_allowed": false
+  }
+}
