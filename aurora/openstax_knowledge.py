@@ -1,7 +1,7 @@
 """Bounded full-text intake from explicitly CC BY 4.0 OpenStax book repositories.
 
 Only curated books whose live GitHub repository metadata reports CC-BY-4.0
-are fetched. The book README and LICENSE are also checked. This is source-scope
+are fetched. The book README and LICENSE are rechecked at collection time. This is source-scope
 triage, not legal advice or proof that every embedded third-party asset is
 covered. Every record remains training-ineligible.
 """
