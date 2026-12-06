@@ -45,7 +45,7 @@ Manifest schema:
 {
   "schema_version": 1,
   "purpose": "aurora_text_model_training",
-  "corpus_status": "rights_cleared_candidate_corpus",
+  "corpus_status": "automated_policy_screened_candidate_corpus",
   "samples": [
     {
       "sample_id": "train-document-001",
@@ -72,7 +72,8 @@ The separate rights receipt must use schema version 1, purpose
 match the exact sample ID, source ID and SHA-256; declare
 `approved_for_model_training` and `model_training` scope; and include
 permission basis, rights holder/authority, licence or permission reference,
-reviewer, timestamp and HTTPS evidence URLs.
+policy identifier, timestamp and HTTPS evidence URLs. In this CC0-only lane,
+`reviewed_by` identifies the automated source-policy version, not a person.
 
 **Important:** software checks that the receipt is complete and matches exact
 bytes. It cannot authenticate the issuer or independently decide whether the
