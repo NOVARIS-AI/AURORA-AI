@@ -15,6 +15,7 @@ from typing import Any
 import torch
 from torch.nn.utils import clip_grad_norm_
 
+from aurora.corpus_quality import audit_text_corpus
 from aurora.scalable_model import AuroraScalableTransformer, ScalableModelConfig
 from aurora.training_rights_gate import verify_training_rights
 
@@ -185,6 +186,7 @@ def train_text_model(
     seed: int = 42,
     device_name: str = "auto",
     resume_from: str | Path | None = None,
+    allow_small_corpus_experiment: bool = False,
 ) -> dict[str, Any]:
     if min(max_steps, eval_interval, eval_batches, batch_size, gradient_accumulation) < 1:
         raise ValueError("Training step, evaluation, batch and accumulation values must be positive.")
@@ -200,11 +202,24 @@ def train_text_model(
         torch.cuda.manual_seed_all(seed)
     samples, streams = load_corpus(manifest_path, corpus_root)
     rights_report = verify_training_rights(samples, rights_report_path)
+    chosen_block = min(block_size or model_config.block_size, model_config.block_size)
+    corpus_quality = audit_text_corpus(manifest_path, corpus_root, context_bytes=chosen_block)
+    suitability = corpus_quality.get("training_suitability")
+    if suitability == "blocked_integrity_errors":
+        raise TextPretrainingError("Corpus quality audit found integrity errors; training is blocked.")
+    if suitability == "small_engineering_experiment_only":
+        if not allow_small_corpus_experiment:
+            raise TextPretrainingError(
+                "Corpus is too small for meaningful 70M pretraining (below 10 MB or fewer than 100 "
+                "documents longer than the context). Use --allow-small-corpus-experiment only for "
+                "an explicitly labelled smoke test of at most 20 optimizer steps."
+            )
+        if max_steps > 20:
+            raise TextPretrainingError("Small-corpus engineering experiments are limited to 20 optimizer steps.")
     device = torch.device("cuda" if device_name == "auto" and torch.cuda.is_available() else
                           "cpu" if device_name == "auto" else device_name)
     if device.type == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA was requested but is unavailable.")
-    chosen_block = min(block_size or model_config.block_size, model_config.block_size)
     for split, stream in streams.items():
         if not any(chunk.numel() > chosen_block for chunk in stream.chunks):
             longest = max((int(chunk.numel()) for chunk in stream.chunks), default=0)
@@ -336,6 +351,8 @@ def train_text_model(
         "source_count": len({sample.source_id for sample in samples}),
         "split_sample_counts": {split: sum(sample.split == split for sample in samples) for split in ("train", "validation", "test")},
         "rights_gate": rights_report,
+        "corpus_quality": corpus_quality,
+        "small_corpus_experiment": suitability == "small_engineering_experiment_only",
         "steps": max_steps,
         "resumed_from_step": start_step,
         "tokens_seen": tokens_seen,
