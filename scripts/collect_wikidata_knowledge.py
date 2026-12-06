@@ -21,7 +21,7 @@ def main() -> int:
     parser.add_argument("--registry", default="configs/knowledge-ocean-source-registry.json")
     parser.add_argument("--output-dir", default="data/knowledge-ocean/wikidata")
     parser.add_argument("--topics", default=",".join(DEFAULT_TOPICS))
-    parser.add_argument("--max-entities", type=int, default=30)
+    parser.add_argument("--max-entities", type=int, default=300)
     parser.add_argument("--results-per-topic", type=int, default=3)
     parser.add_argument("--pause-seconds", type=float, default=0.5)
     args = parser.parse_args()
