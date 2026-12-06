@@ -54,7 +54,7 @@ def test_same_independence_group_is_not_double_counted():
         "claim": "A claim.",
         "evidence": [
             evidence("A", "wire.example", "supports", "primary", "same-wire"),
-            evidence("B", "repost.example", "supports", "secondary", "same-wire"),
+            evidence("B", "www.wire.example", "supports", "secondary", "pretend-independent"),
         ],
     })
     assert result["direct_independent_source_groups"] == 1
@@ -114,3 +114,17 @@ def test_automated_claim_report_does_not_require_human_review():
     }])
     assert report["human_review_required"] is False
     assert report["claims"][0]["knowledge_bucket"] == "disputed_information"
+
+
+def test_caller_cannot_split_one_host_into_fake_independent_groups():
+    result = assess_claim({
+        "claim_id": "c9",
+        "claim": "A claim repeated on one publisher domain.",
+        "evidence": [
+            evidence("A", "publisher.example", "supports", "primary", "group-one"),
+            evidence("B", "publisher.example", "supports", "secondary", "group-two"),
+        ],
+    })
+    assert result["direct_independent_source_groups"] == 1
+    assert result["status"] == "provisional_support"
+    assert result["evidence"][1]["supplied_independence_group_untrusted"] == "group-two"
