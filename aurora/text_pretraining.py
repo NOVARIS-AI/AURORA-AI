@@ -148,7 +148,7 @@ def _batch(stream: ByteStream, batch_size: int, block_size: int, device: torch.d
 
 
 @torch.no_grad()
-def evaluate(model: AuroraScalableTransformer, streams: dict[str, torch.Tensor], *, batch_size: int, block_size: int, device: torch.device, batches: int = 8) -> dict[str, float]:
+def evaluate(model: AuroraScalableTransformer, streams: dict[str, ByteStream], *, batch_size: int, block_size: int, device: torch.device, batches: int = 8) -> dict[str, float]:
     model.eval()
     results: dict[str, float] = {}
     for split in ("train", "validation"):
