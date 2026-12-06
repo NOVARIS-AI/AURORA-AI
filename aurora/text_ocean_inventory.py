@@ -30,6 +30,7 @@ def build_text_ocean_inventory(root_dir: str | Path) -> dict[str, Any]:
         "malformed_jsonl_rows": 0,
         "records_with_source_id": 0,
         "metadata_only_records": 0,
+        "records_with_text_payload": 0,
         "full_text_fetched_records": 0,
         "records_marked_training_approved_in_source": 0,
     }
@@ -76,6 +77,17 @@ def build_text_ocean_inventory(root_dir: str | Path) -> dict[str, Any]:
                     content_hashes[digest] += 1
                 if row.get("metadata_only") is True:
                     totals["metadata_only_records"] += 1
+                has_inline_text = any(
+                    isinstance(row.get(key), str) and row.get(key).strip()
+                    for key in ("content", "definition_text")
+                )
+                has_safe_text_file = False
+                relative_text_path = row.get("relative_path")
+                if isinstance(relative_text_path, str) and relative_text_path.strip():
+                    text_path = (path.parent / relative_text_path).resolve()
+                    has_safe_text_file = root in text_path.parents and text_path.is_file()
+                if has_inline_text or has_safe_text_file:
+                    totals["records_with_text_payload"] += 1
                 if row.get("full_text_fetched") is True:
                     totals["full_text_fetched_records"] += 1
                 if row.get("training_approved") is True:
@@ -173,8 +185,9 @@ def build_text_ocean_inventory(root_dir: str | Path) -> dict[str, Any]:
             "reason": "Inventory is observational only; each sample still needs exact rights, privacy, safety, quality and corpus-preflight evidence."
         },
         "note": (
-            "Counts do not establish factual correctness, source independence, legal permission, "
-            "privacy clearance, or training suitability. Metadata records are discovery leads, "
-            "not training text."
+            "records_with_text_payload detects inline content, definitions, or safe in-root text files; "
+            "full_text_fetched_records counts only the explicit source flag. Counts do not establish "
+            "factual correctness, source independence, legal permission, privacy clearance, or training "
+            "suitability. Metadata records are discovery leads, not training text."
         ),
     }
