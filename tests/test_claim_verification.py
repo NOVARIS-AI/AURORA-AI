@@ -128,3 +128,24 @@ def test_caller_cannot_split_one_host_into_fake_independent_groups():
     assert result["direct_independent_source_groups"] == 1
     assert result["status"] == "provisional_support"
     assert result["evidence"][1]["supplied_independence_group_untrusted"] == "group-two"
+
+
+def test_identical_evidence_hashes_on_different_hosts_are_not_independent():
+    first = evidence("A", "primary.example", "supports", "primary")
+    second = evidence("B", "repost.example", "supports", "secondary")
+    second["content_sha256"] = first["content_sha256"]
+    result = assess_claim({"claim_id": "c10", "claim": "Copied evidence.", "evidence": [first, second]})
+    assert result["hostname_direct_source_groups"] == 2
+    assert result["unique_direct_evidence_hashes"] == 1
+    assert result["direct_independent_source_groups"] == 1
+    assert result["status"] == "provisional_support"
+
+
+def test_minimum_independent_sources_cannot_be_lowered_below_two():
+    with pytest.raises(ClaimVerificationError, match="at least 2"):
+        assess_claim({"claim_id": "c11", "claim": "Claim.", "evidence": []}, minimum_independent_sources=1)
+
+
+def test_boolean_is_not_accepted_as_source_threshold():
+    with pytest.raises(ClaimVerificationError, match="integer of at least 2"):
+        assess_claim({"claim_id": "c12", "claim": "Claim.", "evidence": []}, minimum_independent_sources=True)
