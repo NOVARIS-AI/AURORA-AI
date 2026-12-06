@@ -16,7 +16,7 @@ def main() -> int:
     parser.add_argument("--output-dir", default="data/knowledge-ocean/wikipedia")
     parser.add_argument("--topics", default=",".join(DEFAULT_TOPICS),
                         help="Comma-separated Wikipedia search topics.")
-    parser.add_argument("--max-pages", type=int, default=30)
+    parser.add_argument("--max-pages", type=int, default=100)
     parser.add_argument("--results-per-topic", type=int, default=5)
     parser.add_argument("--pause-seconds", type=float, default=0.5)
     parser.add_argument("--max-article-chars", type=int, default=60000)
