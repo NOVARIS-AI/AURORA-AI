@@ -98,11 +98,11 @@ def _xml_license(xml_root: ET.Element) -> str | None:
 def _extract_text(root: ET.Element) -> str:
     pieces: list[str] = []
 
-    def walk(node: ET.Element, blocked: bool = False) -> None:
+    def walk(node: ET.Element) -> None:
         name = _local(node.tag)
-        if blocked or name in SKIP_TAGS:
+        if name in SKIP_TAGS:
             return
-        if name in {"article-title", "title"} and node.text:
+        if name in {"article-title", "title"}:
             text = " ".join("".join(node.itertext()).split())
             if text:
                 pieces.append(text)
@@ -115,11 +115,13 @@ def _extract_text(root: ET.Element) -> str:
         for child in list(node):
             walk(child)
 
-    # Restrict traversal to the article title, abstract and body.
+    # Visit only the title, abstract and body roots once to avoid duplicate text.
+    article_title = next((node for node in root.iter() if _local(node.tag) == "article-title"), None)
+    if article_title is not None:
+        walk(article_title)
     for node in root.iter():
-        if _local(node.tag) in {"article-title", "abstract", "body"}:
+        if _local(node.tag) in {"abstract", "body"}:
             walk(node)
-    # Deduplicate identical adjacent paragraphs and keep article order.
     cleaned: list[str] = []
     for piece in pieces:
         if not cleaned or cleaned[-1] != piece:
