@@ -104,8 +104,20 @@ class WikipediaKnowledgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(WikipediaIntakeError):
                 collect_wikipedia_knowledge(
-                    output_dir=temp, topics=["biology"], max_pages=101,
+                    output_dir=temp, topics=["biology"], max_pages=201,
                 )
+
+    def test_accepts_expanded_page_limit(self):
+        page = {"source_id": "wikipedia:123", "content": "A source extract."}
+        with tempfile.TemporaryDirectory() as temp:
+            with patch("aurora.wikipedia_knowledge._search_titles", return_value=["Test"]), patch(
+                "aurora.wikipedia_knowledge._page_record", return_value=page
+            ):
+                report = collect_wikipedia_knowledge(
+                    output_dir=temp, topics=["biology"], max_pages=200,
+                    results_per_topic=1, pause_seconds=0.25,
+                )
+        self.assertEqual(report["pages_requested"], 1)
 
     def test_rejects_aggressive_request_pause(self):
         with tempfile.TemporaryDirectory() as temp:
