@@ -77,6 +77,19 @@ python scripts/research.py report
 
 See [the research protocol](docs/intelligence-research-engine.md) for methodology and limitations.
 
+## Open dataset discovery and rights-evidence pipeline
+
+The bounded open-data pipeline connects public dataset discovery to the fail-closed evidence assessment. It inspects a very small number of Hugging Face dataset cards and viewer samples, preserves dataset revision and source attribution, routes samples through ADIPE/AAIA staging, and writes a separate report for licence claims, upstream terms, underlying content rights, privacy and provenance:
+
+```bash
+python scripts/run_open_data_pipeline.py \
+  --max-datasets 3 --sample-rows 1 \
+  --search-term "multilingual educational text" \
+  --output-dir data/open-data-pipeline
+```
+
+Run it manually from [AURORA Open Data Discovery](.github/workflows/open-data-discovery.yml) to upload a short-lived report artifact. No dataset is automatically approved, no bulk corpus is downloaded, and this workflow does not train or change weights. Read [the pipeline guide](docs/open-data-discovery-pipeline.md).
+
 ## Knowledge Ocean crawler
 
 AURORA can now crawl explicitly allowlisted public websites into a raw staging area.
