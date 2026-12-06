@@ -461,3 +461,16 @@ The former hosted-provider Knowledge Lobby workflow has been removed. The older 
 ## Automated learning boundary
 
 The local AI reviewer assesses evidence; it does not determine copyright permission, privacy clearance, or training eligibility. AURORA must fail closed when rights or safety evidence is missing. The existing universal AAIA gate checks submitted evidence fields and exact hashes, but those checks do not independently authenticate a licence or prove a permission claim. The older dataset-registration and mixture workflows still include operator attestations; they are not a fully autonomous rights-verification system. No Lobby assessment automatically enters a training corpus.
+
+
+## Open-data discovery and rights preflight
+
+The bounded discovery pipeline can now be joined to the fail-closed open-data evidence policy:
+
+```bash
+python scripts/build_discovery_rights_report.py \
+  --discovery data/dataset-discovery/dataset-discovery.json \
+  --output data/dataset-discovery/open-data-eligibility.json
+```
+
+The bridge pins each dataset ID and discovered revision, records the dataset-card licence only as an unverified claim, and blocks missing upstream-terms, underlying-content-rights, privacy and provenance evidence. Supplying a complete evidence record still does not grant legal clearance or training eligibility. Run the manual **AURORA Open Data Discovery and Rights Preflight** workflow to discover a small number of public dataset samples and publish aggregate/catalogue reports without uploading staged raw sample text. See [the open-data discovery and rights preflight guide](docs/open-data-discovery-and-rights-preflight.md).
