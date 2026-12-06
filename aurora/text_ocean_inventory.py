@@ -5,6 +5,7 @@ and intake errors. It never creates a training corpus or approves any sample.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -111,6 +112,38 @@ def build_text_ocean_inventory(root_dir: str | Path) -> dict[str, Any]:
         except (OSError, json.JSONDecodeError):
             europe_pmc_audit = {"status": "unreadable"}
 
+    candidate_pack: dict[str, Any] = {"status": "not_available", "candidate_count": 0, "candidate_bytes": 0, "training_approved_count": 0, "hashes_verified": 0, "hash_mismatches": 0}
+    manifest_path = root / "text-candidate-pack" / "candidate-manifest.json"
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            samples = manifest.get("samples", [])
+            verified = mismatches = candidate_bytes = approved = 0
+            for sample in samples if isinstance(samples, list) else []:
+                if not isinstance(sample, dict):
+                    continue
+                candidate_bytes += int(sample.get("byte_count") or 0)
+                approved += int(sample.get("training_approved") is True)
+                rel = sample.get("path")
+                expected = sample.get("content_sha256")
+                candidate_path = root / "text-candidate-pack" / str(rel) if isinstance(rel, str) else None
+                if candidate_path and candidate_path.is_file() and isinstance(expected, str):
+                    actual = hashlib.sha256(candidate_path.read_bytes()).hexdigest()
+                    if actual == expected:
+                        verified += 1
+                    else:
+                        mismatches += 1
+            candidate_pack = {
+                "status": "read",
+                "candidate_count": int(manifest.get("candidate_count") or len(samples)),
+                "candidate_bytes": candidate_bytes,
+                "training_approved_count": approved,
+                "hashes_verified": verified,
+                "hash_mismatches": mismatches,
+            }
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            candidate_pack = {"status": "unreadable", "candidate_count": 0, "candidate_bytes": 0, "training_approved_count": 0, "hashes_verified": 0, "hash_mismatches": 0}
+
     total = totals["records_seen"]
     return {
         "schema_version": 1,
@@ -130,6 +163,7 @@ def build_text_ocean_inventory(root_dir: str | Path) -> dict[str, Any]:
         "privacy_states": dict(privacy_states),
         "training_states": dict(training_states),
         "europe_pmc_candidate_audit": europe_pmc_audit,
+        "candidate_pack": candidate_pack,
         "files": files,
         "training_readiness": {
             "training_approved": False,
