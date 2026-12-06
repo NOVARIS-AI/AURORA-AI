@@ -81,13 +81,43 @@ def test_each_modality_requires_all_three_splits(tmp_path):
 
 
 
+def test_launch_without_rights_receipt_is_blocked(tmp_path):
+    root, manifest, intake, aaia, splits = make_corpus(tmp_path)
+    with pytest.raises(MultimodalExperimentError, match="rights-clearance report is required"):
+        run_multimodal_experiment(
+            manifest_path=manifest, staging_root=root, intake_report_path=intake,
+            aaia_report_path=aaia, split_assignments_path=splits, output_dir=tmp_path / "run",
+            launch=True, epochs=1, patience=1, d_model=16, n_heads=4, n_layers=1, block_size=32,
+            device_name="cpu",
+        )
+
+
 def test_synthetic_smoke_launch_exercises_optimizer_checkpoint_and_test_split(tmp_path):
     root, manifest, intake, aaia, splits = make_corpus(tmp_path)
+    records = json.loads(manifest.read_text())["records"]
+    rights = tmp_path / "rights.json"
+    write_json(rights, {
+        "schema_version": 1,
+        "purpose": "aurora_model_training",
+        "clearances": [{
+            "sample_id": r["sample_id"],
+            "source_id": r["source_id"],
+            "content_sha256": r["content_sha256"],
+            "status": "approved_for_model_training",
+            "scope": "model_training",
+            "permission_basis": "synthetic test fixture permission",
+            "rights_holder_or_authority": "test fixture",
+            "license_or_permission_reference": "synthetic-test-only",
+            "reviewed_by": "automated-test",
+            "reviewed_at": "2026-12-06T00:00:00Z",
+            "evidence_urls": ["https://example.org/test-fixture"],
+        } for r in records],
+    })
     report = run_multimodal_experiment(
         manifest_path=manifest, staging_root=root, intake_report_path=intake,
         aaia_report_path=aaia, split_assignments_path=splits, output_dir=tmp_path / "run",
         launch=True, epochs=1, patience=1, d_model=16, n_heads=4, n_layers=1, block_size=32,
-        device_name="cpu",
+        device_name="cpu", rights_report_path=rights,
     )
     assert report["status"] == "training_completed"
     assert report["training_started"] is True
