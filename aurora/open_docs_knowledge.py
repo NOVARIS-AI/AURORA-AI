@@ -19,6 +19,10 @@ REPOSITORIES = (
     {"name": "numpy/numpy", "prefixes": ("doc/",), "license_allow": {"BSD-3-Clause"}},
     {"name": "django/django", "prefixes": ("docs/",), "license_allow": {"BSD-3-Clause"}},
     {"name": "rust-lang/book", "prefixes": ("src/",), "license_allow": {"MIT"}},
+    {"name": "scikit-learn/scikit-learn", "prefixes": ("doc/",), "license_allow": {"BSD-3-Clause"}},
+    {"name": "pandas-dev/pandas", "prefixes": ("doc/",), "license_allow": {"BSD-3-Clause"}},
+    {"name": "fastapi/fastapi", "prefixes": ("docs/",), "license_allow": {"MIT"}},
+    {"name": "rust-lang/rust-by-example", "prefixes": ("src/",), "license_allow": {"Apache-2.0"}},
 )
 MAX_FILE_BYTES = 100_000
 MAX_TOTAL_BYTES = 3_000_000
