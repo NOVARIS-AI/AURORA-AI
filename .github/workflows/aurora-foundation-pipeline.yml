@@ -10,6 +10,9 @@ on:
       - "aurora/model.py"
       - "aurora/config.py"
       - "tests/test_foundation_audit.py"
+      - "aurora/candidate_quality.py"
+      - "scripts/triage_dataset_candidates.py"
+      - "tests/test_candidate_quality.py"
   workflow_dispatch:
     inputs:
       launch:
@@ -73,6 +76,11 @@ jobs:
           set -euo pipefail
           python scripts/discover_multimodal_sources.py --output data/dataset-discovery/multimodal-source-candidates.json --max-datasets 24
 
+      - name: Triage discovered candidates before row ingestion
+        run: |
+          set -euo pipefail
+          python scripts/triage_dataset_candidates.py --input data/dataset-discovery/multimodal-source-candidates.json --output data/dataset-discovery/candidate-triage.json
+
       - name: Ingest bounded structured rows (candidate-only)
         run: |
           set -euo pipefail
@@ -129,6 +137,7 @@ jobs:
             data/dataset-discovery/adipe-report.json
             data/dataset-discovery/open-data-eligibility.json
             data/dataset-discovery/multimodal-source-candidates.json
+            data/dataset-discovery/candidate-triage.json
             data/multimodal-candidates/ingest-report.json
             data/multimodal-candidates/sample-manifest.json
             runs/foundation-audit/foundation-report.json
