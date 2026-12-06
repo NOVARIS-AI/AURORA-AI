@@ -1,13 +1,12 @@
 """Respectful, provenance-preserving Wikipedia intake for AURORA's Knowledge Ocean.
 
 This is a knowledge-ingestion pipeline, not a training-data approval pipeline.
-It preserves source text and citations with explicit uncertainty labels.
+It preserves source text and outbound-link leads with explicit uncertainty labels.
 """
 from __future__ import annotations
 
 import hashlib
 import json
-import re
 import time
 import urllib.error
 import urllib.parse
@@ -108,7 +107,7 @@ def _page_record(title: str, *, max_chars: int) -> dict[str, Any] | None:
         item["title"] for item in page.get("categories", [])
         if isinstance(item, dict) and isinstance(item.get("title"), str)
     ]
-    references = [
+    external_links = [
         item["url"] for item in page.get("extlinks", [])
         if isinstance(item, dict) and isinstance(item.get("url"), str)
     ]
@@ -128,8 +127,8 @@ def _page_record(title: str, *, max_chars: int) -> dict[str, Any] | None:
         "content": extract,
         "content_sha256": hashlib.sha256(extract.encode("utf-8")).hexdigest(),
         "categories": categories,
-        "outbound_reference_urls": references,
-        "reference_count": len(references),
+        "external_link_urls": external_links,
+        "external_link_count": len(external_links),
         "license": "CC BY-SA 4.0 (verify page-specific exceptions and imported-content notices)",
         "attribution": {
             "required": True,
@@ -141,7 +140,7 @@ def _page_record(title: str, *, max_chars: int) -> dict[str, Any] | None:
         },
         # An article with references is not thereby independently fact-checked.
         "knowledge_status": "source_attributed_pending_independent_claim_verification",
-        "evidence_status": "references_present_not_independently_verified" if references else "no_outbound_references_detected",
+        "evidence_status": "external_links_present_not_independently_verified" if external_links else "no_external_links_detected",
         "training_status": "not_assessed_not_approved",
         "raw_source_preserved": True,
     }
@@ -215,8 +214,8 @@ def collect_wikipedia_knowledge(
         "topics": selected_topics,
         "pages_requested": len(titles),
         "pages_stored": len(records),
-        "pages_with_outbound_references": sum(bool(row["outbound_reference_urls"]) for row in records),
-        "pages_without_detected_outbound_references": sum(not row["outbound_reference_urls"] for row in records),
+        "pages_with_external_links": sum(bool(row["external_link_urls"]) for row in records),
+        "pages_without_detected_external_links": sum(not row["external_link_urls"] for row in records),
         "search_errors": search_errors,
         "page_errors": page_errors,
         "output_file": pages_path.name,
@@ -227,7 +226,7 @@ def collect_wikipedia_knowledge(
         "policy": {
             "keep_unverified_and_disputed_material_with_status": True,
             "do_not_silently_rewrite_or_delete_source_text": True,
-            "references_are_evidence_leads_not_proof": True,
+            "external_links_are_leads_not_proof": True,
             "preserve_page_and_revision_attribution": True,
             "respect_wikimedia_api_etiquette_and_rate_limits": True,
             "training_is_a_separate_downstream_decision": True,
