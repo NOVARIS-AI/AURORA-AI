@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "purpose": "Research inventory of open data and open-source training infrastructure",
+  "policy": {
+    "software_is_not_data": "An open-source licence on a toolkit licenses the software under its terms; it does not license the contents processed by that toolkit.",
+    "dataset_is_not_underlying_content": "A dataset or database licence may not cover copyright, privacy, contract, or other rights in individual works inside the collection.",
+    "no_automatic_training": true,
+    "unresolved_evidence": "blocked",
+    "training_eligibility_granted_by_catalogue": false
+  },
+  "resources": [
+    {
+      "id": "dolma_toolkit",
+      "url": "https://github.com/allenai/dolma",
+      "resource_type": "software",
+      "license": "Apache-2.0",
+      "modalities": ["text", "code", "academic-text"],
+      "role": "Data curation and inspection framework",
+      "status": "infrastructure_candidate_not_training_data"
+    },
+    {
+      "id": "datatrove",
+      "url": "https://github.com/huggingface/datatrove",
+      "resource_type": "software",
+      "license": "Apache-2.0",
+      "modalities": ["text", "web-document"],
+      "role": "Large-scale extraction, filtering, deduplication and tokenization",
+      "status": "infrastructure_candidate_not_training_data"
+    },
+    {
+      "id": "nanogpt",
+      "url": "https://github.com/karpathy/nanoGPT",
+      "resource_type": "software",
+      "license": "MIT",
+      "modalities": ["text", "code"],
+      "role": "Compact GPT training reference",
+      "status": "infrastructure_candidate_not_training_data"
+    },
+    {
+      "id": "dolma_dataset_v1_7",
+      "url": "https://huggingface.co/datasets/allenai/dolma",
+      "resource_type": "dataset",
+      "license": "ODC-By-1.0",
+      "modalities": ["text", "code", "academic-text", "books", "encyclopedic-text"],
+      "status": "research_candidate_upstream_content_terms_apply",
+      "constraints": ["ODC-By database licence does not by itself clear every underlying work", "Original source terms remain applicable", "Very large corpus; do not bulk-download to current device"]
+    },
+    {
+      "id": "fineweb",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb",
+      "resource_type": "dataset",
+      "license": "ODC-By-1.0",
+      "modalities": ["web-text"],
+      "status": "research_candidate_upstream_content_terms_apply",
+      "constraints": ["Common Crawl-derived source material", "Dataset card and upstream source terms must be assessed", "English-heavy and very large"]
+    },
+    {
+      "id": "common_crawl",
+      "url": "https://commoncrawl.org/",
+      "resource_type": "content_collection",
+      "license": "unknown",
+      "modalities": ["web-text", "html", "warc"],
+      "status": "discovery_and_research_only",
+      "constraints": ["Underlying pages retain their own rights and terms", "No blanket training permission"]
+    },
+    {
+      "id": "huggingface_datasets_hub",
+      "url": "https://huggingface.co/datasets",
+      "resource_type": "platform",
+      "license": "not_applicable",
+      "modalities": ["text", "image", "audio", "video", "tabular", "multimodal"],
+      "status": "discovery_platform_not_a_dataset_license",
+      "constraints": ["Each dataset version has its own card, terms, provenance and rights"]
+    },
+    {
+      "id": "common_voice",
+      "url": "https://commonvoice.mozilla.org/",
+      "resource_type": "dataset",
+      "license": "release_specific",
+      "modalities": ["speech-audio", "transcripts", "language-metadata"],
+      "status": "candidate_release_and_consent_review_required",
+      "constraints": ["Verify exact release terms, speaker privacy and language coverage"]
+    },
+    {
+      "id": "laion",
+      "url": "https://laion.ai/",
+      "resource_type": "content_collection",
+      "license": "mixed_or_underlying",
+      "modalities": ["image-text"],
+      "status": "research_only_pending_item_rights",
+      "constraints": ["Image URLs and metadata do not grant rights to the images"]
+    },
+    {
+      "id": "arxiv",
+      "url": "https://arxiv.org/",
+      "resource_type": "content_collection",
+      "license": "per-item",
+      "modalities": ["research-text", "math", "figures"],
+      "status": "discovery_then_per_item_rights_review",
+      "constraints": ["Paper and figure licences vary; preprints may be unreviewed or superseded"]
+    },
+    {
+      "id": "internvid",
+      "url": "https://github.com/OpenGVLab/InternVideo",
+      "resource_type": "content_collection",
+      "license": "release_specific",
+      "modalities": ["video-text"],
+      "status": "research_candidate_rights_and_storage_review_required",
+      "constraints": ["Video rights, privacy, storage and decode costs require review"]
+    }
+  ]
+}
