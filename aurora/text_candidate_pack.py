@@ -74,7 +74,7 @@ def _text_and_metadata(row: dict[str, Any], input_path: Path) -> tuple[str | Non
         "source_url": row.get("article_url") or row.get("source_url") or row.get("landing_url") or row.get("entity_url"),
         "revision_id": row.get("revision_id"),
         "revision_timestamp": row.get("revision_timestamp"),
-        "license": row.get("license") or row.get("source_license"),
+        "license": row.get("license") or row.get("source_license") or row.get("content_license"),
         "license_url": row.get("license_url"),
         "attribution": row.get("attribution"),
         "doi": row.get("doi"),
@@ -87,7 +87,7 @@ def _text_and_metadata(row: dict[str, Any], input_path: Path) -> tuple[str | Non
         "retrieved_at": row.get("retrieved_at"),
         "upstream_content_sha256": row.get("content_sha256"),
         "upstream_rights_status": row.get("rights_status") or row.get("training_status"),
-        "upstream_privacy_status": row.get("privacy_status"),
+        "upstream_privacy_status": row.get("privacy_status"),\n        "possible_personal_data": row.get("possible_personal_data") is True,
     }
     return text, metadata, "text_payload"
 
