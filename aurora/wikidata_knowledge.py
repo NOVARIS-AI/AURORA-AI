@@ -36,23 +36,35 @@ def _api_request(params: dict[str, Any], *, timeout: float = 20.0) -> dict[str, 
     request = urllib.request.Request(
         url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}
     )
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            final = urllib.parse.urlparse(response.geturl())
-            if final.scheme != "https" or final.hostname != "www.wikidata.org":
-                raise WikidataIntakeError("Wikidata API redirected outside www.wikidata.org.")
-            raw = response.read(8_000_001)
-            if len(raw) > 8_000_000:
-                raise WikidataIntakeError("Wikidata response exceeded the 8 MB safety limit.")
-    except (OSError, urllib.error.URLError) as exc:
-        raise WikidataIntakeError(f"Wikidata API request failed: {exc}") from exc
-    try:
-        data = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise WikidataIntakeError(f"Wikidata returned invalid JSON: {exc}") from exc
-    if not isinstance(data, dict) or "error" in data:
-        raise WikidataIntakeError(f"Wikidata returned an invalid or error response: {data.get('error') if isinstance(data, dict) else 'unexpected payload'}")
-    return data
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                final = urllib.parse.urlparse(response.geturl())
+                if final.scheme != "https" or final.hostname != "www.wikidata.org":
+                    raise WikidataIntakeError("Wikidata API redirected outside www.wikidata.org.")
+                raw = response.read(8_000_001)
+                if len(raw) > 8_000_000:
+                    raise WikidataIntakeError("Wikidata response exceeded the 8 MB safety limit.")
+        except (OSError, urllib.error.URLError) as exc:
+            if attempt == 2:
+                raise WikidataIntakeError(f"Wikidata API request failed: {exc}") from exc
+            time.sleep(2 ** attempt)
+            continue
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise WikidataIntakeError(f"Wikidata returned invalid JSON: {exc}") from exc
+        if isinstance(data, dict) and isinstance(data.get("error"), dict):
+            error = data["error"]
+            if error.get("code") == "maxlag" and attempt < 2:
+                lag = error.get("lag", 2)
+                time.sleep(min(max(float(lag) + 1.0, 2.0), 20.0))
+                continue
+            raise WikidataIntakeError(f"Wikidata API error: {error}")
+        if not isinstance(data, dict):
+            raise WikidataIntakeError("Wikidata returned an unexpected payload.")
+        return data
+    raise WikidataIntakeError("Wikidata API retries exhausted.")
 
 
 def _search_entities(term: str, limit: int) -> list[str]:
@@ -187,11 +199,24 @@ def collect_wikidata_knowledge(
             break
         time.sleep(pause_seconds)
     if not ids:
-        detail = "; ".join(str(row.get("topic")) + ": " + str(row.get("error")) for row in search_errors[:3])
-        message = "No Wikidata entities discovered for the requested topics."
-        if detail:
-            message += " API details: " + detail
-        raise WikidataIntakeError(message)
+        out = Path(output_dir)
+        out.mkdir(parents=True, exist_ok=True)
+        output = out / "wikidata-knowledge.jsonl"
+        output.write_text("", encoding="utf-8")
+        report = {
+            "schema_version": 1, "pipeline": "wikidata_text_knowledge_intake",
+            "retrieved_at": datetime.now(timezone.utc).isoformat(), "topics": topics,
+            "entities_requested": 0, "entities_stored": 0, "entities_with_reference_urls": 0,
+            "search_errors": search_errors, "entity_errors": [],
+            "output_file": output.name, "modality": "text", "source": "Wikidata",
+            "collection_status": "temporarily_unavailable_or_no_matches",
+            "training_approved": False, "training_started": False,
+            "automatic_fact_verification": False
+        }
+        (out / "wikidata-intake-report.json").write_text(
+            json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8"
+        )
+        return report
 
     records = []
     for index, entity_id in enumerate(ids):
