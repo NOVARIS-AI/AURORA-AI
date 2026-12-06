@@ -111,7 +111,7 @@ def test_inventory_counts_inline_and_safe_file_text_payloads_separately_from_fet
         {"source_id": "meta:1", "metadata_only": True, "title": "Metadata only"},
     ]
     (source / "records.jsonl").write_text(
-        "".join(json.dumps(row) + "\\n" for row in rows), encoding="utf-8"
+        "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
     )
     report = build_text_ocean_inventory(root)
     assert report["totals"]["records_with_text_payload"] == 2
