@@ -29,6 +29,8 @@ on:
       - "tests/test_adaptive_discovery.py"
       - "scripts/collect_adaptive_wikipedia.py"
       - "tests/test_adaptive_wikipedia_collection.py"
+      - "scripts/collect_adaptive_text.py"
+      - "tests/test_adaptive_text_collection.py"
       - ".github/workflows/wikipedia-knowledge-ocean.yml"
   workflow_dispatch:
     inputs:
@@ -117,15 +119,16 @@ jobs:
             --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
             --output data/knowledge-ocean/triage/adaptive-query-plan.json \
             --max-queries 30
-      - name: Execute bounded adaptive text queries against Wikipedia
+      - name: Execute bounded adaptive discovery across active text sources
         run: |
           set -euo pipefail
-          python scripts/collect_adaptive_wikipedia.py \
+          python scripts/collect_adaptive_text.py \
             --query-plan data/knowledge-ocean/triage/adaptive-query-plan.json \
-            --output-dir data/knowledge-ocean/adaptive-wikipedia \
+            --output-dir data/knowledge-ocean/adaptive-text \
             --max-queries 10 \
-            --max-pages 10 \
-            --pause-seconds 1.0 \
+            --max-wikipedia-pages 10 \
+            --max-wiktionary-entries 20 \
+            --max-research-per-provider 5 \
             --execute
       - name: Merge adaptive discoveries into the knowledge graph
         run: |
@@ -155,9 +158,13 @@ jobs:
             data/knowledge-ocean/links/knowledge-graph.json
             data/knowledge-ocean/triage/text-intake-triage.json
             data/knowledge-ocean/triage/adaptive-query-plan.json
-            data/knowledge-ocean/adaptive-wikipedia/wikipedia-knowledge.jsonl
-            data/knowledge-ocean/adaptive-wikipedia/wikipedia-intake-report.json
-            data/knowledge-ocean/adaptive-wikipedia/adaptive-collection-report.json
+            data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl
+            data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-intake-report.json
+            data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl
+            data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-intake-report.json
+            data/knowledge-ocean/adaptive-text/research/research-metadata.jsonl
+            data/knowledge-ocean/adaptive-text/research/research-metadata-report.json
+            data/knowledge-ocean/adaptive-text/adaptive-text-collection-report.json
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl
             data/knowledge-ocean/additional-text/wiktionary/wiktionary-intake-report.json
             data/knowledge-ocean/additional-text/research/research-metadata.jsonl
