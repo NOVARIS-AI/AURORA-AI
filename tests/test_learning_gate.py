@@ -12,7 +12,6 @@ def complete_candidate(kind="traditional_training_data"):
         "privacy_review": "passed",
         "safety_review": "passed",
         "quality_review": "passed",
-        "human_review": "approved",
         "evaluation_plan": "held-out test set v1",
     }
     if kind in {"software_capability", "tool_trace"}:
