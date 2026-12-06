@@ -78,7 +78,7 @@ def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12) -> di
             tree = _github_json(f"https://api.github.com/repos/{repo}/git/trees/{branch}?recursive=1")
             if tree.get("truncated"):
                 raise ValueError("repository tree was truncated; refusing incomplete path inventory")
-            commit_sha = tree.get("sha")
+            tree_sha = tree.get("sha")
             items = tree.get("tree", [])
             candidates = [
                 item for item in items
@@ -104,7 +104,7 @@ def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12) -> di
                     if total_bytes + len(encoded) > MAX_TOTAL_BYTES:
                         continue
                     digest = hashlib.sha256(encoded).hexdigest()
-                    source_id = f"github-doc:{repo}:{commit_sha}:{path}"
+                    source_id = f"github-doc:{repo}:{tree_sha}:{path}"
                     rows.append({
                         "schema_version": 1,
                         "provider": "github_open_docs",
@@ -115,7 +115,7 @@ def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12) -> di
                         "content": content,
                         "content_sha256": digest,
                         "repository": repo,
-                        "repository_commit": commit_sha,
+                        "repository_tree_sha": tree_sha,
                         "repository_path": path,
                         "license": spdx,
                         "license_url": f"https://github.com/{repo}/blob/{branch}/LICENSE",
@@ -136,7 +136,7 @@ def collect_open_docs(output_dir: str | Path, *, per_repository: int = 12) -> di
                 except Exception as exc:
                     errors.append({"repository": repo, "path": path, "error": str(exc)[:240]})
                 time.sleep(0.1)
-            repo_reports.append({"repository": repo, "status": "collected", "spdx_id": spdx, "commit": commit_sha, "records": accepted, "bytes": repo_bytes})
+            repo_reports.append({"repository": repo, "status": "collected", "spdx_id": spdx, "tree_sha": tree_sha, "records": accepted, "bytes": repo_bytes})
         except Exception as exc:
             errors.append({"repository": repo, "error": str(exc)[:300]})
         time.sleep(0.2)
