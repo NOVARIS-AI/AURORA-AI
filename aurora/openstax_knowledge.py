@@ -137,14 +137,17 @@ def collect_openstax_textbooks(
             tree_sha = tree.get("sha")
             items = tree.get("tree", [])
             modules = sorted(
-                item for item in items
-                if isinstance(item, dict)
-                and item.get("type") == "blob"
-                and isinstance(item.get("path"), str)
-                and re.fullmatch(r"modules/[^/]+/index\.cnxml", item["path"])
-                and isinstance(item.get("size"), int)
-                and 200 <= item["size"] <= MAX_FILE_BYTES
-            , key=lambda item: item["path"])
+                [
+                    item for item in items
+                    if isinstance(item, dict)
+                    and item.get("type") == "blob"
+                    and isinstance(item.get("path"), str)
+                    and re.fullmatch(r"modules/[^/]+/index\\.cnxml", item["path"])
+                    and isinstance(item.get("size"), int)
+                    and 200 <= item["size"] <= MAX_FILE_BYTES
+                ],
+                key=lambda item: item["path"],
+            )
             if modules:
                 offset = start_index % len(modules)
                 modules = modules[offset:] + modules[:offset]
