@@ -400,7 +400,7 @@ python scripts/prepare_data_intelligence.py \
   --report data/multimodal/data-intelligence-report.json
 ```
 
-Every generated candidate remains pending human evidence review. ADIPE does not grant permissions, verify truth, decode media, assign final splits, or start training. See [ADIPE documentation](docs/data-intelligence-preparation-engine.md) and [the example manifest](configs/data-intelligence-manifest.example.json).
+Every generated candidate proceeds to automated evidence, rights, privacy, safety and quality checks; unresolved rights or safety evidence blocks training. ADIPE does not itself prove truth, decode media, assign final splits, or start training. See [ADIPE documentation](docs/data-intelligence-preparation-engine.md) and [the example manifest](configs/data-intelligence-manifest.example.json).
 
 
 ## Bounded dataset discovery → ADIPE → AAIA
@@ -425,4 +425,9 @@ A manual GitHub Actions workflow now runs the multimodal experiment preflight on
 
 ## AAIA evidence ledger and claim verification
 
-AAIA now has an evidence-led claim review module that records supporting, refuting and contextualising evidence separately, checks declared source independence groups, and flags contested or insufficiently supported claims. Its outputs remain explicitly unverified and never grant training approval. The tool does not independently fetch/authenticate sources or decide truth; human reviewers must inspect source content, context and methods. See [AAIA Evidence Ledger](docs/aaia-evidence-ledger.md).
+AAIA now has an evidence-led claim review module that records supporting, refuting and contextualising evidence separately, checks declared source independence groups, and flags contested or insufficiently supported claims. Its outputs remain explicitly unverified and never grant training approval. The evidence ledger compares structured evidence records but does not fetch sources or authenticate publishers. See the [AI-powered Knowledge Lobby](docs/ai-powered-knowledge-lobby.md) and [end-to-end lobby pipeline](docs/ai-powered-knowledge-lobby-pipeline.md) for provider-backed investigation. See [AAIA Evidence Ledger](docs/aaia-evidence-ledger.md).
+
+
+## AI-powered Knowledge Lobby
+
+Knowledge Ocean observations flow into a Knowledge Lobby, where configured AI providers (Groq by default, with additional OpenAI-compatible providers supported) investigate source-attributed claims. The pipeline validates source IDs and exact quoted excerpts, compares provider assessments, and routes provisional supported, bad-information, disputed, or unverified candidates. One provider can make a provisional assessment; multiple providers allow comparison. Provider agreement is not proof of truth, and no model output alone grants training permission. See [AI-powered Knowledge Lobby](docs/ai-powered-knowledge-lobby.md) and [pipeline guide](docs/ai-powered-knowledge-lobby-pipeline.md).
