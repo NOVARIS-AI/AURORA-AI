@@ -45,7 +45,7 @@ TAG_HINTS = {
     "images": ("image", "vision", "image-classification", "image-to-text"),
     "audio": ("audio", "audio-classification"),
     "speech": ("automatic-speech-recognition", "speech", "asr"),
-    "music": ("music", "audio"),
+    "music": ("music",),
     "video": ("video",),
     "code": ("code", "programming"),
     "mathematics": ("math",),
