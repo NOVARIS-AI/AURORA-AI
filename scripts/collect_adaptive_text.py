@@ -11,6 +11,7 @@ from aurora.knowledge_ocean_registry import load_registry,validate_source_select
 from aurora.wikipedia_knowledge import collect_wikipedia_knowledge
 from aurora.wiktionary_knowledge import collect_wiktionary
 from aurora.research_metadata import collect_research_metadata
+from aurora.institutional_metadata import collect_institutional_metadata
 
 def main()->int:
  p=argparse.ArgumentParser(description=__doc__)
@@ -21,16 +22,18 @@ def main()->int:
  p.add_argument("--max-wikipedia-pages",type=int,default=10)
  p.add_argument("--max-wiktionary-entries",type=int,default=20)
  p.add_argument("--max-research-per-provider",type=int,default=5)
+ p.add_argument("--max-institutional-per-provider",type=int,default=3)
  p.add_argument("--execute",action="store_true")
  a=p.parse_args()
  if not a.execute:p.error("Refusing to fetch: explicit --execute is required.")
  if not 1<=a.max_queries<=20:p.error("max-queries must be between 1 and 20.")
- for name,value in (("max-wikipedia-pages",a.max_wikipedia_pages),("max-wiktionary-entries",a.max_wiktionary_entries),("max-research-per-provider",a.max_research_per_provider)):
+ for name,value in (("max-wikipedia-pages",a.max_wikipedia_pages),("max-wiktionary-entries",a.max_wiktionary_entries),("max-research-per-provider",a.max_research_per_provider),("max-institutional-per-provider",a.max_institutional_per_provider)):
   if not 1<=value<=30:p.error(f"{name} must be between 1 and 30.")
  registry=load_registry(a.registry)
  validate_source_selection(registry,"text",["wikipedia_en"])
  validate_source_selection(registry,"text",["wiktionary_en"])
  validate_source_selection(registry,"text",["openalex","crossref"])
+ validate_source_selection(registry,"text",["nasa_publications","nist_publications","nih_bookshelf"])
  plan=json.loads(Path(a.query_plan).read_text(encoding="utf-8"))
  if plan.get("active_modality")!="text":p.error("Only text-lane query plans are accepted.")
  topics=[]
