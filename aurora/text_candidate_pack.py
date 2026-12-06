@@ -108,6 +108,7 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
     seen_hashes: dict[str, str] = {}
     duplicate_provenance: list[dict[str, Any]] = []
     input_summaries: list[dict[str, Any]] = []
+    intake_ledger: list[dict[str, Any]] = []
 
     for raw_input in input_paths:
         source_file = Path(raw_input).resolve()
@@ -126,29 +127,33 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
                 text, provenance, kind = _text_and_metadata(row, source_file)
                 if kind != "text_payload":
                     skipped[kind] = skipped.get(kind, 0) + 1
+                    intake_ledger.append({"source_file": source_file.name, "source_id": row.get("source_id"), "intake_status": "retained_reference_only", "learning_label": "insufficient_text_for_assessment", "reason": kind, "training_eligible": False})
                     continue
                 raw = text.encode("utf-8")
-                if len(raw) < MIN_CANDIDATE_BYTES:
-                    skipped["text_too_short"] = skipped.get("text_too_short", 0) + 1
-                    continue
-                if len(raw) > MAX_CANDIDATE_BYTES:
-                    skipped["text_over_size_cap"] = skipped.get("text_over_size_cap", 0) + 1
+                if len(raw) < MIN_CANDIDATE_BYTES or len(raw) > MAX_CANDIDATE_BYTES:
+                    reason = "text_too_short" if len(raw) < MIN_CANDIDATE_BYTES else "text_over_size_cap"
+                    skipped[reason] = skipped.get(reason, 0) + 1
+                    intake_ledger.append({"source_file": source_file.name, "source_id": provenance["source_id"], "content_sha256": hashlib.sha256(raw).hexdigest(), "byte_count": len(raw), "intake_status": "retained_for_later_assessment", "learning_label": "low_signal_or_size_review", "reason": reason, "training_eligible": False})
                     continue
                 source_id = provenance["source_id"]
                 digest = hashlib.sha256(raw).hexdigest()
                 expected = provenance.get("upstream_content_sha256")
                 if isinstance(expected, str) and expected and expected != digest:
-                    quarantined.append({"source_id": source_id, "reason": "upstream_content_hash_mismatch"})
+                    quarantined.append({"source_id": source_id, "reason": "upstream_content_hash_mismatch", "learning_label": "integrity_conflict", "content_sha256": digest, "training_eligible": False})
+                    intake_ledger.append({"source_file": source_file.name, "source_id": source_id, "content_sha256": digest, "intake_status": "retained_quarantine_reference", "learning_label": "integrity_conflict", "training_eligible": False})
                     continue
                 flags = [name for name, pattern in PRIVACY_PATTERNS.items() if pattern.search(text)]
                 if flags:
-                    quarantined.append({"source_id": source_id, "content_sha256": digest, "reason": "privacy_pattern_quarantine", "flags": flags})
+                    quarantined.append({"source_id": source_id, "content_sha256": digest, "reason": "privacy_pattern_quarantine", "learning_label": "sensitive_private_do_not_train", "flags": flags, "training_eligible": False})
+                    intake_ledger.append({"source_file": source_file.name, "source_id": source_id, "content_sha256": digest, "intake_status": "retained_restricted_quarantine_reference", "learning_label": "sensitive_private_do_not_train", "reason": "privacy_pattern_quarantine", "training_eligible": False})
                     continue
                 if source_id in seen_sources:
                     skipped["duplicate_source_id"] = skipped.get("duplicate_source_id", 0) + 1
+                    intake_ledger.append({"source_file": source_file.name, "source_id": source_id, "content_sha256": digest, "intake_status": "retained_duplicate_reference", "learning_label": "duplicate_provenance", "training_eligible": False})
                     continue
                 if digest in seen_hashes:
                     skipped["duplicate_content"] = skipped.get("duplicate_content", 0) + 1
+                    intake_ledger.append({"source_file": source_file.name, "source_id": source_id, "content_sha256": digest, "intake_status": "retained_duplicate_reference", "learning_label": "duplicate_provenance", "duplicate_of_sample_id": seen_hashes[digest], "training_eligible": False})
                     duplicate_provenance.append({
                         "duplicate_of_sample_id": seen_hashes[digest],
                         "duplicate_source_id": source_id,
@@ -174,6 +179,8 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
                     "safety_status": "not_assessed",
                     "training_approved": False,
                     "training_status": "not_assessed_not_approved",
+                    "learning_label": "unassessed", "truth_status": "unverified",
+                    "stance_label": "not_assessed", "good_bad_ugly": "unclassified",
                 }
                 sidecar_bytes = (json.dumps(sidecar, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
                 (output / relative_meta).write_bytes(sidecar_bytes)
@@ -194,11 +201,15 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
                     "safety_status": "not_assessed",
                     "training_approved": False,
                     "training_use": "not_approved",
+                    "learning_label": "unassessed", "truth_status": "unverified",
+                    "stance_label": "not_assessed", "good_bad_ugly": "unclassified",
                 })
+                intake_ledger.append({"source_file": source_file.name, "source_id": source_id, "sample_id": sample_id, "content_sha256": digest, "intake_status": "preserved_candidate", "learning_label": "unassessed", "truth_status": "unverified", "training_eligible": False})
                 seen_sources.add(source_id)
                 seen_hashes[digest] = sample_id
             except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-                quarantined.append({"source_file": source_file.name, "source_id": row.get("source_id"), "reason": str(exc)[:240]})
+                quarantined.append({"source_file": source_file.name, "source_id": row.get("source_id"), "reason": str(exc)[:240], "learning_label": "needs_repair_or_investigation", "training_eligible": False})
+                intake_ledger.append({"source_file": source_file.name, "source_id": row.get("source_id"), "intake_status": "retained_quarantine_reference", "learning_label": "needs_repair_or_investigation", "reason": str(exc)[:240], "training_eligible": False})
         input_summaries.append({"path": source_file.name, "status": "read", "records_seen": count})
 
     manifest = {
@@ -212,7 +223,7 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
         "training_splits_assigned": False,
         "training_started": False,
         "weights_changed": False,
-        "note": "This is not a training corpus. All candidates remain rights, privacy and safety pending. Metadata-only records are excluded; only exact text payloads with source provenance are staged.",
+        "note": "Preserve-first intake retains candidate records, duplicates, low-signal items and restricted quarantine references with labels. Sensitive raw text is not copied into the general candidate area. Truth/quality labels remain separate from rights, privacy and safety gates.",
     }
     source_counts: dict[str, int] = {}
     for item in staged:
@@ -226,6 +237,8 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
         "total_candidate_bytes": sum(item["byte_count"] for item in staged),
         "source_counts": dict(sorted(source_counts.items())),
         "quarantined_count": len(quarantined),
+        "preserved_intake_ledger_count": len(intake_ledger),
+        "good_bad_ugly_classification": "labels_pending_assessment_not_truth_verdicts",
         "skipped_counts": skipped,
         "training_approved": False,
         "training_manifest_created": False,
@@ -233,6 +246,7 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
         "training_started": False,
         "weights_changed": False,
     }
+    (output / "intake-ledger.json").write_text(json.dumps(intake_ledger, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "duplicate-provenance.json").write_text(json.dumps(duplicate_provenance, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "candidate-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (output / "candidate-quarantine.json").write_text(json.dumps(quarantined, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
