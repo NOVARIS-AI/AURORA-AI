@@ -58,7 +58,7 @@ on:
       topics:
         description: "Comma-separated topics (leave default for AURORA's broad starter set)"
         required: false
-        default: "biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature"
+        default: "biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement"
         type: string
 
 permissions:
@@ -82,7 +82,7 @@ jobs:
       - name: Collect Wikipedia pages with provenance
         env:
           MAX_PAGES: ${{ inputs.max_pages || '100' }}
-          TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature' }}
+          TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement' }}
         run: |
           set -euo pipefail
           python scripts/collect_wikipedia_knowledge.py \
@@ -92,12 +92,13 @@ jobs:
             --pause-seconds 0.5
       - name: Collect Wikidata structured text knowledge
         env:
-          TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature' }}
+          TOPICS: ${{ inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,literature,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement' }}
         run: |
           set -euo pipefail
           python scripts/collect_wikidata_knowledge.py \
             --output-dir data/knowledge-ocean/wikidata \
-            --max-entities 100 \
+            --max-entities 300 \
+            --results-per-topic 5 \
             --topics "$TOPICS" \
             --pause-seconds 0.5
       - name: Collect Wiktionary definitions and scholarly discovery metadata
