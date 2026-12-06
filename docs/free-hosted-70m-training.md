@@ -201,3 +201,16 @@ The CC0 builder now emits UTF-8 training text rather than using pretty-printed J
 Each sample manifest row stores the text-file SHA-256 and a separate path/hash for its structured metadata sidecar. The corpus quality audit checks both. A reference URL is provenance, not proof that the statement is true. The generated text also explicitly labels Wikidata statements as community-maintained and not independently verified.
 
 This deterministic conversion does not add facts or use another AI model to create training examples. The structured sidecar is for traceability; the text file is the actual byte-token training input.
+
+
+## Built-in corpus-size guard
+
+The trainer now runs the same structural corpus-quality audit used by the notebook before constructing the model. A corpus below 10 MB or with fewer than 100 documents longer than the selected context is blocked from a normal training run. This avoids presenting a tiny corpus as meaningful 70M pretraining.
+
+For a pipeline-only engineering smoke test, the CLI accepts `--allow-small-corpus-experiment`, but caps the run at 20 optimizer steps and records `small_corpus_experiment: true` plus the quality report in the training report. This switch does not approve data or make a small corpus suitable for learning broad language capability.
+
+Example smoke-test flag:
+
+```bash
+python scripts/train_text_pretraining.py ... --allow-small-corpus-experiment --max-steps 20
+```
