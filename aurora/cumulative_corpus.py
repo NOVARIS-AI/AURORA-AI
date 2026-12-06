@@ -18,6 +18,8 @@ def merge_cumulative_corpus(candidate_pack: str|Path, shelves_dir: str|Path, out
     new_manifest=_read_json(incoming/"candidate-manifest.json",{"samples":[]})
     samples={x["sample_id"]:x for x in old_manifest.get("samples",[]) if isinstance(x,dict) and x.get("sample_id")}
     added=0; duplicate=0; byte_count=0
+    duplicate_path=pack/"duplicate-provenance.json"
+    duplicate_rows=_read_json(duplicate_path,[])
     for item in new_manifest.get("samples",[]):
         if not isinstance(item,dict): continue
         sid=item.get("sample_id"); rel=item.get("path"); meta=item.get("provenance_path")
@@ -28,8 +30,11 @@ def merge_cumulative_corpus(candidate_pack: str|Path, shelves_dir: str|Path, out
         raw=src_text.read_bytes(); digest=hashlib.sha256(raw).hexdigest()
         if digest != item.get("content_sha256") or len(raw)!=item.get("byte_count"): continue
         dest_text=texts/(sid+".txt"); dest_meta=provenance/(sid+".json")
-        if sid in samples or any(x.get("content_sha256")==digest for x in samples.values()):
-            duplicate+=1; continue
+        match=next((x for x in samples.values() if x.get("content_sha256")==digest),None)
+        if sid in samples or match is not None:
+            duplicate+=1
+            duplicate_rows.append({"duplicate_source_id":item.get("source_id"),"duplicate_of_sample_id":(match or samples.get(sid,{})).get("sample_id",sid),"content_sha256":digest,"source_url":item.get("source_url"),"reason":"duplicate_content_across_collection_runs"})
+            continue
         shutil.copyfile(src_text,dest_text); shutil.copyfile(src_meta,dest_meta)
         saved={**item,"path":f"candidates/{sid}.txt","provenance_path":f"provenance/{sid}.json"}
         samples[sid]=saved; added+=1; byte_count+=len(raw)
