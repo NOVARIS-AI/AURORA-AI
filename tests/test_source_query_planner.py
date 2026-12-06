@@ -87,3 +87,12 @@ def test_unverified_subject_proposals_generate_global_source_queries_without_app
     assert all(row["training_approved"] is False for row in plan["tasks"])
     assert all(row["fetch_authorized"] is False for row in plan["tasks"])
     assert any("Community seed saving" in row["query"] for row in plan["tasks"])
+
+
+
+def test_openstax_profile_is_registered_for_subject_discovery_and_cc_by_intake():
+    profiles = load_query_profiles()
+    matches = [row for row in profiles["profiles"] if row["source_id"] == "openstax"]
+    assert len(matches) == 1
+    assert matches[0]["method"] == "source_native_subject_catalogue"
+    assert "CC-BY-4.0" in matches[0]["notes"]
