@@ -147,3 +147,20 @@ contamination checks and multiple seeds before treating gains as real.
 The Kaggle notebook is a template; it does not create a Kaggle account, reserve
 a GPU, upload private corpus data or start training automatically. A real run
 begins only after the user attaches the private corpus and starts the notebook.
+
+
+## Corpus preflight before using a free GPU
+
+Before opening a GPU session, validate the private corpus and its exact-sample rights receipts without starting training:
+
+```bash
+python scripts/validate_text_corpus.py \
+  --manifest /path/to/corpus/manifest.json \
+  --corpus-root /path/to/corpus \
+  --rights-report /path/to/corpus/rights-clearance.json \
+  --output corpus-preflight-report.json
+```
+
+The command checks UTF-8 files, exact SHA-256 values, source-isolated train/validation/test splits, and matching rights-receipt fields. It does not instantiate the 70M model, reserve a GPU, or update weights. A successful preflight is not a legal certification: issuer identity and permission still need to be independently established by an authorised rights holder or qualified reviewer.
+
+The trainer now maps each source file from disk and samples windows within individual documents. This avoids concatenating the entire corpus into one in-memory tensor and prevents training windows from crossing artificial document boundaries. Disk-backed mapping reduces eager RAM copies; the operating system may still use RAM for its file cache.
