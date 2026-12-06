@@ -330,7 +330,6 @@ jobs:
             --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/wikibooks/wikibooks-knowledge.jsonl \
-            --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/research/research-metadata.jsonl \
@@ -354,7 +353,6 @@ jobs:
             --input data/knowledge-ocean/additional-text/openstax/openstax-textbooks.jsonl \
             --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/wikibooks/wikibooks-knowledge.jsonl \
-            --input data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl \
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
