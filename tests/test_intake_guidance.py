@@ -18,3 +18,19 @@ def test_low_priority_is_preserved_not_discarded(tmp_path):
  assert result["summary"]["preserved"]==1
  assert result["records"][0]["triage"]["intake_priority"]=="low"
  assert result["summary"]["training_started"] is False
+
+
+def test_good_bad_ugly_and_disputed_labels_preserve_records_without_auto_training():
+ from aurora.intake_guidance import classify_learning_record
+ cases = [
+  ({"evidence_status":"supported"}, "good"),
+  ({"evidence_status":"refuted"}, "bad"),
+  ({"evidence_status":"disputed"}, "disputed"),
+  ({"quality_status":"spam"}, "ugly"),
+  ({}, "unknown"),
+ ]
+ for record, expected in cases:
+  result = classify_learning_record(record, evidence_status=record.get("evidence_status","unknown"), quality_status=record.get("quality_status","unknown"))
+  assert result["learning_label"] == expected
+  assert result["preserve_record"] is True
+  assert result["training_eligible"] is False
