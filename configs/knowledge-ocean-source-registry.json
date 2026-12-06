@@ -30,11 +30,27 @@
     },
     "image": {
       "status": "planned",
-      "description": "Images and their source metadata, captions, and licence records."
+      "description": "Images and their source metadata, captions, and licence records.",
+      "source_groups": {
+        "image_text_research": [
+          "laion",
+          "datacomp",
+          "obelics"
+        ]
+      }
     },
     "audio": {
       "status": "planned",
-      "description": "Speech, environmental audio, and audio annotations."
+      "description": "Speech, environmental audio, and audio annotations.",
+      "source_groups": {
+        "speech_recognition": [
+          "common_voice",
+          "librispeech"
+        ],
+        "audio_event_understanding": [
+          "audioset"
+        ]
+      }
     },
     "music": {
       "status": "planned",
@@ -42,7 +58,13 @@
     },
     "video": {
       "status": "planned",
-      "description": "Video clips, frame sequences, and temporal annotations."
+      "description": "Video clips, frame sequences, and temporal annotations.",
+      "source_groups": {
+        "video_language": [
+          "internvid",
+          "webvid"
+        ]
+      }
     },
     "code": {
       "status": "planned",
@@ -326,6 +348,102 @@
       "status": "catalogued_not_ingested",
       "independent_fact_verification": false,
       "training_rights_status": "repository_and_file_level_rights_review_required"
+    },
+    {
+      "id": "laion",
+      "name": "LAION image-text indexes",
+      "modality": "image",
+      "group": "image_text_research",
+      "canonical_domain": "laion.ai",
+      "access_method": "Dataset index metadata only; original image retrieval not enabled.",
+      "content_type": "image_urls_and_alt_text",
+      "reuse_metadata": "Underlying image rights and privacy are item/source-specific; LAION index/code licence is not an image licence.",
+      "status": "catalogued_not_ingested",
+      "training_rights_status": "original_image_item_rights_and_safety_required"
+    },
+    {
+      "id": "datacomp",
+      "name": "DataComp",
+      "modality": "image",
+      "group": "image_text_research",
+      "canonical_domain": "datacomp.ai",
+      "access_method": "Benchmark and curation framework metadata only.",
+      "content_type": "image_text_benchmark_and_dataset_references",
+      "reuse_metadata": "Benchmark/evaluation split excluded from training; source image licences assessed separately.",
+      "status": "catalogued_not_ingested",
+      "training_rights_status": "source_dataset_and_item_rights_required"
+    },
+    {
+      "id": "obelics",
+      "name": "OBELICS",
+      "modality": "image",
+      "group": "image_text_research",
+      "canonical_domain": "huggingface.co",
+      "access_method": "Dataset card and metadata discovery only; no binary image download.",
+      "content_type": "interleaved_web_document_image_text",
+      "reuse_metadata": "Dataset card CC-BY-4.0 plus original source-content licences; sensitive-content screening required.",
+      "status": "catalogued_not_ingested",
+      "training_rights_status": "original_source_rights_privacy_and_safety_required"
+    },
+    {
+      "id": "common_voice",
+      "name": "Mozilla Common Voice",
+      "modality": "audio",
+      "group": "speech_recognition",
+      "canonical_domain": "commonvoice.mozilla.org",
+      "access_method": "Dataset catalogue metadata only; exact release download requires separate lane.",
+      "content_type": "speech_audio_and_transcripts",
+      "reuse_metadata": "Current language-specific releases list CC0-1.0; verify exact locale/release and respect speaker privacy rules.",
+      "status": "catalogued_not_ingested",
+      "training_rights_status": "exact_release_privacy_and_split_checks_required"
+    },
+    {
+      "id": "librispeech",
+      "name": "LibriSpeech",
+      "modality": "audio",
+      "group": "speech_recognition",
+      "canonical_domain": "openslr.org",
+      "access_method": "OpenSLR dataset page and release metadata only.",
+      "content_type": "read_speech_audio_and_transcripts",
+      "reuse_metadata": "OpenSLR lists CC-BY-4.0; preserve attribution and validate exact subset.",
+      "status": "catalogued_not_ingested",
+      "training_rights_status": "exact_release_attribution_and_split_checks_required"
+    },
+    {
+      "id": "audioset",
+      "name": "Google AudioSet",
+      "modality": "audio",
+      "group": "audio_event_understanding",
+      "canonical_domain": "research.google.com",
+      "access_method": "Labels, ontology and segment metadata only; no YouTube media download.",
+      "content_type": "audio_event_labels_and_metadata",
+      "reuse_metadata": "Metadata CC-BY-4.0 and ontology CC-BY-SA-4.0; underlying YouTube media rights are separate.",
+      "status": "catalogued_not_ingested",
+      "training_rights_status": "media_rights_separate_from_metadata"
+    },
+    {
+      "id": "internvid",
+      "name": "InternVid / InternVideo",
+      "modality": "video",
+      "group": "video_language",
+      "canonical_domain": "github.com",
+      "access_method": "Project and dataset metadata only; no linked video downloads.",
+      "content_type": "video_language_and_temporal_references",
+      "reuse_metadata": "Repository code Apache-2.0; linked video rights are separate.",
+      "status": "catalogued_not_ingested",
+      "training_rights_status": "original_video_item_rights_required"
+    },
+    {
+      "id": "webvid",
+      "name": "WebVid",
+      "modality": "video",
+      "group": "video_language",
+      "canonical_domain": "github.com",
+      "access_method": "Terms and dataset metadata only; no linked video downloads.",
+      "content_type": "video_caption_pairs",
+      "reuse_metadata": "Published terms describe time-limited non-commercial research use; not general-purpose training permission.",
+      "status": "catalogued_not_ingested",
+      "training_rights_status": "current_permission_and_original_video_rights_required"
     }
   ],
   "ingestion_policy": {
