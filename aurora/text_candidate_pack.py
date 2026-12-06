@@ -28,9 +28,14 @@ def _jsonl(path: Path):
         for line_no, line in enumerate(handle, 1):
             if not line.strip():
                 continue
-            row = json.loads(line)
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                yield {"__candidate_pack_error__": f"malformed_jsonl_line:{line_no}"}
+                continue
             if not isinstance(row, dict):
-                raise ValueError(f"{path}:{line_no} is not a JSON object")
+                yield {"__candidate_pack_error__": f"non_object_jsonl_row:{line_no}"}
+                continue
             yield row
 
 
@@ -103,6 +108,10 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
         count = 0
         for row in _jsonl(source_file):
             count += 1
+            if "__candidate_pack_error__" in row:
+                reason = str(row["__candidate_pack_error__"])
+                skipped[reason] = skipped.get(reason, 0) + 1
+                continue
             try:
                 text, provenance, kind = _text_and_metadata(row, source_file)
                 if kind != "text_payload":
