@@ -31,6 +31,9 @@
         ],
         "biomedical_research": [
           "europe_pmc"
+        ],
+        "community_knowledge": [
+          "stackexchange"
         ]
       }
     },
@@ -452,6 +455,23 @@
       "reuse_metadata": "Published terms describe time-limited non-commercial research use; not general-purpose training permission.",
       "status": "catalogued_not_ingested",
       "training_rights_status": "current_permission_and_original_video_rights_required"
+    },
+    {
+      "id": "stackexchange",
+      "name": "Stack Exchange network Q&A",
+      "modality": "text",
+      "group": "community_knowledge",
+      "authority_basis": "Community-authored technical and academic Q&A with post scores, timestamps and accepted-answer links; popularity is not proof of correctness.",
+      "canonical_domain": "api.stackexchange.com",
+      "access_method": "Official Stack Exchange API v2.3; bounded search and accepted-answer retrieval with rate-limit backoff.",
+      "content_type": "question_and_accepted_answer_text",
+      "reuse_metadata": "Per-post content_license field is retained; contributions generally use versioned CC BY-SA terms. Attribution, share-alike, post date, scope and privacy require item-level assessment.",
+      "attribution_required": "check_post_license_and_attribution",
+      "share_alike_obligation": "check_post_license_and_attribution",
+      "status": "active_adapter",
+      "independent_fact_verification": false,
+      "training_rights_status": "per_post_license_and_obligation_review_required",
+      "adapter_path": "aurora/stackexchange_knowledge.py"
     }
   ],
   "ingestion_policy": {
