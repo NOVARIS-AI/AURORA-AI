@@ -32,7 +32,7 @@ def test_handles_missing_table_without_claiming_full_coverage(tmp_path: Path, mo
         if name == "task_statements":
             raise OSError("temporary unavailable")
         if name == "occupation_data":
-            return ({"row": [{"onetsoc_code": "99-9999.00", "title": "Example", "description": "A sufficiently long occupation description used in this test to create a candidate profile."}]}, 100)
+            return ({"row": [{"onetsoc_code": "99-9999.00", "title": "Example", "description": "An extended occupation description with enough explanatory text to exceed the minimum candidate length and confirm that partial official-source retrieval is preserved without falsely claiming full database coverage."}]}, 100)
         return ({"row": []}, 100)
     monkeypatch.setattr(onet, "_download_table", fake)
     monkeypatch.setattr(onet.time, "sleep", lambda _seconds: None)
