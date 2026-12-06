@@ -47,7 +47,10 @@
           "role": "classification_and_crosswalk",
           "content_fetch": "metadata_and_framework_reference_only",
           "rights_review": "check_exact_document_notice",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all_formal_fields"
+          ]
         },
         {
           "id": "esco",
@@ -62,7 +65,13 @@
           "role": "skills_occupation_qualification_vocabulary",
           "content_fetch": "documented_api_or_download_only",
           "rights_review": "check_release_and_dataset_terms",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "skills",
+            "occupations",
+            "vocational",
+            "qualifications"
+          ]
         },
         {
           "id": "oecd_education",
@@ -76,7 +85,12 @@
           "role": "education_research_and_comparative_frameworks",
           "content_fetch": "metadata_first",
           "rights_review": "item_level",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "education",
+            "social_sciences",
+            "skills"
+          ]
         },
         {
           "id": "ilo_skills",
@@ -92,7 +106,13 @@
           "role": "work_based_learning_and_skills_frameworks",
           "content_fetch": "metadata_first",
           "rights_review": "item_level",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "skills",
+            "vocational",
+            "trades",
+            "apprenticeship"
+          ]
         }
       ]
     },
@@ -113,7 +133,10 @@
           "role": "oer_discovery_catalogue",
           "content_fetch": "source_native_item_link_only",
           "rights_review": "per_resource_license_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         },
         {
           "id": "openstax",
@@ -127,7 +150,16 @@
           "role": "open_textbooks",
           "content_fetch": "book_and_edition_specific",
           "rights_review": "per_title_edition_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "mathematics",
+            "natural_sciences",
+            "computing",
+            "humanities",
+            "social_sciences",
+            "business",
+            "health"
+          ]
         },
         {
           "id": "open_textbook_library",
@@ -141,7 +173,10 @@
           "role": "open_textbook_catalogue",
           "content_fetch": "source_native_item_link_only",
           "rights_review": "per_book_and_edition",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         },
         {
           "id": "mit_ocw",
@@ -156,7 +191,15 @@
           "role": "course_materials_and_learning_paths",
           "content_fetch": "item_page_and_license_first",
           "rights_review": "per_course_asset_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "science",
+            "engineering",
+            "computing",
+            "mathematics",
+            "humanities",
+            "business"
+          ]
         },
         {
           "id": "openlearn",
@@ -170,7 +213,10 @@
           "role": "free_courses_and_learning_resources",
           "content_fetch": "item_page_and_license_first",
           "rights_review": "per_item_terms",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         },
         {
           "id": "saylor",
@@ -184,7 +230,13 @@
           "role": "open_course_catalogue",
           "content_fetch": "course_and_asset_license_first",
           "rights_review": "per_course_and_asset",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "business",
+            "computing",
+            "mathematics",
+            "social_sciences"
+          ]
         },
         {
           "id": "pressbooks",
@@ -199,7 +251,10 @@
           "role": "open_book_discovery",
           "content_fetch": "follow_to_original_book",
           "rights_review": "per_book_license_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         },
         {
           "id": "doab",
@@ -214,7 +269,10 @@
           "role": "open_access_book_discovery",
           "content_fetch": "follow_to_publisher_or_repository",
           "rights_review": "per_book_license",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         },
         {
           "id": "doaj",
@@ -229,7 +287,10 @@
           "role": "journal_and_article_discovery",
           "content_fetch": "metadata_then_original_article",
           "rights_review": "per_article_license",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         },
         {
           "id": "learning_equality",
@@ -245,7 +306,10 @@
           "role": "learning_channel_and_pathway_discovery",
           "content_fetch": "channel_and_resource_provenance_first",
           "rights_review": "per_channel_and_resource; privacy_and_community_protocols",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         }
       ]
     },
@@ -265,7 +329,10 @@
           "role": "scholarly_work_and_repository_discovery",
           "content_fetch": "metadata_api_then_original_location",
           "rights_review": "metadata_and_full_text_separate",
-          "status": "existing_adapter"
+          "status": "existing_adapter",
+          "subject_domains": [
+            "all_research"
+          ]
         },
         {
           "id": "crossref",
@@ -279,7 +346,10 @@
           "role": "doi_and_publication_discovery",
           "content_fetch": "metadata_api_then_publisher_or_repository",
           "rights_review": "metadata_and_full_text_separate",
-          "status": "existing_adapter"
+          "status": "existing_adapter",
+          "subject_domains": [
+            "all_research"
+          ]
         },
         {
           "id": "europe_pmc",
@@ -293,7 +363,12 @@
           "role": "life_sciences_and_biomedical_research",
           "content_fetch": "oa_subset_and_exact_fulltext_license",
           "rights_review": "per_article_license_and_privacy",
-          "status": "existing_adapter"
+          "status": "existing_adapter",
+          "subject_domains": [
+            "health",
+            "biology",
+            "medicine"
+          ]
         },
         {
           "id": "arxiv",
@@ -307,7 +382,13 @@
           "role": "research_preprint_discovery",
           "content_fetch": "versioned_source_native_records",
           "rights_review": "per_version_license_and_embedded_content",
-          "status": "existing_adapter"
+          "status": "existing_adapter",
+          "subject_domains": [
+            "science",
+            "mathematics",
+            "computing",
+            "engineering"
+          ]
         },
         {
           "id": "zenodo",
@@ -322,7 +403,12 @@
           "role": "research_outputs_datasets_and_software",
           "content_fetch": "record_api_then_exact_files",
           "rights_review": "per_record_and_file_license",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all_research",
+            "datasets",
+            "software"
+          ]
         },
         {
           "id": "pubmed",
@@ -336,7 +422,12 @@
           "role": "biomedical_literature_discovery",
           "content_fetch": "metadata_then_publisher_or_repository",
           "rights_review": "metadata_and_full_text_separate",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "health",
+            "medicine",
+            "biology"
+          ]
         },
         {
           "id": "worldbank_openknowledge",
@@ -351,7 +442,13 @@
           "role": "development_economics_and_policy_research",
           "content_fetch": "repository_record_and_license_first",
           "rights_review": "per_record_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "economics",
+            "development",
+            "policy",
+            "social_sciences"
+          ]
         },
         {
           "id": "fao_knowledge",
@@ -367,7 +464,14 @@
           "role": "agriculture_food_forestry_fisheries",
           "content_fetch": "repository_record_and_license_first",
           "rights_review": "per_item_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "agriculture",
+            "food",
+            "forestry",
+            "fisheries",
+            "environment"
+          ]
         },
         {
           "id": "who_publications",
@@ -382,7 +486,12 @@
           "role": "health_and_public_health",
           "content_fetch": "publication_page_and_license_first",
           "rights_review": "per_item_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "health",
+            "medicine",
+            "public_health"
+          ]
         }
       ]
     },
@@ -404,7 +513,14 @@
           "role": "technical_vocational_education_and_training",
           "content_fetch": "resource_catalogue_and_item_rights_first",
           "rights_review": "per_item",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "vocational",
+            "trades",
+            "engineering",
+            "agriculture",
+            "services"
+          ]
         },
         {
           "id": "cedefop",
@@ -420,7 +536,12 @@
           "role": "vocational_education_skills_and_qualifications",
           "content_fetch": "publication_and_dataset_catalogue",
           "rights_review": "per_item",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "vocational",
+            "skills",
+            "occupations"
+          ]
         },
         {
           "id": "onet",
@@ -435,7 +556,13 @@
           "role": "occupations_tasks_skills_and_knowledge",
           "content_fetch": "documented_download_or_api",
           "rights_review": "dataset_release_terms_and_scope",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "occupations",
+            "skills",
+            "trades",
+            "services"
+          ]
         },
         {
           "id": "skillscommons",
@@ -450,7 +577,12 @@
           "role": "workforce_training_and_open_learning_materials",
           "content_fetch": "item_record_and_license_first",
           "rights_review": "per_resource_license_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "vocational",
+            "trades",
+            "all"
+          ]
         }
       ]
     },
@@ -471,7 +603,10 @@
           "role": "community_created_learning_projects",
           "content_fetch": "source_native_page_and_revision",
           "rights_review": "per_page_license_and_contributor_scope",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         },
         {
           "id": "wikibooks",
@@ -486,7 +621,10 @@
           "role": "community_authored_textbooks",
           "content_fetch": "source_native_page_and_revision",
           "rights_review": "per_page_license_and_embedded_content",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all"
+          ]
         },
         {
           "id": "internet_archive",
@@ -502,7 +640,10 @@
           "role": "historical_and_archival_discovery",
           "content_fetch": "metadata_and_rights_checked_item_only",
           "rights_review": "item_rights_and_access_status",
-          "status": "catalogued"
+          "status": "catalogued",
+          "subject_domains": [
+            "all_historical"
+          ]
         },
         {
           "id": "local_community_collections",
@@ -518,7 +659,16 @@
           "role": "community_knowledge_discovery",
           "content_fetch": "only_with_source_or_community_authorized_access",
           "rights_review": "consent_cultural_protocols_attribution_and_restricted_knowledge",
-          "status": "discovery_route_not_single_provider"
+          "status": "discovery_route_not_single_provider",
+          "subject_domains": [
+            "local_knowledge",
+            "crafts",
+            "languages",
+            "culture",
+            "agriculture",
+            "healing_knowledge",
+            "community_practices"
+          ]
         }
       ]
     },
@@ -540,7 +690,13 @@
           "role": "maintainer_documentation_and_examples",
           "content_fetch": "repository_tree_then_exact_files",
           "rights_review": "repository_and_file_level_notices",
-          "status": "existing_adapter"
+          "status": "existing_adapter",
+          "subject_domains": [
+            "computing",
+            "engineering",
+            "science",
+            "mathematics"
+          ]
         },
         {
           "id": "stackexchange",
@@ -555,7 +711,15 @@
           "role": "community_question_answer_and_explanations",
           "content_fetch": "official_api_and_post_ids",
           "rights_review": "per_post_license_attribution_privacy_and_quality",
-          "status": "existing_adapter"
+          "status": "existing_adapter",
+          "subject_domains": [
+            "computing",
+            "science",
+            "mathematics",
+            "engineering",
+            "language",
+            "all_technical"
+          ]
         },
         {
           "id": "nist",
@@ -570,7 +734,13 @@
           "role": "measurement_standards_and_reference_material",
           "content_fetch": "official_catalogue_and_item_notice",
           "rights_review": "item_level_and_embedded_content",
-          "status": "existing_adapter"
+          "status": "existing_adapter",
+          "subject_domains": [
+            "science",
+            "engineering",
+            "measurement",
+            "standards"
+          ]
         }
       ]
     }
