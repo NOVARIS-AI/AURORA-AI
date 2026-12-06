@@ -1,0 +1,205 @@
+"""Assemble source-attributed text candidates without approving training.
+
+Only actual text payloads from explicit source adapters are considered. Metadata-only
+records are excluded. Every staged item remains rights/privacy pending, has no split,
+and cannot be consumed by the trainer until a separate reviewed manifest and exact
+rights receipts are created.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+MAX_CANDIDATE_BYTES = 1_000_000
+MIN_CANDIDATE_BYTES = 200
+PRIVACY_PATTERNS = {
+    "email_like_data": re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    "phone_like_data": re.compile(r"(?<!\w)(?:\+?\d[\d .()/-]{7,}\d)(?!\w)"),
+    "patient_identifier_language": re.compile(r"(?i)\b(?:patient name|medical record number|hospital number|date of birth)\b"),
+    "case_report_personal_detail": re.compile(r"(?i)\b(?:case report|case presentation)\b.{0,180}\b(?:aged?\s+\d{1,3}|\d{1,3}[- ]year[- ]old)\b"),
+}
+
+
+def _jsonl(path: Path):
+    with path.open("r", encoding="utf-8") as handle:
+        for line_no, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if not isinstance(row, dict):
+                raise ValueError(f"{path}:{line_no} is not a JSON object")
+            yield row
+
+
+def _text_and_metadata(row: dict[str, Any], input_path: Path) -> tuple[str | None, dict[str, Any], str]:
+    source_id = row.get("source_id")
+    if not isinstance(source_id, str) or not source_id.strip():
+        raise ValueError("missing_source_id")
+    if row.get("metadata_only") is True or row.get("full_text_fetched") is False and not any(
+        isinstance(row.get(key), str) and row.get(key).strip()
+        for key in ("content", "definition_text")
+    ):
+        return None, {}, "metadata_only"
+
+    text = row.get("content")
+    if not isinstance(text, str) or not text.strip():
+        text = row.get("definition_text")
+    if not isinstance(text, str) or not text.strip():
+        relative = row.get("relative_path")
+        if isinstance(relative, str) and relative.strip():
+            path = (input_path.parent / relative).resolve()
+            if input_path.parent.resolve() not in path.parents or not path.is_file():
+                raise ValueError("text_path_missing_or_escaping_source_directory")
+            text = path.read_text(encoding="utf-8")
+    if not isinstance(text, str) or not text.strip():
+        return None, {}, "no_text_payload"
+
+    metadata = {
+        "source_id": source_id,
+        "source": row.get("source") or row.get("provider"),
+        "title": row.get("title"),
+        "source_url": row.get("article_url") or row.get("source_url") or row.get("landing_url"),
+        "revision_id": row.get("revision_id"),
+        "revision_timestamp": row.get("revision_timestamp"),
+        "license": row.get("license") or row.get("source_license"),
+        "license_url": row.get("license_url"),
+        "attribution": row.get("attribution"),
+        "doi": row.get("doi"),
+        "pmcid": row.get("pmcid"),
+        "retrieved_at": row.get("retrieved_at"),
+        "upstream_content_sha256": row.get("content_sha256"),
+        "upstream_rights_status": row.get("rights_status") or row.get("training_status"),
+        "upstream_privacy_status": row.get("privacy_status"),
+    }
+    return text, metadata, "text_payload"
+
+
+def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | Path) -> dict[str, Any]:
+    if not input_paths:
+        raise ValueError("At least one explicit JSONL text source is required")
+    output = Path(output_dir).resolve()
+    text_dir = output / "candidates"
+    metadata_dir = output / "provenance"
+    text_dir.mkdir(parents=True, exist_ok=True)
+    metadata_dir.mkdir(parents=True, exist_ok=True)
+
+    staged: list[dict[str, Any]] = []
+    quarantined: list[dict[str, Any]] = []
+    skipped: dict[str, int] = {}
+    seen_sources: set[str] = set()
+    seen_hashes: dict[str, str] = {}
+    input_summaries: list[dict[str, Any]] = []
+
+    for raw_input in input_paths:
+        source_file = Path(raw_input).resolve()
+        if not source_file.is_file():
+            input_summaries.append({"path": str(source_file), "status": "missing"})
+            skipped["missing_input_file"] = skipped.get("missing_input_file", 0) + 1
+            continue
+        count = 0
+        for row in _jsonl(source_file):
+            count += 1
+            try:
+                text, provenance, kind = _text_and_metadata(row, source_file)
+                if kind != "text_payload":
+                    skipped[kind] = skipped.get(kind, 0) + 1
+                    continue
+                raw = text.encode("utf-8")
+                if len(raw) < MIN_CANDIDATE_BYTES:
+                    skipped["text_too_short"] = skipped.get("text_too_short", 0) + 1
+                    continue
+                if len(raw) > MAX_CANDIDATE_BYTES:
+                    skipped["text_over_size_cap"] = skipped.get("text_over_size_cap", 0) + 1
+                    continue
+                source_id = provenance["source_id"]
+                digest = hashlib.sha256(raw).hexdigest()
+                expected = provenance.get("upstream_content_sha256")
+                if isinstance(expected, str) and expected and expected != digest:
+                    quarantined.append({"source_id": source_id, "reason": "upstream_content_hash_mismatch"})
+                    continue
+                flags = [name for name, pattern in PRIVACY_PATTERNS.items() if pattern.search(text)]
+                if flags:
+                    quarantined.append({"source_id": source_id, "content_sha256": digest, "reason": "privacy_pattern_quarantine", "flags": flags})
+                    continue
+                if source_id in seen_sources:
+                    skipped["duplicate_source_id"] = skipped.get("duplicate_source_id", 0) + 1
+                    continue
+                if digest in seen_hashes:
+                    skipped["duplicate_content"] = skipped.get("duplicate_content", 0) + 1
+                    continue
+
+                sample_id = "candidate-" + hashlib.sha256((source_id + ":" + digest).encode()).hexdigest()[:24]
+                relative_text = f"candidates/{sample_id}.txt"
+                relative_meta = f"provenance/{sample_id}.json"
+                (output / relative_text).write_bytes(raw)
+                sidecar = {
+                    "schema_version": 1,
+                    **provenance,
+                    "candidate_sample_id": sample_id,
+                    "content_sha256": digest,
+                    "byte_count": len(raw),
+                    "source_record_file": source_file.name,
+                    "rights_status": "pending_external_review",
+                    "privacy_status": "automated_pattern_screen_pass_requires_external_review",
+                    "safety_status": "not_assessed",
+                    "training_approved": False,
+                    "training_status": "not_assessed_not_approved",
+                }
+                sidecar_bytes = (json.dumps(sidecar, ensure_ascii=False, sort_keys=True, indent=2) + "\n").encode("utf-8")
+                (output / relative_meta).write_bytes(sidecar_bytes)
+                staged.append({
+                    "sample_id": sample_id,
+                    "source_id": source_id,
+                    "path": relative_text,
+                    "content_sha256": digest,
+                    "byte_count": len(raw),
+                    "provenance_path": relative_meta,
+                    "provenance_sha256": hashlib.sha256(sidecar_bytes).hexdigest(),
+                    "source_url": provenance.get("source_url"),
+                    "license": provenance.get("license"),
+                    "split": None,
+                    "rights_status": "pending_external_review",
+                    "privacy_status": "automated_pattern_screen_pass_requires_external_review",
+                    "safety_status": "not_assessed",
+                    "training_approved": False,
+                    "training_use": "not_approved",
+                })
+                seen_sources.add(source_id)
+                seen_hashes[digest] = sample_id
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+                quarantined.append({"source_file": source_file.name, "source_id": row.get("source_id"), "reason": str(exc)[:240]})
+        input_summaries.append({"path": source_file.name, "status": "read", "records_seen": count})
+
+    manifest = {
+        "schema_version": 1,
+        "pipeline": "AURORA_TEXT_CANDIDATE_PACK_V1",
+        "purpose": "review_and_rights_assessment_only",
+        "candidate_count": len(staged),
+        "samples": staged,
+        "training_approved": False,
+        "training_manifest_created": False,
+        "training_splits_assigned": False,
+        "training_started": False,
+        "weights_changed": False,
+        "note": "This is not a training corpus. All candidates remain rights, privacy and safety pending. Metadata-only records are excluded; only exact text payloads with source provenance are staged.",
+    }
+    report = {
+        "schema_version": 1,
+        "status": "candidate_pack_built",
+        "input_files": input_summaries,
+        "candidate_count": len(staged),
+        "quarantined_count": len(quarantined),
+        "skipped_counts": skipped,
+        "training_approved": False,
+        "training_manifest_created": False,
+        "training_splits_assigned": False,
+        "training_started": False,
+        "weights_changed": False,
+    }
+    (output / "candidate-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (output / "candidate-quarantine.json").write_text(json.dumps(quarantined, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (output / "candidate-pack-report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return report
