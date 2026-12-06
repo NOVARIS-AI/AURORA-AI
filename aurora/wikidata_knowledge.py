@@ -183,6 +183,30 @@ def _entity_record(entity_id: str) -> dict[str, Any] | None:
     sitelinks = entity.get("sitelinks", {})
     enwiki = sitelinks.get("enwiki", {}) if isinstance(sitelinks, dict) else {}
     canonical = f"https://www.wikidata.org/wiki/{entity_id}"
+    # Render the structured record into a searchable text view while preserving
+    # the original statements and reference URLs in the same source record.
+    text_lines = []
+    if isinstance(label, str) and label.strip():
+        text_lines.append(f"Entity: {label.strip()}")
+    if isinstance(description, str) and description.strip():
+        text_lines.append(f"Description: {description.strip()}")
+    if alias_values:
+        text_lines.append("Aliases: " + "; ".join(alias_values))
+    for statement in statement_rows:
+        property_name = statement.get("property_label") or statement.get("property") or "Property"
+        mainsnak = statement.get("mainsnak", {})
+        datavalue = mainsnak.get("datavalue", {}) if isinstance(mainsnak, dict) else {}
+        value = datavalue.get("value") if isinstance(datavalue, dict) else None
+        if isinstance(value, dict):
+            rendered = statement.get("value_entity_label") or value.get("text") or value.get("amount") or value.get("time") or value.get("id") or json.dumps(value, ensure_ascii=False, sort_keys=True)
+        elif value is not None:
+            rendered = str(value)
+        else:
+            rendered = "value not supplied"
+        text_lines.append(f"{property_name}: {rendered}")
+    if reference_urls:
+        text_lines.append("Reference URLs: " + "; ".join(sorted(reference_urls)))
+    readable_content = "\n".join(text_lines)
     canonical_json = json.dumps(entity, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return {
         "schema_version": 1,
@@ -193,6 +217,7 @@ def _entity_record(entity_id: str) -> dict[str, Any] | None:
         "retrieved_at": datetime.now(timezone.utc).isoformat(),
         "label": label,
         "description": description,
+        "content": readable_content,
         "aliases": alias_values,
         "english_wikipedia_title": enwiki.get("title") if isinstance(enwiki, dict) else None,
         "statement_count": statement_count,
