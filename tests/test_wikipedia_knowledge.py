@@ -79,6 +79,27 @@ class WikipediaKnowledgeTests(unittest.TestCase):
         self.assertEqual(row["knowledge_status"], "source_attributed_pending_independent_claim_verification")
         self.assertEqual(row["training_status"], "not_assessed_not_approved")
 
+    def test_api_request_retries_transient_rate_limit(self):
+        import io
+        import urllib.error
+        from unittest.mock import MagicMock
+        from aurora.wikipedia_knowledge import _api_request
+
+        response = MagicMock()
+        response.__enter__.return_value = response
+        response.geturl.return_value = "https://en.wikipedia.org/w/api.php"
+        response.read.return_value = b'{"query":{"search":[]}}'
+        rate_limit = urllib.error.HTTPError(
+            "https://en.wikipedia.org/w/api.php", 429, "Too Many Requests",
+            {"Retry-After": "1"}, io.BytesIO(b"")
+        )
+        with patch("aurora.wikipedia_knowledge.urllib.request.urlopen",
+                   side_effect=[rate_limit, response]), patch(
+            "aurora.wikipedia_knowledge.time.sleep") as sleep:
+            result = _api_request({"action": "query"})
+        self.assertEqual(result, {"query": {"search": []}})
+        sleep.assert_called_once_with(1.0)
+
     def test_rejects_unbounded_page_requests(self):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaises(WikipediaIntakeError):
