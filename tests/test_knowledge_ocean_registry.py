@@ -36,7 +36,7 @@ class KnowledgeOceanRegistryTests(unittest.TestCase):
     def test_accepts_active_text_sources(self):
         registry = load_registry("configs/knowledge-ocean-source-registry.json")
         selected = validate_source_selection(registry, "text", ["wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref", "nasa_publications", "nist_publications", "nih_bookshelf", "arxiv", "europe_pmc"])
-        self.assertEqual([row["id"] for row in selected], ["wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref", "nasa_publications", "nist_publications", "nih_bookshelf"])
+        self.assertEqual([row["id"] for row in selected], ["wikipedia_en", "wikidata", "wiktionary_en", "openalex", "crossref", "nasa_publications", "nist_publications", "nih_bookshelf", "arxiv", "europe_pmc"])
 
 
 class WikidataKnowledgeTests(unittest.TestCase):
