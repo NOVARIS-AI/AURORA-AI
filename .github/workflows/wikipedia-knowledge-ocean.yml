@@ -127,6 +127,22 @@ jobs:
             --max-pages 10 \
             --pause-seconds 1.0 \
             --execute
+      - name: Merge adaptive discoveries into the knowledge graph
+        run: |
+          set -euo pipefail
+          python scripts/build_knowledge_links.py \
+            --wikipedia data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \
+            --wikidata data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \
+            --additional-text data/knowledge-ocean/additional-text \
+            --adaptive-wikipedia data/knowledge-ocean/adaptive-wikipedia/wikipedia-knowledge.jsonl \
+            --output data/knowledge-ocean/links/knowledge-graph.json
+          python scripts/triage_text_intake.py \
+            --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \
+            --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
+            --input data/knowledge-ocean/adaptive-wikipedia/wikipedia-knowledge.jsonl \
+            --output data/knowledge-ocean/triage/text-intake-triage.json
       - name: Upload Knowledge Ocean snapshot and report
         uses: actions/upload-artifact@v4
         with:
