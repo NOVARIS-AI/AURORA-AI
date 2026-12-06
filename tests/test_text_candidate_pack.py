@@ -187,3 +187,27 @@ def test_candidate_pack_records_good_bad_ugly_as_unclassified_until_evidence_exi
     assert manifest["samples"][0]["good_bad_ugly"] == "unclassified"
     assert manifest["samples"][0]["truth_status"] == "unverified"
     assert manifest["samples"][0]["training_approved"] is False
+
+
+def test_candidate_pack_quarantines_upstream_privacy_pending_text_and_keeps_rights_receipt(tmp_path):
+    source = tmp_path / "community.jsonl"
+    text = "Community answer with substantial explanatory material. " * 12
+    source.write_text(json.dumps({
+        "source_id": "stackexchange:biology:question:123",
+        "source": "Stack Exchange",
+        "source_url": "https://biology.stackexchange.com/questions/123",
+        "content": text,
+        "content_sha256": hashlib.sha256(text.encode()).hexdigest(),
+        "content_license": "CC BY-SA 4.0",
+        "license_url": "https://stackoverflow.com/help/licensing",
+        "privacy_status": "needs_content_screening",
+        "possible_personal_data": True,
+    }) + "\\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    report = build_text_candidate_pack([source], output)
+    quarantine = json.loads((output / "candidate-quarantine.json").read_text())
+    assert report["candidate_count"] == 0
+    assert quarantine[0]["reason"] == "upstream_privacy_review_required"
+    assert quarantine[0]["license"] == "CC BY-SA 4.0"
+    assert quarantine[0]["source_url"].endswith("/123")
+    assert not list((output / "candidates").glob("*.txt"))
