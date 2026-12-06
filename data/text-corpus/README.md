@@ -45,3 +45,10 @@ A dataset card's licence field or a model's AI opinion is not enough by itself. 
 6. Only after preflight passes, run the training command in the hosted-GPU guide.
 
 Never fabricate reviewer identities, licences, permission evidence, or clearance dates. The template intentionally starts blocked.
+
+
+## Knowledge Ocean candidate pack (not training data)
+
+The Knowledge Ocean workflow now assembles text-bearing Wikipedia, Wiktionary and Europe PMC records into a separate review pack at `data/knowledge-ocean/text-candidate-pack/`. Metadata-only scholarly and institutional catalogue rows are not included. The pack records exact text hashes and source provenance, removes exact duplicate text from the candidate set, and quarantines obvious contact/patient-identifier patterns without copying the flagged text.
+
+Every item remains `pending_external_review`; privacy screening is only a pattern check; safety has not been assessed. The pack has no train/validation/test splits, no training rights receipts and no training manifest. It is deliberately not accepted by the 70M trainer. A qualified rights/privacy review and exact-sample receipts are still required before creating a separate training corpus.
