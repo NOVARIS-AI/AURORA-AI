@@ -21,7 +21,7 @@ USER_AGENT = (
     "AURORA-KnowledgeOcean/0.1 "
     "(https://github.com/NOVARIS-AI/AURORA-AI; contact: schoolershubit5@gmail.com)"
 )
-MAX_ENTITIES_HARD_LIMIT = 100
+MAX_ENTITIES_HARD_LIMIT = 1000
 MAX_STATEMENTS_PER_ENTITY = 60
 
 
