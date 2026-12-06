@@ -57,7 +57,7 @@ jobs:
           python scripts/collect_wikidata_knowledge.py \
             --output-dir data/knowledge-ocean/cc0-corpus-build \
             --max-entities "$MAX_ENTITIES" \
-            --results-per-topic 20 \
+            --results-per-topic 10 \
             --topics "$TOPICS" \
             --pause-seconds "$PAUSE_SECONDS"
       - name: Build exact-hash CC0 candidate corpus
