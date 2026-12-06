@@ -264,6 +264,7 @@ jobs:
             --input data/knowledge-ocean/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
+            --input data/knowledge-ocean/additional-text/open-docs/open-docs-knowledge.jsonl \
             --input data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
