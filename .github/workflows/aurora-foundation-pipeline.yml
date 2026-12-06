@@ -79,12 +79,12 @@ jobs:
       - name: Triage discovered candidates before row ingestion
         run: |
           set -euo pipefail
-          python scripts/triage_dataset_candidates.py --input data/dataset-discovery/multimodal-source-candidates.json --output data/dataset-discovery/candidate-triage.json
+          python scripts/triage_dataset_candidates.py --input data/dataset-discovery/multimodal-source-candidates.json --output data/dataset-discovery/candidate-triage.json --filtered-output data/dataset-discovery/multimodal-source-candidates-filtered.json
 
       - name: Ingest bounded structured rows (candidate-only)
         run: |
           set -euo pipefail
-          python scripts/ingest_multimodal_candidates.py --candidates data/dataset-discovery/multimodal-source-candidates.json --output-dir data/multimodal-candidates --max-datasets 12 --rows-per-dataset 2
+          python scripts/ingest_multimodal_candidates.py --candidates data/dataset-discovery/multimodal-source-candidates-filtered.json --output-dir data/multimodal-candidates --max-datasets 12 --rows-per-dataset 2
 
       - name: Build open-data rights preflight
         run: |
@@ -138,6 +138,7 @@ jobs:
             data/dataset-discovery/open-data-eligibility.json
             data/dataset-discovery/multimodal-source-candidates.json
             data/dataset-discovery/candidate-triage.json
+            data/dataset-discovery/multimodal-source-candidates-filtered.json
             data/multimodal-candidates/ingest-report.json
             data/multimodal-candidates/sample-manifest.json
             runs/foundation-audit/foundation-report.json
