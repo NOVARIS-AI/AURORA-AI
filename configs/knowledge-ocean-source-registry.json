@@ -49,7 +49,8 @@
           "wikibooks"
         ],
         "vocational_and_workforce": [
-          "onet"
+          "onet",
+          "esco"
         ]
       }
     },
@@ -658,6 +659,25 @@
       "training_rights_status": "CC_BY_4_0_database_notice_identified_but_item_exceptions_privacy_and_training_scope_review_required",
       "adapter_path": "aurora/onet_knowledge.py",
       "geographic_scope": "United States",
+      "not_global_standard": true
+    },
+    {
+      "id": "esco",
+      "name": "European Skills, Competences, Qualifications and Occupations (ESCO)",
+      "modality": "text",
+      "group": "vocational_and_workforce",
+      "authority_basis": "European Commission-maintained multilingual classification linking occupations, skills, competences and qualifications; useful as a regional structured reference, not a global standard.",
+      "canonical_domain": "esco.ec.europa.eu",
+      "access_method": "Official ESCO web-service API full-text search in documented language codes with bounded pagination and version-pinned requests.",
+      "content_type": "multilingual_occupation_skill_competence_concept_descriptions",
+      "reuse_metadata": "ESCO classification is reusable under European Commission document-reuse conditions; acknowledge the Commission's required statement and clearly identify adaptations. Do not assume API software licence terms are the data licence.",
+      "attribution_required": true,
+      "share_alike_obligation": false,
+      "status": "active_adapter",
+      "independent_fact_verification": false,
+      "training_rights_status": "reuse_conditions_acknowledgement_adaptation_notice_privacy_and_training_scope_review_required",
+      "adapter_path": "aurora/esco_knowledge.py",
+      "geographic_scope": "European labour-market classification",
       "not_global_standard": true
     }
   ],
