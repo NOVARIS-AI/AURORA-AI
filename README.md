@@ -401,3 +401,18 @@ python scripts/prepare_data_intelligence.py \
 ```
 
 Every generated candidate remains pending human evidence review. ADIPE does not grant permissions, verify truth, decode media, assign final splits, or start training. See [ADIPE documentation](docs/data-intelligence-preparation-engine.md) and [the example manifest](configs/data-intelligence-manifest.example.json).
+
+
+## Bounded dataset discovery → ADIPE → AAIA
+
+Discover public dataset cards and inspect a tiny bounded sample without downloading
+entire corpora:
+
+    python scripts/run_dataset_discovery.py --max-datasets 4 --sample-rows 3
+
+This records dataset revisions/cards, viewer splits and sample provenance; quarantines
+obvious email/phone/credential patterns; preserves claims as separate unverified
+observations; and routes staged samples through ADIPE and the universal AAIA gate.
+The resulting AAIA report is a pre-review assessment, not training approval. No
+dataset is automatically approved and no training starts. See
+[Bounded Dataset Discovery](docs/bounded-dataset-discovery.md).
