@@ -153,12 +153,15 @@
       "docs_url": "https://openstax.org/subjects",
       "query_fields": [
         "subject",
-        "book"
+        "book",
+        "curated_repository_allowlist",
+        "license.spdx_id",
+        "modules/*/index.cnxml"
       ],
       "query_template": "{subject_terms}",
       "pagination": "catalogue_defined",
       "bounded_pages": 2,
-      "notes": "Book and edition-specific rights review."
+      "notes": "Book and edition-specific rights review. Full-text intake uses the curated repository adapter and fetches only exact CC-BY-4.0 book repositories; embedded third-party exclusions, privacy and model-training scope remain separate."
     },
     {
       "source_id": "open_textbook_library",
@@ -321,20 +324,6 @@
       "pagination": "not_applicable",
       "bounded_pages": 1,
       "notes": "Only discover or access with community authorization, consent and cultural protocol checks."
-    },
-    {
-      "source_id": "openstax",
-      "method": "official_api_and_repository_tree",
-      "docs_url": "https://docs.github.com/en/rest/git/trees",
-      "query_fields": [
-        "curated_repository_allowlist",
-        "license.spdx_id",
-        "modules/*/index.cnxml"
-      ],
-      "query_template": "Use {subject_terms} to select relevant OpenStax subject coverage, then fetch only allowlisted book repositories whose SPDX metadata is exactly CC-BY-4.0.",
-      "pagination": "recursive_tree_snapshot",
-      "bounded_pages": 1,
-      "notes": "Full-text textbook intake. Non-CC-BY-4.0 books are skipped. Embedded third-party exclusions, privacy and model-training scope remain separately reviewed; training_approved is always false."
     }
   ],
   "fallback_profile": {
