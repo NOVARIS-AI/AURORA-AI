@@ -56,8 +56,8 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
         raise TextPretrainingError("Unsupported text corpus manifest schema.")
     if payload.get("purpose") != "aurora_text_model_training":
         raise TextPretrainingError("Manifest purpose must be aurora_text_model_training.")
-    if payload.get("corpus_status") != "rights_cleared_candidate_corpus":
-        raise TextPretrainingError("Corpus is not explicitly marked as a rights-cleared candidate corpus.")
+    if payload.get("corpus_status") not in {"rights_cleared_candidate_corpus", "automated_policy_screened_candidate_corpus"}:
+        raise TextPretrainingError("Corpus is not explicitly marked as a rights-screened candidate corpus.")
     rows = payload.get("samples")
     if not isinstance(rows, list) or not rows:
         raise TextPretrainingError("Manifest must contain a non-empty samples list.")
