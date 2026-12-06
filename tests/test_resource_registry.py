@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -72,3 +73,27 @@ def test_catalogue_requires_every_resource_collection():
     del catalog["compute_options"]
     with pytest.raises(ResourceRegistryError, match="compute_options"):
         validate_resource_catalog(catalog)
+
+
+
+def test_repository_multimodal_catalogue_is_valid_and_not_training_approved(tmp_path):
+    catalog_path = Path("configs/training-resource-catalog.json")
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    result = validate_resource_catalog(catalog)
+    assert result["valid"] is True
+
+    datasets = {row["id"]: row for row in catalog["datasets_and_archives"]}
+    for source_id in ("laion", "datacomp", "obelics", "internvid", "webvid", "common_voice", "librispeech", "audioset"):
+        assert source_id in datasets
+        assert datasets[source_id]["licence_note"]
+        assert datasets[source_id]["recommendation"] != "approved_for_training"
+
+    references = {row["id"]: row for row in catalog["training_references"]}
+    for reference_id in ("illustrated_transformer", "qwen2_5_omni", "minicpm_o", "chameleon_early_fusion"):
+        assert reference_id in references
+
+    output_path = tmp_path / "registry.json"
+    report = build_resource_registry(catalog_path, output_path)
+    assert report["policy"]["no_dataset_downloaded"] is True
+    assert report["policy"]["no_training_approval_granted"] is True
+    assert all(row["training_approved"] is False for row in report["resources"])
