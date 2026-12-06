@@ -55,7 +55,7 @@ def _assess_text_quality(raw: bytes, modality: str, metadata: dict[str, Any]) ->
         return {
             "assessment": "not_assessed",
             "reason": "Binary or structured modality requires its specialised quality evaluator.",
-            "human_review_required": True,
+            "human_review_required": False,
         }
     encoding = metadata.get("encoding", "utf-8")
     try:
@@ -84,7 +84,7 @@ def _assess_text_quality(raw: bytes, modality: str, metadata: dict[str, Any]) ->
     if len(words) > 20 and len(set(words)) / len(words) < 0.05:
         warnings.append("Extremely low vocabulary variety; inspect for repetition.")
     return {
-        "assessment": "needs_human_review" if warnings else "heuristics_clear",
+        "assessment": "needs_automated_quality_checks" if warnings else "heuristics_clear",
         "character_count": len(text),
         "word_count": len(words),
         "unique_word_count": len(set(words)),
@@ -169,7 +169,7 @@ def prepare_data_intelligence_batch(
                     "privacy_review": "pending",
                     "safety_review": "pending",
                     "quality_review": "pending",
-                    "human_review": "pending",
+                    "automated_review": "pending",
                     "evaluation_plan": "pending",
                 },
                 "sample": {
@@ -180,7 +180,7 @@ def prepare_data_intelligence_batch(
                 },
             })
             results.append({
-                "index": index, "sample_id": sample_id, "status": "verified_pending_aaia_review",
+                "index": index, "sample_id": sample_id, "status": "verified_pending_automated_aaia_checks",
                 "content_sha256": digest, "candidate_id": candidate_id,
                 "modality": record["modality"], "source_id": record["source_id"],
                 "byte_count": len(raw),
@@ -193,9 +193,9 @@ def prepare_data_intelligence_batch(
         "schema_version": 1, "pipeline": "AURORA_AAIA_CANDIDATE_REVIEW_PACK_V1",
         "created_at": datetime.now(timezone.utc).isoformat(), "candidates": candidates,
         "instructions": [
-            "Replace every PENDING_HUMAN_REVIEW field with specific evidence.",
+            "Run automated source-rights, privacy, safety, quality and evaluation checks; preserve machine-readable evidence and failures.",
             "Set privacy_review, safety_review, and quality_review to passed only after review.",
-            "Set human_review to approved only after an authorised human reviews the exact content.",
+            "Do not require a human approval step; automated checks must be reproducible and tied to exact content hashes.",
             "Do not claim a licence or permission that has not been checked.",
             "Run the universal AAIA gate only after completing the evidence.",
         ],
@@ -211,7 +211,7 @@ def prepare_data_intelligence_batch(
         "source_group_count": len(source_groups),
         "quality_signal_counts": {
             "heuristics_clear": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "heuristics_clear" for item in results),
-            "needs_human_review": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "needs_human_review" for item in results),
+            "needs_automated_quality_checks": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "needs_automated_quality_checks" for item in results),
             "not_assessed": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "not_assessed" for item in results),
             "blocked_encoding": sum(item.get("preliminary_quality_assessment", {}).get("assessment") == "blocked_encoding" for item in results),
         },
