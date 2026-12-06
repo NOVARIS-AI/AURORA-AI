@@ -14,6 +14,9 @@ on:
       - "aurora/research_metadata.py"
       - "aurora/institutional_metadata.py"
       - "aurora/preprint_metadata.py"
+      - "aurora/europe_pmc_fulltext.py"
+      - "scripts/ingest_europe_pmc_fulltext.py"
+      - "tests/test_europe_pmc_fulltext.py"
       - "tests/test_preprint_metadata.py"
       - "tests/test_institutional_metadata.py"
       - "scripts/collect_text_sources.py"
@@ -99,6 +102,14 @@ jobs:
             --max-research-per-provider 10 \
             --max-institutional-per-provider 5 \
             --max-preprint-per-topic 5
+      - name: Stage rights-matched Europe PMC full-text candidates
+        run: |
+          set -euo pipefail
+          python scripts/ingest_europe_pmc_fulltext.py \
+            --metadata data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
+            --output-dir data/knowledge-ocean/europe-pmc-fulltext \
+            --max-articles 5 \
+            --pause-seconds 0.5
       - name: Link text records to related modality resources
         run: |
           set -euo pipefail
@@ -204,6 +215,9 @@ jobs:
             data/knowledge-ocean/additional-text/research/arxiv-metadata-report.json
             data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl
             data/knowledge-ocean/additional-text/research/europe-pmc-metadata-report.json
+            data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl
+            data/knowledge-ocean/europe-pmc-fulltext/fulltext-intake-report.json
+            data/knowledge-ocean/europe-pmc-fulltext/candidates/*.txt
             data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl
             data/knowledge-ocean/additional-text/institutional/institutional-metadata-report.json
           if-no-files-found: error
