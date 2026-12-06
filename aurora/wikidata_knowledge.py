@@ -153,15 +153,19 @@ def _enrich_statement_labels(records: list[dict[str, Any]]) -> None:
 
 
 
-def _entity_record(entity_id: str) -> dict[str, Any] | None:
-    data = _api_request({
-        "action": "wbgetentities",
-        "ids": entity_id,
-        "languages": "en",
-        "props": "labels|descriptions|aliases|claims|sitelinks",
-    })
-    entities = data.get("entities", {})
-    entity = entities.get(entity_id) if isinstance(entities, dict) else None
+def _entity_record(entity_id: str, entity_payload: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    """Build one preserved record, accepting an entity from a shared API batch."""
+    if entity_payload is None:
+        data = _api_request({
+            "action": "wbgetentities",
+            "ids": entity_id,
+            "languages": "en",
+            "props": "labels|descriptions|aliases|claims|sitelinks",
+        })
+        entities = data.get("entities", {})
+        entity = entities.get(entity_id) if isinstance(entities, dict) else None
+    else:
+        entity = entity_payload
     if not isinstance(entity, dict) or entity.get("missing") is not None:
         return None
 
@@ -313,14 +317,34 @@ def collect_wikidata_knowledge(
         return report
 
     records = []
-    for index, entity_id in enumerate(ids):
+    # Fetch entity payloads in bounded batches. A per-entity request would
+    # require hundreds of sequential API calls at the expanded corpus size.
+    # Wikidata's wbgetentities endpoint supports multiple IDs per request.
+    batch_size = 50
+    for offset in range(0, len(ids), batch_size):
+        batch = ids[offset:offset + batch_size]
         try:
-            record = _entity_record(entity_id)
-            if record:
-                records.append(record)
+            data = _api_request({
+                "action": "wbgetentities",
+                "ids": "|".join(batch),
+                "languages": "en",
+                "props": "labels|descriptions|aliases|claims|sitelinks",
+            })
+            entities = data.get("entities", {})
+            if not isinstance(entities, dict):
+                raise WikidataIntakeError("Wikidata batch response omitted its entities map.")
+            for entity_id in batch:
+                entity_payload = entities.get(entity_id)
+                if not isinstance(entity_payload, dict):
+                    entity_errors.append({"entity_id": entity_id, "error": "Entity missing from batch response."})
+                    continue
+                record = _entity_record(entity_id, entity_payload=entity_payload)
+                if record:
+                    records.append(record)
         except WikidataIntakeError as exc:
-            entity_errors.append({"entity_id": entity_id, "error": str(exc)})
-        if index + 1 < len(ids):
+            for entity_id in batch:
+                entity_errors.append({"entity_id": entity_id, "error": str(exc)})
+        if offset + batch_size < len(ids):
             time.sleep(pause_seconds)
 
     _enrich_statement_labels(records)
