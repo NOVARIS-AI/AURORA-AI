@@ -69,3 +69,8 @@ def test_rejects_non_esco_uri_and_deduplicates():
     assert esco._concept_record(item, "en", "Skill") is None
     good = dict(item, uri="http://data.europa.eu/esco/skill/one")
     assert esco._concept_record(good, "en", "Skill")["concept_uri"].endswith("/one")
+
+
+def test_language_catalogue_covers_all_28_documented_esco_languages():
+    assert len(esco.LANGUAGES) == 28
+    assert "et" in esco.LANGUAGES
