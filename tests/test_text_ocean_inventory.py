@@ -42,3 +42,58 @@ def test_inventory_handles_empty_ocean(tmp_path):
     report = build_text_ocean_inventory(root)
     assert report["totals"]["records_seen"] == 0
     assert report["status"] == "inventory_completed"
+
+
+
+def test_inventory_audits_candidate_pack_hashes_without_approving_training(tmp_path):
+    import hashlib
+
+    root = tmp_path / "ocean"
+    candidates = root / "text-candidate-pack" / "candidates"
+    candidates.mkdir(parents=True)
+    payload = b"candidate text"
+    (candidates / "sample.txt").write_bytes(payload)
+    manifest = {
+        "candidate_count": 1,
+        "samples": [{
+            "path": "candidates/sample.txt",
+            "byte_count": len(payload),
+            "content_sha256": hashlib.sha256(payload).hexdigest(),
+            "training_approved": False,
+        }],
+    }
+    (root / "text-candidate-pack" / "candidate-manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8"
+    )
+
+    report = build_text_ocean_inventory(root)
+    pack = report["candidate_pack"]
+    assert pack["status"] == "read"
+    assert pack["candidate_count"] == 1
+    assert pack["candidate_bytes"] == len(payload)
+    assert pack["hashes_verified"] == 1
+    assert pack["hash_mismatches"] == 0
+    assert pack["training_approved_count"] == 0
+    assert report["training_readiness"]["training_approved"] is False
+
+
+def test_inventory_flags_candidate_pack_hash_mismatch(tmp_path):
+    root = tmp_path / "ocean"
+    candidates = root / "text-candidate-pack" / "candidates"
+    candidates.mkdir(parents=True)
+    (candidates / "sample.txt").write_text("changed", encoding="utf-8")
+    manifest = {
+        "candidate_count": 1,
+        "samples": [{
+            "path": "candidates/sample.txt",
+            "byte_count": 7,
+            "content_sha256": "0" * 64,
+            "training_approved": False,
+        }],
+    }
+    (root / "text-candidate-pack" / "candidate-manifest.json").write_text(
+        json.dumps(manifest), encoding="utf-8"
+    )
+    report = build_text_ocean_inventory(root)
+    assert report["candidate_pack"]["hash_mismatches"] == 1
+    assert report["candidate_pack"]["hashes_verified"] == 0
