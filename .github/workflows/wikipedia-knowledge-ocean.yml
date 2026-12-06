@@ -113,9 +113,9 @@ jobs:
       - name: Audit staged Europe PMC candidate integrity and policy fields
         run: |
           set -euo pipefail
-          python scripts/audit_europe_pmc_candidates.py \\
-            --candidates data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \\
-            --corpus-root data/knowledge-ocean/europe-pmc-fulltext \\
+          python scripts/audit_europe_pmc_candidates.py \
+            --candidates data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidates.jsonl \
+            --corpus-root data/knowledge-ocean/europe-pmc-fulltext \
             --output data/knowledge-ocean/europe-pmc-fulltext/fulltext-candidate-audit.json
       - name: Link text records to related modality resources
         run: |
