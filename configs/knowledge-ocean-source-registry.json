@@ -47,6 +47,9 @@
           "open_textbook_library",
           "learning_equality_channels",
           "wikibooks"
+        ],
+        "vocational_and_workforce": [
+          "onet"
         ]
       }
     },
@@ -637,6 +640,25 @@
       "independent_fact_verification": false,
       "training_rights_status": "page_level_rights_attribution_privacy_and_training_scope_review_required",
       "adapter_path": "aurora/wikibooks_knowledge.py"
+    },
+    {
+      "id": "onet",
+      "name": "O*NET 31.0 occupational information database",
+      "modality": "text",
+      "group": "vocational_and_workforce",
+      "authority_basis": "Official US Department of Labor occupational information describing occupation profiles, skills, knowledge, tasks, work activities, and training context; regional workforce reference rather than a global occupational standard.",
+      "canonical_domain": "www.onetcenter.org",
+      "access_method": "Bounded retrieval of official O*NET 31.0 downloadable JSON database tables; compile occupation-level text with source version and table provenance.",
+      "content_type": "occupational_descriptions_skills_knowledge_tasks_and_work_activities",
+      "reuse_metadata": "Downloadable O*NET 31.0 database files are identified as CC BY 4.0; preserve USDOL/ETA attribution, licence link, change notices, trademark conditions, and review stated exceptions and embedded third-party material.",
+      "attribution_required": true,
+      "share_alike_obligation": false,
+      "status": "active_adapter",
+      "independent_fact_verification": false,
+      "training_rights_status": "CC_BY_4_0_database_notice_identified_but_item_exceptions_privacy_and_training_scope_review_required",
+      "adapter_path": "aurora/onet_knowledge.py",
+      "geographic_scope": "United States",
+      "not_global_standard": true
     }
   ],
   "ingestion_policy": {
