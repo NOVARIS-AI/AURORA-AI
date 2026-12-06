@@ -175,6 +175,7 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
                 staged.append({
                     "sample_id": sample_id,
                     "source_id": source_id,
+                    "source": provenance.get("source"),
                     "path": relative_text,
                     "content_sha256": digest,
                     "byte_count": len(raw),
@@ -208,11 +209,17 @@ def build_text_candidate_pack(input_paths: list[str | Path], output_dir: str | P
         "weights_changed": False,
         "note": "This is not a training corpus. All candidates remain rights, privacy and safety pending. Metadata-only records are excluded; only exact text payloads with source provenance are staged.",
     }
+    source_counts: dict[str, int] = {}
+    for item in staged:
+        source_name = str(item.get("source") or "unknown")
+        source_counts[source_name] = source_counts.get(source_name, 0) + 1
     report = {
         "schema_version": 1,
         "status": "candidate_pack_built",
         "input_files": input_summaries,
         "candidate_count": len(staged),
+        "total_candidate_bytes": sum(item["byte_count"] for item in staged),
+        "source_counts": dict(sorted(source_counts.items())),
         "quarantined_count": len(quarantined),
         "skipped_counts": skipped,
         "training_approved": False,
