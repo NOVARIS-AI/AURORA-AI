@@ -202,7 +202,7 @@ def test_candidate_pack_quarantines_upstream_privacy_pending_text_and_keeps_righ
         "license_url": "https://stackoverflow.com/help/licensing",
         "privacy_status": "needs_content_screening",
         "possible_personal_data": True,
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     output = tmp_path / "pack"
     report = build_text_candidate_pack([source], output)
     quarantine = json.loads((output / "candidate-quarantine.json").read_text())
