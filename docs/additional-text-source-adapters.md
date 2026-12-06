@@ -40,3 +40,13 @@ python scripts/collect_text_sources.py \
 Institutional records are written to `data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl`. The adaptive collector also routes its text query terms to these three catalogue adapters, with a smaller per-provider limit.
 
 These are discovery adapters, not endorsements of every publication or its claims. The adapters store catalogue metadata only; they do not download full text, infer public-domain status, certify rights, or approve training. NIST Standard Reference Data, contractor-authored material, publisher-owned Bookshelf content, figures, tables and other embedded works can have distinct terms. Check each item notice before any later reuse.
+
+
+## Research discovery: arXiv and Europe PMC
+
+Two more bounded, metadata-only adapters are active in the text lane:
+
+- **arXiv:** uses the official Atom API and preserves versioned identifiers, titles, authors, dates, categories and DOI metadata. Requests are separated by the three-second delay recommended by arXiv. Abstracts and manuscript files are not downloaded; preprint status is not peer-review verification.
+- **Europe PMC:** uses the official REST API's lightweight result format and records bibliographic metadata plus available open-access indicators and item licence fields. Abstracts and full text are not downloaded. Open-access status is not itself a training licence.
+
+Both write JSONL records beneath `research/`. The adaptive text collector routes coverage-gap searches to these sources too. Every record remains `not_assessed_not_approved`; later full-text intake must verify the exact article/version licence, source terms, privacy and content scope before any training consideration.
