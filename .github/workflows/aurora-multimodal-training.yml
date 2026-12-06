@@ -1,0 +1,88 @@
+name: aurora-multimodal-training
+
+on:
+  workflow_dispatch:
+    inputs:
+      launch:
+        description: "Actually update AURORA model weights (requires a fully approved corpus)"
+        required: true
+        default: false
+        type: boolean
+      epochs:
+        description: "Maximum training epochs"
+        required: true
+        default: "2"
+        type: choice
+        options: ["1", "2", "3", "5"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aurora-multimodal-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check approved corpus inputs
+        run: |
+          set -euo pipefail
+          for file in \
+            data/multimodal/manifest.json \
+            data/multimodal/intake-report.json \
+            data/multimodal/aaia-report.json \
+            data/multimodal/splits.json; do
+            test -s "$file" || { echo "::error::Missing required reviewed input: $file"; exit 1; }
+          done
+          test -d data/multimodal/staging || { echo "::error::Missing data/multimodal/staging directory"; exit 1; }
+      - name: Install CPU training runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install --no-deps -e .
+      - name: Run AAIA-bound preflight or explicitly approved training
+        env:
+          LAUNCH: ${{ inputs.launch }}
+          EPOCHS: ${{ inputs.epochs }}
+        run: |
+          set -euo pipefail
+          mkdir -p runs/first-multimodal
+          args=(
+            --manifest data/multimodal/manifest.json
+            --staging-root data/multimodal/staging
+            --intake-report data/multimodal/intake-report.json
+            --aaia-report data/multimodal/aaia-report.json
+            --splits data/multimodal/splits.json
+            --output-dir runs/first-multimodal
+            --epochs "$EPOCHS"
+            --patience 2
+            --block-size 128
+            --d-model 128
+            --n-heads 4
+            --n-layers 4
+            --device cpu
+          )
+          if [ "$LAUNCH" = "true" ]; then
+            echo "Explicit launch requested; the trainer will re-verify exact-hash AAIA approvals and source-isolated splits."
+            python scripts/train_multimodal.py "${args[@]}" --launch
+          else
+            echo "Preflight only. No model weights will be changed."
+            python scripts/train_multimodal.py "${args[@]}"
+          fi
+      - name: Publish experiment report and checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-multimodal-experiment
+          path: |
+            runs/first-multimodal/aurora-multimodal-experiment.json
+            runs/first-multimodal/aurora-multimodal-best.pt
+          if-no-files-found: warn
+          retention-days: 14
