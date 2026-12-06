@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "profile_id": "aurora.global-source-query-profiles",
+  "version": "2026.1",
+  "purpose": "Query construction and access-navigation directions only; these profiles do not retrieve, store, or supply source content.",
+  "language_policy": {
+    "default": "und",
+    "preserve_original_subject_labels": true,
+    "preserve_original_script": true,
+    "do_not_claim_machine_translation": true,
+    "query_language_must_be_recorded": true,
+    "when_no_verified_localized_label": "emit original-language query and mark localization_required; do not invent translations",
+    "language_is_not_geography": true
+  },
+  "execution_policy": {
+    "query_plan_only": true,
+    "automatic_fetch": false,
+    "obey_source_rate_limits": true,
+    "use_official_api_or_documented_search_only": true,
+    "no_search_engine_result_page_scraping": true,
+    "no_login_paywall_or_access_control_bypass": true,
+    "persist_query_provenance": true
+  },
+  "profiles": [
+    {
+      "source_id": "openalex",
+      "method": "official_api",
+      "docs_url": "https://docs.openalex.org/",
+      "query_fields": [
+        "search",
+        "filter"
+      ],
+      "query_template": "search={subject_terms};filter=type:article|book|book-chapter",
+      "pagination": "cursor",
+      "bounded_pages": 3,
+      "notes": "Metadata discovery; full text must be located and rights-reviewed separately."
+    },
+    {
+      "source_id": "crossref",
+      "method": "official_api",
+      "docs_url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/",
+      "query_fields": [
+        "query",
+        "filter"
+      ],
+      "query_template": "query={subject_terms};filter=type:book|journal-article",
+      "pagination": "rows_offset",
+      "bounded_pages": 3,
+      "notes": "DOI metadata is not article full text."
+    },
+    {
+      "source_id": "europe_pmc",
+      "method": "official_api",
+      "docs_url": "https://europepmc.org/RestfulWebService",
+      "query_fields": [
+        "query",
+        "format",
+        "pageSize"
+      ],
+      "query_template": "({subject_terms}) AND OPEN_ACCESS:Y",
+      "pagination": "page",
+      "bounded_pages": 3,
+      "notes": "Only exact OA records proceed to item-level license and privacy review."
+    },
+    {
+      "source_id": "arxiv",
+      "method": "official_api",
+      "docs_url": "https://info.arxiv.org/help/api/index.html",
+      "query_fields": [
+        "search_query",
+        "start",
+        "max_results"
+      ],
+      "query_template": "all:{subject_terms}",
+      "pagination": "start",
+      "bounded_pages": 3,
+      "notes": "Preprint version and license must be retained."
+    },
+    {
+      "source_id": "zenodo",
+      "method": "official_api",
+      "docs_url": "https://developers.zenodo.org/",
+      "query_fields": [
+        "q",
+        "page",
+        "size"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "page",
+      "bounded_pages": 3,
+      "notes": "Review each record and each downloadable file independently."
+    },
+    {
+      "source_id": "pubmed",
+      "method": "official_api",
+      "docs_url": "https://www.ncbi.nlm.nih.gov/books/NBK25501/",
+      "query_fields": [
+        "term",
+        "retmax",
+        "retstart"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "retstart",
+      "bounded_pages": 3,
+      "notes": "Bibliographic metadata only unless an authorized full-text source is identified."
+    },
+    {
+      "source_id": "stackexchange",
+      "method": "official_api",
+      "docs_url": "https://api.stackexchange.com/docs",
+      "query_fields": [
+        "site",
+        "intitle",
+        "tagged",
+        "pagesize"
+      ],
+      "query_template": "intitle={subject_terms};site={mapped_site}",
+      "pagination": "page",
+      "bounded_pages": 2,
+      "notes": "Preserve post IDs, revisions, attribution and license metadata; screen privacy and quality."
+    },
+    {
+      "source_id": "github_open_docs",
+      "method": "official_api_and_repository_tree",
+      "docs_url": "https://docs.github.com/en/rest",
+      "query_fields": [
+        "repository",
+        "path",
+        "tree"
+      ],
+      "query_template": "repository documentation for {subject_terms}",
+      "pagination": "tree",
+      "bounded_pages": 2,
+      "notes": "Use curated repositories; review repository and file notices separately."
+    },
+    {
+      "source_id": "oer_commons",
+      "method": "source_native_catalogue_search",
+      "docs_url": "https://www.oercommons.org/",
+      "query_fields": [
+        "keywords",
+        "subject",
+        "education_level"
+      ],
+      "query_template": "{subject_terms} {learning_pathway}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Follow resource record to original source and exact license."
+    },
+    {
+      "source_id": "openstax",
+      "method": "source_native_subject_catalogue",
+      "docs_url": "https://openstax.org/subjects",
+      "query_fields": [
+        "subject",
+        "book"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Book and edition-specific rights review."
+    },
+    {
+      "source_id": "open_textbook_library",
+      "method": "source_native_catalogue_search",
+      "docs_url": "https://open.umn.edu/opentextbooks",
+      "query_fields": [
+        "subject",
+        "title",
+        "author"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Per-book license and embedded content review."
+    },
+    {
+      "source_id": "mit_ocw",
+      "method": "source_native_course_search",
+      "docs_url": "https://ocw.mit.edu/search/",
+      "query_fields": [
+        "query",
+        "department"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Check rights at course asset level."
+    },
+    {
+      "source_id": "openlearn",
+      "method": "source_native_catalogue_search",
+      "docs_url": "https://www.open.edu/openlearn/",
+      "query_fields": [
+        "query",
+        "subject"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Check terms for each learning item."
+    },
+    {
+      "source_id": "unesco_unevoc",
+      "method": "source_native_resource_search",
+      "docs_url": "https://unevoc.unesco.org/",
+      "query_fields": [
+        "topic",
+        "skills",
+        "region"
+      ],
+      "query_template": "{subject_terms} technical vocational education training",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Use as TVET discovery direction, not a global completeness boundary."
+    },
+    {
+      "source_id": "esco",
+      "method": "official_vocabulary_and_api",
+      "docs_url": "https://esco.ec.europa.eu/en/use-esco",
+      "query_fields": [
+        "concept",
+        "skill",
+        "occupation",
+        "language"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "api_defined",
+      "bounded_pages": 2,
+      "notes": "Regional European classification; do not treat as global subject boundary."
+    },
+    {
+      "source_id": "onet",
+      "method": "official_download_or_api",
+      "docs_url": "https://www.onetcenter.org/developer.html",
+      "query_fields": [
+        "keyword",
+        "occupation",
+        "skill"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "api_defined",
+      "bounded_pages": 2,
+      "notes": "US occupational taxonomy; use as one regional source among many."
+    },
+    {
+      "source_id": "wikiversity",
+      "method": "source_native_search",
+      "docs_url": "https://www.wikiversity.org/",
+      "query_fields": [
+        "search",
+        "category"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Community-created material; evaluate provenance and quality, not credential status."
+    },
+    {
+      "source_id": "wikibooks",
+      "method": "source_native_search",
+      "docs_url": "https://www.wikibooks.org/",
+      "query_fields": [
+        "search",
+        "category"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Community-authored resources; page-level licensing and attribution."
+    },
+    {
+      "source_id": "worldbank_openknowledge",
+      "method": "repository_catalogue_search",
+      "docs_url": "https://openknowledge.worldbank.org/",
+      "query_fields": [
+        "query",
+        "subject"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Policy and research materials; per-item rights review."
+    },
+    {
+      "source_id": "fao_knowledge",
+      "method": "repository_catalogue_search",
+      "docs_url": "https://openknowledge.fao.org/",
+      "query_fields": [
+        "query",
+        "subject"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Agriculture, food and environmental knowledge; respect community knowledge protocols."
+    },
+    {
+      "source_id": "who_publications",
+      "method": "repository_catalogue_search",
+      "docs_url": "https://www.who.int/publications",
+      "query_fields": [
+        "query",
+        "topic"
+      ],
+      "query_template": "{subject_terms}",
+      "pagination": "catalogue_defined",
+      "bounded_pages": 2,
+      "notes": "Health information; use official publications and assess item rights."
+    },
+    {
+      "source_id": "local_community_collections",
+      "method": "community_authorized_discovery",
+      "docs_url": null,
+      "query_fields": [
+        "community",
+        "language",
+        "knowledge_domain"
+      ],
+      "query_template": "community-approved knowledge holders and collections for {subject_terms}",
+      "pagination": "not_applicable",
+      "bounded_pages": 1,
+      "notes": "Only discover or access with community authorization, consent and cultural protocol checks."
+    }
+  ],
+  "fallback_profile": {
+    "method": "registered_source_native_search",
+    "query_template": "{subject_terms} {learning_pathway}",
+    "pagination": "source_defined",
+    "bounded_pages": 1,
+    "notes": "Use only the registered source's documented public discovery interface; do not infer an API endpoint."
+  }
+}
