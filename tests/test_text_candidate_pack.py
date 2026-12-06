@@ -129,3 +129,20 @@ def test_candidate_pack_converts_wikidata_structured_claims_to_text_and_keeps_re
     assert sidecar["reference_urls"] == ["https://example.org/source"]
     assert sidecar["evidence_status"] == "references_present_not_independently_verified"
     assert sample["training_approved"] is False
+
+
+def test_candidate_pack_quarantines_exposed_credentials_without_copying_text(tmp_path):
+    source = tmp_path / "credentials.jsonl"
+    token = "ghp_" + "A" * 36
+    text = "Example configuration accidentally contains token " + token + ". " + ("Documentation text. " * 20)
+    source.write_text(json.dumps({
+        "source_id": "source:credential",
+        "content": text,
+    }) + "\\n", encoding="utf-8")
+    output = tmp_path / "pack"
+    report = build_text_candidate_pack([source], output)
+    quarantine = json.loads((output / "candidate-quarantine.json").read_text())
+    assert report["candidate_count"] == 0
+    assert quarantine[0]["reason"] == "privacy_pattern_quarantine"
+    assert "github_access_token" in quarantine[0]["flags"]
+    assert not list((output / "candidates").glob("*.txt"))
