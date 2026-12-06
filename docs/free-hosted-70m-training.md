@@ -192,3 +192,12 @@ The Kaggle notebook first looks for an attached dataset at /kaggle/input/aurora-
 3. Attach that dataset as notebook input. The notebook will detect it and skip collection/build.
 
 The notebook runs the volume audit before training. If the corpus is below 10 MB or has fewer than 100 documents long enough for the chosen context, it refuses the 1,000-step 70M run by default. An explicit ALLOW_SMALL_CORPUS_SMOKE_TEST = True switch permits only a 20-step engineering smoke test; that does not count as meaningful pretraining. The current 440-sample candidate corpus should be treated as a small experiment corpus until the audit proves otherwise.
+
+
+## Human-readable Wikidata corpus representation
+
+The CC0 builder now emits UTF-8 training text rather than using pretty-printed JSON as the language-model target. Each document contains the entity label and description, aliases, and safely renderable structured statements. Property and linked-entity labels are fetched in shared batches of at most 50 IDs (up to 500 IDs per collection) to avoid a separate lookup for every entity. Deprecated statements are excluded from the rendered training text; the structured sidecar retains the statement rank, qualifiers, and bounded HTTPS reference URLs.
+
+Each sample manifest row stores the text-file SHA-256 and a separate path/hash for its structured metadata sidecar. The corpus quality audit checks both. A reference URL is provenance, not proof that the statement is true. The generated text also explicitly labels Wikidata statements as community-maintained and not independently verified.
+
+This deterministic conversion does not add facts or use another AI model to create training examples. The structured sidecar is for traceability; the text file is the actual byte-token training input.
