@@ -1,0 +1,149 @@
+# AURORA 70M hosted free-GPU training
+
+## What is implemented
+
+- `aurora/text_pretraining.py`: byte-level next-token trainer for the 70M scalable Transformer.
+- `scripts/train_text_pretraining.py`: command-line entry point.
+- `notebooks/kaggle_free_gpu_70m.ipynb`: hosted notebook template intended for an available free GPU session.
+- Atomic `aurora-70m-latest.pt` and `aurora-70m-best.pt` checkpoints.
+- Resume from a previous `aurora-70m-latest.pt` after an interrupted hosted session.
+- Train/validation metrics, final test loss, token throughput, device and precision report.
+- Fail-closed exact-sample hash and rights-receipt verification before model construction/training.
+
+This trainer uses the existing UTF-8 byte tokenizer (256 token IDs). It is a text-only objective, not multimodal pretraining.
+
+## Free hosted compute plan
+
+The intended first GPU host is a free notebook GPU environment. Kaggle's official notebook documentation describes free GPU accelerators, but availability is limited and may queue; its published session limits and hardware can change. Check the current notebook settings and quota before starting. See the official [Kaggle Notebooks documentation](https://www.kaggle.com/docs/notebooks).
+
+GitHub Actions remains the free CI and CPU test runner, not the main training GPU. GitHub's standard public-repository runners are CPU machines (for example, the standard Ubuntu runner is listed with 4 CPU cores and 16 GB RAM), not a guaranteed free CUDA GPU. See [GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+
+The Kaggle notebook template expects an attached private dataset at
+`/kaggle/input/aurora-cleared-text-corpus`. Change `CORPUS_ROOT` in the
+notebook if the mounted folder has a different name. Enable an available GPU
+accelerator in notebook settings, restart the session, then run the notebook.
+The notebook checks CUDA and stops rather than silently attempting full 70M
+training on CPU.
+
+A free GPU is not guaranteed to be available at a particular time. No billing
+or paid GPU provider is configured by this project. Do not add payment details
+or use a paid upgrade to follow this plan.
+
+## Required corpus layout
+
+Keep the corpus in a private notebook dataset or other private storage. Do not
+commit raw text or rights documents to this public repository.
+
+```text
+aurora-cleared-text-corpus/
+  manifest.json
+  rights-clearance.json
+  samples/
+    train-document-001.txt
+    validation-document-001.txt
+    test-document-001.txt
+```
+
+Manifest schema:
+
+```json
+{
+  "schema_version": 1,
+  "purpose": "aurora_text_model_training",
+  "corpus_status": "rights_cleared_candidate_corpus",
+  "samples": [
+    {
+      "sample_id": "train-document-001",
+      "source_id": "publisher-or-source-id",
+      "path": "samples/train-document-001.txt",
+      "content_sha256": "64-character SHA-256 of the exact file bytes",
+      "split": "train",
+      "content_origin": "externally_authored",
+      "chatgpt_generated": false,
+      "training_use": "model_training"
+    }
+  ]
+}
+```
+
+Each sample needs a unique ID and source ID. Every source must belong to exactly
+one of train, validation or test. All three splits must be non-empty. Each file
+must be valid UTF-8 and its exact bytes must match the manifest SHA-256. The
+manifest must explicitly identify externally authored material and exclude
+ChatGPT-generated material.
+
+The separate rights receipt must use schema version 1, purpose
+`aurora_model_training`, and one clearance per sample. Each clearance must
+match the exact sample ID, source ID and SHA-256; declare
+`approved_for_model_training` and `model_training` scope; and include
+permission basis, rights holder/authority, licence or permission reference,
+reviewer, timestamp and HTTPS evidence URLs.
+
+**Important:** software checks that the receipt is complete and matches exact
+bytes. It cannot authenticate the issuer or independently decide whether the
+permission is legally valid. A dataset-card licence or model-generated
+agreement is not enough. Missing or uncertain permission blocks training.
+
+## First hosted run
+
+The notebook starts conservatively with:
+
+- 70M model configuration
+- 512-byte context (model supports up to 2,048)
+- micro-batch 1
+- gradient accumulation 32
+- 1,000 optimizer steps
+- evaluation every 50 steps
+- four validation batches per evaluation
+- CUDA with BF16 when supported, otherwise CUDA FP16
+
+These are a bounded engineering run, not the final 50M-token target or a claim
+of convergence. Measure GPU memory and tokens/second before increasing context
+or step count. If CUDA memory runs out, reduce context to 256 or 128 before
+changing model width/layers. Keep batch size at 1 initially.
+
+Run locally or on another compatible hosted GPU with:
+
+```bash
+python scripts/train_text_pretraining.py \
+  --config configs/model-70m.json \
+  --manifest /path/to/corpus/manifest.json \
+  --corpus-root /path/to/corpus \
+  --rights-report /path/to/corpus/rights-clearance.json \
+  --output-dir runs/aurora-70m \
+  --device cuda --max-steps 1000 --eval-interval 50 \
+  --batch-size 1 --block-size 512 --gradient-accumulation 32
+```
+
+## Resuming after a hosted session ends
+
+The trainer writes atomic latest and best checkpoints at every evaluation.
+Preserve the whole output directory privately. Attach the previous session's
+`aurora-70m-latest.pt` to the next notebook session and set
+`RESUME_FROM` in the notebook to its mounted path. The model configuration
+must match exactly; the trainer refuses incompatible checkpoints.
+
+CLI resume:
+
+```bash
+python scripts/train_text_pretraining.py ... \
+  --resume-from /path/to/aurora-70m-latest.pt
+```
+
+The training report includes the starting step after resume, total steps,
+tokens seen in the current run accounting, best validation loss, final test
+loss, throughput and device information. Keep prior session reports as well
+when assembling a full multi-session training history.
+
+## What the run proves and does not prove
+
+A successful run proves the code performed optimizer updates on the supplied
+corpus and recorded held-out losses. It does not prove general intelligence,
+factual reliability, broad reasoning, code skill, multimodal ability or
+frontier-model performance. The test split is evaluated only after training;
+it is never used to select updates. Use independent benchmark suites,
+contamination checks and multiple seeds before treating gains as real.
+
+The Kaggle notebook is a template; it does not create a Kaggle account, reserve
+a GPU, upload private corpus data or start training automatically. A real run
+begins only after the user attaches the private corpus and starts the notebook.
