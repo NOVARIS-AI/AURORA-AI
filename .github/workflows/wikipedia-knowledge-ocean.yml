@@ -115,6 +115,7 @@ jobs:
             --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --output data/knowledge-ocean/triage/text-intake-triage.json
       - name: Plan new text searches from cross-modal coverage gaps
         run: |
@@ -124,6 +125,7 @@ jobs:
             --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --output data/knowledge-ocean/triage/adaptive-query-plan.json \
             --max-queries 30
@@ -154,6 +156,7 @@ jobs:
             --input data/knowledge-ocean/wikidata/wikidata-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/wiktionary/wiktionary-knowledge.jsonl \
             --input data/knowledge-ocean/additional-text/research/research-metadata.jsonl \
+            --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --input data/knowledge-ocean/additional-text/institutional/institutional-metadata.jsonl \
             --input data/knowledge-ocean/adaptive-text/wikipedia/wikipedia-knowledge.jsonl \
             --input data/knowledge-ocean/adaptive-text/wiktionary/wiktionary-knowledge.jsonl \
