@@ -491,3 +491,6 @@ The bridge pins each dataset ID and discovered revision, records the dataset-car
 ## Adaptive multi-source Knowledge Ocean
 
 The text Knowledge Ocean now uses coverage-gap query suggestions to drive bounded searches across the active Wikipedia and Wiktionary adapters, plus metadata-only OpenAlex and Crossref discovery. New records are merged into the cross-modal reference graph and intake triage. The executor uses only registry-approved text adapters; it does not fetch arbitrary URLs or download non-text binaries. All new material remains unverified and training-ineligible pending separate rights and evidence checks. See [Adaptive Multi-Source Text Discovery](docs/adaptive-multi-source-text-discovery.md).
+
+
+The active text-source registry also includes bounded metadata discovery for NASA NTRS, NIST Publications and NCBI Bookshelf. These adapters collect catalogue records only; they do not fetch full-text publications or grant training rights. See [additional text-source adapters](docs/additional-text-source-adapters.md).
