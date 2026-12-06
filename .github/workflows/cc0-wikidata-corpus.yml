@@ -18,7 +18,11 @@ on:
       max_entities:
         description: "Maximum Wikidata entities to inspect (bounded)"
         required: false
-        default: "150"
+        default: "600"
+      topics:
+        description: "Comma-separated science, education and cross-modal supporting text topics"
+        required: false
+        default: "biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement"
       pause_seconds:
         description: "Delay between API requests"
         required: false
@@ -46,13 +50,15 @@ jobs:
         run: python -m pip install --no-deps -e .
       - name: Collect bounded Wikidata structured records
         env:
-          MAX_ENTITIES: ${{ github.event.inputs.max_entities || '150' }}
+          MAX_ENTITIES: ${{ github.event.inputs.max_entities || '600' }}
           PAUSE_SECONDS: ${{ github.event.inputs.pause_seconds || '0.25' }}
+          TOPICS: ${{ github.event.inputs.topics || 'biology,chemistry,physics,mathematics,computer science,history,geography,astronomy,ecology,engineering,Nigeria,medicine,economics,language,statistics,logic,algorithms,software engineering,public health,anatomy,physiology,microbiology,biochemistry,neuroscience,environmental science,climate science,meteorology,oceanography,agriculture,botany,zoology,materials science,renewable energy,thermodynamics,electronics,robotics,linguistics,phonetics,geology,earth science,space science,cartography,acoustics,optics,computer vision,speech recognition,audio signal processing,music theory,video compression,3D geometry,geospatial data,sensor networks,scientific measurement' }}
         run: |
           python scripts/collect_wikidata_knowledge.py \
             --output-dir data/knowledge-ocean/cc0-corpus-build \
             --max-entities "$MAX_ENTITIES" \
-            --results-per-topic 10 \
+            --results-per-topic 20 \
+            --topics "$TOPICS" \
             --pause-seconds "$PAUSE_SECONDS"
       - name: Build exact-hash CC0 candidate corpus
         run: |
