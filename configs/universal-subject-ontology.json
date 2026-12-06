@@ -1,86 +1,1024 @@
 {
   "schema_version": 1,
   "ontology_id": "aurora.universal-subjects",
-  "version": "2026.1",
+  "version": "2026.2",
   "title": "AURORA Universal Learning and Knowledge Subject Ontology",
-  "scope": "A lifelong-learning and human-knowledge map spanning early learning, school, higher education, research, vocational practice, trades, local knowledge and interdisciplinary fields. It is not limited to any one national curriculum.",
+  "scope": "Open-world, worldwide map of human learning and knowledge: formal and informal, accredited and non-accredited, institutional and community-held, current, historical and emerging. National curricula are crosswalks, never boundaries.",
   "design_principles": [
     "A-to-Z means comprehensive coverage, not alphabetical subject categories.",
     "Subjects are distinct from curriculum standards, learning resources and training samples.",
     "One concept may belong to multiple disciplines; represent this with related_to and crosswalk edges rather than duplicating identities.",
     "Curriculum mappings are jurisdiction- and version-specific and never imply permission to copy curriculum content.",
-    "Unknown, disputed and emerging fields may be represented without being labelled established."
+    "Unknown, disputed and emerging fields may be represented without being labelled established.",
+    "The ontology is open-world: new subjects, skills, practices and knowledge systems may be proposed from source discovery; the current subject count is not a completeness claim.",
+    "Certification is a property of a particular programme, provider, jurisdiction and time, never a property required for a subject to exist.",
+    "Non-certified, informal, experiential, apprenticeship, community and self-directed learning remain discoverable; assess evidence and safety independently.",
+    "A source may be useful for discovery without being authoritative or eligible for training."
   ],
   "frameworks": [
-    {"id":"unesco.isced-f.2013","name":"UNESCO ISCED-F 2013","role":"reference_crosswalk","jurisdiction":"international","source_url":"https://uis.unesco.org/en/topic/international-standard-classification-education-isced","rights_status":"framework_metadata_reference_only"}
+    {
+      "id": "unesco.isced-f.2013",
+      "name": "UNESCO ISCED-F 2013",
+      "role": "reference_crosswalk",
+      "jurisdiction": "international",
+      "source_url": "https://uis.unesco.org/en/topic/international-standard-classification-education-isced",
+      "rights_status": "framework_metadata_reference_only"
+    }
   ],
   "subjects": [
-    {"id":"knowledge.general","label":"General knowledge and foundational learning","parent_id":null,"aliases":["foundational studies","general education"],"levels":["early_learning","primary","secondary","lifelong"],"description":"Foundational literacy, numeracy, inquiry, study skills and broad interdisciplinary learning."},
-    {"id":"language.literacy","label":"Language, communication and literacy","parent_id":"knowledge.general","aliases":["languages","literacy","communication"],"levels":["early_learning","primary","secondary","higher","lifelong"]},
-    {"id":"language.english","label":"English language and literature","parent_id":"language.literacy","aliases":["English studies","English"],"levels":["primary","secondary","higher","lifelong"]},
-    {"id":"language.world","label":"World and local languages","parent_id":"language.literacy","aliases":["African languages","foreign languages","indigenous languages"],"levels":["primary","secondary","higher","lifelong"]},
-    {"id":"language.linguistics","label":"Linguistics and language science","parent_id":"language.literacy","aliases":["phonetics","phonology","morphology","syntax","semantics","pragmatics"],"levels":["secondary","higher","research"]},
-    {"id":"arts.humanities","label":"Arts and humanities","parent_id":"knowledge.general","aliases":["humanities"],"levels":["primary","secondary","higher","research","lifelong"]},
-    {"id":"arts.visual","label":"Visual arts and design","parent_id":"arts.humanities","aliases":["fine arts","graphic design","industrial design"],"levels":["primary","secondary","higher","vocational","lifelong"]},
-    {"id":"arts.performing","label":"Performing arts and music","parent_id":"arts.humanities","aliases":["music","theatre","dance","drama"],"levels":["primary","secondary","higher","vocational","lifelong"]},
-    {"id":"arts.media","label":"Media, film and creative production","parent_id":"arts.humanities","aliases":["film studies","photography","animation"],"levels":["secondary","higher","vocational","lifelong"]},
-    {"id":"humanities.history","label":"History and archaeology","parent_id":"arts.humanities","aliases":["world history","African history","archaeology"],"levels":["primary","secondary","higher","research"]},
-    {"id":"humanities.philosophy","label":"Philosophy, ethics and logic","parent_id":"arts.humanities","aliases":["critical thinking","formal logic","ethics"],"levels":["secondary","higher","research"]},
-    {"id":"humanities.religion","label":"Religious, cultural and heritage studies","parent_id":"arts.humanities","aliases":["religious studies","cultural heritage","folklore"],"levels":["primary","secondary","higher","research"]},
-    {"id":"social.sciences","label":"Social and behavioural sciences","parent_id":"knowledge.general","aliases":["social science"],"levels":["secondary","higher","research"]},
-    {"id":"social.psychology","label":"Psychology and cognitive science","parent_id":"social.sciences","aliases":["psychology","cognition","behavioural science"],"levels":["secondary","higher","research"]},
-    {"id":"social.sociology","label":"Sociology and anthropology","parent_id":"social.sciences","aliases":["sociology","anthropology","ethnography"],"levels":["secondary","higher","research"]},
-    {"id":"social.politics","label":"Politics, governance and international relations","parent_id":"social.sciences","aliases":["political science","civics","international relations"],"levels":["secondary","higher","research"]},
-    {"id":"social.geography","label":"Human geography and demography","parent_id":"social.sciences","aliases":["population studies","human geography"],"levels":["secondary","higher","research"]},
-    {"id":"social.economics","label":"Economics and development studies","parent_id":"social.sciences","aliases":["microeconomics","macroeconomics","development economics"],"levels":["secondary","higher","research"]},
-    {"id":"business.management","label":"Business, administration and management","parent_id":"knowledge.general","aliases":["business studies","management"],"levels":["secondary","higher","vocational","lifelong"]},
-    {"id":"business.accounting","label":"Accounting, finance and taxation","parent_id":"business.management","aliases":["bookkeeping","financial accounting","banking"],"levels":["secondary","higher","vocational","lifelong"]},
-    {"id":"business.marketing","label":"Marketing, sales and entrepreneurship","parent_id":"business.management","aliases":["digital marketing","commerce","entrepreneurship"],"levels":["secondary","higher","vocational","lifelong"]},
-    {"id":"law.legal","label":"Law, justice and legal studies","parent_id":"knowledge.general","aliases":["law","legal systems","criminology"],"levels":["secondary","higher","research","lifelong"]},
-    {"id":"science.natural","label":"Natural sciences","parent_id":"knowledge.general","aliases":["science"],"levels":["primary","secondary","higher","research"]},
-    {"id":"science.mathematics","label":"Mathematics and statistics","parent_id":"science.natural","aliases":["math","mathematics","statistics"],"levels":["primary","secondary","higher","research"]},
-    {"id":"science.physics","label":"Physics and astronomy","parent_id":"science.natural","aliases":["mechanics","electricity","optics","astrophysics"],"levels":["primary","secondary","higher","research"]},
-    {"id":"science.chemistry","label":"Chemistry and materials science","parent_id":"science.natural","aliases":["organic chemistry","inorganic chemistry","physical chemistry"],"levels":["primary","secondary","higher","research"]},
-    {"id":"science.biology","label":"Biology and life sciences","parent_id":"science.natural","aliases":["life science","cell biology","genetics","ecology"],"levels":["primary","secondary","higher","research"]},
-    {"id":"science.earth","label":"Earth, environmental and climate sciences","parent_id":"science.natural","aliases":["geology","meteorology","oceanography","climatology"],"levels":["primary","secondary","higher","research"]},
-    {"id":"health.medical","label":"Health and medical sciences","parent_id":"knowledge.general","aliases":["health sciences","medicine"],"levels":["secondary","higher","research","vocational"]},
-    {"id":"health.nursing","label":"Nursing, midwifery and allied health","parent_id":"health.medical","aliases":["nursing","midwifery","medical laboratory science","physiotherapy"],"levels":["higher","vocational","lifelong"]},
-    {"id":"health.public","label":"Public health and health systems","parent_id":"health.medical","aliases":["epidemiology","health promotion","health policy"],"levels":["higher","research","lifelong"]},
-    {"id":"health.pharmacy","label":"Pharmacy and pharmaceutical sciences","parent_id":"health.medical","aliases":["pharmacology","pharmaceutics"],"levels":["higher","research"]},
-    {"id":"engineering","label":"Engineering and engineering trades","parent_id":"knowledge.general","aliases":["engineering"],"levels":["secondary","higher","vocational","research"]},
-    {"id":"engineering.civil","label":"Civil, construction and infrastructure engineering","parent_id":"engineering","aliases":["structural engineering","building technology","surveying"],"levels":["higher","vocational","research"]},
-    {"id":"engineering.mechanical","label":"Mechanical, manufacturing and mechatronics","parent_id":"engineering","aliases":["mechanical engineering","manufacturing","mechatronics"],"levels":["higher","vocational","research"]},
-    {"id":"engineering.electrical","label":"Electrical, electronic and telecommunications engineering","parent_id":"engineering","aliases":["electronics","power systems","telecommunications"],"levels":["higher","vocational","research"]},
-    {"id":"computing","label":"Computing, information and communication technologies","parent_id":"knowledge.general","aliases":["computer science","ICT","informatics"],"levels":["primary","secondary","higher","vocational","research","lifelong"]},
-    {"id":"computing.software","label":"Software engineering and programming","parent_id":"computing","aliases":["programming","software development","algorithms"],"levels":["secondary","higher","vocational","research"]},
-    {"id":"computing.ai","label":"Artificial intelligence, data and information science","parent_id":"computing","aliases":["machine learning","data science","knowledge graphs","information retrieval"],"levels":["secondary","higher","research"]},
-    {"id":"computing.security","label":"Cybersecurity and networks","parent_id":"computing","aliases":["networking","computer security","digital forensics"],"levels":["secondary","higher","vocational","research"]},
-    {"id":"agriculture","label":"Agriculture, forestry, fisheries and veterinary science","parent_id":"knowledge.general","aliases":["agricultural science","agribusiness"],"levels":["primary","secondary","higher","vocational","research"]},
-    {"id":"agriculture.crop","label":"Crop, soil and plant sciences","parent_id":"agriculture","aliases":["agronomy","horticulture","soil science"],"levels":["secondary","higher","vocational","research"]},
-    {"id":"agriculture.animal","label":"Animal science, fisheries and veterinary studies","parent_id":"agriculture","aliases":["livestock","aquaculture","veterinary medicine"],"levels":["secondary","higher","vocational","research"]},
-    {"id":"environment","label":"Environment, sustainability and conservation","parent_id":"knowledge.general","aliases":["sustainability","conservation","environmental management"],"levels":["primary","secondary","higher","vocational","research"]},
-    {"id":"education","label":"Education, teaching and learning sciences","parent_id":"knowledge.general","aliases":["pedagogy","curriculum studies","educational psychology"],"levels":["secondary","higher","vocational","research"]},
-    {"id":"services","label":"Services, hospitality, transport and public safety","parent_id":"knowledge.general","aliases":["service industries"],"levels":["secondary","higher","vocational","lifelong"]},
-    {"id":"services.hospitality","label":"Hospitality, tourism and culinary arts","parent_id":"services","aliases":["hotel management","tourism","food preparation"],"levels":["secondary","higher","vocational"]},
-    {"id":"services.transport","label":"Transport, logistics and supply chains","parent_id":"services","aliases":["aviation","maritime","logistics"],"levels":["secondary","higher","vocational"]},
-    {"id":"trades","label":"Technical and vocational trades","parent_id":"knowledge.general","aliases":["TVET","apprenticeships","technical education"],"levels":["secondary","vocational","lifelong"]},
-    {"id":"trades.electrical","label":"Electrical installation and maintenance","parent_id":"trades","aliases":["electrician training","electrical maintenance"],"levels":["vocational","lifelong"]},
-    {"id":"trades.welding","label":"Welding, fabrication and metalwork","parent_id":"trades","aliases":["metal fabrication","welding technology"],"levels":["vocational","lifelong"]},
-    {"id":"trades.plumbing","label":"Plumbing, refrigeration and building services","parent_id":"trades","aliases":["plumbing","HVAC","refrigeration"],"levels":["vocational","lifelong"]},
-    {"id":"trades.automotive","label":"Automotive, machinery and equipment maintenance","parent_id":"trades","aliases":["motor vehicle mechanics","auto technology"],"levels":["vocational","lifelong"]},
-    {"id":"local.knowledge","label":"Indigenous, local and community knowledge systems","parent_id":"knowledge.general","aliases":["traditional ecological knowledge","oral knowledge","community knowledge"],"levels":["primary","secondary","higher","research","lifelong"],"assessment_note":"Preserve community attribution, consent, cultural protocols and restrictions; do not assume public availability permits reuse."},
-    {"id":"interdisciplinary","label":"Interdisciplinary and emerging fields","parent_id":"knowledge.general","aliases":["cross-disciplinary studies","transdisciplinary research"],"levels":["secondary","higher","research","lifelong"]},
-    {"id":"interdisciplinary.bioinformatics","label":"Bioinformatics and computational biology","parent_id":"interdisciplinary","aliases":["computational genomics","biological data science"],"levels":["higher","research"]},
-    {"id":"interdisciplinary.neuroscience","label":"Neuroscience and brain sciences","parent_id":"interdisciplinary","aliases":["cognitive neuroscience"],"levels":["higher","research"]},
-    {"id":"interdisciplinary.robotics","label":"Robotics and autonomous systems","parent_id":"interdisciplinary","aliases":["robotics","control systems"],"levels":["secondary","higher","vocational","research"]},
-    {"id":"interdisciplinary.nanoscience","label":"Nanoscience and nanotechnology","parent_id":"interdisciplinary","aliases":["nanotechnology"],"levels":["higher","research"]}
+    {
+      "id": "knowledge.general",
+      "label": "General knowledge and foundational learning",
+      "parent_id": null,
+      "aliases": [
+        "foundational studies",
+        "general education"
+      ],
+      "levels": [
+        "early_learning",
+        "primary",
+        "secondary",
+        "lifelong"
+      ],
+      "description": "Foundational literacy, numeracy, inquiry, study skills and broad interdisciplinary learning."
+    },
+    {
+      "id": "language.literacy",
+      "label": "Language, communication and literacy",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "languages",
+        "literacy",
+        "communication"
+      ],
+      "levels": [
+        "early_learning",
+        "primary",
+        "secondary",
+        "higher",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "language.english",
+      "label": "English language and literature",
+      "parent_id": "language.literacy",
+      "aliases": [
+        "English studies",
+        "English"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "language.world",
+      "label": "World and local languages",
+      "parent_id": "language.literacy",
+      "aliases": [
+        "African languages",
+        "foreign languages",
+        "indigenous languages"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "language.linguistics",
+      "label": "Linguistics and language science",
+      "parent_id": "language.literacy",
+      "aliases": [
+        "phonetics",
+        "phonology",
+        "morphology",
+        "syntax",
+        "semantics",
+        "pragmatics"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "arts.humanities",
+      "label": "Arts and humanities",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "humanities"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "arts.visual",
+      "label": "Visual arts and design",
+      "parent_id": "arts.humanities",
+      "aliases": [
+        "fine arts",
+        "graphic design",
+        "industrial design"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "arts.performing",
+      "label": "Performing arts and music",
+      "parent_id": "arts.humanities",
+      "aliases": [
+        "music",
+        "theatre",
+        "dance",
+        "drama"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "arts.media",
+      "label": "Media, film and creative production",
+      "parent_id": "arts.humanities",
+      "aliases": [
+        "film studies",
+        "photography",
+        "animation"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "humanities.history",
+      "label": "History and archaeology",
+      "parent_id": "arts.humanities",
+      "aliases": [
+        "world history",
+        "African history",
+        "archaeology"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "humanities.philosophy",
+      "label": "Philosophy, ethics and logic",
+      "parent_id": "arts.humanities",
+      "aliases": [
+        "critical thinking",
+        "formal logic",
+        "ethics"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "humanities.religion",
+      "label": "Religious, cultural and heritage studies",
+      "parent_id": "arts.humanities",
+      "aliases": [
+        "religious studies",
+        "cultural heritage",
+        "folklore"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "social.sciences",
+      "label": "Social and behavioural sciences",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "social science"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "social.psychology",
+      "label": "Psychology and cognitive science",
+      "parent_id": "social.sciences",
+      "aliases": [
+        "psychology",
+        "cognition",
+        "behavioural science"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "social.sociology",
+      "label": "Sociology and anthropology",
+      "parent_id": "social.sciences",
+      "aliases": [
+        "sociology",
+        "anthropology",
+        "ethnography"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "social.politics",
+      "label": "Politics, governance and international relations",
+      "parent_id": "social.sciences",
+      "aliases": [
+        "political science",
+        "civics",
+        "international relations"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "social.geography",
+      "label": "Human geography and demography",
+      "parent_id": "social.sciences",
+      "aliases": [
+        "population studies",
+        "human geography"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "social.economics",
+      "label": "Economics and development studies",
+      "parent_id": "social.sciences",
+      "aliases": [
+        "microeconomics",
+        "macroeconomics",
+        "development economics"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "business.management",
+      "label": "Business, administration and management",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "business studies",
+        "management"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "business.accounting",
+      "label": "Accounting, finance and taxation",
+      "parent_id": "business.management",
+      "aliases": [
+        "bookkeeping",
+        "financial accounting",
+        "banking"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "business.marketing",
+      "label": "Marketing, sales and entrepreneurship",
+      "parent_id": "business.management",
+      "aliases": [
+        "digital marketing",
+        "commerce",
+        "entrepreneurship"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "law.legal",
+      "label": "Law, justice and legal studies",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "law",
+        "legal systems",
+        "criminology"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "science.natural",
+      "label": "Natural sciences",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "science"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "science.mathematics",
+      "label": "Mathematics and statistics",
+      "parent_id": "science.natural",
+      "aliases": [
+        "math",
+        "mathematics",
+        "statistics"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "science.physics",
+      "label": "Physics and astronomy",
+      "parent_id": "science.natural",
+      "aliases": [
+        "mechanics",
+        "electricity",
+        "optics",
+        "astrophysics"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "science.chemistry",
+      "label": "Chemistry and materials science",
+      "parent_id": "science.natural",
+      "aliases": [
+        "organic chemistry",
+        "inorganic chemistry",
+        "physical chemistry"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "science.biology",
+      "label": "Biology and life sciences",
+      "parent_id": "science.natural",
+      "aliases": [
+        "life science",
+        "cell biology",
+        "genetics",
+        "ecology"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "science.earth",
+      "label": "Earth, environmental and climate sciences",
+      "parent_id": "science.natural",
+      "aliases": [
+        "geology",
+        "meteorology",
+        "oceanography",
+        "climatology"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "health.medical",
+      "label": "Health and medical sciences",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "health sciences",
+        "medicine"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research",
+        "vocational"
+      ]
+    },
+    {
+      "id": "health.nursing",
+      "label": "Nursing, midwifery and allied health",
+      "parent_id": "health.medical",
+      "aliases": [
+        "nursing",
+        "midwifery",
+        "medical laboratory science",
+        "physiotherapy"
+      ],
+      "levels": [
+        "higher",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "health.public",
+      "label": "Public health and health systems",
+      "parent_id": "health.medical",
+      "aliases": [
+        "epidemiology",
+        "health promotion",
+        "health policy"
+      ],
+      "levels": [
+        "higher",
+        "research",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "health.pharmacy",
+      "label": "Pharmacy and pharmaceutical sciences",
+      "parent_id": "health.medical",
+      "aliases": [
+        "pharmacology",
+        "pharmaceutics"
+      ],
+      "levels": [
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "engineering",
+      "label": "Engineering and engineering trades",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "engineering"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "engineering.civil",
+      "label": "Civil, construction and infrastructure engineering",
+      "parent_id": "engineering",
+      "aliases": [
+        "structural engineering",
+        "building technology",
+        "surveying"
+      ],
+      "levels": [
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "engineering.mechanical",
+      "label": "Mechanical, manufacturing and mechatronics",
+      "parent_id": "engineering",
+      "aliases": [
+        "mechanical engineering",
+        "manufacturing",
+        "mechatronics"
+      ],
+      "levels": [
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "engineering.electrical",
+      "label": "Electrical, electronic and telecommunications engineering",
+      "parent_id": "engineering",
+      "aliases": [
+        "electronics",
+        "power systems",
+        "telecommunications"
+      ],
+      "levels": [
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "computing",
+      "label": "Computing, information and communication technologies",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "computer science",
+        "ICT",
+        "informatics"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "vocational",
+        "research",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "computing.software",
+      "label": "Software engineering and programming",
+      "parent_id": "computing",
+      "aliases": [
+        "programming",
+        "software development",
+        "algorithms"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "computing.ai",
+      "label": "Artificial intelligence, data and information science",
+      "parent_id": "computing",
+      "aliases": [
+        "machine learning",
+        "data science",
+        "knowledge graphs",
+        "information retrieval"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "computing.security",
+      "label": "Cybersecurity and networks",
+      "parent_id": "computing",
+      "aliases": [
+        "networking",
+        "computer security",
+        "digital forensics"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "agriculture",
+      "label": "Agriculture, forestry, fisheries and veterinary science",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "agricultural science",
+        "agribusiness"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "agriculture.crop",
+      "label": "Crop, soil and plant sciences",
+      "parent_id": "agriculture",
+      "aliases": [
+        "agronomy",
+        "horticulture",
+        "soil science"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "agriculture.animal",
+      "label": "Animal science, fisheries and veterinary studies",
+      "parent_id": "agriculture",
+      "aliases": [
+        "livestock",
+        "aquaculture",
+        "veterinary medicine"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "environment",
+      "label": "Environment, sustainability and conservation",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "sustainability",
+        "conservation",
+        "environmental management"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "education",
+      "label": "Education, teaching and learning sciences",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "pedagogy",
+        "curriculum studies",
+        "educational psychology"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "services",
+      "label": "Services, hospitality, transport and public safety",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "service industries"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "services.hospitality",
+      "label": "Hospitality, tourism and culinary arts",
+      "parent_id": "services",
+      "aliases": [
+        "hotel management",
+        "tourism",
+        "food preparation"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational"
+      ]
+    },
+    {
+      "id": "services.transport",
+      "label": "Transport, logistics and supply chains",
+      "parent_id": "services",
+      "aliases": [
+        "aviation",
+        "maritime",
+        "logistics"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational"
+      ]
+    },
+    {
+      "id": "trades",
+      "label": "Technical and vocational trades",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "TVET",
+        "apprenticeships",
+        "technical education"
+      ],
+      "levels": [
+        "secondary",
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "trades.electrical",
+      "label": "Electrical installation and maintenance",
+      "parent_id": "trades",
+      "aliases": [
+        "electrician training",
+        "electrical maintenance"
+      ],
+      "levels": [
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "trades.welding",
+      "label": "Welding, fabrication and metalwork",
+      "parent_id": "trades",
+      "aliases": [
+        "metal fabrication",
+        "welding technology"
+      ],
+      "levels": [
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "trades.plumbing",
+      "label": "Plumbing, refrigeration and building services",
+      "parent_id": "trades",
+      "aliases": [
+        "plumbing",
+        "HVAC",
+        "refrigeration"
+      ],
+      "levels": [
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "trades.automotive",
+      "label": "Automotive, machinery and equipment maintenance",
+      "parent_id": "trades",
+      "aliases": [
+        "motor vehicle mechanics",
+        "auto technology"
+      ],
+      "levels": [
+        "vocational",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "local.knowledge",
+      "label": "Indigenous, local and community knowledge systems",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "traditional ecological knowledge",
+        "oral knowledge",
+        "community knowledge"
+      ],
+      "levels": [
+        "primary",
+        "secondary",
+        "higher",
+        "research",
+        "lifelong"
+      ],
+      "assessment_note": "Preserve community attribution, consent, cultural protocols and restrictions; do not assume public availability permits reuse."
+    },
+    {
+      "id": "interdisciplinary",
+      "label": "Interdisciplinary and emerging fields",
+      "parent_id": "knowledge.general",
+      "aliases": [
+        "cross-disciplinary studies",
+        "transdisciplinary research"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "research",
+        "lifelong"
+      ]
+    },
+    {
+      "id": "interdisciplinary.bioinformatics",
+      "label": "Bioinformatics and computational biology",
+      "parent_id": "interdisciplinary",
+      "aliases": [
+        "computational genomics",
+        "biological data science"
+      ],
+      "levels": [
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "interdisciplinary.neuroscience",
+      "label": "Neuroscience and brain sciences",
+      "parent_id": "interdisciplinary",
+      "aliases": [
+        "cognitive neuroscience"
+      ],
+      "levels": [
+        "higher",
+        "research"
+      ]
+    },
+    {
+      "id": "interdisciplinary.robotics",
+      "label": "Robotics and autonomous systems",
+      "parent_id": "interdisciplinary",
+      "aliases": [
+        "robotics",
+        "control systems"
+      ],
+      "levels": [
+        "secondary",
+        "higher",
+        "vocational",
+        "research"
+      ]
+    },
+    {
+      "id": "interdisciplinary.nanoscience",
+      "label": "Nanoscience and nanotechnology",
+      "parent_id": "interdisciplinary",
+      "aliases": [
+        "nanotechnology"
+      ],
+      "levels": [
+        "higher",
+        "research"
+      ]
+    }
   ],
-  "relationship_types": ["broader_than","narrower_than","related_to","prerequisite_for","crosswalks_to"],
+  "relationship_types": [
+    "broader_than",
+    "narrower_than",
+    "related_to",
+    "prerequisite_for",
+    "crosswalks_to"
+  ],
   "curriculum_crosswalks": [],
   "source_policy": {
     "taxonomy_metadata_is_not_training_text": true,
     "curriculum_documents_require_item_level_rights_review": true,
     "public_access_does_not_imply_training_permission": true,
-    "preserve_jurisdiction_version_and_source_provenance": true
+    "preserve_jurisdiction_version_and_source_provenance": true,
+    "global_scope": true,
+    "non_certified_learning_in_scope": true,
+    "certification_is_not_an_ingestion_gate": true,
+    "source_discovery_does_not_copy_or_supply_training_content": true
+  },
+  "classification_dimensions": {
+    "learning_pathway": [
+      "formal",
+      "non_formal",
+      "informal",
+      "experiential",
+      "apprenticeship",
+      "community_transmitted",
+      "self_directed",
+      "research",
+      "mixed",
+      "unknown"
+    ],
+    "credential_status": [
+      "accredited_qualification",
+      "recognized_non_degree_credential",
+      "provider_certificate",
+      "non_certified",
+      "no_credential",
+      "unknown",
+      "not_applicable"
+    ],
+    "jurisdiction_scope": [
+      "global",
+      "regional",
+      "national",
+      "subnational",
+      "community",
+      "online_transnational",
+      "unknown"
+    ],
+    "evidence_status": [
+      "supported",
+      "refuted",
+      "disputed",
+      "unverified",
+      "not_assessed"
+    ],
+    "source_quality": [
+      "high",
+      "medium",
+      "low",
+      "unknown",
+      "not_assessed"
+    ],
+    "rights_status": [
+      "explicit_open_license",
+      "public_domain_claim_requires_verification",
+      "permission_recorded",
+      "restricted",
+      "unknown",
+      "not_assessed"
+    ],
+    "community_protocol_status": [
+      "consent_recorded",
+      "protocols_required",
+      "restricted_knowledge",
+      "not_applicable",
+      "unknown"
+    ]
+  },
+  "open_world_policy": {
+    "allow_new_subject_proposals": true,
+    "require_source_provenance": true,
+    "require_distinct_subject_identity_and_aliases": true,
+    "permit_multiple_parent_and_related_edges": true,
+    "preserve_unmapped_subject_candidates": true,
+    "never_require_certification_for_subject_inclusion": true,
+    "certification_must_be_jurisdiction_provider_programme_and_date_scoped": true,
+    "do_not_treat_uncertified_as_false_or_low_quality": true,
+    "do_not_treat_certified_as_automatic_truth": true
   }
 }
