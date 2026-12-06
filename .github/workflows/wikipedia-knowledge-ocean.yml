@@ -19,6 +19,9 @@ on:
       - "aurora/stackexchange_knowledge.py"
       - "aurora/open_docs_knowledge.py"
       - "aurora/openstax_knowledge.py"
+      - "aurora/onet_knowledge.py"
+      - "scripts/collect_onet_knowledge.py"
+      - "tests/test_onet_knowledge.py"
       - "aurora/wikibooks_knowledge.py"
       - "scripts/collect_wikibooks_knowledge.py"
       - "tests/test_wikibooks_knowledge.py"
@@ -194,6 +197,12 @@ jobs:
             --max-research-per-provider 20 \
             --max-institutional-per-provider 10 \
             --max-preprint-per-topic 10
+      - name: Collect official O*NET vocational and occupational full text
+        run: |
+          set -euo pipefail
+          python scripts/collect_onet_knowledge.py \
+            --output-dir data/knowledge-ocean/additional-text/onet \
+            --pause-seconds 0.5
       - name: Collect multilingual Wikibooks educational full text
         env:
           TOPICS: ${{ inputs.topics || 'biology,mathematics,physics,chemistry,computer science,history,geography,economics,psychology,agriculture,engineering,language' }}
@@ -444,5 +453,7 @@ jobs:
             data/knowledge-ocean/additional-text/openstax/openstax-textbooks-report.json
             data/knowledge-ocean/additional-text/wikibooks/wikibooks-knowledge.jsonl
             data/knowledge-ocean/additional-text/wikibooks/wikibooks-report.json
+            data/knowledge-ocean/additional-text/onet/onet-knowledge.jsonl
+            data/knowledge-ocean/additional-text/onet/onet-report.json
           if-no-files-found: error
           retention-days: 90
