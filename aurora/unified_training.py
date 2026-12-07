@@ -117,17 +117,21 @@ def evaluate_modern_model(
     batch_size: int, block_size: int, batches: int,
     device: torch.device, generator: torch.Generator,
 ) -> float:
+    was_training = model.training
     model.eval()
     losses: list[float] = []
-    for _ in range(batches):
-        inputs, targets = sample_token_batch(
-            stream, batch_size=batch_size, block_size=block_size,
-            device=device, generator=generator,
-        )
-        _, loss = model(inputs, targets)
-        if loss is None or not torch.isfinite(loss):
-            raise RuntimeError("Non-finite validation/test loss.")
-        losses.append(float(loss.item()))
+    try:
+        for _ in range(batches):
+            inputs, targets = sample_token_batch(
+                stream, batch_size=batch_size, block_size=block_size,
+                device=device, generator=generator,
+            )
+            _, loss = model(inputs, targets)
+            if loss is None or not torch.isfinite(loss):
+                raise RuntimeError("Non-finite validation/test loss.")
+            losses.append(float(loss.item()))
+    finally:
+        model.train(was_training)
     return sum(losses) / len(losses)
 
 
