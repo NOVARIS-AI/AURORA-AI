@@ -37,6 +37,10 @@ The repository includes a rights-gated text-pretraining CLI and a Kaggle noteboo
 
 The Wikidata candidate-corpus builder now creates readable UTF-8 text from structured statements, resolves property/entity labels in bounded shared API batches, and keeps the original structured record as a separately hashed metadata sidecar. The corpus auditor verifies both training-text hashes and sidecar hashes and reports volume, source diversity, exact duplicates, split coverage and context-length coverage. This is an automated CC0 source-policy screen, not independent legal or privacy certification. The current candidate corpus is not automatically suitable for serious 70M pretraining. See [the hosted training guide](docs/free-hosted-70m-training.md).
 
+## Unified foundation-model training runtime
+
+A single-node, rights-gated trainer for the experimental modern dense candidate is available in `aurora/unified_training.py`, with CLI `scripts/train_modern_foundation.py`. It supports independently tokenized documents, AdamW, warmup/cosine scheduling, gradient accumulation, mixed precision, validation, atomic resumable checkpoints and exact tokenizer/manifest fingerprints. See [the training runtime guide](docs/unified-training-runtime.md). It does not launch training automatically.
+
 ## Experimental modern Transformer candidate
 
 A second, independently initialized dense architecture candidate now implements RMSNorm, RoPE, grouped-query attention and SwiGLU. Its 67.1M research configuration is separate from the existing 70.4M byte-v1 baseline; it is not pretrained and does not replace the baseline. See [the modern Transformer candidate study](docs/modern-transformer-candidate.md) and `configs/model-modern-70m-research.json`.
