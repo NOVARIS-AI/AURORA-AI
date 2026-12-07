@@ -1,0 +1,62 @@
+name: AURORA Knowledge Ocean Scheduled Collector Watchdog
+
+on:
+  schedule:
+    # Run 20 minutes after the collector's scheduled start.
+    - cron: "37 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: aurora-knowledge-ocean-watchdog
+  cancel-in-progress: false
+
+jobs:
+  check-scheduled-collector:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install local package metadata
+        run: python -m pip install --no-deps -e .
+      - name: Retrieve scheduled collector run history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p data/collector-watchdog
+          gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/wikipedia-knowledge-ocean.yml/runs?event=schedule&per_page=20" > data/collector-watchdog/scheduled-runs.json
+      - name: Assess scheduled collector freshness
+        id: assess
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python -m aurora.collector_watchdog \
+            --runs-json data/collector-watchdog/scheduled-runs.json \
+            --output data/collector-watchdog/watchdog-report.json \
+            --max-age-hours 8
+      - name: Publish watchdog result in job summary
+        if: always()
+        run: |
+          if [ -f data/collector-watchdog/watchdog-report.json ]; then
+            cat data/collector-watchdog/watchdog-report.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Collector watchdog did not produce a report." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload watchdog report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-knowledge-ocean-watchdog
+          path: data/collector-watchdog/
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Fail if scheduled collection is unhealthy
+        if: steps.assess.outcome == 'failure'
+        run: exit 1
