@@ -292,6 +292,27 @@ class AuroraModernTransformer(nn.Module):
             parts.append(embeddings)
         return self.encode_embeddings(torch.cat(parts, dim=1))
 
+    def generate_multimodal(
+        self,
+        modalities: list[Any],
+        *,
+        target_modality: str,
+        generator_registry: Any,
+        metadata: dict[str, Any] | None = None,
+        constraints: dict[str, Any] | None = None,
+    ) -> Any:
+        """Fuse input modalities and route shared states to a native output head."""
+        from aurora.multimodal_generation import GenerationRequest
+
+        hidden = self.encode_multimodal(modalities)
+        request = GenerationRequest(
+            modality=target_modality,
+            hidden_states=hidden,
+            metadata=metadata or {},
+            constraints=constraints or {},
+        )
+        return generator_registry.generate(request)
+
     def forward_multimodal(
         self,
         modalities: list[Any],
