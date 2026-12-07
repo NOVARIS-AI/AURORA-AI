@@ -20,6 +20,8 @@ def main() -> None:
     )
     print(f"Sources staged: {report['sources_staged']}/{report['sources_attempted']}")
     print(f"Rows staged: {report['rows_staged']}/{report['row_limit']}")
+    print(f"Capability families: {len(report['coverage']['families_covered'])}")
+    print(f"Modalities: {', '.join(report['coverage']['modalities_covered'])}")
     print(f"Report: {args.output_dir}/report.json")
 
 
