@@ -115,7 +115,7 @@ def prepare_foundation_dataset(
 
     exact_seen: dict[str, str] = {}
     canonical_seen: dict[str, str] = {}
-    simhashes: list[tuple[int, str]] = []
+    simhash_buckets: dict[tuple[int, int], set[tuple[int, str]]] = defaultdict(set)
     duplicates: list[dict[str, Any]] = []
     contamination: list[dict[str, Any]] = []
     near_duplicates: list[dict[str, Any]] = []
@@ -143,12 +143,17 @@ def prepare_foundation_dataset(
             continue
 
         signature = _simhash(text)
-        for previous_signature, previous_id in simhashes:
+        # Four 16-bit bands find every candidate within three Hamming bits.
+        candidates: set[tuple[int, str]] = set()
+        for band in range(4):
+            candidates.update(simhash_buckets[(band, (signature >> (band * 16)) & 0xFFFF)])
+        for previous_signature, previous_id in candidates:
             distance = _distance(signature, previous_signature)
             if distance <= near_duplicate_distance:
                 near_duplicates.append({"sample_id": sample.sample_id, "possible_duplicate_of": previous_id, "simhash_hamming_distance": distance, "action": "flag_only_keep_for_review"})
                 break
-        simhashes.append((signature, sample.sample_id))
+        for band in range(4):
+            simhash_buckets[(band, (signature >> (band * 16)) & 0xFFFF)].add((signature, sample.sample_id))
         exact_seen[digest] = sample.sample_id
         canonical_seen[normalized_hash] = sample.sample_id
 
