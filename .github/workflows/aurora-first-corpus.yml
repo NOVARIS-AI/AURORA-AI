@@ -53,7 +53,7 @@ jobs:
             --config configs/frontier-capability-corpus.json \
             --output-dir data/frontier-corpus-stream \
             --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '50' }}" \
-            --max-total-rows 500 \
+            --max-total-rows 750 \
             --max-sources 50
       - name: Validate staged corpus manifest and report
         run: |
@@ -98,7 +98,7 @@ jobs:
       - name: Upload first corpus sample and provenance report
         uses: actions/upload-artifact@v4
         with:
-          name: aurora-unified-multimodal-corpus-500-v5
+          name: aurora-unified-multimodal-corpus-750-v6
           path: data/frontier-corpus-stream/
           if-no-files-found: error
           retention-days: 30
