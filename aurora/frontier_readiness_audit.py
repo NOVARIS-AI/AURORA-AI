@@ -95,10 +95,17 @@ def audit_frontier_training_readiness(
         if not isinstance(data, dict):
             rejection_counts["non_object_artifact"] += 1
             continue
-        expected_digest = record.get("artifact_sha256") or record.get("content_sha256")
-        if expected_digest is not None and hashlib.sha256(raw).hexdigest() != expected_digest:
+        artifact_digest = record.get("artifact_sha256")
+        if artifact_digest is not None and hashlib.sha256(raw).hexdigest() != artifact_digest:
             rejection_counts["artifact_hash_mismatch"] += 1
             continue
+        content_digest = record.get("content_sha256")
+        if content_digest is not None:
+            canonical = json.dumps(data, ensure_ascii=False, sort_keys=True,
+                                   separators=(",", ":")).encode("utf-8")
+            if hashlib.sha256(canonical).hexdigest() != content_digest:
+                rejection_counts["content_hash_mismatch"] += 1
+                continue
         integrity_valid += 1
         text = _extract_text(data)
         if text:
