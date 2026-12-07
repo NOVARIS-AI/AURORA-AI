@@ -65,3 +65,32 @@ def test_audit_rejects_artifact_hash_mismatch(tmp_path):
     report = audit_frontier_training_readiness(manifest_path, root)
     assert report["rows_with_valid_artifacts"] == 0
     assert report["rejection_counts"]["artifact_hash_mismatch"] == 1
+
+
+def test_audit_uses_staged_content_hash_and_plural_modality_fields(tmp_path):
+    root = tmp_path / "staged"
+    root.mkdir()
+    artifact_path = root / "row.json"
+    artifact_path.write_text(json.dumps({"text": "A longer explanatory text " * 10}), encoding="utf-8")
+    digest = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps({
+        "schema_version": 1,
+        "records": [{
+            "source_id": "dataset-a@revision",
+            "family": "science",
+            "modalities": ["text", "image"],
+            "artifact_ref": "row.json",
+            "content_sha256": digest,
+            "source_context": {
+                "rights_status": "pending",
+                "privacy_status": "not_independently_reviewed",
+                "quality_status": "not_independently_reviewed",
+                "training_status": "not_approved",
+            },
+        }],
+    }), encoding="utf-8")
+    report = audit_frontier_training_readiness(manifest_path, root, context_bytes=32)
+    assert report["rows_with_valid_artifacts"] == 1
+    assert report["modality_coverage"] == {"image": 1, "text": 1}
+    assert report["rows_passing_four_source_context_gates"] == 0
