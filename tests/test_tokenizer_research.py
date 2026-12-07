@@ -16,11 +16,13 @@ def test_benchmark_rejects_empty_or_non_string_input():
     with pytest.raises(TypeError):
         benchmark_byte_tokenizer(["valid", 42])
 
-def test_sentencepiece_training_validates_before_optional_import(tmp_path):
+def test_sentencepiece_training_validates_settings_and_requires_rights_manifest(tmp_path):
     with pytest.raises(ValueError, match="at least 300"):
-        train_sentencepiece([], tmp_path / "bad", vocab_size=100)
-    with pytest.raises(ValueError, match="At least one corpus"):
-        train_sentencepiece([], tmp_path / "bad")
+        train_sentencepiece("missing-manifest.json", tmp_path, "missing-rights.json",
+                            tmp_path / "bad", vocab_size=100)
+    with pytest.raises(ValueError, match="Cannot read corpus manifest"):
+        train_sentencepiece("missing-manifest.json", tmp_path, "missing-rights.json",
+                            tmp_path / "bad")
 
 
 def test_language_metrics_are_reported_separately():
