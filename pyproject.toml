@@ -16,6 +16,9 @@ dependencies = [
 dev = [
   "pytest>=8.0",
 ]
+tokenization = [
+  "sentencepiece>=0.2.0",
+]
 vision = [
   "Pillow>=10.0",
 ]
