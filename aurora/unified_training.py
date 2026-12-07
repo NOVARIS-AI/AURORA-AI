@@ -33,6 +33,7 @@ class SentencePieceEncoder(Protocol):
 class TokenStream:
     """One independently encoded document per chunk; documents never concatenate."""
     chunks: list[torch.Tensor]
+    sampling_weights: list[float] | None = None
 
     @property
     def token_count(self) -> int:
@@ -52,10 +53,12 @@ def _sha256_file(path: str | Path) -> str:
 
 
 def encode_samples(
-    samples: list[TextSample], processor: SentencePieceEncoder
+    samples: list[TextSample], processor: SentencePieceEncoder,
+    sampling_weights: dict[str, float] | None = None,
 ) -> dict[str, TokenStream]:
     """Encode each source document independently and preserve its split boundary."""
     chunks: dict[str, list[torch.Tensor]] = {"train": [], "validation": [], "test": []}
+    weights: dict[str, list[float]] = {"train": [], "validation": [], "test": []}
     for sample in samples:
         try:
             text = sample.read_bytes().decode("utf-8")
@@ -69,24 +72,39 @@ def encode_samples(
             raise UnifiedTrainingError(f"Tokenizer returned invalid token IDs for {sample.sample_id}.")
         if len(ids) < 2:
             continue
+        weight = 1.0 if sampling_weights is None else sampling_weights.get(sample.sample_id, 1.0)
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(float(weight)) or weight <= 0:
+            raise UnifiedTrainingError(f"Invalid positive sampling weight for {sample.sample_id}.")
         chunks[sample.split].append(torch.tensor(ids, dtype=torch.long))
+        weights[sample.split].append(float(weight))
     empty = [split for split, values in chunks.items() if not values]
     if empty:
         raise UnifiedTrainingError(f"Tokenizer produced no usable documents for splits: {empty}.")
-    return {split: TokenStream(values) for split, values in chunks.items()}
+    return {split: TokenStream(values, weights[split]) for split, values in chunks.items()}
 
 
 def sample_token_batch(
     stream: TokenStream, *, batch_size: int, block_size: int,
     device: torch.device, generator: torch.Generator,
 ) -> tuple[torch.Tensor, torch.Tensor]:
-    eligible = [chunk for chunk in stream.chunks if chunk.numel() > block_size]
+    eligible_indices = [i for i, chunk in enumerate(stream.chunks) if chunk.numel() > block_size]
+    eligible = [stream.chunks[i] for i in eligible_indices]
     if not eligible:
         longest = max((int(chunk.numel()) for chunk in stream.chunks), default=0)
         raise UnifiedTrainingError(
             f"Longest tokenized document has {longest} tokens; block_size={block_size} requires at least block_size + 1."
         )
-    selected = torch.randint(len(eligible), (batch_size,), generator=generator).tolist()
+    if stream.sampling_weights is not None:
+        if len(stream.sampling_weights) != len(stream.chunks):
+            raise UnifiedTrainingError("Document sampling weights do not align with token chunks.")
+        probabilities = torch.tensor(
+            [stream.sampling_weights[i] for i in eligible_indices], dtype=torch.double
+        )
+        if not torch.isfinite(probabilities).all() or torch.any(probabilities <= 0):
+            raise UnifiedTrainingError("Document sampling weights must be finite and positive.")
+        selected = torch.multinomial(probabilities, batch_size, replacement=True, generator=generator).tolist()
+    else:
+        selected = torch.randint(len(eligible), (batch_size,), generator=generator).tolist()
     pairs = []
     for index in selected:
         chunk = eligible[index]
@@ -215,7 +233,18 @@ def train_modern_foundation_model(
         )
     tokenizer_sha = _sha256_file(tokenizer_path)
     manifest_sha = _sha256_file(manifest_path)
-    streams = encode_samples(samples, processor)
+    manifest_payload = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
+    manifest_rows = manifest_payload.get("samples", [])
+    sampling_weights: dict[str, float] = {}
+    for row in manifest_rows:
+        sample_id = row.get("sample_id")
+        if not isinstance(sample_id, str):
+            raise UnifiedTrainingError("Prepared manifest contains a sample without sample_id.")
+        weight = row.get("sampling_weight", 1.0)
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(float(weight)) or weight <= 0:
+            raise UnifiedTrainingError(f"Invalid sampling_weight in manifest for {sample_id}.")
+        sampling_weights[sample_id] = float(weight)
+    streams = encode_samples(samples, processor, sampling_weights)
     for split, stream in streams.items():
         if not any(chunk.numel() > chosen_block for chunk in stream.chunks):
             raise UnifiedTrainingError(
@@ -364,6 +393,12 @@ def train_modern_foundation_model(
         "steps": max_steps, "resumed_from_step": start_step, "tokens_seen": tokens_seen,
         "context_tokens": chosen_block, "batch_size": batch_size,
         "gradient_accumulation": gradient_accumulation,
+        "document_sampling": {
+            "policy": "weighted_with_replacement" if any(w != 1.0 for w in streams["train"].sampling_weights or []) else "uniform",
+            "train_document_count": len(streams["train"].chunks),
+            "train_weight_sum": sum(streams["train"].sampling_weights or []),
+            "note": "Weights are consumed only for training document selection. Validation and test sampling remain uniform.",
+        },
         "best_validation_loss": best_validation, "best_step": best_step,
         "final_test_loss": test_loss, "elapsed_seconds": elapsed,
         "tokens_per_second": tokens_seen / elapsed if elapsed > 0 else None,
