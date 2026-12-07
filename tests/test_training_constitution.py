@@ -7,6 +7,11 @@ def base():
         "schema_version": 1, "constitution_id": "aurora.training-constitution",
         "status": "living_research_specification",
         "scope": {"geography": "worldwide", "languages": "open-ended multilingual coverage",
+                  "multimodal_policy": {"no_modality_is_optional_in_the_long_term_goal": True,
+                    "modalities": ["text_and_code", "images_and_diagrams", "audio_and_speech",
+                      "music_and_non_speech_audio", "video_and_temporal_events",
+                      "spatial_geometry_and_3d", "scientific_and_sensor_data",
+                      "structured_tables_and_graphs"]},
                   "knowledge_routes": ["formal", "informal", "non_certified", "indigenous", "apprenticeship", "self_directed"]},
         "capability_domains": [
             {"id": key, "name": key, "goal": "goal", "capabilities": ["x"],
@@ -50,4 +55,10 @@ def test_rejects_collapsed_or_missing_governance_axis():
     data = base()
     del data["data_admission"]["independent_axes"]["rights"]
     with pytest.raises(ValueError, match="rights"):
+        validate_constitution(data)
+
+def test_rejects_text_only_training_scope():
+    data = base()
+    data["scope"]["multimodal_policy"]["modalities"] = ["text_and_code"]
+    with pytest.raises(ValueError, match="missing one or more"):
         validate_constitution(data)
