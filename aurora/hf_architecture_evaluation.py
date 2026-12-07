@@ -49,7 +49,12 @@ def compare_architecture(candidate: dict[str, Any], target: dict[str, Any]) -> d
     matched=sum(x["status"]=="match" for x in comparisons)
     mismatched=sum(x["status"]=="different" for x in comparisons)
     unknown=[x["field"] for x in comparisons if x["status"]=="unknown"]
-    status="insufficient_metadata" if known==0 else ("structural_differences_found" if mismatched else "partial_structural_alignment")
+    status = (
+        "insufficient_metadata" if known == 0
+        else "structural_differences_found" if mismatched
+        else "structural_alignment" if known == len(comparisons)
+        else "partial_structural_alignment"
+    )
     return {"status":status,"known_fields":known,"matched_fields":matched,"mismatched_fields":mismatched,
             "unknown_fields":unknown,"comparisons":comparisons,
             "interpretation":"Structural metadata only; this is not a benchmark, quality score, compatibility guarantee or adoption decision."}
