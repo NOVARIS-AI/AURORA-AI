@@ -133,3 +133,39 @@ OBJECTIVES = {
     "temporal_order": temporal_order_loss,
     "graph_link_prediction": graph_link_prediction_loss,
 }
+
+
+def latent_prediction_loss(
+    predictions: torch.Tensor,
+    target_latents: torch.Tensor,
+    *,
+    mask: torch.Tensor | None = None,
+    normalize_targets: bool = True,
+) -> torch.Tensor:
+    """JEPA-style prediction in representation space with a stop-gradient target branch.
+
+    Each prediction is aligned with the target latent at the same batch/time
+    position. The target branch is detached so gradients update the context
+    encoder/predictor path, not the target representation supplied here.
+    This is a loss primitive, not a complete V-JEPA implementation.
+    """
+    _same_batch(predictions, target_latents)
+    if predictions.ndim != 3 or target_latents.ndim != 3:
+        raise MultimodalObjectiveError("latent prediction tensors must be [B,T,D].")
+    if predictions.shape != target_latents.shape:
+        raise MultimodalObjectiveError("predictions and target latents must have identical [B,T,D] shapes.")
+    targets = target_latents.detach()
+    if normalize_targets:
+        targets = F.layer_norm(targets, (targets.size(-1),))
+        predictions = F.layer_norm(predictions, (predictions.size(-1),))
+    errors = (predictions - targets).pow(2).mean(dim=-1)
+    if mask is None:
+        return errors.mean()
+    if mask.shape != errors.shape or mask.dtype != torch.bool:
+        raise MultimodalObjectiveError("latent prediction mask must be boolean [B,T].")
+    if not mask.any():
+        raise MultimodalObjectiveError("latent prediction mask must select at least one target position.")
+    return errors[mask].mean()
+
+
+OBJECTIVES["latent_prediction"] = latent_prediction_loss
