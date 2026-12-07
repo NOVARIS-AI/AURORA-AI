@@ -11,7 +11,7 @@ def system():
     return AuroraMultimodalSystem(
         ModelConfig(block_size=32, d_model=16, n_heads=4, n_layers=1, dropout=0.0),
         structured_input_dims={"tables": 3},
-        spatial_input_dims={"spatial_motion": 4},
+        spatial_input_dims={"spatial_motion": 4, "3d_geometry": 3},
         graph_node_feature_dim=5,
         vision_image_size=16,
         vision_patch_size=8,
@@ -83,3 +83,33 @@ def test_symbolic_midi_events_use_shared_token_training_path(system):
     assert torch.isfinite(loss)
     loss.backward()
     assert system.symbolic_encoder.embedding.weight.grad is not None
+
+
+
+def test_biological_sequence_objective_and_point_cloud_chamfer_backpropagate(system):
+    biological = compute_modality_loss(system, {
+        "modality": "biological_sequences",
+        "inputs": {"token_ids": torch.randint(0, 32, (2, 8))},
+    })
+    points = torch.randn(2, 12, 3)
+    geometry = compute_modality_loss(system, {
+        "modality": "3d_geometry",
+        "inputs": {"coordinates": points, "kind_ids": torch.zeros(2, 12, dtype=torch.long)},
+    })
+    assert torch.isfinite(biological) and torch.isfinite(geometry)
+    (biological + geometry).backward()
+    assert system.biological_sequence_decoder.output.weight.grad is not None
+    assert system.point_cloud_decoder.coordinates[1].weight.grad is not None
+
+
+def test_graph_objective_trains_node_features_and_edges(system):
+    loss = compute_modality_loss(system, {
+        "modality": "graphs_knowledge",
+        "inputs": {
+            "node_features": torch.randn(2, 4, 5),
+            "edge_index": torch.tensor([[[0, 1]], [[1, 2]]]),
+        },
+    })
+    assert torch.isfinite(loss)
+    loss.backward()
+    assert system.graph_structure_decoder.node_features[1].weight.grad is not None
