@@ -532,3 +532,8 @@ The active text-source registry also includes bounded metadata discovery for NAS
 ## First 70M text-training lane
 
 A bounded CC0-only Wikidata corpus builder is available at `aurora/cc0_wikidata_corpus.py` and `scripts/build_cc0_wikidata_corpus.py`. It preserves exact hashes and source-isolated splits, applies conservative human/contact-data filters, and emits an automated source-policy receipt whose limitations are explicitly recorded. See [the 70M hosted training guide](docs/free-hosted-70m-training.md) and the [GPU notebook](notebooks/kaggle_free_gpu_70m.ipynb). The corpus-preparation workflow validates and uploads a candidate corpus; actual GPU training runs only when the notebook is executed in an eligible GPU session.
+
+
+## Reference-model integration
+
+AURORA selectively adapts ideas and components from established research implementations while retaining its own trainable foundation model. The current integration plan and machine-readable registry are [here](docs/reference-model-integration-plan.md) and [here](configs/reference-models.json). The first implemented research adaptation is a JEPA-style latent prediction loss in `aurora/multimodal_objectives.py`, with stop-gradient target representations and tests. It is an AURORA-authored objective inspired by predictive representation learning, not copied V-JEPA source and not a complete V-JEPA 2 implementation. No upstream repository has yet been forked and no third-party checkpoints have been adopted.
