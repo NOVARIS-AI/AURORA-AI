@@ -42,6 +42,7 @@ def audit_frontier_training_readiness(
     source_counts: Counter[str] = Counter()
     family_counts: Counter[str] = Counter()
     modality_counts: Counter[str] = Counter()
+    revision_counts: Counter[str] = Counter()
     rejection_counts: Counter[str] = Counter()
     eligible_text_bytes = 0
     eligible_long_docs = 0
@@ -68,6 +69,11 @@ def audit_frontier_training_readiness(
         context = record.get("source_context")
         if not isinstance(context, dict):
             context = {}
+        revision = context.get("revision")
+        if isinstance(revision, str) and revision:
+            revision_counts[revision] += 1
+        else:
+            revision_counts["missing"] += 1
         gates_ok = True
         for gate, (field, expected) in _REQUIRED_GATES.items():
             passed = context.get(field) == expected
@@ -128,6 +134,10 @@ def audit_frontier_training_readiness(
         blockers.append("Approved text is below the 10 MB engineering threshold.")
     if eligible_long_docs < 100:
         blockers.append("Fewer than 100 approved text documents exceed the configured context.")
+    unpinned_rows = sum(count for revision, count in revision_counts.items()
+                        if not (len(revision) == 40 and all(ch in "0123456789abcdefABCDEF" for ch in revision)))
+    if unpinned_rows:
+        blockers.append(f"{unpinned_rows} staged records do not have immutable 40-character source revisions.")
 
     return {
         "schema_version": 1,
@@ -147,6 +157,7 @@ def audit_frontier_training_readiness(
         "gate_counts": dict(gate_counts),
         "rejection_counts": dict(rejection_counts),
         "source_coverage": dict(source_counts),
+        "source_revision_coverage": dict(revision_counts),
         "capability_family_coverage": dict(family_counts),
         "modality_coverage": dict(modality_counts),
         "blockers": blockers,
