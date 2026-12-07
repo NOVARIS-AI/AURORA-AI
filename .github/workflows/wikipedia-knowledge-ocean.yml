@@ -90,6 +90,8 @@ on:
       - "tests/test_adaptive_wikipedia_collection.py"
       - "scripts/collect_adaptive_text.py"
       - "tests/test_adaptive_text_collection.py"
+      - "aurora/collector_health.py"
+      - "tests/test_collector_health.py"
       - ".github/workflows/wikipedia-knowledge-ocean.yml"
   workflow_dispatch:
     inputs:
@@ -116,7 +118,8 @@ permissions:
   actions: write
 
 concurrency:
-  group: aurora-wikipedia-knowledge-intake
+  # Isolate scheduled runs from push bursts so commits cannot replace a pending schedule.
+  group: aurora-wikipedia-knowledge-intake-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -449,7 +452,27 @@ jobs:
             --output data/knowledge-ocean/triage/subject-expansion-directions.json \
             --max-proposals 500 \
             --max-directions 12000
+      - name: Record Knowledge Ocean run health and source freshness
+        if: always()
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_STATUS: ${{ job.status }}
+        run: |
+          set -u
+          python -m aurora.collector_health \
+            --root data/knowledge-ocean \
+            --state data/knowledge-ocean/cumulative/collector-health-state.json \
+            --event "$EVENT_NAME" \
+            --run-id "$RUN_ID" \
+            --run-attempt "$RUN_ATTEMPT" \
+            --commit-sha "$COMMIT_SHA" \
+            --status "$RUN_STATUS"
+
       - name: Upload Knowledge Ocean snapshot and report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: aurora-text-knowledge-ocean
@@ -467,6 +490,8 @@ jobs:
             data/knowledge-ocean/triage/subject-expansion-directions.json
             data/knowledge-ocean/triage/subject-proposal-query-directions.json
             data/knowledge-ocean/triage/text-ocean-inventory.json
+            data/knowledge-ocean/collector-health-report.json
+            data/knowledge-ocean/cumulative/collector-health-history.jsonl
             data/knowledge-ocean/shelves/good.jsonl
             data/knowledge-ocean/shelves/bad.jsonl
             data/knowledge-ocean/shelves/ugly.jsonl
