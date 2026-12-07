@@ -34,6 +34,11 @@ jobs:
   build-first-corpus:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      PYARROW_NUM_THREADS: '1'
+      TOKENIZERS_PARALLELISM: 'false'
+      HF_HUB_DISABLE_XET: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,13 +47,16 @@ jobs:
       - name: Install bounded streaming dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install 'datasets>=3.0' 'huggingface_hub>=0.26'
+          python -m pip install 'datasets==3.6.0' 'huggingface_hub>=0.26,<1.0' 'pyarrow>=18,<20'
           python -m pip install --no-deps -e .
       - name: Validate preserved user-supplied S1 source registry
         run: |
           python scripts/validate_s1_dataset_registry.py \
             --registry configs/aurora-s1-master-dataset-registry.json \
             --report data/frontier-corpus-stream/s1-registry-validation.json
+      - name: Check optional Hugging Face authentication
+        run: |
+          if [ -n "$HF_TOKEN" ]; then echo 'HF_TOKEN is configured.'; else echo 'HF_TOKEN is not configured; public Hub requests may be rate-limited.'; fi
       - name: Build first cross-family corpus sample
         run: |
           python scripts/stream_frontier_corpus.py \
