@@ -32,6 +32,7 @@ Optional evaluation fingerprint file format:
 
 - `dataset-manifest.json`: prepared manifest preserving original splits and provenance.
 - `dataset-fingerprint.json`: deterministic hash inputs for reproducibility.
+- `mixture-simulation.json`: expected document-sampling shares implied by the configured weights.
 - `duplicate-ledger.json`: exact and normalized-text duplicate provenance.
 - `near-duplicate-review.json`: SimHash similarity flags; advisory only, never auto-dropped.
 - `contamination-report.json`: evaluation fingerprint matches. Any match blocks manifest emission.
