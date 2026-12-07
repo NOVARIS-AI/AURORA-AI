@@ -93,3 +93,11 @@ The pathway is experimental and AURORA-authored. It is JEPA-inspired at the obje
 - The exact upstream commit pins and reviewed paths are recorded in `configs/reference-models.json`.
 - DreamerV3 remains deferred to the later world-model stage; its JAX training stack is not mixed into the current PyTorch core.
 - No upstream source files were copied, no organization forks were created, no checkpoints were downloaded, and no model training was started. The wrappers are integration seams, not proof of AURORA capabilities.
+
+## General-purpose feature adapter extension (2026-12-07)
+
+- `TransformersFeatureAdapter` now provides a shared, optional Hugging Face `AutoProcessor` + `AutoModel` bridge for modality-specific checkpoints beyond video. A caller selects the modality name and supplies the processor's native input fields; examples include text, image, audio, speech, and music checkpoints where the selected model exposes sequence hidden states.
+- The bridge accepts only rank-three sequence features. It rejects pooled-only outputs and task logits rather than misrepresenting them as shared token sequences. It preserves a compatible attention mask, supports an explicit width projection, freezes upstream encoders by default, and keeps source timestamps as metadata when no valid token-time alignment is available.
+- The same adapter contract can be registered for multiple modality names with different checkpoints/processors. It does not make every checkpoint compatible: processor field names, output semantics, sampling rates, image/video layouts, and licensing must be validated per exact model.
+- This is an interoperability layer, not an encoder trained by AURORA. It does not cover all modalities: scientific, biological, geospatial, sensor, graph, 3D, robotics/action and other structured domains still need domain-aware encoders and decoders. Nor does it provide native image/audio/music/video generation.
+- Mocked contract tests were added. They verify processor/model routing, sequence feature validation, padding masks, timestamp provenance, and pooled-output rejection; live checkpoints remain untested.
