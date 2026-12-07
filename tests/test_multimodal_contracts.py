@@ -99,3 +99,15 @@ def test_rejects_alignment_confidence_without_group(tmp_path):
     path.write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(MultimodalManifestError, match="requires alignment_group"):
         validate_multimodal_manifest(path, root)
+
+
+
+def test_rejects_source_leakage_across_splits(tmp_path):
+    path, root, manifest = _write_case(tmp_path)
+    second = json.loads(json.dumps(manifest["samples"][0]))
+    second["sample_id"] = "sample-002"
+    second["split"] = "test"
+    manifest["samples"].append(second)
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(MultimodalManifestError, match="source isolation"):
+        validate_multimodal_manifest(path, root)
