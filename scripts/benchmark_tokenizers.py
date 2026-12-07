@@ -24,7 +24,20 @@ def main() -> int:
         raw = Path(name).read_bytes()
         chunk = raw[:max(0, args.sample_max_bytes - consumed)]
         consumed += len(chunk)
-        texts.extend(line for line in chunk.decode("utf-8", errors="strict").splitlines() if line)
+        # The byte budget can end in the middle of a multibyte UTF-8 character.
+        # Trim only an incomplete trailing code point; malformed interior bytes
+        # still fail rather than being silently discarded.
+        decoded = None
+        for trim in range(4):
+            try:
+                decoded = chunk[:len(chunk) - trim if trim else len(chunk)].decode("utf-8", errors="strict")
+                break
+            except UnicodeDecodeError as exc:
+                if exc.end != len(chunk):
+                    raise
+        if decoded is None:
+            raise UnicodeDecodeError("utf-8", chunk, 0, len(chunk), "could not decode bounded UTF-8 prefix")
+        texts.extend(line for line in decoded.splitlines() if line)
         if consumed >= args.sample_max_bytes:
             break
     if not texts:
