@@ -5,8 +5,10 @@ import torch
 from torch.nn import functional as F
 
 from aurora.multimodal_objectives import (
+    biological_sequence_loss,
     feature_reconstruction_loss,
     graph_link_prediction_loss,
+    point_cloud_chamfer_loss,
     next_token_loss,
     temporal_order_loss,
 )
@@ -111,6 +113,17 @@ def compute_modality_loss(
     if not isinstance(inputs, dict):
         raise MultimodalTaskError("Batch inputs must be a tensor mapping.")
 
+    if modality == "biological_sequences":
+        tokens = inputs.get("token_ids")
+        if not isinstance(tokens, torch.Tensor) or tokens.ndim != 2 or tokens.size(1) < 2:
+            raise MultimodalTaskError("Biological sequence batches need token_ids [B,S] with S>=2.")
+        output = model(modality, {"token_ids": tokens[:, :-1]})
+        return biological_sequence_loss(
+            output["logits"], tokens[:, 1:],
+            ignore_index=int(inputs.get("ignore_index", -100)),
+            token_mask=inputs.get("token_mask"),
+        )
+
     if modality in model.SYMBOLIC or modality == "text" or (modality == "music" and "token_ids" in inputs):
         tokens = inputs.get("token_ids")
         if not isinstance(tokens, torch.Tensor) or tokens.ndim != 2 or tokens.size(1) < 2:
@@ -153,6 +166,16 @@ def compute_modality_loss(
         output = model(modality, {"values": values[:, :-1]})
         return feature_reconstruction_loss(output["reconstruction"], values[:, 1:])
 
+    if modality == "3d_geometry":
+        coordinates = inputs.get("coordinates")
+        kind_ids = inputs.get("kind_ids")
+        if not isinstance(coordinates, torch.Tensor) or coordinates.ndim != 3 or coordinates.size(-1) != 3:
+            raise MultimodalTaskError("3D geometry batches need coordinates [B,N,3].")
+        if not isinstance(kind_ids, torch.Tensor) or kind_ids.shape != coordinates.shape[:2]:
+            raise MultimodalTaskError("3D geometry batches need aligned kind_ids [B,N].")
+        output = model(modality, {"coordinates": coordinates, "kind_ids": kind_ids})
+        return point_cloud_chamfer_loss(output["point_cloud"]["points"], coordinates)
+
     if modality in model.SPATIAL:
         coordinates = inputs.get("coordinates")
         kind_ids = inputs.get("kind_ids")
@@ -184,6 +207,8 @@ def compute_modality_loss(
         if isinstance(inputs.get("adjacency_mask"), torch.Tensor):
             model_inputs["adjacency_mask"] = inputs["adjacency_mask"]
         output = model(modality, model_inputs)
-        return graph_link_prediction_loss(output["edge_logits"], labels)
+        edge_loss = graph_link_prediction_loss(output["edge_logits"], labels)
+        node_loss = feature_reconstruction_loss(output["node_feature_predictions"], node_features)
+        return edge_loss + node_loss
 
     raise MultimodalTaskError(f"No training objective is registered for modality {modality!r}.")
