@@ -178,6 +178,9 @@ def prepare_foundation_dataset(
         source_splits[sample.source_id].add(sample.split)
 
     if contamination:
+        (output / "contamination-report.json").write_text(
+            json.dumps(contamination, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
         raise DataPipelineError(
             f"Evaluation contamination detected in {len(contamination)} samples. "
             "No training manifest was emitted; inspect contamination-report.json."
