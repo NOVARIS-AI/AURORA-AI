@@ -42,3 +42,19 @@ Source repairs in this iteration:
 The GitHub Actions workflow now targets up to 300 rows (50 per source) and validates that audio is represented in the staged source metadata. The exact final count, source successes, and modality/family coverage must be read from the v2 run report; a declared audio modality is not proof that decoded audio bytes have been materialized. This streaming pass still stores bounded JSON records and media metadata/references, not raw image/audio/video payloads.
 
 The earlier 200-record artifact remains preserved as the v1 baseline. V2 is a separate artifact named `aurora-first-unified-corpus-300-v2`. Training remains disabled until rights, privacy, quality, and training-use gates are independently cleared.
+
+
+## Expanded modality lanes (v3)
+
+The source register now adds:
+- **Music/audio:** `ParitKansal/marsyas-gtzan` for music genre and audio representation records.
+- **Video:** `Sierkinhane/ucf101` for video/action understanding.
+- **Geospatial + imagery:** `isaaccorley/GeoPathfinder` for satellite-image spatial reasoning (dataset card declares CC-BY-4.0).
+- **Biological sequences:** UniRef100 is added to the candidate register for protein sequence coverage (CC-BY-4.0 is declared by the surfaced Hub card; underlying source terms still need review).
+- **3D geometry:** HYVE point-cloud datasets are catalogued, with per-subdataset licence review required.
+- **Graphs:** GraphInfer is catalogued for graph-structured reasoning.
+- **Sensors:** UCI smartphone activity sensor records are catalogued for time-series/sensor coverage.
+
+The VoxPopuli streaming source was removed from the automated build after its HTTP streaming reader triggered a native thread shutdown crash in the first v2 attempt. It is replaced by a smaller music/audio dataset for the next bounded test. The streamer now explicitly closes source iterators on exhaustion, source errors, per-source caps and global-cap exit.
+
+The new workflow targets up to 400 records with round-robin sampling and retains the 200-record baseline artifact. The report's observed modality counts—not the configured source labels—remain the authority for what actually staged. The pipeline still omits binary media payloads; audio/video/image/3D content is not yet materialized into training-ready tensors. Graph, sensor and 3D candidates remain catalogue-only until their data adapters and source-specific terms are verified. All rights/privacy/quality/training gates remain closed.
