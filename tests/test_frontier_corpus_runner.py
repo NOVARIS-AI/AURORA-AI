@@ -15,11 +15,16 @@ def _write_valid_output(root):
         "records": [{
             "artifact_ref": "sample.json",
             "content_sha256": digest,
+            "source_context": {
+                "dataset_id": "org/sample",
+                "revision": "a" * 40,
+            },
         }],
     }
     report = {
         "pipeline": "AURORA_FRONTIER_STREAM_V1",
         "rows_staged": 1,
+        "sources_staged": 1,
     }
     (root / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     (root / "report.json").write_text(json.dumps(report), encoding="utf-8")
@@ -58,3 +63,20 @@ def test_verify_output_rejects_path_traversal(tmp_path):
     valid, detail = verify_output(tmp_path)
     assert valid is False
     assert "unsafe artifact path" in detail
+
+
+
+def test_verify_output_rejects_empty_corpus(tmp_path):
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    (tmp_path / "manifest.json").write_text(json.dumps({
+        "pipeline": "AURORA_FRONTIER_STREAM_V1",
+        "records": [],
+    }), encoding="utf-8")
+    (tmp_path / "report.json").write_text(json.dumps({
+        "pipeline": "AURORA_FRONTIER_STREAM_V1",
+        "rows_staged": 0,
+        "sources_staged": 0,
+    }), encoding="utf-8")
+    valid, detail = verify_output(tmp_path)
+    assert valid is False
+    assert "zero staged rows" in detail
