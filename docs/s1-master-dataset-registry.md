@@ -98,3 +98,26 @@ artifact until a new workflow run produces and verifies its artifact.
 ## New dataset connection (2026-12-07)
 
 The user-supplied starter-script sources are no longer registry-only. FineWeb-Edu is connected to `streaming_sources` with a pinned dataset revision (`253323d8a7b40c0ca715cf115deab59a5fb92a0d`) and a bounded 50-row intake allowance; its declared ODC-By 1.0 terms and Common Crawl terms are recorded, while all four training approvals remain pending. The corpus workflow cap is raised to 750 so the added source is not starved by the existing 500-row ceiling. The Stack Smol remains explicitly disabled because its repository requires acceptance of access terms and per-file original-license handling. The Cauldron `ai2d` subset and WikiTableQuestions are catalogued in the stream config but disabled pending subset-level rights and exact identity/licence review respectively. No new source is training-approved.
+
+
+## Full-catalogue review ledger
+
+The source-review ledger now accepts both the staged corpus manifest and this
+registry. It records staged dataset revisions separately from discovery-only
+catalogue entries, including the new 45-candidate directory, the earlier
+user-supplied references, and the existing staged-source catalogue. Catalogue
+entries are explicitly marked as not staged, pending review, and
+training-ineligible. This gives reviewers one inventory without pretending that
+every listed item has been downloaded or cleared.
+
+Generate it with:
+
+```bash
+python scripts/create_source_review_ledger.py \\
+  --manifest data/frontier-corpus-stream/manifest.json \\
+  --registry configs/aurora-s1-master-dataset-registry.json \\
+  --output data/frontier-corpus-stream/source-review-ledger.json
+```
+
+The ledger is an administrative queue only. It cannot grant rights, privacy,
+quality, or training approval.
