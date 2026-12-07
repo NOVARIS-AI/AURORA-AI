@@ -601,7 +601,8 @@
         "worked_solution",
         "verification"
       ],
-      "license_claim": "verify exact dataset card"
+      "license_claim": "verify exact dataset card",
+      "row_offset": 50
     },
     {
       "path": "HuggingFaceH4/CodeAlpaca_20K",
@@ -615,7 +616,8 @@
         "code_generation",
         "explanation"
       ],
-      "license_claim": "verify exact dataset card"
+      "license_claim": "verify exact dataset card",
+      "row_offset": 50
     },
     {
       "path": "HuggingFaceM4/OBELICS",
@@ -628,7 +630,8 @@
       "task_types": [
         "interleaved_document_understanding"
       ],
-      "license_claim": "verify exact dataset card"
+      "license_claim": "verify exact dataset card",
+      "row_offset": 50
     },
     {
       "path": "HuggingFaceFV/finevideo",
@@ -641,7 +644,8 @@
       "task_types": [
         "temporal_understanding"
       ],
-      "license_claim": "verify exact dataset card"
+      "license_claim": "verify exact dataset card",
+      "row_offset": 50
     },
     {
       "path": "allenai/ai2_arc",
@@ -655,7 +659,8 @@
         "reasoning"
       ],
       "license_claim": "verify exact dataset card",
-      "config": "ARC-Challenge"
+      "config": "ARC-Challenge",
+      "row_offset": 50
     },
     {
       "path": "HuggingFaceH4/ultrachat_200k",
@@ -668,7 +673,8 @@
         "dialogue",
         "instruction_following"
       ],
-      "license_claim": "verify exact dataset card"
+      "license_claim": "verify exact dataset card",
+      "row_offset": 50
     },
     {
       "path": "bigcode/the-stack-smol",
@@ -747,7 +753,8 @@
         "audio_representation",
         "music_understanding"
       ],
-      "license_claim": "unverified; stage for provenance and exact-source review only"
+      "license_claim": "unverified; stage for provenance and exact-source review only",
+      "row_offset": 50
     },
     {
       "path": "isaaccorley/GeoPathfinder",
@@ -764,7 +771,8 @@
         "spatial_connectivity",
         "geographic_generalization"
       ],
-      "license_claim": "CC-BY-4.0; verify exact dataset card and terms"
+      "license_claim": "CC-BY-4.0; verify exact dataset card and terms",
+      "row_offset": 50
     },
     {
       "path": "ConvergeBio/uniref100",
@@ -780,7 +788,8 @@
         "sequence_annotation",
         "biological_representation"
       ],
-      "license_claim": "CC-BY-4.0 declared by dataset card; verify underlying UniProt source terms and attribution"
+      "license_claim": "CC-BY-4.0 declared by dataset card; verify underlying UniProt source terms and attribution",
+      "row_offset": 50
     },
     {
       "path": "aidlab-wearables/AIDLAB-HAR",
@@ -797,7 +806,8 @@
         "human_activity_recognition",
         "time_series_prediction"
       ],
-      "license_claim": "CC-BY-4.0 declared by dataset card; verify original publication and participant privacy terms"
+      "license_claim": "CC-BY-4.0 declared by dataset card; verify original publication and participant privacy terms",
+      "row_offset": 50
     },
     {
       "path": "PolyAI/minds14",
@@ -813,7 +823,8 @@
         "spoken_intent_understanding",
         "audio_text_alignment"
       ],
-      "license_claim": "CC-BY-NC-4.0 reported by dataset card; verify exact terms; non-commercial restriction means not eligible for commercial training"
+      "license_claim": "CC-BY-NC-4.0 reported by dataset card; verify exact terms; non-commercial restriction means not eligible for commercial training",
+      "row_offset": 50
     }
   ],
   "streaming_policy": {
