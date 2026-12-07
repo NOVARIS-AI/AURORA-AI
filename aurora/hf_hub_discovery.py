@@ -66,6 +66,36 @@ def _default_get_json(url: str, timeout: float = 20.0) -> tuple[Any, str | None]
         raise HubDiscoveryError(f"Hugging Face metadata request failed: {exc}") from exc
 
 
+def _architecture_summary(config: Any) -> dict[str, Any]:
+    """Keep only architecture fields useful for comparison; never retain arbitrary config."""
+    if not isinstance(config, dict):
+        return {}
+    allowed = (
+        "model_type", "architectures", "hidden_size", "d_model", "num_hidden_layers",
+        "n_layer", "num_layers", "num_attention_heads", "n_head",
+        "num_key_value_heads", "num_kv_heads", "vocab_size",
+        "max_position_embeddings", "max_sequence_length", "is_encoder_decoder",
+        "torch_dtype", "vision_config", "audio_config", "text_config",
+    )
+    summary: dict[str, Any] = {}
+    for key in allowed:
+        value = config.get(key)
+        if key in {"vision_config", "audio_config", "text_config"} and isinstance(value, dict):
+            summary[key] = {
+                child: value[child] for child in (
+                    "model_type", "hidden_size", "num_hidden_layers",
+                    "num_attention_heads", "num_key_value_heads",
+                    "image_size", "patch_size", "num_mel_bins",
+                ) if child in value and isinstance(value[child], (str, int, float, bool))
+            }
+        elif isinstance(value, (str, int, float, bool)) or (
+            key == "architectures" and isinstance(value, list)
+            and all(isinstance(entry, str) for entry in value[:20])
+        ):
+            summary[key] = value
+    return summary
+
+
 def _normalise_model(item: dict[str, Any], lane: str, query: str) -> dict[str, Any] | None:
     repo_id, sha = item.get("id"), item.get("sha")
     if not isinstance(repo_id, str) or not repo_id or not isinstance(sha, str) or not _SHA_RE.fullmatch(sha):
@@ -88,6 +118,8 @@ def _normalise_model(item: dict[str, Any], lane: str, query: str) -> dict[str, A
         "private": item.get("private"),
         "downloads_30d": item.get("downloads"),
         "likes": item.get("likes"),
+        "architecture_metadata": _architecture_summary(item.get("config")),
+        "architecture_metadata_status": "available" if isinstance(item.get("config"), dict) else "not_returned_by_hub",
         "candidate_status": "research_candidate_pending_review",
         "checkpoint_downloaded": False,
         "training_eligible": False,
@@ -108,7 +140,20 @@ def discover_models(
     for query_spec in config["queries"]:
         if requests_made:
             sleep(6.0)  # conservative global pacing: <=10 requests/minute
-        params = urlencode({"search": query_spec["query"], "limit": query_spec["limit"], "sort": "downloads", "direction": -1})
+        params = urlencode([
+            ("search", query_spec["query"]),
+            ("limit", query_spec["limit"]),
+            ("sort", "downloads"),
+            ("direction", -1),
+            ("expand[]", "config"),
+            ("expand[]", "cardData"),
+            ("expand[]", "lastModified"),
+            ("expand[]", "downloads"),
+            ("expand[]", "likes"),
+            ("expand[]", "pipeline_tag"),
+            ("expand[]", "library_name"),
+            ("expand[]", "tags"),
+        ])
         url = f"{API_ROOT}?{params}"
         try:
             payload, _link = get_json(url)
