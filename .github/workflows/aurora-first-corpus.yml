@@ -13,7 +13,7 @@ on:
       max_rows_per_source:
         description: 'Maximum bounded rows sampled from each enabled source'
         required: false
-        default: '100'
+        default: '50'
 
 permissions:
   contents: read
@@ -41,7 +41,7 @@ jobs:
           python scripts/stream_frontier_corpus.py \
             --config configs/frontier-capability-corpus.json \
             --output-dir data/frontier-corpus-stream \
-            --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '100' }}" \
+            --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '50' }}" \
             --max-total-rows 200 \
             --max-sources 50
       - name: Validate staged corpus manifest and report
@@ -68,7 +68,7 @@ jobs:
       - name: Upload first corpus sample and provenance report
         uses: actions/upload-artifact@v4
         with:
-          name: aurora-first-unified-corpus-200
+          name: aurora-first-unified-corpus-200-balanced
           path: data/frontier-corpus-stream/
           if-no-files-found: error
           retention-days: 30
