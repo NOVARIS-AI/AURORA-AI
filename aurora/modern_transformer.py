@@ -223,6 +223,71 @@ class AuroraModernTransformer(nn.Module):
             if not trainable_only or parameter.requires_grad
         )
 
+    def forward_embeddings(
+        self,
+        embeddings: torch.Tensor,
+        targets: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor | None]:
+        """Run pre-encoded modality sequences through the shared Transformer backbone.
+
+        Embeddings must already be projected to d_model by a modality-specific encoder.
+        This first integration accepts unpadded sequences only; padding masks and
+        modality-aware temporal attention are deliberately not silently ignored.
+        """
+        if not isinstance(embeddings, torch.Tensor) or embeddings.ndim != 3:
+            raise ValueError("embeddings must have shape [batch, sequence, d_model].")
+        batch, sequence, width = embeddings.shape
+        if batch < 1 or sequence < 1 or width != self.config.d_model:
+            raise ValueError("Embedded input dimensions must be non-empty and match d_model.")
+        if sequence > self.config.block_size:
+            raise ValueError("Embedded input sequence exceeds configured block_size.")
+        if not embeddings.is_floating_point() or not torch.isfinite(embeddings).all():
+            raise ValueError("embeddings must be finite floating-point values.")
+        hidden = embeddings
+        for block in self.blocks:
+            hidden = block(hidden)
+        logits = self.output(self.final_norm(hidden))
+        loss = None
+        if targets is not None:
+            if targets.shape != (batch, sequence) or targets.dtype != torch.long:
+                raise ValueError("targets must be torch.long and match embedded [batch, sequence].")
+            loss = F.cross_entropy(
+                logits.reshape(-1, self.config.vocab_size), targets.reshape(-1)
+            )
+        return logits, loss
+
+    def forward_multimodal(
+        self,
+        modalities: list[Any],
+        targets: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor | None]:
+        """Concatenate aligned modality token sequences and process them jointly.
+
+        This is an initial shared-backbone integration point, not a complete
+        multimodal objective. It requires equal batch/device/dtype and all-valid
+        positions; padding, asynchronous stream fusion and timestamp-aware
+        attention are rejected/deferred rather than silently discarded.
+        """
+        if not isinstance(modalities, list) or not modalities:
+            raise ValueError("modalities must be a non-empty list of EncodedModality values.")
+        parts = []
+        reference = None
+        for item in modalities:
+            validate = getattr(item, "validate", None)
+            embeddings = getattr(item, "embeddings", None)
+            mask = getattr(item, "attention_mask", None)
+            if not callable(validate) or not isinstance(embeddings, torch.Tensor):
+                raise ValueError("Each modality must implement the EncodedModality contract.")
+            validate(expected_hidden_size=self.config.d_model)
+            if not isinstance(mask, torch.Tensor) or not bool(torch.all(mask == 1)):
+                raise ValueError("Padded modality sequences are not supported by this integration yet.")
+            if reference is None:
+                reference = (embeddings.shape[0], embeddings.device, embeddings.dtype)
+            elif (embeddings.shape[0], embeddings.device, embeddings.dtype) != reference:
+                raise ValueError("All modality sequences must share batch size, device and dtype.")
+            parts.append(embeddings)
+        return self.forward_embeddings(torch.cat(parts, dim=1), targets)
+
     def forward(
         self, input_ids: torch.Tensor, targets: torch.Tensor | None = None
     ) -> tuple[torch.Tensor, torch.Tensor | None]:
