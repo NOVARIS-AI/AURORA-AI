@@ -30,3 +30,27 @@ The current objective suite is deliberately framework-level. It does not silentl
 AURORA is **not ready for its first multimodal training run**. No approved multimodal corpus or held-out evaluation set has been supplied. The next milestone is the AAIA-bound dataset loader and training orchestrator, followed by smoke tests on synthetic fixtures only. Synthetic fixtures test code paths; they are not training data and cannot establish model capability.
 
 Before a real run, each training sample must have a verified content hash and a human-reviewed source/permission, privacy, safety and quality record. The held-out evaluation data must be kept separate from training and must not be used to tune against repeatedly.
+
+
+## Predictive latent learning (V-JEPA-inspired research adaptation)
+
+AURORA now includes an experimental representation-space prediction loss,
+`latent_prediction_loss`, based on the high-level JEPA idea of predicting
+target representations rather than reconstructing raw pixels or samples.
+
+- Inputs are aligned `[batch, time, feature]` prediction and target tensors.
+- The target branch is detached so gradients do not flow into the supplied
+  target representations through this loss.
+- An optional boolean `[batch, time]` mask restricts loss to selected target
+  positions.
+- Optional feature normalisation reduces sensitivity to representation scale.
+
+This is an **AURORA-authored research adaptation of a published learning
+principle**, not copied V-JEPA source code and not a complete V-JEPA 2
+implementation. It does not yet implement a context/target video encoder pair,
+multi-block masking, a Transformer predictor, action conditioning, or the
+upstream training/evaluation recipe. It is not trained and does not establish
+video understanding or world-model capability.
+
+Next integration work must build and benchmark a paired context/target pathway
+on permitted video data, with source-isolated splits and temporal evaluation.
