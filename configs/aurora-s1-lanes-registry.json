@@ -1,0 +1,1931 @@
+{
+  "schema_version": 1,
+  "title": "AURORA S1 global lane and source registry",
+  "reviewed_on": "2026-12-07",
+  "purpose": "Combine the user's previously supplied source references with the newly supplied 20-lane Master Dataset Directory without replacing either collection.",
+  "status": "discovery_catalogue_only",
+  "policy": {
+    "public_access_is_not_training_permission": true,
+    "all_user_supplied_sources_preserved": true,
+    "source_origin_is_tracked": true,
+    "training_approval_requires_exact_release_review": true,
+    "benchmarks_separate_from_training_by_default": true,
+    "streaming_does_not_grant_rights": true,
+    "no_private_user_conversation_ingestion": true
+  },
+  "s2_anchor_lanes": [
+    "text_language",
+    "code_software",
+    "images_diagrams",
+    "audio_speech",
+    "mathematics",
+    "structured_data"
+  ],
+  "s3_specialist_lanes": [
+    "music",
+    "video_motion",
+    "science_physics",
+    "biology_molecular",
+    "chemistry_molecules",
+    "geospatial",
+    "sensors_timeseries",
+    "robotics_actions",
+    "three_d_spatial",
+    "graphs_networks",
+    "documents",
+    "haptics_touch",
+    "realtime_streaming",
+    "long_context_memory"
+  ],
+  "proposed_mixture_groups_percent": {
+    "text_and_code": 45,
+    "vision_diagrams_and_geospatial": 25,
+    "audio_and_video": 15,
+    "science_structured_and_3d": 15
+  },
+  "mixture_note": "User-provided proposal for experiment planning only; not a final training schedule. Validate by token/media cost, quality, language balance, and gradient/throughput experiments before training.",
+  "lanes": [
+    {
+      "id": "text_language",
+      "name": "Text & Language",
+      "primary_modality": "text",
+      "stage": "s2_anchor",
+      "priority": "anchor_candidate",
+      "proposed_relative_weight": 10
+    },
+    {
+      "id": "code_software",
+      "name": "Code & Software",
+      "primary_modality": "code",
+      "stage": "s2_anchor",
+      "priority": "anchor_candidate",
+      "proposed_relative_weight": 10
+    },
+    {
+      "id": "images_diagrams",
+      "name": "Images & Diagrams",
+      "primary_modality": "image",
+      "stage": "s2_anchor",
+      "priority": "anchor_candidate",
+      "proposed_relative_weight": 10
+    },
+    {
+      "id": "audio_speech",
+      "name": "Audio & Speech",
+      "primary_modality": "audio",
+      "stage": "s2_anchor",
+      "priority": "anchor_candidate",
+      "proposed_relative_weight": 10
+    },
+    {
+      "id": "mathematics",
+      "name": "Mathematics",
+      "primary_modality": "math",
+      "stage": "s2_anchor",
+      "priority": "anchor_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "primary_modality": "audio",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 3
+    },
+    {
+      "id": "video_motion",
+      "name": "Video & Motion",
+      "primary_modality": "video",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "science_physics",
+      "name": "Science (Physics/General)",
+      "primary_modality": "scientific_data",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "biology_molecular",
+      "name": "Biology & Microscopy",
+      "primary_modality": "biological_sequences",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "chemistry_molecules",
+      "name": "Chemistry & Molecules",
+      "primary_modality": "molecular_graph",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "geospatial",
+      "name": "Geospatial & Satellite",
+      "primary_modality": "geospatial",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "sensors_timeseries",
+      "name": "Sensors & Time Series",
+      "primary_modality": "sensor",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "robotics_actions",
+      "name": "Robotics & Actions",
+      "primary_modality": "robotics_actions",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "three_d_spatial",
+      "name": "3D & Spatial",
+      "primary_modality": "three_d",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "graphs_networks",
+      "name": "Graphs & Networks",
+      "primary_modality": "graphs",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 4
+    },
+    {
+      "id": "structured_data",
+      "name": "Structured Data & Tables",
+      "primary_modality": "structured",
+      "stage": "s2_anchor",
+      "priority": "anchor_candidate",
+      "proposed_relative_weight": 5
+    },
+    {
+      "id": "documents",
+      "name": "Documents & Layout",
+      "primary_modality": "document",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 4
+    },
+    {
+      "id": "haptics_touch",
+      "name": "Haptics & Touch",
+      "primary_modality": "haptics",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 3
+    },
+    {
+      "id": "realtime_streaming",
+      "name": "Real-Time Streams",
+      "primary_modality": "realtime_streaming",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 3
+    },
+    {
+      "id": "long_context_memory",
+      "name": "Long-Context Memory",
+      "primary_modality": "long_context",
+      "stage": "s3_specialist",
+      "priority": "specialist_candidate",
+      "proposed_relative_weight": 3
+    }
+  ],
+  "user_supplied_master_directory": [
+    {
+      "id": "text_language_fineweb_edu",
+      "name": "FineWeb-Edu",
+      "reference_as_supplied": "HuggingFaceFW/fineweb-edu",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "text",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "text_language_madlad_400",
+      "name": "MADLAD-400",
+      "reference_as_supplied": "allenai/MADLAD-400",
+      "url": "https://huggingface.co/datasets/allenai/MADLAD-400",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "text",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "text_language_common_crawl",
+      "name": "Common Crawl",
+      "reference_as_supplied": "Common Crawl",
+      "url": "https://commoncrawl.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "text",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "text_language_arxiv",
+      "name": "arXiv",
+      "reference_as_supplied": "arXiv bulk/API",
+      "url": "https://arxiv.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "text",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "text_language_wikimedia_wikipedia",
+      "name": "Wikimedia/Wikipedia",
+      "reference_as_supplied": "Wikipedia",
+      "url": "https://www.wikipedia.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "text",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "text_language_wikibooks",
+      "name": "Wikibooks",
+      "reference_as_supplied": "Wikibooks",
+      "url": "https://www.wikibooks.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "text",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "code_software_the_stack_v2",
+      "name": "The Stack v2",
+      "reference_as_supplied": "bigcode/the-stack-v2",
+      "url": "https://huggingface.co/datasets/bigcode/the-stack-v2",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "code",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "code_software_swe_bench",
+      "name": "SWE-bench",
+      "reference_as_supplied": "princeton-nlp/SWE-bench",
+      "url": "https://huggingface.co/datasets/princeton-nlp/SWE-bench",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "code",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "code_software_codealpaca",
+      "name": "CodeAlpaca",
+      "reference_as_supplied": "HuggingFaceH4/CodeAlpaca_20K",
+      "url": "https://huggingface.co/datasets/HuggingFaceH4/CodeAlpaca_20K",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "code",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "code_software_llms_from_scratch",
+      "name": "LLMs-from-scratch",
+      "reference_as_supplied": "rasbt/LLMs-from-scratch",
+      "url": "https://github.com/rasbt/LLMs-from-scratch",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "code",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "code_software_train_llm_from_scratch",
+      "name": "train-llm-from-scratch",
+      "reference_as_supplied": "FareedKhan-dev/train-llm-from-scratch",
+      "url": "https://github.com/FareedKhan-dev/train-llm-from-scratch",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "code",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "code_software_how_to_train_your_gpt",
+      "name": "how-to-train-your-gpt",
+      "reference_as_supplied": "raiyanyahya/how-to-train-your-gpt",
+      "url": "https://github.com/raiyanyahya/how-to-train-your-gpt",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "code",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "images_diagrams_obelics",
+      "name": "OBELICS",
+      "reference_as_supplied": "HuggingFaceM4/OBELICS",
+      "url": "https://huggingface.co/datasets/HuggingFaceM4/OBELICS",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "image",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "images_diagrams_the_cauldron",
+      "name": "The Cauldron",
+      "reference_as_supplied": "HuggingFaceM4/the_cauldron",
+      "url": "https://huggingface.co/datasets/HuggingFaceM4/the_cauldron",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "image",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "images_diagrams_ai2d",
+      "name": "AI2D",
+      "reference_as_supplied": "AI2D",
+      "url": "https://allenai.org/data/diagrams",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "image",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "images_diagrams_laion",
+      "name": "LAION",
+      "reference_as_supplied": "LAION",
+      "url": "https://laion.ai/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "image",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "images_diagrams_datacomp",
+      "name": "DataComp",
+      "reference_as_supplied": "DataComp",
+      "url": "https://www.datacomp.ai/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "image",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "images_diagrams_prismatic_vlms",
+      "name": "Prismatic-VLMs",
+      "reference_as_supplied": "Prismatic-VLMs",
+      "url": "https://github.com/TRI-ML/prismatic-vlms",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "image",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "images_diagrams_nanovlm",
+      "name": "nanoVLM",
+      "reference_as_supplied": "nanoVLM",
+      "url": "https://github.com/huggingface/nanoVLM",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "image",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "audio_speech_emilia",
+      "name": "Emilia",
+      "reference_as_supplied": "amphion/Emilia-Dataset",
+      "url": "https://huggingface.co/datasets/amphion/Emilia-Dataset",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "audio",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "audio_speech_common_voice_17",
+      "name": "Common Voice 17",
+      "reference_as_supplied": "mozilla-foundation/common_voice_17_0",
+      "url": "https://huggingface.co/datasets/mozilla-foundation/common_voice_17_0",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "audio",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "audio_speech_librispeech",
+      "name": "LibriSpeech",
+      "reference_as_supplied": "LibriSpeech",
+      "url": "https://www.openslr.org/12/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "audio",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "audio_speech_audioset",
+      "name": "AudioSet",
+      "reference_as_supplied": "AudioSet",
+      "url": "https://research.google.com/audioset/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "audio",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "audio_speech_minicpm_o",
+      "name": "MiniCPM-o",
+      "reference_as_supplied": "MiniCPM-o",
+      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "audio",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "audio_speech_qwen2_5_omni",
+      "name": "Qwen2.5-Omni",
+      "reference_as_supplied": "Qwen2.5-Omni",
+      "url": "https://github.com/QwenLM/Qwen2.5-Omni",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "audio",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "mathematics_numinamath_cot",
+      "name": "NuminaMath-CoT",
+      "reference_as_supplied": "AI-MO/NuminaMath-CoT",
+      "url": "https://huggingface.co/datasets/AI-MO/NuminaMath-CoT",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "math",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "mathematics_openr1_math_220k",
+      "name": "OpenR1-Math-220k",
+      "reference_as_supplied": "open-r1/OpenR1-Math-220k",
+      "url": "https://huggingface.co/datasets/open-r1/OpenR1-Math-220k",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "math",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "mathematics_math",
+      "name": "MATH",
+      "reference_as_supplied": "hendrycks/math",
+      "url": "https://github.com/hendrycks/math",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "math",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "music_musiccaps",
+      "name": "MusicCaps",
+      "reference_as_supplied": "google/MusicCaps",
+      "url": "https://huggingface.co/datasets/google/MusicCaps",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "audio",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "music_fma",
+      "name": "FMA",
+      "reference_as_supplied": "FMA",
+      "url": "https://github.com/mdeff/fma",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "audio",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "video_motion_finevideo",
+      "name": "FineVideo",
+      "reference_as_supplied": "HuggingFaceFV/finevideo",
+      "url": "https://huggingface.co/datasets/HuggingFaceFV/finevideo",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "video",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "video_motion_internvid",
+      "name": "InternVid",
+      "reference_as_supplied": "OpenGVLab/InternVid",
+      "url": "https://github.com/OpenGVLab/InternVideo",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "video",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "video_motion_webvid",
+      "name": "WebVid",
+      "reference_as_supplied": "WebVid",
+      "url": "https://github.com/ m-bain/webvid",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "video",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "science_physics_sciq",
+      "name": "SciQ",
+      "reference_as_supplied": "allenai/sciq",
+      "url": "https://huggingface.co/datasets/allenai/sciq",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "scientific_data",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "science_physics_camel_ai_physics",
+      "name": "CAMEL-AI Physics",
+      "reference_as_supplied": "camel-ai/physics",
+      "url": "https://huggingface.co/datasets/camel-ai/physics",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "scientific_data",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "science_physics_arxiv_bulk",
+      "name": "arXiv bulk",
+      "reference_as_supplied": "arXiv",
+      "url": "https://arxiv.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "scientific_data",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "biology_molecular_human_protein_atlas",
+      "name": "Human Protein Atlas",
+      "reference_as_supplied": "HPA Image Classification",
+      "url": "https://www.proteinatlas.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "biological_sequences",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "biology_molecular_rxrx1",
+      "name": "RxRx1",
+      "reference_as_supplied": "RxRx1",
+      "url": "https://www.rxrx.ai/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "biological_sequences",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "biology_molecular_cell_painting",
+      "name": "Cell Painting",
+      "reference_as_supplied": "Cell Painting",
+      "url": "https://github.com/broadinstitute",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "biological_sequences",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "biology_molecular_uniprot_uniref50",
+      "name": "UniProt/UniRef50",
+      "reference_as_supplied": "UniProt",
+      "url": "https://www.uniprot.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "biological_sequences",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "biology_molecular_openfold",
+      "name": "OpenFold",
+      "reference_as_supplied": "OpenFold",
+      "url": "https://github.com/aqlaboratory/openfold",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "biological_sequences",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "chemistry_molecules_qm9",
+      "name": "QM9",
+      "reference_as_supplied": "deepchem/qm9",
+      "url": "https://huggingface.co/datasets/deepchem/qm9",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "molecular_graph",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "chemistry_molecules_chembl",
+      "name": "ChEMBL",
+      "reference_as_supplied": "ChEMBL",
+      "url": "https://www.ebi.ac.uk/chembl/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "molecular_graph",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "chemistry_molecules_open_catalyst_oc20_oc22",
+      "name": "Open Catalyst OC20/OC22",
+      "reference_as_supplied": "Open Catalyst",
+      "url": "https://opencatalystproject.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "molecular_graph",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "geospatial_satlaspretrain",
+      "name": "SatlasPretrain",
+      "reference_as_supplied": "allenai/satlaspretrain",
+      "url": "https://huggingface.co/datasets/allenai/satlaspretrain",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "geospatial",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "geospatial_bigearthnet",
+      "name": "BigEarthNet",
+      "reference_as_supplied": "reben-reben/BigEarthNet",
+      "url": "https://huggingface.co/datasets/reben-reben/BigEarthNet",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "geospatial",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "geospatial_fmow",
+      "name": "fMoW",
+      "reference_as_supplied": "Functional Map of the World",
+      "url": "https://github.com/fMoW",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "geospatial",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "sensors_timeseries_monash_time_series_repository",
+      "name": "Monash Time Series Repository",
+      "reference_as_supplied": "monash_tsf",
+      "url": "https://forecastingdata.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "sensor",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "sensors_timeseries_physionet",
+      "name": "PhysioNet",
+      "reference_as_supplied": "PhysioNet",
+      "url": "https://physionet.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "sensor",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "sensors_timeseries_aidlab_har",
+      "name": "AIDLAB-HAR",
+      "reference_as_supplied": "aidlab-wearables/AIDLAB-HAR",
+      "url": "https://huggingface.co/datasets/aidlab-wearables/AIDLAB-HAR",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "sensor",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "robotics_actions_open_x_embodiment",
+      "name": "Open X-Embodiment",
+      "reference_as_supplied": "jxu124/OpenX-Embodiment",
+      "url": "https://github.com/google-deepmind/open_x_embodiment",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "robotics_actions",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "robotics_actions_droid",
+      "name": "DROID",
+      "reference_as_supplied": "cadene/droid",
+      "url": "https://github.com/droid-dataset/droid",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "robotics_actions",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "three_d_spatial_objaverse_xl",
+      "name": "Objaverse-XL",
+      "reference_as_supplied": "allenai/objaverse-xl",
+      "url": "https://objaverse.allenai.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "three_d",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "three_d_spatial_abc_cad_dataset",
+      "name": "ABC CAD Dataset",
+      "reference_as_supplied": "ABC Dataset",
+      "url": "https://deep-geometry.github.io/abc-dataset/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "three_d",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "three_d_spatial_scannet",
+      "name": "ScanNet",
+      "reference_as_supplied": "ScanNet",
+      "url": "http://www.scan-net.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "three_d",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "graphs_networks_ogb",
+      "name": "OGB",
+      "reference_as_supplied": "snap-stanford/ogb",
+      "url": "https://ogb.stanford.edu/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "graphs",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "graphs_networks_wikidata5m",
+      "name": "Wikidata5M",
+      "reference_as_supplied": "intfloat/wikidata5m",
+      "url": "https://huggingface.co/datasets/intfloat/wikidata5m",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "graphs",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "structured_data_wikitablequestions",
+      "name": "WikiTableQuestions",
+      "reference_as_supplied": "WikiTableQuestions",
+      "url": "https://github.com/ppasupat/WikiTableQuestions",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "structured",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "structured_data_spider",
+      "name": "Spider",
+      "reference_as_supplied": "xlangai/spider",
+      "url": "https://huggingface.co/datasets/xlangai/spider",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "structured",
+      "training_role": "candidate_for_s2_anchor_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "documents_dolma",
+      "name": "Dolma",
+      "reference_as_supplied": "allenai/dolma",
+      "url": "https://huggingface.co/datasets/allenai/dolma",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "document",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "documents_pes2o",
+      "name": "peS2o",
+      "reference_as_supplied": "peS2o",
+      "url": "https://huggingface.co/datasets/allenai/peS2o",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "document",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "documents_docvqa",
+      "name": "DocVQA",
+      "reference_as_supplied": "lmms-lab/DocVQA",
+      "url": "https://huggingface.co/datasets/lmms-lab/DocVQA",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "document",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "documents_deepform",
+      "name": "DeepForm",
+      "reference_as_supplied": "DeepForm",
+      "url": "https://github.com/",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "document",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "documents_docvqa",
+      "name": "DocVQA",
+      "reference_as_supplied": "DocVQA",
+      "url": "https://www.docvqa.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "document",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "haptics_touch_touch_and_go",
+      "name": "Touch and Go",
+      "reference_as_supplied": "Touch and Go",
+      "url": "https://touch-and-go.github.io/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "haptics",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "haptics_touch_visgel",
+      "name": "VisGel",
+      "reference_as_supplied": "VisGel",
+      "url": "https://github.com/",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "haptics",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "haptics_touch_objectfolder",
+      "name": "ObjectFolder",
+      "reference_as_supplied": "ObjectFolder",
+      "url": "https://objectfolder.stanford.edu/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "haptics",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "realtime_streaming_ego4d",
+      "name": "Ego4D",
+      "reference_as_supplied": "Ego4D",
+      "url": "https://ego4d-data.org/",
+      "source_kind": "dataset_or_source_portal",
+      "modality": "realtime_streaming",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "realtime_streaming_activitynet_captions",
+      "name": "ActivityNet-Captions",
+      "reference_as_supplied": "iejMac/CLIP-ActivityNet",
+      "url": "https://github.com/iejMac/CLIP-ActivityNet",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "realtime_streaming",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "long_context_memory_long_data_collections",
+      "name": "Long-Data-Collections",
+      "reference_as_supplied": "togethercomputer/Long-Data-Collections",
+      "url": "https://github.com/togethercomputer/Long-Data-Collections",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "long_context",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "long_context_memory_ruler",
+      "name": "RULER",
+      "reference_as_supplied": "RULER",
+      "url": "https://github.com/NVIDIA/RULER",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "long_context",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    },
+    {
+      "id": "long_context_memory_prolong",
+      "name": "ProLong",
+      "reference_as_supplied": "princeton-nlp/ProLong",
+      "url": "https://github.com/princeton-nlp/ProLong",
+      "source_kind": "dataset_or_code_repository",
+      "modality": "long_context",
+      "training_role": "candidate_for_s3_specialist_review",
+      "status": "candidate_unverified",
+      "user_supplied": true,
+      "training_approved": false,
+      "review_requirements": [
+        "verify_exact_dataset_identity_and_release",
+        "verify_license_and_underlying_content_rights",
+        "verify_privacy_and_safety",
+        "verify_payload_and_schema",
+        "pin_immutable_revision",
+        "check_quality_duplicates_and_contamination"
+      ]
+    }
+  ],
+  "previously_user_supplied_references": [
+    {
+      "id": "fineweb",
+      "name": "FineWeb",
+      "kind": "dataset",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb",
+      "origin": "previous_user_supplied",
+      "status": "candidate_unverified"
+    },
+    {
+      "id": "common_crawl",
+      "name": "Common Crawl",
+      "kind": "data_discovery_portal",
+      "url": "https://commoncrawl.org/",
+      "origin": "previous_user_supplied",
+      "status": "source_portal_review_required"
+    },
+    {
+      "id": "github",
+      "name": "GitHub repositories",
+      "kind": "repository_discovery_portal",
+      "url": "https://github.com/",
+      "origin": "previous_user_supplied",
+      "status": "source_portal_review_required"
+    },
+    {
+      "id": "arxiv",
+      "name": "arXiv",
+      "kind": "research_discovery_portal",
+      "url": "https://arxiv.org/",
+      "origin": "previous_user_supplied",
+      "status": "source_portal_review_required"
+    },
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "kind": "framework_reference",
+      "url": "https://pytorch.org/",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "jax",
+      "name": "JAX",
+      "kind": "framework_reference",
+      "url": "https://github.com/jax-ml/jax",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "tensorflow",
+      "name": "TensorFlow",
+      "kind": "framework_reference",
+      "url": "https://www.tensorflow.org/",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "transformers",
+      "name": "Transformers",
+      "kind": "framework_reference",
+      "url": "https://github.com/huggingface/transformers",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "unsloth",
+      "name": "Unsloth",
+      "kind": "training_tool_reference",
+      "url": "https://github.com/unslothai/unsloth",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "axolotl",
+      "name": "Axolotl",
+      "kind": "training_tool_reference",
+      "url": "https://github.com/axolotl-ai-cloud/axolotl",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "colab",
+      "name": "Google Colab",
+      "kind": "compute_platform_reference",
+      "url": "https://colab.research.google.com/",
+      "origin": "previous_user_supplied",
+      "status": "compute_reference_not_training_data"
+    },
+    {
+      "id": "kaggle",
+      "name": "Kaggle",
+      "kind": "dataset_and_compute_portal",
+      "url": "https://www.kaggle.com/datasets",
+      "origin": "previous_user_supplied",
+      "status": "source_portal_review_required"
+    },
+    {
+      "id": "runpod",
+      "name": "RunPod",
+      "kind": "compute_platform_reference",
+      "url": "https://www.runpod.io/",
+      "origin": "previous_user_supplied",
+      "status": "compute_reference_not_training_data"
+    },
+    {
+      "id": "lambda_labs",
+      "name": "Lambda",
+      "kind": "compute_platform_reference",
+      "url": "https://lambda.ai/",
+      "origin": "previous_user_supplied",
+      "status": "compute_reference_not_training_data"
+    },
+    {
+      "id": "vast_ai",
+      "name": "Vast.ai",
+      "kind": "compute_platform_reference",
+      "url": "https://vast.ai/",
+      "origin": "previous_user_supplied",
+      "status": "compute_reference_not_training_data"
+    },
+    {
+      "id": "aws",
+      "name": "AWS",
+      "kind": "compute_platform_reference",
+      "url": "https://aws.amazon.com/",
+      "origin": "previous_user_supplied",
+      "status": "compute_reference_not_training_data"
+    },
+    {
+      "id": "gcp",
+      "name": "Google Cloud",
+      "kind": "compute_platform_reference",
+      "url": "https://cloud.google.com/",
+      "origin": "previous_user_supplied",
+      "status": "compute_reference_not_training_data"
+    },
+    {
+      "id": "llms_from_scratch",
+      "name": "LLMs from Scratch",
+      "kind": "training_implementation_reference",
+      "url": "https://github.com/rasbt/LLMs-from-scratch",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "nanogpt",
+      "name": "nanoGPT",
+      "kind": "training_implementation_reference",
+      "url": "https://github.com/karpathy/nanoGPT",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "fareed_train_llm",
+      "name": "Train LLM from Scratch",
+      "kind": "training_implementation_reference",
+      "url": "https://github.com/FareedKhan-dev/train-llm-from-scratch",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "raiyan_train_gpt",
+      "name": "How to Train Your GPT",
+      "kind": "training_implementation_reference",
+      "url": "https://github.com/raiyanyahya/how-to-train-your-gpt",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "nanovlm",
+      "name": "nanoVLM",
+      "kind": "multimodal_architecture_reference",
+      "url": "https://github.com/huggingface/nanoVLM",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "prismatic_vlms",
+      "name": "Prismatic-VLMs",
+      "kind": "multimodal_architecture_reference",
+      "url": "https://github.com/TRI-ML/prismatic-vlms",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "qwen25_omni",
+      "name": "Qwen2.5-Omni",
+      "kind": "multimodal_architecture_reference",
+      "url": "https://github.com/QwenLM/Qwen2.5-Omni",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "minicpm_o",
+      "name": "MiniCPM-o",
+      "kind": "multimodal_architecture_reference",
+      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "chameleon",
+      "name": "Chameleon",
+      "kind": "multimodal_architecture_reference",
+      "url": "https://github.com/facebookresearch/chameleon",
+      "origin": "previous_user_supplied",
+      "status": "implementation_reference_not_training_data"
+    },
+    {
+      "id": "laion",
+      "name": "LAION",
+      "kind": "dataset_discovery_portal",
+      "url": "https://laion.ai/",
+      "origin": "previous_user_supplied",
+      "status": "source_portal_review_required"
+    },
+    {
+      "id": "datacomp_old",
+      "name": "DataComp",
+      "kind": "dataset_and_benchmark_reference",
+      "url": "https://www.datacomp.ai/",
+      "origin": "previous_user_supplied",
+      "status": "candidate_unverified"
+    },
+    {
+      "id": "obelics_old",
+      "name": "OBELICS",
+      "kind": "dataset",
+      "url": "https://huggingface.co/datasets/HuggingFaceM4/OBELICS",
+      "origin": "previous_user_supplied",
+      "status": "candidate_unverified"
+    },
+    {
+      "id": "internvid_old",
+      "name": "InternVid",
+      "kind": "video_dataset_reference",
+      "url": "https://github.com/OpenGVLab/InternVideo",
+      "origin": "previous_user_supplied",
+      "status": "candidate_unverified"
+    },
+    {
+      "id": "webvid",
+      "name": "WebVid",
+      "kind": "video_dataset_reference",
+      "url": "https://github.com/m-bain/webvid",
+      "origin": "previous_user_supplied",
+      "status": "candidate_unverified"
+    },
+    {
+      "id": "common_voice_old",
+      "name": "Common Voice",
+      "kind": "speech_dataset",
+      "url": "https://commonvoice.mozilla.org/en/datasets",
+      "origin": "previous_user_supplied",
+      "status": "candidate_unverified"
+    },
+    {
+      "id": "librispeech_old",
+      "name": "LibriSpeech",
+      "kind": "speech_dataset",
+      "url": "https://www.openslr.org/12/",
+      "origin": "previous_user_supplied",
+      "status": "candidate_unverified"
+    },
+    {
+      "id": "audioset_old",
+      "name": "AudioSet",
+      "kind": "audio_dataset",
+      "url": "https://research.google.com/audioset/",
+      "origin": "previous_user_supplied",
+      "status": "candidate_unverified"
+    }
+  ],
+  "notes": [
+    "All candidate names and identifiers are preserved as supplied, including entries whose exact Hub IDs or portals may need correction.",
+    "Some entries are benchmarks, codebases, model references, framework docs, cloud platforms or discovery portals, not training datasets.",
+    "The registry does not assert that a dataset is open, permissively licensed, downloadable, or suitable for training.",
+    "No source is enabled for ingestion solely by appearing in this registry."
+  ]
+}
