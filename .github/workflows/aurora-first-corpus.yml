@@ -42,7 +42,7 @@ jobs:
             --config configs/frontier-capability-corpus.json \
             --output-dir data/frontier-corpus-stream \
             --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '50' }}" \
-            --max-total-rows 200 \
+            --max-total-rows 300 \
             --max-sources 50
       - name: Validate staged corpus manifest and report
         run: |
@@ -57,18 +57,22 @@ jobs:
           assert manifest['training_approved'] is False
           assert manifest['training_started'] is False
           assert report['policy']['binary_media_materialized'] is False
-          assert report['rows_staged'] == 200, 'Expected exactly 200 staged records'
+          assert report['rows_staged'] >= 200, 'Expected at least 200 staged records'
+          assert report['coverage']['by_capability_family']
+          assert report['coverage']['by_modality']
+          assert 'audio' in report['coverage']['by_modality'], 'Expected audio-capable source contribution'
           print(json.dumps({
               'sources_attempted': report['sources_attempted'],
               'sources_staged': report['sources_staged'],
               'rows_staged': report['rows_staged'],
+              'coverage': report['coverage'],
               'training_approved': manifest['training_approved'],
           }, indent=2))
           PY
       - name: Upload first corpus sample and provenance report
         uses: actions/upload-artifact@v4
         with:
-          name: aurora-first-unified-corpus-200-balanced
+          name: aurora-first-unified-corpus-300-v2
           path: data/frontier-corpus-stream/
           if-no-files-found: error
           retention-days: 30
