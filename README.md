@@ -536,8 +536,7 @@ A bounded CC0-only Wikidata corpus builder is available at `aurora/cc0_wikidata_
 
 ## Reference-model integration
 
-AURORA selectively adapts ideas and components from established research implementations while retaining its own trainable foundation model. The current integration plan and machine-readable registry are [here](docs/reference-model-integration-plan.md) and [here](configs/reference-models.json). The first implemented research adaptation is a JEPA-style latent prediction loss in `aurora/multimodal_objectives.py`, with stop-gradient target representations and tests. It is an AURORA-authored objective inspired by predictive representation learning, not copied V-JEPA source and not a complete V-JEPA 2 implementation. No upstream repository has yet been forked and no third-party checkpoints have been adopted.
-
+AURORA selectively adapts ideas and components from established research implementations while retaining its own trainable foundation model. The current integration plan and machine-readable registry are [here](docs/reference-model-integration-plan.md) and [here](configs/reference-models.json). The first wave includes optional Qwen3-Omni loading, a V-JEPA 2 video feature adapter, and a general Hugging Face sequence-feature adapter for compatible text, image, audio, speech, and music encoders. The general adapter uses each checkpoint's native processor and requires sequence hidden states; it does not claim universal checkpoint compatibility or native media generation. AURORA also has a JEPA-style latent prediction objective with stop-gradient target representations. These are research integrations and interfaces, not trained AURORA capabilities. No third-party weights have been downloaded, no live checkpoint inference has been verified, and no upstream repository has yet been forked.
 
 ## Experimental predictive-video training
 
