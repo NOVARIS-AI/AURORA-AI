@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "description": "Illustrative relative sampling weights only; not applied by the current trainer.",
+  "language_weights": {
+    "en": 1,
+    "sw": 1.4,
+    "yo": 1.4,
+    "fr": 1.1,
+    "es": 1.1,
+    "und": 0.8
+  },
+  "source_weights": {}
+}
