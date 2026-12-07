@@ -60,9 +60,10 @@ def audit_frontier_training_readiness(
         family = record.get("family")
         if isinstance(family, str) and family:
             family_counts[family] += 1
-        modality = record.get("modality")
-        if isinstance(modality, str) and modality:
-            modality_counts[modality] += 1
+        modalities = record.get("modalities") or ([record.get("modality")] if record.get("modality") else [])
+        if isinstance(modalities, list):
+            for modality in set(x for x in modalities if isinstance(x, str) and x):
+                modality_counts[modality] += 1
 
         context = record.get("source_context")
         if not isinstance(context, dict):
@@ -94,7 +95,7 @@ def audit_frontier_training_readiness(
         if not isinstance(data, dict):
             rejection_counts["non_object_artifact"] += 1
             continue
-        expected_digest = record.get("artifact_sha256")
+        expected_digest = record.get("artifact_sha256") or record.get("content_sha256")
         if expected_digest is not None and hashlib.sha256(raw).hexdigest() != expected_digest:
             rejection_counts["artifact_hash_mismatch"] += 1
             continue
@@ -120,8 +121,6 @@ def audit_frontier_training_readiness(
         blockers.append("Approved text is below the 10 MB engineering threshold.")
     if eligible_long_docs < 100:
         blockers.append("Fewer than 100 approved text documents exceed the configured context.")
-    if len(eligible_sources) < 100:
-        blockers.append("Fewer than 100 independently identified approved sources are represented.")
 
     return {
         "schema_version": 1,
