@@ -241,6 +241,24 @@ def prepare_foundation_dataset(
         ),
     }
     dataset_fingerprint = _sha256(json.dumps(fingerprint_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    rights_payload = _load_json(Path(rights_report_path))
+    source_clearances = rights_payload.get("clearances")
+    if not isinstance(source_clearances, list):
+        raise DataPipelineError("Verified rights receipt is missing its clearances list.")
+    prepared_ids = {row["sample_id"] for row in prepared}
+    scoped_clearances = [
+        item for item in source_clearances
+        if isinstance(item, dict) and item.get("sample_id") in prepared_ids
+    ]
+    if {item.get("sample_id") for item in scoped_clearances} != prepared_ids:
+        raise DataPipelineError("Cannot derive an exact-sample rights receipt for the prepared dataset.")
+    scoped_rights_payload = {
+        **rights_payload,
+        "clearances": scoped_clearances,
+        "derived_from_receipt_sha256": _sha256(Path(rights_report_path).read_bytes()),
+        "derivation_note": "Exact subset of externally supplied clearances for samples retained in this prepared dataset. No new rights approval or legal determination was created.",
+    }
+
     output_manifest = {
         "schema_version": 1,
         "purpose": "aurora_text_model_training",
@@ -273,6 +291,7 @@ def prepare_foundation_dataset(
         "note": "Language is read from explicit source metadata; und means unknown. No geographic or language identity is inferred. Sampling weights are emitted as experiment instructions and are not applied by the current trainer.",
     }
     (output / "dataset-manifest.json").write_text(json.dumps(output_manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    (output / "training-rights-receipt.json").write_text(json.dumps(scoped_rights_payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (output / "dataset-fingerprint.json").write_text(json.dumps(fingerprint_payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (output / "mixture-simulation.json").write_text(json.dumps(mixture_simulation, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (output / "duplicate-ledger.json").write_text(json.dumps(duplicates, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
