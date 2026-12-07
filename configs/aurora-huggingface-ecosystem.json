@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "provider": "huggingface",
+  "purpose": "non_corpus_research_development_evaluation_and_artifact_ecosystem",
+  "policy": {
+    "corpus_ingestion_is_out_of_scope": true,
+    "external_models_are_references_not_aurora_weights": true,
+    "third_party_code_requires_license_and_security_review": true,
+    "model_weights_require_separate_license_and_safety_review": true,
+    "remote_inference_requires_explicit_operator_configuration": true,
+    "paid_compute_jobs_disabled_by_default": true,
+    "no_remote_jobs_are_launched_by_this_catalog": true,
+    "no_training_authorization_is_granted": true
+  },
+  "capabilities": [
+    {
+      "id": "model_research",
+      "name": "Model and architecture research",
+      "kind": "models",
+      "status": "research_catalog",
+      "official_url": "https://huggingface.co/models",
+      "uses": [
+        "compare architectures and model families",
+        "inspect model cards, configs, processors and task support",
+        "benchmark reference checkpoints against AURORA baselines",
+        "study tokenizer, encoder, decoder and multimodal designs"
+      ],
+      "aurora_lanes": [
+        "text_language",
+        "code_software",
+        "images_diagrams",
+        "audio_speech",
+        "music",
+        "video_motion",
+        "mathematics",
+        "science",
+        "biology",
+        "chemistry",
+        "geospatial",
+        "sensors_time_series",
+        "robotics_actions",
+        "spatial_3d",
+        "graphs_networks",
+        "structured_data",
+        "documents",
+        "haptics",
+        "realtime_streams",
+        "long_context_memory"
+      ],
+      "gate": "Pin exact repository revision; review model-card terms, checkpoint license, provenance, security and evaluation protocol before loading."
+    },
+    {
+      "id": "libraries_and_components",
+      "name": "Reusable ML libraries and components",
+      "kind": "libraries",
+      "status": "research_catalog",
+      "official_url": "https://huggingface.co/docs",
+      "uses": [
+        "reuse maintained model and processor implementations",
+        "tokenization and preprocessing",
+        "vision, audio, diffusion and embedding components",
+        "distributed and mixed-precision training utilities",
+        "parameter-efficient adaptation and quantization"
+      ],
+      "examples": [
+        "Transformers",
+        "Diffusers",
+        "Tokenizers",
+        "Accelerate",
+        "PEFT",
+        "TRL",
+        "Sentence Transformers",
+        "timm",
+        "Safetensors",
+        "LeRobot"
+      ],
+      "gate": "Review package license, dependency security, version compatibility, upstream commit and integration tests; do not add every library as a core dependency."
+    },
+    {
+      "id": "spaces_prototypes",
+      "name": "Spaces and interactive research demos",
+      "kind": "spaces",
+      "status": "manual_review",
+      "official_url": "https://huggingface.co/spaces",
+      "uses": [
+        "inspect working research demos",
+        "prototype evaluation interfaces and modality workflows",
+        "compare user-facing behavior of research systems",
+        "learn from reproducible demo code where available"
+      ],
+      "gate": "Treat Spaces as untrusted external applications; inspect code and dependencies before reuse. A demo is not proof of model quality or permission to copy assets."
+    },
+    {
+      "id": "inference_benchmarking",
+      "name": "Inference and model-serving experiments",
+      "kind": "inference",
+      "status": "optional_external_service",
+      "official_url": "https://huggingface.co/docs/huggingface_hub/en/guides/inference",
+      "uses": [
+        "benchmark candidate reference models on controlled prompts",
+        "compare latency, throughput, output quality and modality coverage",
+        "test API compatibility before considering an implementation",
+        "evaluate deployment requirements"
+      ],
+      "gate": "External provider availability, account eligibility, terms, data handling and possible costs must be reviewed. Never send private data. Not a dependency of AURORA core."
+    },
+    {
+      "id": "evaluation_and_leaderboards",
+      "name": "Evaluation, metrics and comparison",
+      "kind": "evaluation",
+      "status": "planned_integration",
+      "official_url": "https://huggingface.co/docs",
+      "uses": [
+        "build repeatable task-specific evaluation suites",
+        "compare AURORA checkpoints with reference baselines",
+        "track quality, robustness, latency and resource use",
+        "publish transparent evaluation cards and result artifacts"
+      ],
+      "examples": [
+        "Evaluate",
+        "LightEval",
+        "Trackio"
+      ],
+      "gate": "Use fixed datasets, source-isolated splits, contamination checks, reproducible prompts and metric definitions; report limitations and uncertainty."
+    },
+    {
+      "id": "compute_jobs",
+      "name": "Remote CPU/GPU experiment jobs",
+      "kind": "compute",
+      "status": "disabled_pending_cost_review",
+      "official_url": "https://huggingface.co/docs/huggingface_hub/en/guides/jobs",
+      "uses": [
+        "run isolated smoke tests on remote hardware",
+        "execute reproducible benchmark or preprocessing jobs",
+        "optionally run approved training experiments after readiness gates pass"
+      ],
+      "gate": "Pay-as-you-go compute can incur charges. Requires explicit operator approval, budget cap, hardware/time limits, secret handling and artifact retention plan. This integration catalog never launches jobs."
+    },
+    {
+      "id": "artifact_versioning",
+      "name": "Versioned model, tokenizer and experiment artifacts",
+      "kind": "artifact_storage",
+      "status": "research_catalog",
+      "official_url": "https://huggingface.co/docs/hub",
+      "uses": [
+        "store versioned research checkpoints and tokenizer artifacts",
+        "publish model cards, configs and reproducibility metadata",
+        "compare immutable experiment snapshots",
+        "share approved research outputs with collaborators"
+      ],
+      "gate": "Do not upload private data, credentials, unreviewed training records or checkpoints with unclear rights. Keep canonical AURORA source and release records in AURORA's own repository."
+    },
+    {
+      "id": "documentation_and_collaboration",
+      "name": "Documentation and research collaboration",
+      "kind": "collaboration",
+      "status": "available_for_research",
+      "official_url": "https://huggingface.co/docs",
+      "uses": [
+        "read model and dataset implementation docs",
+        "follow upstream issues and release notes",
+        "record reproducibility instructions and known limitations",
+        "share approved model and evaluation cards"
+      ],
+      "gate": "Verify upstream source and version; preserve attribution and license notices."
+    }
+  ]
+}
