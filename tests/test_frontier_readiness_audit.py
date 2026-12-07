@@ -81,7 +81,7 @@ def test_audit_uses_staged_content_hash_and_plural_modality_fields(tmp_path):
             "family": "science",
             "modalities": ["text", "image"],
             "artifact_ref": "row.json",
-            "content_sha256": digest,
+            "content_sha256": hashlib.sha256(json.dumps({"text": "A longer explanatory text " * 10}, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest(),
             "source_context": {
                 "rights_status": "pending",
                 "privacy_status": "not_independently_reviewed",
