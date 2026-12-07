@@ -126,20 +126,36 @@ class VJEPA2VideoAdapter(nn.Module):
                 f"{hidden_size}; supply a projection module with that output width."
             )
 
-        timestamps = item.payload.get("timestamps_seconds")
-        if timestamps is not None:
-            timestamps = torch.as_tensor(timestamps, dtype=torch.float32, device=device)
+        source_timestamps = item.payload.get("timestamps_seconds")
+        timestamps = None
+        segment_metadata = {
+            "upstream": "facebookresearch/vjepa2",
+            "checkpoint": item.metadata.get("checkpoint", "caller-supplied"),
+            "encoder_frozen": self.freeze_encoder,
+        }
+        if source_timestamps is not None:
+            source_timestamps = torch.as_tensor(
+                source_timestamps, dtype=torch.float32, device=device
+            )
+            if source_timestamps.ndim != 1 or not torch.isfinite(source_timestamps).all():
+                raise ModalityAdapterError(
+                    "source frame timestamps must be a finite one-dimensional sequence."
+                )
+            if torch.any(source_timestamps < 0):
+                raise ModalityAdapterError("source frame timestamps must be non-negative.")
+            if source_timestamps.numel() == tokens.shape[1]:
+                timestamps = source_timestamps
+            else:
+                # Frame times are not token times: preserve them without inventing
+                # a frame-to-patch alignment that the upstream processor did not expose.
+                segment_metadata["source_frame_timestamps_seconds"] = source_timestamps
         attention_mask = torch.ones(tokens.shape[:2], dtype=torch.bool, device=tokens.device)
         result = EncodedModality(
             modality=self.modality,
             embeddings=tokens,
             attention_mask=attention_mask,
             timestamps_seconds=timestamps,
-            segment_metadata={
-                "upstream": "facebookresearch/vjepa2",
-                "checkpoint": item.metadata.get("checkpoint", "caller-supplied"),
-                "encoder_frozen": self.freeze_encoder,
-            },
+            segment_metadata=segment_metadata,
         )
         result.validate(expected_hidden_size=hidden_size)
         return result
