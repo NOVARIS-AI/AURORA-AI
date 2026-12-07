@@ -1,0 +1,72 @@
+name: AURORA First Unified Corpus Build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/aurora-first-corpus.yml'
+      - 'configs/frontier-capability-corpus.json'
+      - 'aurora/frontier_corpus_stream.py'
+      - 'scripts/stream_frontier_corpus.py'
+  workflow_dispatch:
+    inputs:
+      max_rows_per_source:
+        description: 'Maximum bounded rows sampled from each enabled source'
+        required: false
+        default: '5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aurora-first-unified-corpus
+  cancel-in-progress: false
+
+jobs:
+  build-first-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install bounded streaming dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install 'datasets>=3.0' 'huggingface_hub>=0.26'
+          python -m pip install --no-deps -e .
+      - name: Build first cross-family corpus sample
+        run: |
+          python scripts/stream_frontier_corpus.py \
+            --config configs/frontier-capability-corpus.json \
+            --output-dir data/frontier-corpus-stream \
+            --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '5' }}" \
+            --max-sources 50
+      - name: Validate staged corpus manifest and report
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('data/frontier-corpus-stream')
+          manifest = json.loads((root / 'manifest.json').read_text())
+          report = json.loads((root / 'report.json').read_text())
+          assert manifest['schema_version'] == 1
+          assert isinstance(manifest['records'], list)
+          assert manifest['training_approved'] is False
+          assert manifest['training_started'] is False
+          assert report['policy']['binary_media_materialized'] is False
+          print(json.dumps({
+              'sources_attempted': report['sources_attempted'],
+              'sources_staged': report['sources_staged'],
+              'rows_staged': report['rows_staged'],
+              'training_approved': manifest['training_approved'],
+          }, indent=2))
+          PY
+      - name: Upload first corpus sample and provenance report
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-first-unified-corpus
+          path: data/frontier-corpus-stream/
+          if-no-files-found: error
+          retention-days: 30
