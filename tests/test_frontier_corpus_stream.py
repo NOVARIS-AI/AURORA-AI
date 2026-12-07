@@ -109,17 +109,47 @@ def test_round_robin_sampling_reports_family_and_modality_coverage(tmp_path, mon
     assert len(manifest["records"]) == 9
 
 
-def test_load_stream_passes_dataset_config(monkeypatch):
+def test_load_stream_passes_dataset_config_and_pinned_revision(monkeypatch):
     captured = {}
     fake = types.ModuleType("datasets")
     def load_dataset(**kwargs):
         captured.update(kwargs)
         return iter([])
     fake.load_dataset = load_dataset
+    hub = types.ModuleType("huggingface_hub")
+    class Info:
+        sha = "a" * 40
+    class HfApi:
+        def __init__(self, token=None):
+            captured["hub_token"] = token
+        def dataset_info(self, path, revision=None):
+            captured["hub_lookup"] = (path, revision)
+            return Info()
+    hub.HfApi = HfApi
     monkeypatch.setitem(sys.modules, "datasets", fake)
-    list(stream._load_stream({"path": "facebook/voxpopuli", "config": "en", "split": "train"}))
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    source = {"path": "facebook/voxpopuli", "config": "en", "split": "train"}
+    list(stream._load_stream(source))
     assert captured["name"] == "en"
     assert captured["streaming"] is True
+    assert captured["revision"] == "a" * 40
+    assert source["_resolved_revision"] == "a" * 40
+    assert captured["hub_lookup"] == ("facebook/voxpopuli", None)
+
+
+def test_load_stream_fails_closed_when_revision_cannot_be_pinned(monkeypatch):
+    fake = types.ModuleType("datasets")
+    fake.load_dataset = lambda **kwargs: iter([])
+    hub = types.ModuleType("huggingface_hub")
+    class HfApi:
+        def __init__(self, token=None): pass
+        def dataset_info(self, path, revision=None):
+            return types.SimpleNamespace(sha="not-a-commit")
+    hub.HfApi = HfApi
+    monkeypatch.setitem(sys.modules, "datasets", fake)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", hub)
+    with pytest.raises(stream.FrontierStreamError, match="immutable commit SHA"):
+        stream._load_stream({"path": "org/dataset"})
 
 
 
