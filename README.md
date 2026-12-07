@@ -41,6 +41,12 @@ The Wikidata candidate-corpus builder now creates readable UTF-8 text from struc
 
 A single-node, rights-gated trainer for the experimental modern dense candidate is available in `aurora/unified_training.py`, with CLI `scripts/train_modern_foundation.py`. It supports independently tokenized documents, AdamW, warmup/cosine scheduling, gradient accumulation, mixed precision, validation, atomic resumable checkpoints and exact tokenizer/manifest fingerprints. See [the training runtime guide](docs/unified-training-runtime.md). It does not launch training automatically.
 
+## Foundation Data-to-Model Pipeline
+
+The first reproducible preparation lane now connects an already rights-screened text manifest to the modern tokenizer. Run `scripts/prepare_foundation_dataset.py` with an exact-sample rights receipt and versioned SentencePiece model. It validates the existing trainer manifest, preserves source-isolated splits and provenance, counts tokenizer tokens by explicit language/source metadata, records exact duplicates, flags near-duplicates for review, screens supplied evaluation fingerprints, and emits a deterministic dataset fingerprint. See [the foundation data pipeline guide](docs/foundation-data-pipeline.md).
+
+The multilingual/source mixture configuration currently emits explicit per-sample relative weights and experiment metadata; the modern trainer's sampler does not yet apply those weights. This is dataset preparation and simulation metadata, not a training run. No rights are granted, no model weights change, and no training starts automatically. A dedicated GitHub Actions test workflow covers the repository suite.
+
 ## Experimental modern Transformer candidate
 
 A second, independently initialized dense architecture candidate now implements RMSNorm, RoPE, grouped-query attention and SwiGLU. Its 67.1M research configuration is separate from the existing 70.4M byte-v1 baseline; it is not pretrained and does not replace the baseline. See [the modern Transformer candidate study](docs/modern-transformer-candidate.md) and `configs/model-modern-70m-research.json`.
