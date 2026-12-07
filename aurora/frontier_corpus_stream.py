@@ -6,6 +6,7 @@ This is corpus staging, not automatic legal clearance or model training.
 """
 from __future__ import annotations
 
+import gc
 import hashlib
 import json
 import os
@@ -102,6 +103,10 @@ def _collect_media_references(row: dict[str, Any], declared_modalities: list[str
     return found
 
 def _load_stream(source: dict[str, Any]) -> Iterable[dict[str, Any]]:
+    # Conservative native-reader settings for bounded CI streaming.
+    os.environ.setdefault("PYARROW_NUM_THREADS", "1")
+    os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
     try:
         from datasets import load_dataset
     except ImportError as exc:
@@ -211,6 +216,7 @@ def stream_frontier_corpus(
                 outcome["status"] = "empty"
                 outcome["error"] = "Source ended before the configured row_offset."
                 _close_stream(iterator)
+                gc.collect()
                 continue
             active.append({"source": source, "iterator": iterator,
                            "outcome": outcome, "row_offset": row_offset,
@@ -232,6 +238,7 @@ def stream_frontier_corpus(
             if outcome["rows_staged"] >= max_rows_per_source:
                 outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
                 _close_stream(state["iterator"])
+                gc.collect()
                 continue
             try:
                 row = next(state["iterator"])
@@ -290,6 +297,7 @@ def stream_frontier_corpus(
         if outcome["status"] == "pending":
             outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
         _close_stream(state["iterator"])
+    gc.collect()
 
     family_counts: dict[str, int] = {}
     modality_counts: dict[str, int] = {}
