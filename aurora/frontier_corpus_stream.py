@@ -111,11 +111,25 @@ def _load_stream(source: dict[str, Any]) -> Iterable[dict[str, Any]]:
     path = source.get("path")
     if not isinstance(path, str) or not path.strip():
         raise FrontierStreamError("Each source requires a Hugging Face dataset path.")
+    token = os.environ.get("HF_TOKEN") or None
+    try:
+        from huggingface_hub import HfApi
+        requested_revision = source.get("revision") or None
+        info = HfApi(token=token).dataset_info(path, revision=requested_revision)
+        resolved_revision = getattr(info, "sha", None)
+        if not isinstance(resolved_revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", resolved_revision):
+            raise FrontierStreamError(f"Hub did not return an immutable commit SHA for {path}.")
+        source["_resolved_revision"] = resolved_revision.lower()
+    except FrontierStreamError:
+        raise
+    except Exception as exc:
+        raise FrontierStreamError(f"Cannot resolve immutable dataset revision for {path}: {exc}") from exc
     kwargs: dict[str, Any] = {
         "path": path,
         "split": source.get("split", "train"),
         "streaming": True,
-        "token": os.environ.get("HF_TOKEN") or None,
+        "token": token,
+        "revision": source["_resolved_revision"],
     }
     if source.get("config"):
         kwargs["name"] = source["config"]
@@ -200,7 +214,7 @@ def stream_frontier_corpus(
                 continue
             active.append({"source": source, "iterator": iterator,
                            "outcome": outcome, "row_offset": row_offset,
-                           "revision": str(source.get("revision") or "hub-resolved-at-run-time"),
+                           "revision": str(source.get("_resolved_revision") or source.get("revision") or "unresolved-test-adapter"),
                            "split": str(source.get("split") or "train")})
         except Exception as exc:
             outcome["status"] = "source_error"
