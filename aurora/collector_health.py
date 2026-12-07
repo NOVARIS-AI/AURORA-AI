@@ -118,7 +118,7 @@ def build_collector_health(
         "files_seen": len(files),
         "malformed_jsonl_rows": malformed,
     }
-    history_path = root / "collector-health-history.jsonl"
+    history_path = state_file.parent / "collector-health-history.jsonl"
     with history_path.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(history_entry, sort_keys=True) + "\n")
 
