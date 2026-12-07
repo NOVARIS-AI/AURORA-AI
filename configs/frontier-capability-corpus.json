@@ -550,7 +550,7 @@
       "name": "UCI Human Activity Recognition sensor records",
       "family": "robotics_action_control",
       "url": "https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones",
-      "review": "verify original dataset terms and participant privacy conditions",
+      "review": "alternative sensor lane added as aidlab-wearables/AIDLAB-HAR; verify exact source terms before training",
       "ingestion": "catalogued_not_ingested"
     },
     {
@@ -560,6 +560,14 @@
       "url": "https://huggingface.co/datasets/Sierkinhane/ucf101",
       "review": "dataset card/licence needs confirmation; not eligible for training yet",
       "ingestion": "catalogued_candidate"
+    },
+    {
+      "id": "graphinfer",
+      "name": "GraphInfer graph reasoning corpus",
+      "family": "reasoning_verification",
+      "url": "https://huggingface.co/datasets/graphinfer/graphinfer",
+      "review": "verify exact dataset card, source provenance and task split before ingestion",
+      "ingestion": "catalogued_not_ingested"
     }
   ],
   "implementation_notes": {
@@ -771,6 +779,39 @@
         "geographic_generalization"
       ],
       "license_claim": "CC-BY-4.0; verify exact dataset card and terms"
+    },
+    {
+      "path": "ConvergeBio/uniref100",
+      "family": "scientific_structured_domains",
+      "split": "train",
+      "modalities": [
+        "biological_sequences",
+        "text",
+        "structured"
+      ],
+      "task_types": [
+        "protein_sequence_modeling",
+        "sequence_annotation",
+        "biological_representation"
+      ],
+      "license_claim": "CC-BY-4.0 declared by dataset card; verify underlying UniProt source terms and attribution"
+    },
+    {
+      "path": "aidlab-wearables/AIDLAB-HAR",
+      "config": "recordings",
+      "family": "robotics_action_control",
+      "split": "full",
+      "modalities": [
+        "sensor",
+        "time_series",
+        "structured"
+      ],
+      "task_types": [
+        "inertial_sensor_modeling",
+        "human_activity_recognition",
+        "time_series_prediction"
+      ],
+      "license_claim": "CC-BY-4.0 declared by dataset card; verify original publication and participant privacy terms"
     }
   ],
   "streaming_policy": {
