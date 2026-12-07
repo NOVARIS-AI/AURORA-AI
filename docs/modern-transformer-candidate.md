@@ -38,3 +38,12 @@ Do not attribute a gain to the architecture if tokenizer, data mixture, context 
 ## Promotion gate
 
 The candidate remains experimental until it has a versioned tokenizer, rights/privacy/safety-qualified data, a reproducible training run, independent evaluation and no unacceptable regressions. No automatic promotion or replacement of byte-v1 is allowed.
+
+
+## Reproducible architecture audit
+
+Run a CPU smoke audit of the full candidate configuration without training:
+
+    python scripts/audit_modern_transformer.py --config configs/model-modern-70m-research.json --device cpu --output runs/modern-transformer/audit.json
+
+The audit instantiates the configured model, compares actual and analytically estimated parameter counts, checks the configured parameter ceiling, and runs a finite two-token forward pass. It does not update weights. CPU memory requirements are higher than the 70M parameter storage alone; use a suitable environment.
