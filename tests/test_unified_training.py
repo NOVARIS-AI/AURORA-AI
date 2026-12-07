@@ -129,9 +129,19 @@ def test_weighted_sampler_rejects_misaligned_weights():
 
 def test_encode_samples_attaches_weights_to_document_chunks(tmp_path):
     source = tmp_path / "weighted.txt"
+    validation = tmp_path / "validation.txt"
+    test = tmp_path / "test.txt"
     source.write_text("training document", encoding="utf-8")
-    sample = TextSample("weighted-id", "source", "unused", source, "train")
+    validation.write_text("validation document", encoding="utf-8")
+    test.write_text("test document", encoding="utf-8")
+    samples = [
+        TextSample("weighted-id", "source", "unused", source, "train"),
+        TextSample("validation-id", "validation-source", "unused", validation, "validation"),
+        TextSample("test-id", "test-source", "unused", test, "test"),
+    ]
     streams = encode_samples(
-        [sample], FakeSentencePiece(), {"weighted-id": 4.5}
+        samples, FakeSentencePiece(), {"weighted-id": 4.5}
     )
     assert streams["train"].sampling_weights == [4.5]
+    assert streams["validation"].sampling_weights == [1.0]
+    assert streams["test"].sampling_weights == [1.0]
