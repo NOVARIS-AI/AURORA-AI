@@ -44,7 +44,7 @@ The GitHub Actions workflow now targets up to 300 rows (50 per source) and valid
 The earlier 200-record artifact remains preserved as the v1 baseline. V2 is a separate artifact named `aurora-first-unified-corpus-300-v2`. Training remains disabled until rights, privacy, quality, and training-use gates are independently cleared.
 
 
-## Expanded modality lanes (v3)
+## Expanded modality lanes (v4)
 
 The source register now adds:
 - **Music/audio:** `ParitKansal/marsyas-gtzan` for music genre and audio representation records.
@@ -57,4 +57,11 @@ The source register now adds:
 
 The VoxPopuli streaming source was removed from the automated build after its HTTP streaming reader triggered a native thread shutdown crash in the first v2 attempt. It is replaced by a smaller music/audio dataset for the next bounded test. The streamer now explicitly closes source iterators on exhaustion, source errors, per-source caps and global-cap exit.
 
-The new workflow targets up to 400 records with round-robin sampling and retains the 200-record baseline artifact. The report's observed modality counts—not the configured source labels—remain the authority for what actually staged. The pipeline still omits binary media payloads; audio/video/image/3D content is not yet materialized into training-ready tensors. Graph, sensor and 3D candidates remain catalogue-only until their data adapters and source-specific terms are verified. All rights/privacy/quality/training gates remain closed.
+The new workflow targets up to 500 records with round-robin sampling and retains the 200-record baseline artifact. The report's observed modality counts—not the configured source labels—remain the authority for what actually staged. The pipeline still omits binary media payloads; audio/video/image/3D content is not yet materialized into training-ready tensors. Graph, sensor and 3D candidates remain catalogue-only until their data adapters and source-specific terms are verified. All rights/privacy/quality/training gates remain closed.
+
+
+The active source list now also includes:
+- **Protein biology:** `ConvergeBio/uniref100`, a large protein-sequence corpus whose dataset card declares CC-BY-4.0. The underlying UniProt terms still require verification.
+- **Sensor/time-series:** `aidlab-wearables/AIDLAB-HAR`, a compact inertial-sensor activity dataset whose card declares CC-BY-4.0.
+
+The v4 workflow raises the bounded target to 500 rows. This broadens staged *representations and metadata* across text, code, math, image/document, audio/music, video, geospatial, biological sequence, and sensor/time-series families. It does not mean all those raw media types have been decoded or converted into training tensors yet.
