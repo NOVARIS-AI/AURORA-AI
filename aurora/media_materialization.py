@@ -115,7 +115,7 @@ def materialize_media(
 
     root = Path(output_dir)
     root.mkdir(parents=True, exist_ok=True)
-    opener = urllib.request.build_opener(_NoRedirect)
+    opener = None
     total_bytes = 0
     results: list[dict[str, Any]] = []
     updated_records = []
@@ -135,6 +135,8 @@ def materialize_media(
             else:
                 try:
                     url, host = _validated_url(str(item["reference"]), allowed)
+                    if opener is None:
+                        opener = urllib.request.build_opener(_NoRedirect)
                     request = urllib.request.Request(url, headers={"User-Agent": "AURORA-MediaMaterializer/1.0", "Accept": ", ".join(sorted(MIME_BY_MODALITY[item["modality"]]))})
                     try:
                         response = opener.open(request, timeout=timeout_seconds)
@@ -178,6 +180,8 @@ def materialize_media(
 
     output_manifest = dict(manifest)
     output_manifest["records"] = updated_records
+    output_manifest["training_approved"] = False
+    output_manifest["training_started"] = False
     output_manifest["media_materialization"] = {
         "pipeline": "AURORA_MEDIA_MATERIALIZER_V1",
         "assets_attempted": len(results),
