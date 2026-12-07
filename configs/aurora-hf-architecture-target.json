@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "target_id": "aurora_modern_70m_research_candidate",
+  "target_status": "research_architecture_not_pretrained",
+  "architecture": {
+    "parameter_budget_max": 75000000,
+    "vocab_size": 32000,
+    "hidden_size": 512,
+    "num_hidden_layers": 18,
+    "num_attention_heads": 8,
+    "num_key_value_heads": 2,
+    "max_position_embeddings": 4096,
+    "normalization": "RMSNorm",
+    "positional_encoding": "RoPE",
+    "attention": "Grouped-Query Attention",
+    "feed_forward": "SwiGLU",
+    "embeddings_tied": true,
+    "is_encoder_decoder": false
+  },
+  "comparison_policy": {
+    "unknown_fields_are_not_scored": true,
+    "metadata_similarity_is_not_quality": true,
+    "no_automatic_adoption": true,
+    "no_checkpoint_download": true,
+    "no_training_authorization": true,
+    "minimum_evidence_for_architecture_comparison": "at_least_one_structural_field"
+  }
+}
