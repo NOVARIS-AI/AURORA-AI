@@ -145,3 +145,12 @@ def test_sentencepiece_training_writes_hash_bound_train_split_receipt(tmp_path, 
     assert receipt["rights_report_sha256"] == hashlib.sha256(rights.read_bytes()).hexdigest()
     assert receipt["model_sha256"] == hashlib.sha256(Path(result["model"]).read_bytes()).hexdigest()
     assert receipt["tokenizer_migration_authorized"] is False
+    from aurora.text_pretraining import load_corpus
+    from aurora.tokenizer_research import verify_tokenizer_training_receipt
+    samples, _ = load_corpus(manifest, root)
+    verified = verify_tokenizer_training_receipt(
+        samples, manifest_path=manifest, rights_report_path=rights,
+        model_path=result["model"], receipt_path=tmp_path / "receipt.json",
+    )
+    assert verified["status"] == "tokenizer_provenance_verified"
+    assert verified["training_sample_count"] == 1
