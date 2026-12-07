@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "registry_id": "aurora_reference_component_review",
+  "policy": {
+    "references_are_not_forks": true,
+    "automatic_downloads": false,
+    "automatic_execution": false,
+    "adoption_requires_license_security_and_quality_review": true,
+    "checkpoint_terms_review_separate_from_code_license": true
+  },
+  "components": [
+    {
+      "component_id": "qwen3_omni",
+      "repository": "https://github.com/QwenLM/Qwen3-Omni",
+      "revision": "e4235853125589c789f06a2dd83e9f4126df5e9d",
+      "role": "omni_modal_architecture_reference",
+      "lanes": [
+        "text_language",
+        "images_diagrams",
+        "audio_speech",
+        "video_motion"
+      ],
+      "review_status": "reference_only_pending_integration_review",
+      "code_license_claim": "Apache-2.0",
+      "checkpoint_license_status": "verify_independently",
+      "execution_authorized": false,
+      "adopted": false
+    },
+    {
+      "component_id": "vjepa2",
+      "repository": "https://github.com/facebookresearch/vjepa2",
+      "revision": "204698b45b3712590f06245fbfba32d3be539812",
+      "role": "video_representation_learning_reference",
+      "lanes": [
+        "video_motion",
+        "images_diagrams"
+      ],
+      "review_status": "reference_only_pending_integration_review",
+      "code_license_claim": "MIT_with_some_utilities_Apache-2.0",
+      "checkpoint_license_status": "verify_independently",
+      "execution_authorized": false,
+      "adopted": false
+    },
+    {
+      "component_id": "dreamerv3",
+      "repository": "https://github.com/danijar/dreamerv3",
+      "revision": "e01491fad6434b2245a3b8ca201dd7faedcc458c",
+      "role": "future_world_model_reference",
+      "lanes": [
+        "robotics_actions",
+        "sensors_time_series",
+        "video_motion"
+      ],
+      "roadmap_stage": "S6",
+      "review_status": "deferred_reference_only",
+      "code_license_claim": "MIT",
+      "checkpoint_license_status": "verify_independently",
+      "execution_authorized": false,
+      "adopted": false
+    }
+  ]
+}
