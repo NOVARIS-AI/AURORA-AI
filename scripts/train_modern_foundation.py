@@ -12,6 +12,8 @@ def main() -> int:
     parser.add_argument("--config", default="configs/model-modern-70m-research.json")
     parser.add_argument("--tokenizer-model", required=True,
                         help="Versioned SentencePiece .model artifact; vocabulary must match config.")
+    parser.add_argument("--tokenizer-receipt", required=True,
+                        help="Hash-bound provenance receipt produced by the approved tokenizer training step.")
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--corpus-root", required=True)
     parser.add_argument("--rights-report", required=True)
@@ -34,7 +36,8 @@ def main() -> int:
     report = train_modern_foundation_model(
         config_path=args.config, tokenizer_model_path=args.tokenizer_model,
         manifest_path=args.manifest, corpus_root=args.corpus_root,
-        rights_report_path=args.rights_report, output_dir=args.output_dir,
+        rights_report_path=args.rights_report, tokenizer_receipt_path=args.tokenizer_receipt,
+        output_dir=args.output_dir,
         max_steps=args.max_steps, eval_interval=args.eval_interval,
         eval_batches=args.eval_batches, batch_size=args.batch_size,
         gradient_accumulation=args.gradient_accumulation,
