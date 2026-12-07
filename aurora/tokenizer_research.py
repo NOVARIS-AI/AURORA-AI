@@ -39,9 +39,11 @@ def benchmark_byte_tokenizer(texts: Iterable[str]) -> dict[str, Any]:
     result["vocab_size"] = tokenizer.vocab_size
     return result
 
-def train_sentencepiece(input_files: Iterable[str | Path], model_prefix: str | Path, *,
-                        vocab_size: int = 32000, model_type: str = "unigram") -> dict[str, str]:
-    """Train an optional SentencePiece candidate; never changes model configs."""
+def _train_sentencepiece_files(
+    input_files: Iterable[str | Path], model_prefix: str | Path, *,
+    vocab_size: int = 32000, model_type: str = "unigram"
+) -> dict[str, str]:
+    """Low-level trainer; called only after exact-sample rights verification."""
     files = [str(Path(path)) for path in input_files]
     if vocab_size < 300:
         raise ValueError("vocab_size must be at least 300 when byte_fallback is enabled.")
@@ -66,6 +68,38 @@ def train_sentencepiece(input_files: Iterable[str | Path], model_prefix: str | P
     )
     return {"model": prefix + ".model", "vocabulary": prefix + ".vocab",
             "model_type": model_type, "requested_vocab_size": str(vocab_size)}
+
+
+def train_sentencepiece(
+    manifest_path: str | Path, corpus_root: str | Path,
+    rights_report_path: str | Path, model_prefix: str | Path, *,
+    vocab_size: int = 32000, model_type: str = "unigram"
+) -> dict[str, Any]:
+    """Train only on the train split after exact-sample rights receipt checks."""
+    if vocab_size < 300:
+        raise ValueError("vocab_size must be at least 300 when byte_fallback is enabled.")
+    if model_type not in {"unigram", "bpe", "char", "word"}:
+        raise ValueError("model_type must be unigram, bpe, char or word.")
+    from aurora.text_pretraining import load_corpus
+    from aurora.training_rights_gate import verify_training_rights
+
+    samples, _ = load_corpus(manifest_path, corpus_root)
+    training_samples = [sample for sample in samples if sample.split == "train"]
+    if not training_samples:
+        raise ValueError("The corpus manifest contains no training-split samples.")
+    rights_receipt = verify_training_rights(training_samples, rights_report_path)
+    artifact = _train_sentencepiece_files(
+        [sample.path for sample in training_samples], model_prefix,
+        vocab_size=vocab_size, model_type=model_type,
+    )
+    return {
+        **artifact,
+        "training_sample_count": len(training_samples),
+        "rights_receipt_status": rights_receipt["status"],
+        "legal_clearance_certified": False,
+        "issuer_authenticity_verified": False,
+        "training_split_only": True,
+    }
 
 def benchmark_sentencepiece(model_path: str | Path, texts: Iterable[str]) -> dict[str, Any]:
     values = _validate_texts(texts)
