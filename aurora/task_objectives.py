@@ -34,8 +34,13 @@ def _masked_mean(values: torch.Tensor, mask: torch.Tensor | None) -> torch.Tenso
         return values.mean()
     if not isinstance(mask, torch.Tensor):
         raise ObjectiveError("mask must be a tensor.")
+    normalized = mask.to(device=values.device, dtype=torch.bool)
+    # Treat [B,S] as a per-token mask for [B,S,C], and similarly for any
+    # leading-dimension mask; this is the natural convention for node/frame masks.
+    if normalized.ndim < values.ndim and tuple(normalized.shape) == tuple(values.shape[:normalized.ndim]):
+        normalized = normalized.reshape(*normalized.shape, *([1] * (values.ndim - normalized.ndim)))
     try:
-        expanded = torch.broadcast_to(mask.to(device=values.device, dtype=torch.bool), values.shape)
+        expanded = torch.broadcast_to(normalized, values.shape)
     except RuntimeError as exc:
         raise ObjectiveError("mask must be broadcastable to the loss tensor.") from exc
     count = expanded.sum()
