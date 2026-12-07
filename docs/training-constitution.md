@@ -4,7 +4,7 @@ The machine-readable source of truth is `configs/training-constitution.json`. Th
 
 ## What we are training
 
-A unified foundation model with eight connected capability domains:
+A unified **multimodal** foundation model with eight connected capability domains. Multimodality is a core architectural and training commitment from the beginning, not a future optional add-on. Text is the first engineering/training milestone, but the target model must ultimately learn jointly across text/code, images, audio/speech/music, video, spatial/3D, scientific/sensor signals and structured data.
 
 1. Knowledge and world understanding.
 2. Reasoning and problem solving.
@@ -15,7 +15,7 @@ A unified foundation model with eight connected capability domains:
 7. Multimodal perception and alignment.
 8. Evidence, ethics and safe judgment.
 
-The domains are cross-cutting. The global subject ontology describes what knowledge areas exist; this constitution describes what the model should be able to do with knowledge. Neither is a closed-world list.
+The domains are cross-cutting. A shared backbone with modality-aware pathways is the research target; actual integration requires trained encoders/decoders, aligned data and held-out cross-modal evaluation. Metadata links alone do not constitute multimodal learning. The global subject ontology describes what knowledge areas exist; this constitution describes what the model should be able to do with knowledge. Neither is a closed-world list.
 
 ## Learning objectives
 
