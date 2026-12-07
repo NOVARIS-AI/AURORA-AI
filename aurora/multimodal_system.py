@@ -7,10 +7,13 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+import math
+
 import torch
 from torch import nn
 
 from aurora.config import ModelConfig
+from aurora.multimodal_generation import GeneratedModality, GenerationError
 from aurora.modality_decoders import (
     AuroraAudioFrameDecoder,
     AuroraByteDecoder,
@@ -180,3 +183,115 @@ class AuroraMultimodalSystem(nn.Module):
 
     def text_logits_from_hidden(self, hidden: torch.Tensor) -> torch.Tensor:
         return self.backbone.text_logits(hidden)
+
+
+    @torch.no_grad()
+    def generate_text_tokens(
+        self,
+        prompt_token_ids: torch.Tensor,
+        *,
+        max_new_tokens: int = 32,
+        temperature: float = 0.0,
+        top_k: int | None = None,
+    ) -> torch.Tensor:
+        """Autoregressively sample byte-token IDs from the shared text pathway.
+
+        This is a decoding algorithm, not a claim of useful language ability:
+        model weights must be trained and evaluated before generated text is
+        meaningful. No EOS token is reserved in the byte vocabulary.
+        """
+        if (not isinstance(prompt_token_ids, torch.Tensor)
+                or prompt_token_ids.ndim != 2
+                or prompt_token_ids.dtype != torch.long
+                or prompt_token_ids.size(0) < 1
+                or prompt_token_ids.size(1) < 1):
+            raise GenerationError("prompt_token_ids must be non-empty [B,S] torch.long.")
+        if prompt_token_ids.min() < 0 or prompt_token_ids.max() >= self.config.vocab_size:
+            raise GenerationError("Prompt token IDs are outside the configured vocabulary.")
+        if isinstance(max_new_tokens, bool) or not isinstance(max_new_tokens, int) or max_new_tokens < 0:
+            raise GenerationError("max_new_tokens must be a non-negative integer.")
+        if not isinstance(temperature, (int, float)) or not math.isfinite(temperature) or temperature < 0:
+            raise GenerationError("temperature must be finite and non-negative.")
+        if top_k is not None and (isinstance(top_k, bool) or not isinstance(top_k, int)
+                                  or top_k < 1 or top_k > self.config.vocab_size):
+            raise GenerationError("top_k must be between 1 and vocab_size.")
+        if max_new_tokens > self.config.block_size:
+            raise GenerationError("max_new_tokens cannot exceed block_size.")
+        generated = prompt_token_ids
+        for _ in range(max_new_tokens):
+            context = generated[:, -self.config.block_size:]
+            output = self("text", {"token_ids": context}, causal=True)
+            logits = output["logits"][:, -1, :]
+            if temperature == 0:
+                next_token = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / float(temperature)
+                if top_k is not None:
+                    threshold = torch.topk(logits, top_k, dim=-1).values[:, -1:]
+                    logits = logits.masked_fill(logits < threshold, float("-inf"))
+                probabilities = torch.softmax(logits, dim=-1)
+                next_token = torch.multinomial(probabilities, num_samples=1)
+            generated = torch.cat((generated, next_token), dim=1)
+        return generated
+
+    @torch.no_grad()
+    def generate_from_hidden(
+        self,
+        modality: str,
+        hidden_states: torch.Tensor,
+        *,
+        metadata: Mapping[str, object] | None = None,
+    ) -> GeneratedModality:
+        """Decode shared hidden sequences into typed modality-native tensors.
+
+        Image/audio/video outputs are tensors in model-native patch/chunk form;
+        codecs and serialization remain separate, explicitly configured stages.
+        """
+        meta = dict(metadata or {})
+        request = GeneratedModality
+        if not isinstance(hidden_states, torch.Tensor) or hidden_states.ndim != 3:
+            raise GenerationError("hidden_states must have shape [B,S,d_model].")
+        if hidden_states.size(0) < 1 or hidden_states.size(1) < 1:
+            raise GenerationError("hidden_states batch and sequence must be non-empty.")
+        if hidden_states.size(-1) != self.config.d_model:
+            raise GenerationError("hidden_states width must equal config.d_model.")
+        if not hidden_states.is_floating_point() or not torch.isfinite(hidden_states).all():
+            raise GenerationError("hidden_states must be finite floating-point values.")
+
+        if modality in {"text", "code", "documents", "mathematics", "biological_sequences", "tool_traces"}:
+            logits = self.byte_decoder(hidden_states)
+            tokens = logits.argmax(dim=-1)
+            return request(modality, {"token_ids": tokens, "logits": logits},
+                           {"operation": "parallel_token_prediction", "autoregressive": False})
+        if modality == "images":
+            patches = self.image_decoder(hidden_states)
+            return request(modality, {"patches": patches},
+                           {"layout": "B,S,C,P,P", "patch_size": self.image_decoder.patch_size,
+                            "channels": self.image_decoder.channels, **meta})
+        if modality in {"audio", "speech", "music"}:
+            chunks = self.audio_decoder(hidden_states)
+            waveform = chunks.permute(0, 2, 1, 3).reshape(
+                chunks.size(0), chunks.size(2), -1
+            )
+            return request(modality, {"waveform_chunks": chunks, "waveform": waveform},
+                           {"layout": "B,C,S*samples_per_token",
+                            "samples_per_token": self.audio_decoder.samples_per_token, **meta})
+        if modality == "video":
+            patches = self.image_decoder(hidden_states)
+            return request(modality, {"frame_patches": patches},
+                           {"layout": "B,T,patches,C,P,P",
+                            "patch_size": self.image_decoder.patch_size,
+                            "note": "Each hidden token is interpreted as one frame patch; spatial patch-grid assembly is external.",
+                            **meta})
+        if modality in self.structured_decoders:
+            values = self.structured_decoders[modality](hidden_states)
+            return request(modality, {"values": values},
+                           {"feature_count": values.size(-1), **meta})
+        if modality in self.spatial_decoders:
+            coordinates = self.spatial_decoders[modality](hidden_states)
+            return request(modality, {"coordinates_or_actions": coordinates},
+                           {"feature_count": coordinates.size(-1), **meta})
+        raise GenerationError(
+            f"No native output head is configured for {modality!r}; graph topology, "
+            "3D geometry, and additional modalities need dedicated decoders."
+        )
