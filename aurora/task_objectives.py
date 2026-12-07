@@ -207,4 +207,16 @@ def register_default_objectives(scheduler):
     register("cross_modal", "alignment", lambda p: symmetric_cross_modal_alignment_loss(
         p["left"], p["right"], temperature=p.get("temperature", 0.07)))
     register("latent", "prediction", lambda p: latent_prediction_loss(p["prediction"], p["target"]))
+
+    # Complete objective-family coverage for the 21-lane capability map.
+    # These aliases reuse task-shaped losses; they do not claim native model
+    # heads/codecs exist. A caller must supply correctly typed predictions
+    # and targets from a reviewed modality adapter.
+    for family in ("chemistry", "physics", "haptics", "robotics_actions",
+                   "spatial_motion", "tables", "realtime_streaming"):
+        register(family, "reconstruction", lambda p: feature_reconstruction_loss(
+            p["prediction"], p["target"], mask=p.get("mask"), loss=p.get("loss", "mse")))
+    for family in ("long_context",):
+        register(family, "next_token", lambda p: next_token_cross_entropy(
+            p["logits"], p["target_ids"], valid_mask=p.get("valid_mask")))
     return tuple(sorted(scheduler.registered_objectives))
