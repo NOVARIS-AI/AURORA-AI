@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "registry_id": "aurora_matched_benchmark_suites",
+  "policy": {
+    "execution_mode": "evidence_ingestion_only",
+    "automatic_model_downloads": false,
+    "automatic_third_party_code_execution": false,
+    "remote_inference": false,
+    "paid_compute": false,
+    "composite_score": false,
+    "comparison_requires_same_suite_revision_dataset_split_and_compatible_hardware": true
+  },
+  "suites": [
+    {
+      "suite_id": "text_generation_core",
+      "lane": "text_language",
+      "task": "instruction_following_and_generation",
+      "metrics": [
+        {
+          "name": "exact_match",
+          "direction": "higher"
+        },
+        {
+          "name": "token_f1",
+          "direction": "higher"
+        },
+        {
+          "name": "perplexity",
+          "direction": "lower"
+        },
+        {
+          "name": "tokens_per_second",
+          "direction": "higher"
+        },
+        {
+          "name": "time_to_first_token_ms",
+          "direction": "lower"
+        },
+        {
+          "name": "peak_memory_mb",
+          "direction": "lower"
+        }
+      ]
+    },
+    {
+      "suite_id": "code_task_core",
+      "lane": "code_software",
+      "task": "repository_level_code_tasks",
+      "metrics": [
+        {
+          "name": "pass_rate",
+          "direction": "higher"
+        },
+        {
+          "name": "tests_passed_fraction",
+          "direction": "higher"
+        },
+        {
+          "name": "seconds_per_task",
+          "direction": "lower"
+        },
+        {
+          "name": "peak_memory_mb",
+          "direction": "lower"
+        }
+      ]
+    },
+    {
+      "suite_id": "vision_understanding_core",
+      "lane": "images_diagrams",
+      "task": "image_and_diagram_understanding",
+      "metrics": [
+        {
+          "name": "accuracy",
+          "direction": "higher"
+        },
+        {
+          "name": "macro_f1",
+          "direction": "higher"
+        },
+        {
+          "name": "examples_per_second",
+          "direction": "higher"
+        },
+        {
+          "name": "peak_memory_mb",
+          "direction": "lower"
+        }
+      ]
+    },
+    {
+      "suite_id": "speech_recognition_core",
+      "lane": "audio_speech",
+      "task": "automatic_speech_recognition",
+      "metrics": [
+        {
+          "name": "wer",
+          "direction": "lower"
+        },
+        {
+          "name": "cer",
+          "direction": "lower"
+        },
+        {
+          "name": "audio_seconds_per_second",
+          "direction": "higher"
+        },
+        {
+          "name": "peak_memory_mb",
+          "direction": "lower"
+        }
+      ]
+    },
+    {
+      "suite_id": "math_reasoning_core",
+      "lane": "mathematics",
+      "task": "verifiable_mathematical_problem_solving",
+      "metrics": [
+        {
+          "name": "exact_answer_accuracy",
+          "direction": "higher"
+        },
+        {
+          "name": "verified_solution_rate",
+          "direction": "higher"
+        },
+        {
+          "name": "seconds_per_problem",
+          "direction": "lower"
+        },
+        {
+          "name": "peak_memory_mb",
+          "direction": "lower"
+        }
+      ]
+    },
+    {
+      "suite_id": "structured_data_core",
+      "lane": "structured_data",
+      "task": "table_and_schema_question_answering",
+      "metrics": [
+        {
+          "name": "execution_accuracy",
+          "direction": "higher"
+        },
+        {
+          "name": "exact_match",
+          "direction": "higher"
+        },
+        {
+          "name": "latency_ms",
+          "direction": "lower"
+        },
+        {
+          "name": "peak_memory_mb",
+          "direction": "lower"
+        }
+      ]
+    }
+  ]
+}
