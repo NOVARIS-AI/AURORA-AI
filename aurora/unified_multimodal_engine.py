@@ -82,9 +82,15 @@ class UnifiedMultimodalTrainingEngine:
             raise UnifiedTrainingEngineError("dry_run requires a non-empty batch list.")
         for batch in batches:
             validate_training_provenance(batch)
+        was_training = self.model.training
+        credits_before = dict(self.scheduler._credits)
         self.model.eval()
-        with torch.no_grad():
-            weighted_loss, result = self.scheduler.run_step(batches)
+        try:
+            with torch.no_grad():
+                weighted_loss, result = self.scheduler.run_step(batches)
+        finally:
+            self.model.train(was_training)
+            self.scheduler._credits = credits_before
         return {"status": "dry_run", "step": self.step_count, "family": result.family,
                 "task": result.task, "raw_loss": float(result.loss.item()),
                 "weighted_loss": float(weighted_loss.item()), "family_weight": result.weight,
@@ -101,6 +107,7 @@ class UnifiedMultimodalTrainingEngine:
             report = multimodal_optimizer_step(self.scheduler, batches, self.optimizer,
                                                max_gradient_norm=self.max_gradient_norm)
         except (MultimodalScheduleError, RuntimeError) as exc:
+            self.optimizer.zero_grad(set_to_none=True)
             raise UnifiedTrainingEngineError(f"Multimodal optimizer update aborted: {exc}") from exc
         self.step_count += 1
         return {"status": "updated", "step": self.step_count, "optimizer_updated": True, **report}
