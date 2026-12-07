@@ -57,3 +57,25 @@ Before reserving a training runner, run
 synthetic inputs, checks finite gradients, and records throughput and peak GPU
 memory without an optimizer step or weight update. Repeat at the configured
 full context length on the intended GPU before planning a real run.
+
+
+## Audit staged frontier text before preparation
+
+After downloading the staged corpus workflow artifact, run this read-only audit
+before attempting to prepare a text manifest:
+
+```bash
+python scripts/audit_frontier_training_readiness.py \
+  --manifest data/frontier-corpus-stream/manifest.json \
+  --staged-root data/frontier-corpus-stream \
+  --context-bytes 4096 \
+  --report frontier-training-readiness.json
+```
+
+It reports artifact integrity, text-view availability, independent source-context
+gate counts, approved text volume, long-document coverage, and source/family/
+modality coverage. It does not change any approval, flatten unapproved rows,
+create a training manifest, or issue rights receipts. Only records already
+passing all four source-context gates contribute to approved text volume.
+Exact-sample rights evidence must still be supplied separately for every
+prepared sample before tokenizer fitting or model training.
