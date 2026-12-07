@@ -596,7 +596,8 @@
       "license_claim": "verify exact dataset card"
     },
     {
-      "path": "mozilla-foundation/common_voice_17_0",
+      "path": "facebook/voxpopuli",
+      "config": "en",
       "family": "audio_speech_music",
       "split": "train",
       "modalities": [
@@ -605,9 +606,10 @@
       ],
       "task_types": [
         "speech_recognition",
-        "multilingual_speech"
+        "multilingual_speech",
+        "transcription"
       ],
-      "license_claim": "verify exact release terms"
+      "license_claim": "CC0; verify exact dataset card and release terms before any training"
     },
     {
       "path": "allenai/ai2_arc",
@@ -620,7 +622,8 @@
         "science_qa",
         "reasoning"
       ],
-      "license_claim": "verify exact dataset card"
+      "license_claim": "verify exact dataset card",
+      "config": "ARC-Challenge"
     },
     {
       "path": "HuggingFaceH4/ultrachat_200k",
