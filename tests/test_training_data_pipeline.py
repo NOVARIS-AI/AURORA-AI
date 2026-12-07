@@ -130,3 +130,17 @@ def test_simhash_is_deterministic_and_distance_is_symmetric():
     other = pipeline._simhash("An entirely different collection of words.")
     assert left == right
     assert pipeline._distance(left, other) == pipeline._distance(other, left)
+
+
+def test_pipeline_blocks_exact_duplicates_crossing_splits(tmp_path, monkeypatch):
+    repeated = "the same exact source content repeated " * 20
+    root, manifest, rights, tokenizer, samples = _fixture(
+        tmp_path, monkeypatch, [repeated, repeated, "separate validation text " * 20]
+    )
+    # Move the duplicate sample into a different split to model leakage.
+    samples[1].split = "validation"
+    with pytest.raises(pipeline.DataPipelineError, match="contamination"):
+        pipeline.prepare_foundation_dataset(
+            manifest_path=manifest, corpus_root=root, rights_report_path=rights,
+            tokenizer_model_path=tokenizer, output_dir=tmp_path / "prepared",
+        )
