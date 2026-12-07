@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "description": "Bounded read-only discovery queries for research candidates; not training data or approved checkpoints.",
+  "max_requests_per_minute": 10,
+  "download_model_files": false,
+  "training_authorized": false,
+  "queries": [
+    {
+      "lane": "text_language",
+      "query": "text-generation",
+      "limit": 12
+    },
+    {
+      "lane": "code_software",
+      "query": "code",
+      "limit": 12
+    },
+    {
+      "lane": "images_diagrams",
+      "query": "image-text-to-text",
+      "limit": 12
+    },
+    {
+      "lane": "audio_speech",
+      "query": "automatic-speech-recognition",
+      "limit": 12
+    },
+    {
+      "lane": "mathematics",
+      "query": "math",
+      "limit": 12
+    },
+    {
+      "lane": "structured_data",
+      "query": "table-question-answering",
+      "limit": 12
+    }
+  ]
+}
