@@ -1,8 +1,10 @@
 # Modern foundation pretraining preflight
 
 Run `python scripts/preflight_modern_pretraining.py` with the same config,
-SentencePiece model, prepared corpus manifest, corpus directory and exact-sample
-rights report that would be supplied to `scripts/train_modern_foundation.py`.
+SentencePiece model and provenance receipt, prepared corpus manifest, corpus
+directory and exact-sample rights report that would be supplied to
+`scripts/train_modern_foundation.py`. Both the preflight and training launcher
+require `--tokenizer-receipt`; the trainer verifies it again before model creation.
 
 The preflight performs no model initialization, optimizer creation, checkpoint
 write or training step. It checks:
