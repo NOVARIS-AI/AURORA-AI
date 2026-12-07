@@ -76,3 +76,23 @@ def test_cosine_learning_rate_warms_up_and_decays():
     assert values[1] == pytest.approx(1e-3)
     assert values[-1] == pytest.approx(1e-4)
     assert all(values[i] >= values[i + 1] for i in range(1, len(values) - 1))
+
+
+def test_evaluation_restores_training_mode():
+    from aurora.modern_transformer import AuroraModernTransformer, ModernTransformerConfig
+    from aurora.unified_training import evaluate_modern_model
+
+    config = ModernTransformerConfig(
+        vocab_size=64, block_size=8, d_model=16, n_layers=1,
+        n_heads=2, n_kv_heads=1, ffn_hidden_size=32,
+        target_parameters=1, max_parameters=10000,
+    )
+    model = AuroraModernTransformer(config)
+    model.train()
+    stream = TokenStream([torch.arange(32) % 64])
+    loss = evaluate_modern_model(
+        model, stream, batch_size=1, block_size=8, batches=1,
+        device=torch.device("cpu"), generator=torch.Generator().manual_seed(2),
+    )
+    assert loss > 0
+    assert model.training is True
