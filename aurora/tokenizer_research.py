@@ -80,3 +80,28 @@ def benchmark_sentencepiece(model_path: str | Path, texts: Iterable[str]) -> dic
     result["vocab_size"] = processor.get_piece_size()
     result["model_path"] = str(model_path)
     return result
+
+def benchmark_byte_tokenizer_by_language(samples: dict[str, Iterable[str]]) -> dict[str, Any]:
+    """Report byte-v1 metrics independently for each explicitly tagged language."""
+    if not isinstance(samples, dict) or not samples:
+        raise ValueError("At least one language-tagged sample group is required.")
+    results: dict[str, Any] = {}
+    for language, texts in sorted(samples.items()):
+        if not isinstance(language, str) or not language.strip():
+            raise ValueError("Language tags must be non-empty strings.")
+        results[language] = benchmark_byte_tokenizer(texts)
+    return results
+
+
+def benchmark_sentencepiece_by_language(
+    model_path: str | Path, samples: dict[str, Iterable[str]]
+) -> dict[str, Any]:
+    """Report SentencePiece metrics independently for each explicit language tag."""
+    if not isinstance(samples, dict) or not samples:
+        raise ValueError("At least one language-tagged sample group is required.")
+    results: dict[str, Any] = {}
+    for language, texts in sorted(samples.items()):
+        if not isinstance(language, str) or not language.strip():
+            raise ValueError("Language tags must be non-empty strings.")
+        results[language] = benchmark_sentencepiece(model_path, texts)
+    return results
