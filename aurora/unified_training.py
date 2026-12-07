@@ -197,6 +197,13 @@ def train_modern_foundation_model(
         raise ValueError("Learning-rate values are invalid.")
     if weight_decay < 0 or gradient_clip <= 0:
         raise ValueError("weight_decay must be non-negative and gradient_clip positive.")
+    config_payload = json.loads(Path(config_path).read_text(encoding="utf-8"))
+    promotion = config_payload.get("promotion", {}) if isinstance(config_payload, dict) else {}
+    if not isinstance(promotion, dict) or promotion.get("training_authorized") is not True:
+        raise UnifiedTrainingError(
+            "Modern candidate training is not authorized by its config; set promotion.training_authorized=true "
+            "only after the model candidate, data rights, tokenizer and compute plan have been explicitly reviewed."
+        )
     config = ModernTransformerConfig.from_json(config_path)
     if config.tokenizer == "byte-v1":
         raise UnifiedTrainingError("Modern candidate requires a separately versioned SentencePiece tokenizer.")
