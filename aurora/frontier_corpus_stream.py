@@ -66,6 +66,41 @@ def _safe_value(value: Any, *, depth: int = 0) -> Any:
     return str(value)[:2000]
 
 
+def _collect_media_references(row: dict[str, Any], declared_modalities: list[str]) -> list[dict[str, Any]]:
+    """Extract safe media references without copying or decoding payloads."""
+    found: list[dict[str, Any]] = []
+    media_names = ("image", "images", "audio", "video", "frame", "frames", "media", "file", "path")
+    def walk(value: Any, key_path: str, depth: int = 0) -> None:
+        if depth > 8 or len(found) >= 100:
+            return
+        if isinstance(value, dict):
+            kind = next((m for m in ("video", "audio", "image") if m in key_path.lower()), None)
+            path_value = value.get("path") or value.get("url") or value.get("uri")
+            raw = value.get("bytes")
+            if kind and isinstance(path_value, str):
+                if path_value.startswith(("https://", "http://")):
+                    found.append({"modality": kind, "field": key_path, "reference": path_value[:2000], "reference_type": "remote_url"})
+                else:
+                    found.append({"modality": kind, "field": key_path, "reference": None, "reference_type": "local_path_omitted"})
+            elif kind and isinstance(raw, bytes):
+                found.append({"modality": kind, "field": key_path, "reference": None, "reference_type": "inline_payload_omitted", "byte_length": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+            for key, item in value.items():
+                walk(item, (key_path + "." if key_path else "") + str(key), depth + 1)
+        elif isinstance(value, (list, tuple)):
+            for index, item in enumerate(value[:100]):
+                walk(item, key_path + "[" + str(index) + "]", depth + 1)
+        elif isinstance(value, bytes) and any(token in key_path.lower() for token in media_names):
+            kind = next((m for m in ("video", "audio", "image") if m in key_path.lower()), "media")
+            found.append({"modality": kind, "field": key_path, "reference": None, "reference_type": "inline_payload_omitted", "byte_length": len(value), "sha256": hashlib.sha256(value).hexdigest()})
+    for key, value in row.items():
+        if any(token in str(key).lower() for token in media_names):
+            walk(value, str(key))
+    observed = {item["modality"] for item in found}
+    for modality in declared_modalities:
+        if modality in {"image", "audio", "video"} and modality not in observed:
+            found.append({"modality": modality, "reference": None, "reference_type": "metadata_only"})
+    return found
+
 def _load_stream(source: dict[str, Any]) -> Iterable[dict[str, Any]]:
     try:
         from datasets import load_dataset
@@ -181,7 +216,9 @@ def stream_frontier_corpus(
 
             index = outcome["rows_staged"]
             dataset_id = source.get("path")
-            safe = _safe_value(dict(row))
+            raw_row = dict(row)
+            safe = _safe_value(raw_row)
+            media_assets = _collect_media_references(raw_row, list(source.get("modalities") or []))
             encoded = json.dumps(safe, ensure_ascii=False, sort_keys=True,
                                  separators=(",", ":")).encode("utf-8")
             digest = hashlib.sha256(encoded).hexdigest()
@@ -196,6 +233,8 @@ def stream_frontier_corpus(
                 "task_types": state["source"].get("task_types", []),
                 "artifact_ref": filename,
                 "content_sha256": digest,
+                "media_assets": media_assets,
+                "media_payload_status": ("reference_only" if any(x.get("reference_type") in {"remote_url", "local_path_omitted"} for x in media_assets) else "metadata_only" if media_assets else "not_present"),
                 "source_context": {
                     "provider": "huggingface_datasets_streaming",
                     "dataset_id": dataset_id,
