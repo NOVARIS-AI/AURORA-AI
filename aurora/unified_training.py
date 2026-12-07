@@ -249,6 +249,14 @@ def train_modern_foundation_model(
     tokens_seen = 0
     start_step = 0
 
+    training_config = {
+        "max_steps": max_steps, "eval_interval": eval_interval,
+        "eval_batches": eval_batches, "batch_size": batch_size,
+        "gradient_accumulation": gradient_accumulation,
+        "learning_rate": learning_rate, "min_learning_rate": min_learning_rate,
+        "warmup_steps": warmup_steps, "weight_decay": weight_decay,
+        "gradient_clip": gradient_clip, "seed": seed,
+    }
     if resume_from is not None:
         try:
             saved = torch.load(Path(resume_from), map_location=device, weights_only=True)
@@ -258,10 +266,13 @@ def train_modern_foundation_model(
             raise UnifiedTrainingError("Unsupported modern foundation checkpoint format.")
         if saved.get("model_config") != config.to_dict():
             raise UnifiedTrainingError("Checkpoint model config differs from this run.")
+        if saved.get("training_config") != training_config:
+            raise UnifiedTrainingError("Checkpoint training hyperparameters differ from this run.")
         if saved.get("tokenizer_sha256") != tokenizer_sha or saved.get("manifest_sha256") != manifest_sha:
             raise UnifiedTrainingError("Checkpoint tokenizer or corpus manifest differs from this run.")
         model.load_state_dict(saved["model_state_dict"], strict=True)
         optimizer.load_state_dict(saved["optimizer_state_dict"])
+        scaler.load_state_dict(saved.get("scaler_state_dict", {}))
         start_step = int(saved["step"])
         best_validation = float(saved["best_validation_loss"])
         best_step = int(saved["best_step"])
@@ -319,6 +330,8 @@ def train_modern_foundation_model(
             checkpoint = {
                 "format": "aurora-modern-foundation-v1",
                 "model_config": config.to_dict(),
+                "training_config": training_config,
+                "scaler_state_dict": scaler.state_dict(),
                 "model_state_dict": model.state_dict(),
                 "optimizer_state_dict": optimizer.state_dict(),
                 "step": step, "best_validation_loss": best_validation,
