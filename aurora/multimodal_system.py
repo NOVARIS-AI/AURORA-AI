@@ -178,7 +178,9 @@ class AuroraMultimodalSystem(nn.Module):
             causal=causal,
         )
         result = {"features": features, "hidden": hidden}
-        if modality in self.SYMBOLIC or modality == "text" or (modality == "music" and "token_ids" in inputs):
+        if modality == "biological_sequences":
+            result["logits"] = self.biological_sequence_decoder(hidden)
+        elif modality in self.SYMBOLIC or modality == "text" or (modality == "music" and "token_ids" in inputs):
             result["logits"] = self.byte_decoder(hidden)
         elif modality == "images":
             result["reconstruction"] = self.image_decoder(hidden[:, 1:, :])
@@ -186,6 +188,8 @@ class AuroraMultimodalSystem(nn.Module):
             result["reconstruction"] = self.audio_decoder(hidden)
         elif modality in self.STRUCTURED:
             result["reconstruction"] = self.structured_decoders[modality](hidden)
+        elif modality == "3d_geometry":
+            result["point_cloud"] = self.point_cloud_decoder(hidden)
         elif modality in self.SPATIAL:
             result["reconstruction"] = self.spatial_decoders[modality](hidden)
         elif modality == "graphs_knowledge":
