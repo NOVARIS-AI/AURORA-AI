@@ -200,3 +200,54 @@ def benchmark_sentencepiece_by_language(
             raise ValueError("Language tags must be non-empty strings.")
         results[language] = benchmark_sentencepiece(model_path, texts)
     return results
+
+
+def verify_tokenizer_training_receipt(
+    samples: Iterable[Any], *, manifest_path: str | Path,
+    rights_report_path: str | Path, model_path: str | Path,
+    receipt_path: str | Path,
+) -> dict[str, Any]:
+    """Verify tokenizer provenance against exact train-split samples and files."""
+    try:
+        receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Cannot read tokenizer training receipt: {exc}") from exc
+    if not isinstance(receipt, dict) or receipt.get("schema_version") != 1:
+        raise ValueError("Unsupported tokenizer receipt schema.")
+    if receipt.get("purpose") != "aurora_tokenizer_training_provenance":
+        raise ValueError("Tokenizer receipt purpose is invalid.")
+    if receipt.get("training_split_only") is not True:
+        raise ValueError("Tokenizer receipt must declare training_split_only=true.")
+    if receipt.get("tokenizer_migration_authorized") is not False:
+        raise ValueError("Tokenizer receipt must not self-authorize tokenizer migration.")
+
+    train_samples = [sample for sample in samples if getattr(sample, "split", None) == "train"]
+    expected_samples = [
+        {"sample_id": sample.sample_id, "source_id": sample.source_id,
+         "content_sha256": sample.content_sha256, "split": "train"}
+        for sample in train_samples
+    ]
+    if not train_samples or receipt.get("training_samples") != expected_samples:
+        raise ValueError("Tokenizer receipt training samples do not exactly match this manifest's train split.")
+
+    expected_hashes = {
+        "manifest_sha256": _sha256_file(manifest_path),
+        "rights_report_sha256": _sha256_file(rights_report_path),
+        "model_sha256": _sha256_file(model_path),
+    }
+    for key, digest in expected_hashes.items():
+        if receipt.get(key) != digest:
+            raise ValueError(f"Tokenizer receipt {key} does not match the current file.")
+    if Path(receipt.get("model_path", "")).resolve() != Path(model_path).resolve():
+        raise ValueError("Tokenizer receipt model path does not match the selected tokenizer.")
+    vocabulary_path = Path(receipt.get("vocabulary_path", ""))
+    if not vocabulary_path.is_file() or _sha256_file(vocabulary_path) != receipt.get("vocabulary_sha256"):
+        raise ValueError("Tokenizer vocabulary artifact is missing or its hash does not match the receipt.")
+    return {
+        "status": "tokenizer_provenance_verified",
+        "training_sample_count": len(train_samples),
+        "receipt_sha256": _sha256_file(receipt_path),
+        "model_sha256": expected_hashes["model_sha256"],
+        "manifest_sha256": expected_hashes["manifest_sha256"],
+        "rights_report_sha256": expected_hashes["rights_report_sha256"],
+    }
