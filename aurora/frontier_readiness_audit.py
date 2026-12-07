@@ -47,6 +47,9 @@ def audit_frontier_training_readiness(
     eligible_text_bytes = 0
     eligible_long_docs = 0
     eligible_sources: set[str] = set()
+    staged_text_bytes = 0
+    staged_long_docs = 0
+    staged_text_sources: set[str] = set()
     text_available = 0
     integrity_valid = 0
     approved_rows = 0
@@ -116,6 +119,11 @@ def audit_frontier_training_readiness(
         text = _extract_text(data)
         if text:
             text_available += 1
+            staged_bytes = len(text.encode("utf-8"))
+            staged_text_bytes += staged_bytes
+            staged_long_docs += staged_bytes > context_bytes
+            if isinstance(source_id, str) and source_id:
+                staged_text_sources.add(source_id)
         else:
             rejection_counts["no_text_view"] += 1
             continue
@@ -150,6 +158,9 @@ def audit_frontier_training_readiness(
         "rows_with_valid_artifacts": integrity_valid,
         "rows_with_text_view": text_available,
         "rows_passing_four_source_context_gates": approved_rows,
+        "staged_text_bytes_not_approval": staged_text_bytes,
+        "staged_documents_longer_than_context_not_approval": staged_long_docs,
+        "staged_text_unique_sources_not_approval": len(staged_text_sources),
         "approved_text_bytes": eligible_text_bytes,
         "approved_documents_longer_than_context": eligible_long_docs,
         "approved_unique_sources": len(eligible_sources),
