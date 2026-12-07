@@ -79,3 +79,10 @@ create a training manifest, or issue rights receipts. Only records already
 passing all four source-context gates contribute to approved text volume.
 Exact-sample rights evidence must still be supplied separately for every
 prepared sample before tokenizer fitting or model training.
+
+
+Every corpus workflow build now runs the read-only readiness audit and stores
+`training-readiness.json` beside the staged manifest and report. The audit is
+non-blocking for staging: a blocked report does not fail corpus collection,
+but it never marks the corpus approved. Review this report before preparing any
+training manifest.
