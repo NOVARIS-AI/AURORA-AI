@@ -1,6 +1,6 @@
 import json
 import pytest
-from aurora.benchmark_evidence import BenchmarkEvidenceError,validate_benchmark_evidence,build_benchmark_report
+from aurora.benchmark_evidence import BenchmarkEvidenceError,validate_benchmark_evidence,build_benchmark_report,compare_benchmark_records
 
 SUITES={"suites":[{"suite_id":"tiny","metrics":[{"name":"accuracy","direction":"higher"},{"name":"latency_ms","direction":"lower"}]}]}
 BASE={"suite_id":"tiny","model_id":"org/model","model_revision":"a"*40,"dataset_id":"org/data",
@@ -44,3 +44,21 @@ def test_report_never_executes_or_authorizes_training(tmp_path):
     assert report["result_count"]==1
     assert report["execution_and_approval"]["inference_executed"] is False
     assert report["execution_and_approval"]["training_authorized"] is False
+
+def test_matched_comparison_reports_metric_winners_without_overall_score():
+    other={**BASE,"model_id":"org/model-b","model_revision":"c"*40,
+        "metrics":{"accuracy":0.9,"latency_ms":15.0}}
+    result=compare_benchmark_records([BASE,other],SUITES)
+    assert len(result)==1
+    assert result[0]["metric_winners"]["accuracy"]["winners"][0]["model_id"]=="org/model-b"
+    assert result[0]["metric_winners"]["latency_ms"]["winners"][0]["model_id"]=="org/model"
+    assert result[0]["overall_ranking_created"] is False
+
+def test_records_with_different_dataset_or_hardware_are_not_compared():
+    other={**BASE,"model_id":"org/model-b","model_revision":"c"*40,"dataset_revision":"d"*40}
+    assert compare_benchmark_records([BASE,other],SUITES)==[]
+
+def test_incomplete_or_contaminated_records_are_excluded_from_comparison():
+    other={**BASE,"model_id":"org/model-b","model_revision":"c"*40,
+        "contamination_review":"not_reviewed"}
+    assert compare_benchmark_records([BASE,other],SUITES)==[]
