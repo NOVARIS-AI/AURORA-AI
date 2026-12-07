@@ -285,13 +285,14 @@ def train_modern_foundation_model(
         "learning_rate": learning_rate, "min_learning_rate": min_learning_rate,
         "warmup_steps": warmup_steps, "weight_decay": weight_decay,
         "gradient_clip": gradient_clip, "seed": seed,
+        "document_sampling": "manifest_weighted_with_replacement_v1",
     }
     if resume_from is not None:
         try:
             saved = torch.load(Path(resume_from), map_location=device, weights_only=True)
         except (OSError, RuntimeError, ValueError) as exc:
             raise UnifiedTrainingError(f"Cannot safely load checkpoint: {exc}") from exc
-        if saved.get("format") != "aurora-modern-foundation-v1":
+        if saved.get("format") != "aurora-modern-foundation-v2":
             raise UnifiedTrainingError("Unsupported modern foundation checkpoint format.")
         if saved.get("model_config") != config.to_dict():
             raise UnifiedTrainingError("Checkpoint model config differs from this run.")
@@ -357,7 +358,7 @@ def train_modern_foundation_model(
             if validation_loss < best_validation:
                 best_validation, best_step = validation_loss, step
             checkpoint = {
-                "format": "aurora-modern-foundation-v1",
+                "format": "aurora-modern-foundation-v2",
                 "model_config": config.to_dict(),
                 "training_config": training_config,
                 "scaler_state_dict": scaler.state_dict(),
@@ -380,7 +381,7 @@ def train_modern_foundation_model(
     )
     elapsed = time.perf_counter() - started
     report = {
-        "schema_version": 1, "experiment": "AURORA_MODERN_FOUNDATION_PRETRAINING_V1",
+        "schema_version": 1, "experiment": "AURORA_MODERN_FOUNDATION_PRETRAINING_V2",
         "status": "completed", "architecture": "RMSNorm_RoPE_GQA_SwiGLU",
         "device": str(device), "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
         "precision": "bf16" if use_bf16 else "fp16" if use_fp16 else "fp32",
