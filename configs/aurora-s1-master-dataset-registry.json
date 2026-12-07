@@ -1,0 +1,1542 @@
+{
+  "schema_version": 1,
+  "title": "AURORA S1 global dataset and reference source registry",
+  "created_on": "2026-12-07",
+  "status": "catalogue_only",
+  "purpose": "Preserve all user-supplied source collections and map candidate datasets to AURORA capability lanes before bounded staging.",
+  "policy": {
+    "public_access_is_not_training_permission": true,
+    "all_candidate_licenses_unverified_until_exact_release_review": true,
+    "benchmarks_default_to_evaluation_only": true,
+    "media_references_are_not_media_payloads": true,
+    "source_revisions_must_be_immutable_before_staging": true,
+    "source_isolated_splits_required": true,
+    "do_not_ingest_private_user_conversations": true,
+    "no_hidden_chain_of_thought_dump_requirement": true,
+    "training_authorized": false
+  },
+  "s2_strategy": {
+    "anchor_lanes": [
+      "text_language",
+      "code_software",
+      "images_diagrams",
+      "audio_speech",
+      "mathematics",
+      "structured_data"
+    ],
+    "specialist_lanes_stage": "S3 continued pretraining after shared-backbone and compute readiness",
+    "sampling_weights_status": "provisional_not_authorized",
+    "note": "Do not hard-code mixture percentages until usable payload volume, rights, quality and compute costs are measured."
+  },
+  "capability_lanes": [
+    {
+      "id": "text_language",
+      "name": "Text & Language",
+      "modalities": [
+        "text"
+      ],
+      "s2_anchor": true,
+      "phase": "S2_anchor_candidate"
+    },
+    {
+      "id": "code_software",
+      "name": "Code & Software",
+      "modalities": [
+        "code"
+      ],
+      "s2_anchor": true,
+      "phase": "S2_anchor_candidate"
+    },
+    {
+      "id": "images_diagrams",
+      "name": "Images & Diagrams",
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "s2_anchor": true,
+      "phase": "S2_anchor_candidate"
+    },
+    {
+      "id": "audio_speech",
+      "name": "Audio & Speech",
+      "modalities": [
+        "audio",
+        "text"
+      ],
+      "s2_anchor": true,
+      "phase": "S2_anchor_candidate"
+    },
+    {
+      "id": "music",
+      "name": "Music",
+      "modalities": [
+        "audio",
+        "text"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "video_motion",
+      "name": "Video & Motion",
+      "modalities": [
+        "video",
+        "text"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "mathematics",
+      "name": "Mathematics",
+      "modalities": [
+        "text",
+        "math"
+      ],
+      "s2_anchor": true,
+      "phase": "S2_anchor_candidate"
+    },
+    {
+      "id": "science_physics",
+      "name": "Science (Physics/General)",
+      "modalities": [
+        "text",
+        "structured"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "biology_microscopy",
+      "name": "Biology & Microscopy",
+      "modalities": [
+        "image",
+        "text",
+        "sequence"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "chemistry_molecules",
+      "name": "Chemistry & Molecules",
+      "modalities": [
+        "molecule",
+        "graph",
+        "text"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "geospatial",
+      "name": "Geospatial & Satellite",
+      "modalities": [
+        "image",
+        "geospatial"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "sensors_timeseries",
+      "name": "Sensors & Time Series",
+      "modalities": [
+        "sensor",
+        "timeseries"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "robotics_actions",
+      "name": "Robotics & Actions",
+      "modalities": [
+        "video",
+        "sensor",
+        "actions"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "three_d_spatial",
+      "name": "3D & Spatial",
+      "modalities": [
+        "3d",
+        "geometry"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "graphs_networks",
+      "name": "Graphs & Networks",
+      "modalities": [
+        "graph",
+        "text"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "structured_data",
+      "name": "Structured Data",
+      "modalities": [
+        "table",
+        "text",
+        "sql"
+      ],
+      "s2_anchor": true,
+      "phase": "S2_anchor_candidate"
+    },
+    {
+      "id": "documents",
+      "name": "Documents",
+      "modalities": [
+        "document",
+        "text",
+        "image"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "haptics",
+      "name": "Haptics",
+      "modalities": [
+        "tactile",
+        "sensor"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "real_time_streams",
+      "name": "Real-Time Streams",
+      "modalities": [
+        "video",
+        "audio",
+        "text"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    },
+    {
+      "id": "long_context_memory",
+      "name": "Long-Context Memory",
+      "modalities": [
+        "long-text",
+        "code"
+      ],
+      "s2_anchor": false,
+      "phase": "S3_specialist_candidate"
+    }
+  ],
+  "user_master_directory": [
+    {
+      "id": "text_language_fineweb_edu",
+      "name": "FineWeb-Edu",
+      "lane": "text_language",
+      "modalities": [
+        "text"
+      ],
+      "source_identifier": "HuggingFaceFW/fineweb-edu",
+      "source_url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "text_language_madlad_400",
+      "name": "MADLAD-400",
+      "lane": "text_language",
+      "modalities": [
+        "text"
+      ],
+      "source_identifier": "allenai/MADLAD-400",
+      "source_url": "https://huggingface.co/datasets/allenai/MADLAD-400",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "code_software_the_stack_v2",
+      "name": "The Stack v2",
+      "lane": "code_software",
+      "modalities": [
+        "code"
+      ],
+      "source_identifier": "bigcode/the-stack-v2",
+      "source_url": "https://huggingface.co/datasets/bigcode/the-stack-v2",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "code_software_swe_bench",
+      "name": "SWE-bench",
+      "lane": "code_software",
+      "modalities": [
+        "code"
+      ],
+      "source_identifier": "princeton-nlp/SWE-bench",
+      "source_url": "https://huggingface.co/datasets/princeton-nlp/SWE-bench",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "images_diagrams_obelics",
+      "name": "OBELICS",
+      "lane": "images_diagrams",
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "source_identifier": "HuggingFaceM4/OBELICS",
+      "source_url": "https://huggingface.co/datasets/HuggingFaceM4/OBELICS",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "images_diagrams_the_cauldron",
+      "name": "The Cauldron",
+      "lane": "images_diagrams",
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "source_identifier": "HuggingFaceM4/the_cauldron",
+      "source_url": "https://huggingface.co/datasets/HuggingFaceM4/the_cauldron",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "images_diagrams_ai2d",
+      "name": "AI2D",
+      "lane": "images_diagrams",
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "source_identifier": "AI2D",
+      "source_url": "https://allenai.org/data/diagrams",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "audio_speech_emilia",
+      "name": "Emilia",
+      "lane": "audio_speech",
+      "modalities": [
+        "audio",
+        "text"
+      ],
+      "source_identifier": "amphion/Emilia-Dataset",
+      "source_url": "https://huggingface.co/datasets/amphion/Emilia-Dataset",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "audio_speech_common_voice_17",
+      "name": "Common Voice 17",
+      "lane": "audio_speech",
+      "modalities": [
+        "audio",
+        "text"
+      ],
+      "source_identifier": "mozilla-foundation/common_voice_17_0",
+      "source_url": "https://huggingface.co/datasets/mozilla-foundation/common_voice_17_0",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "music_musiccaps",
+      "name": "MusicCaps",
+      "lane": "music",
+      "modalities": [
+        "audio",
+        "text"
+      ],
+      "source_identifier": "google/MusicCaps",
+      "source_url": "https://huggingface.co/datasets/google/MusicCaps",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "music_free_music_archive",
+      "name": "Free Music Archive",
+      "lane": "music",
+      "modalities": [
+        "audio",
+        "text"
+      ],
+      "source_identifier": "FMA",
+      "source_url": "https://github.com/mdeff/fma",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "video_motion_finevideo",
+      "name": "FineVideo",
+      "lane": "video_motion",
+      "modalities": [
+        "video",
+        "text"
+      ],
+      "source_identifier": "HuggingFaceFV/finevideo",
+      "source_url": "https://huggingface.co/datasets/HuggingFaceFV/finevideo",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "video_motion_internvid",
+      "name": "InternVid",
+      "lane": "video_motion",
+      "modalities": [
+        "video",
+        "text"
+      ],
+      "source_identifier": "OpenGVLab/InternVid",
+      "source_url": "https://github.com/OpenGVLab/InternVid",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "mathematics_numinamath_cot",
+      "name": "NuminaMath-CoT",
+      "lane": "mathematics",
+      "modalities": [
+        "text",
+        "math"
+      ],
+      "source_identifier": "AI-MO/NuminaMath-CoT",
+      "source_url": "https://huggingface.co/datasets/AI-MO/NuminaMath-CoT",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "mathematics_openr1_math",
+      "name": "OpenR1-Math",
+      "lane": "mathematics",
+      "modalities": [
+        "text",
+        "math"
+      ],
+      "source_identifier": "open-r1/OpenR1-Math-220k",
+      "source_url": "https://huggingface.co/datasets/open-r1/OpenR1-Math-220k",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "science_physics_sciq",
+      "name": "SciQ",
+      "lane": "science_physics",
+      "modalities": [
+        "text",
+        "structured"
+      ],
+      "source_identifier": "allenai/sciq",
+      "source_url": "https://huggingface.co/datasets/allenai/sciq",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "science_physics_camel_ai_physics",
+      "name": "CAMEL-AI Physics",
+      "lane": "science_physics",
+      "modalities": [
+        "text",
+        "structured"
+      ],
+      "source_identifier": "camel-ai/physics",
+      "source_url": "https://huggingface.co/datasets/camel-ai/physics",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "science_physics_arxiv_bulk",
+      "name": "arXiv bulk",
+      "lane": "science_physics",
+      "modalities": [
+        "text",
+        "structured"
+      ],
+      "source_identifier": "arXiv",
+      "source_url": "https://info.arxiv.org/help/bulk_data/index.html",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "biology_microscopy_human_protein_atlas",
+      "name": "Human Protein Atlas",
+      "lane": "biology_microscopy",
+      "modalities": [
+        "image",
+        "text",
+        "sequence"
+      ],
+      "source_identifier": "HPA",
+      "source_url": "https://www.proteinatlas.org/about/download",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "biology_microscopy_uniref50",
+      "name": "UniRef50",
+      "lane": "biology_microscopy",
+      "modalities": [
+        "image",
+        "text",
+        "sequence"
+      ],
+      "source_identifier": "UniProt/UniRef50",
+      "source_url": "https://www.uniprot.org/help/uniref",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "chemistry_molecules_qm9",
+      "name": "QM9",
+      "lane": "chemistry_molecules",
+      "modalities": [
+        "molecule",
+        "graph",
+        "text"
+      ],
+      "source_identifier": "deepchem/qm9",
+      "source_url": "https://huggingface.co/datasets/deepchem/qm9",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "chemistry_molecules_chembl",
+      "name": "ChEMBL",
+      "lane": "chemistry_molecules",
+      "modalities": [
+        "molecule",
+        "graph",
+        "text"
+      ],
+      "source_identifier": "ChEMBL",
+      "source_url": "https://www.ebi.ac.uk/chembl/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "chemistry_molecules_open_catalyst_oc20_oc22",
+      "name": "Open Catalyst OC20/OC22",
+      "lane": "chemistry_molecules",
+      "modalities": [
+        "molecule",
+        "graph",
+        "text"
+      ],
+      "source_identifier": "OC20/OC22",
+      "source_url": "https://opencatalystproject.org/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "geospatial_satlaspretrain",
+      "name": "SatlasPretrain",
+      "lane": "geospatial",
+      "modalities": [
+        "image",
+        "geospatial"
+      ],
+      "source_identifier": "allenai/satlaspretrain",
+      "source_url": "https://huggingface.co/datasets/allenai/satlaspretrain",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "geospatial_bigearthnet",
+      "name": "BigEarthNet",
+      "lane": "geospatial",
+      "modalities": [
+        "image",
+        "geospatial"
+      ],
+      "source_identifier": "reben-reben/BigEarthNet",
+      "source_url": "https://huggingface.co/datasets/reben-reben/BigEarthNet",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "sensors_timeseries_monash_time_series_repository",
+      "name": "Monash Time Series Repository",
+      "lane": "sensors_timeseries",
+      "modalities": [
+        "sensor",
+        "timeseries"
+      ],
+      "source_identifier": "monash_tsf",
+      "source_url": "https://forecastingdata.org/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "sensors_timeseries_physionet",
+      "name": "PhysioNet",
+      "lane": "sensors_timeseries",
+      "modalities": [
+        "sensor",
+        "timeseries"
+      ],
+      "source_identifier": "PhysioNet",
+      "source_url": "https://physionet.org/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "robotics_actions_open_x_embodiment",
+      "name": "Open X-Embodiment",
+      "lane": "robotics_actions",
+      "modalities": [
+        "video",
+        "sensor",
+        "actions"
+      ],
+      "source_identifier": "jxu124/OpenX-Embodiment",
+      "source_url": "https://github.com/jxu124/OpenX-Embodiment",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "robotics_actions_droid",
+      "name": "DROID",
+      "lane": "robotics_actions",
+      "modalities": [
+        "video",
+        "sensor",
+        "actions"
+      ],
+      "source_identifier": "cadene/droid",
+      "source_url": "https://github.com/cadene/droid",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "three_d_spatial_objaverse_xl",
+      "name": "Objaverse-XL",
+      "lane": "three_d_spatial",
+      "modalities": [
+        "3d",
+        "geometry"
+      ],
+      "source_identifier": "allenai/objaverse-xl",
+      "source_url": "https://huggingface.co/datasets/allenai/objaverse-xl",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "three_d_spatial_abc_cad_dataset",
+      "name": "ABC CAD Dataset",
+      "lane": "three_d_spatial",
+      "modalities": [
+        "3d",
+        "geometry"
+      ],
+      "source_identifier": "ABC",
+      "source_url": "https://deep-geometry.github.io/abc-dataset/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "graphs_networks_open_graph_benchmark",
+      "name": "Open Graph Benchmark",
+      "lane": "graphs_networks",
+      "modalities": [
+        "graph",
+        "text"
+      ],
+      "source_identifier": "snap-stanford/ogb",
+      "source_url": "https://ogb.stanford.edu/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "graphs_networks_wikidata5m",
+      "name": "Wikidata5M",
+      "lane": "graphs_networks",
+      "modalities": [
+        "graph",
+        "text"
+      ],
+      "source_identifier": "intfloat/wikidata5m",
+      "source_url": "https://huggingface.co/datasets/intfloat/wikidata5m",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "structured_data_wikitablequestions",
+      "name": "WikiTableQuestions",
+      "lane": "structured_data",
+      "modalities": [
+        "table",
+        "text",
+        "sql"
+      ],
+      "source_identifier": "wikitablequestions",
+      "source_url": "https://github.com/ppasupat/WikiTableQuestions",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "structured_data_spider",
+      "name": "Spider",
+      "lane": "structured_data",
+      "modalities": [
+        "table",
+        "text",
+        "sql"
+      ],
+      "source_identifier": "xlangai/spider",
+      "source_url": "https://huggingface.co/datasets/xlangai/spider",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": true,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "documents_dolma",
+      "name": "Dolma",
+      "lane": "documents",
+      "modalities": [
+        "document",
+        "text",
+        "image"
+      ],
+      "source_identifier": "allenai/dolma",
+      "source_url": "https://huggingface.co/datasets/allenai/dolma",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "documents_pes2o",
+      "name": "peS2o",
+      "lane": "documents",
+      "modalities": [
+        "document",
+        "text",
+        "image"
+      ],
+      "source_identifier": "allenai/peS2o",
+      "source_url": "https://huggingface.co/datasets/allenai/peS2o",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "documents_docvqa",
+      "name": "DocVQA",
+      "lane": "documents",
+      "modalities": [
+        "document",
+        "text",
+        "image"
+      ],
+      "source_identifier": "lmms-lab/DocVQA",
+      "source_url": "https://huggingface.co/datasets/lmms-lab/DocVQA",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "haptics_touch_and_go",
+      "name": "Touch and Go",
+      "lane": "haptics",
+      "modalities": [
+        "tactile",
+        "sensor"
+      ],
+      "source_identifier": "Touch-and-Go",
+      "source_url": "https://touch-and-go.github.io/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "haptics_objectfolder",
+      "name": "ObjectFolder",
+      "lane": "haptics",
+      "modalities": [
+        "tactile",
+        "sensor"
+      ],
+      "source_identifier": "ObjectFolder",
+      "source_url": "https://objectfolder.stanford.edu/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "haptics_visgel",
+      "name": "VisGel",
+      "lane": "haptics",
+      "modalities": [
+        "tactile",
+        "sensor"
+      ],
+      "source_identifier": "VisGel",
+      "source_url": "https://github.com/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "real_time_streams_ego4d",
+      "name": "Ego4D",
+      "lane": "real_time_streams",
+      "modalities": [
+        "video",
+        "audio",
+        "text"
+      ],
+      "source_identifier": "Ego4D",
+      "source_url": "https://ego4d-data.org/",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "real_time_streams_activitynet_captions",
+      "name": "ActivityNet-Captions",
+      "lane": "real_time_streams",
+      "modalities": [
+        "video",
+        "audio",
+        "text"
+      ],
+      "source_identifier": "iejMac/CLIP-ActivityNet",
+      "source_url": "https://github.com/iejMac/CLIP-ActivityNet",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "long_context_memory_long_data_collections",
+      "name": "Long-Data-Collections",
+      "lane": "long_context_memory",
+      "modalities": [
+        "long-text",
+        "code"
+      ],
+      "source_identifier": "togethercomputer/Long-Data-Collections",
+      "source_url": "https://github.com/togethercomputer/Long-Data-Collections",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    },
+    {
+      "id": "long_context_memory_ruler",
+      "name": "RULER",
+      "lane": "long_context_memory",
+      "modalities": [
+        "long-text",
+        "code"
+      ],
+      "source_identifier": "RULER",
+      "source_url": "https://github.com/NVIDIA/RULER",
+      "source_kind": "dataset_or_data_portal",
+      "supplied_by": "user_master_directory_2026-12-07",
+      "collection_group": "new_master_directory",
+      "s2_anchor": false,
+      "license_status": "unverified",
+      "access_status": "unverified",
+      "payload_status": "unverified",
+      "review_status": "pending",
+      "training_eligible": false,
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+    }
+  ],
+  "previous_user_supplied_sources": [
+    {
+      "id": "previous_source_01",
+      "name": "LLMs-from-scratch",
+      "url": "https://github.com/rasbt/LLMs-from-scratch",
+      "source_kind": "implementation_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_02",
+      "name": "train-llm-from-scratch",
+      "url": "https://github.com/FareedKhan-dev/train-llm-from-scratch",
+      "source_kind": "implementation_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_03",
+      "name": "how-to-train-your-gpt",
+      "url": "https://github.com/raiyanyahya/how-to-train-your-gpt",
+      "source_kind": "implementation_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_04",
+      "name": "Sebastian Raschka LLM guide",
+      "url": "https://sebastianraschka.com/llms-from-scratch/",
+      "source_kind": "educational_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_05",
+      "name": "FreeDevCourses LLM course",
+      "url": "https://freedevcourses.com/course/build-llm-from-scratch-raschka",
+      "source_kind": "educational_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_06",
+      "name": "FineWeb",
+      "url": "https://huggingface.co/datasets/HuggingFaceFW/fineweb",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_07",
+      "name": "Common Crawl",
+      "url": "https://commoncrawl.org/",
+      "source_kind": "discovery_portal",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_08",
+      "name": "Common Crawl guide",
+      "url": "https://casrai.org/guides/common-crawl",
+      "source_kind": "educational_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_09",
+      "name": "Kaggle Datasets",
+      "url": "https://www.kaggle.com/datasets",
+      "source_kind": "discovery_portal",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_10",
+      "name": "The Stack",
+      "url": "https://huggingface.co/datasets/bigcode/the-stack",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_11",
+      "name": "arXiv",
+      "url": "https://arxiv.org/",
+      "source_kind": "discovery_portal",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_12",
+      "name": "LAION",
+      "url": "https://laion.ai/",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_13",
+      "name": "DataComp",
+      "url": "https://www.datacomp.ai/",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_14",
+      "name": "OBELICS",
+      "url": "https://huggingface.co/datasets/HuggingFaceM4/OBELICS",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_15",
+      "name": "InternVid",
+      "url": "https://github.com/OpenGVLab/InternVideo",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_16",
+      "name": "WebVid",
+      "url": "https://huggingface.co/datasets/TempoFunk/webvid-10M",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_17",
+      "name": "Common Voice",
+      "url": "https://commonvoice.mozilla.org/en/datasets",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_18",
+      "name": "LibriSpeech",
+      "url": "https://www.openslr.org/12/",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_19",
+      "name": "AudioSet",
+      "url": "https://research.google.com/audioset/",
+      "source_kind": "dataset_candidate",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_20",
+      "name": "nanoVLM",
+      "url": "https://github.com/huggingface/nanoVLM",
+      "source_kind": "model_architecture_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_21",
+      "name": "Prismatic-VLMs",
+      "url": "https://github.com/TRI-ML/prismatic-vlms",
+      "source_kind": "model_architecture_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_22",
+      "name": "Qwen2.5-Omni",
+      "url": "https://github.com/QwenLM/Qwen2.5-Omni",
+      "source_kind": "model_architecture_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_23",
+      "name": "MiniCPM-o",
+      "url": "https://github.com/OpenBMB/MiniCPM-o",
+      "source_kind": "model_architecture_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    },
+    {
+      "id": "previous_source_24",
+      "name": "Chameleon",
+      "url": "https://github.com/facebookresearch/chameleon",
+      "source_kind": "model_architecture_reference",
+      "supplied_by": "user_previous_source_list",
+      "collection_group": "previous_user_supplied_sources",
+      "review_status": "catalogued_not_reviewed",
+      "training_eligible": false,
+      "notes": "Previously user-supplied reference. Classify as implementation/education/discovery/data source; not automatically a training dataset."
+    }
+  ],
+  "existing_staged_corpus_sources": [
+    {
+      "source_identifier": "AI-MO/NuminaMath-CoT",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "HuggingFaceH4/CodeAlpaca_20K",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "HuggingFaceM4/OBELICS",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "allenai/ai2_arc",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "HuggingFaceH4/ultrachat_200k",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "ParitKansal/marsyas-gtzan",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "isaaccorley/GeoPathfinder",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "ConvergeBio/uniref100",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "aidlab-wearables/AIDLAB-HAR",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    },
+    {
+      "source_identifier": "PolyAI/minds14",
+      "source_group": "previous_staged_corpus",
+      "status": "staged_in_prior_500_row_artifact",
+      "training_eligible": false,
+      "notes": "Previously staged metadata/sample records; not automatically approved or equivalent to materialized modality payloads."
+    }
+  ],
+  "ingestion_plan": {
+    "phase_1": "validate source identity and exact dataset/repository release",
+    "phase_2": "review licence, privacy, safety, quality, benchmark contamination and access conditions",
+    "phase_3": "resolve immutable revision and inspect actual feature schema",
+    "phase_4": "bounded streaming into existing provenance-preserving frontier collector",
+    "phase_5": "materialize binary media only through the existing approval-gated media pipeline",
+    "phase_6": "build exact-sample rights receipts and source-isolated splits",
+    "phase_7": "audit lane balance and produce reproducible training manifests"
+  },
+  "note": "This registry preserves user-provided candidates. It does not certify dataset IDs, licences, availability, quality, payload completeness, or training permission."
+}
