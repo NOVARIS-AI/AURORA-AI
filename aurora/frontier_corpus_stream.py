@@ -86,10 +86,13 @@ def stream_frontier_corpus(
     *,
     max_rows_per_source: int = 100,
     max_sources: int = 100,
+    max_total_rows: int = 10_000,
 ) -> dict[str, Any]:
     """Stage bounded streaming rows from all configured capability families."""
     if not 1 <= max_rows_per_source <= 100_000:
         raise FrontierStreamError("max_rows_per_source must be between 1 and 100000.")
+    if not 1 <= max_total_rows <= 1_000_000:
+        raise FrontierStreamError("max_total_rows must be between 1 and 1000000.")
     if not 1 <= max_sources <= 500:
         raise FrontierStreamError("max_sources must be between 1 and 500.")
     try:
@@ -105,10 +108,10 @@ def stream_frontier_corpus(
     records: list[dict[str, Any]] = []
     outcomes: list[dict[str, Any]] = []
     for source in sources:
+        if len(records) >= max_total_rows or len(outcomes) >= max_sources:
+            break
         if not isinstance(source, dict) or source.get("enabled", True) is False:
             continue
-        if len(outcomes) >= max_sources:
-            break
         dataset_id = source.get("path")
         family = source.get("family", "unclassified")
         outcome = {"dataset_id": dataset_id, "family": family, "status": "pending",
@@ -117,8 +120,9 @@ def stream_frontier_corpus(
             stream = _load_stream(source)
             revision = str(source.get("revision") or "hub-resolved-at-run-time")
             split = str(source.get("split") or "train")
+            source_limit = min(max_rows_per_source, max_total_rows - len(records))
             for index, row in enumerate(stream):
-                if index >= max_rows_per_source:
+                if index >= source_limit:
                     break
                 safe = _safe_value(dict(row))
                 encoded = json.dumps(safe, ensure_ascii=False, sort_keys=True,
@@ -174,11 +178,15 @@ def stream_frontier_corpus(
         "sources_attempted": len(outcomes),
         "sources_staged": sum(item["status"] == "staged" for item in outcomes),
         "rows_staged": len(records),
+        "row_limit": max_total_rows,
+        "row_limit_reached": len(records) >= max_total_rows,
         "outcomes": outcomes,
         "manifest": str(root / "manifest.json"),
         "policy": {
             "streaming_enabled": True,
             "bulk_download": False,
+            "max_rows_per_source": max_rows_per_source,
+            "max_total_rows": max_total_rows,
             "binary_media_materialized": False,
             "source_revision_must_be_pinned_for_reproduction": True,
             "disabled_catalogue_entries_are_not_attempted": True,
