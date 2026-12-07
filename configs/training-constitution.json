@@ -72,7 +72,7 @@
         ],
         "generation_semantics": "Generation is modality-appropriate: synthesis, reconstruction, prediction, simulation, transformation, structured output or action representation. It does not mean arbitrary generation where the modality has no meaningful generative interpretation.",
         "architecture": "A shared foundation with modality-aware encoders/tokenizers and modality-aware decoders/generators. Specialized pathways are allowed, but must exchange information through shared representations and support cross-modal conditioning.",
-        "open_world_rule": "New modality families may be registered without changing a fixed global enum. Each new family must declare input representation, understanding tasks, generation/output tasks, transformations, validation and evaluation before being admitted to training.",
+        "open_world_rule": "Open-world: new modality families may be registered without changing a fixed global enum. Each new family must declare input representation, understanding tasks, generation/output tasks, transformations, validation and evaluation before being admitted to training.",
         "evidence_gate": "A modality is not considered supported because a schema, adapter interface, downloaded checkpoint or metadata link exists. Support requires trained end-to-end pathways, reproducible evaluation and held-out evidence.",
         "safety_and_governance": "Generation must preserve applicable rights, privacy, safety, provenance, units, coordinate frames, temporal constraints and domain-specific validity checks."
       },
