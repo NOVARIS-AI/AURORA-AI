@@ -62,3 +62,28 @@ requires authenticated access. It remains gated; no access restriction was bypas
 
 This inventory describes what was staged. It does not certify that any sample is
 legally cleared, privacy-safe, high-quality, or approved for model training.
+
+
+## Immutable source revisions verified in the next build
+
+The follow-up corpus build (run `47881086559`, artifact ID `16088475736`)
+successfully resolved and recorded immutable Hub commit SHAs before streaming.
+All 500 records passed the readiness auditor's content-integrity check, and all
+10 successful datasets have one pinned 40-character revision (50 records each):
+
+| Dataset | Pinned revision |
+|---|---|
+| `AI-MO/NuminaMath-CoT` | `9d8d210c9f6a36c8f3cd84045668c9b7800ef517` |
+| `HuggingFaceH4/CodeAlpaca_20K` | `798c567f69c8f4b12fc191015e59ee34e9afe00d` |
+| `HuggingFaceM4/OBELICS` | `08b7dca61ec09bacd68234ba6c388209b126d31c` |
+| `allenai/ai2_arc` | `210d026faf9955653af8916fad021475a3f00453` |
+| `HuggingFaceH4/ultrachat_200k` | `8049631c405ae6576f93f445c6b8166f76f5505a` |
+| `ParitKansal/marsyas-gtzan` | `f5cd9d998dc281cc4a193da20501015245256ac4` |
+| `isaaccorley/GeoPathfinder` | `7ea752096f0698c88a3e6922c22633c5c48fbad8` |
+| `ConvergeBio/uniref100` | `e36eef48a71505d1eacb5323a0a78f384c9fd131` |
+| `aidlab-wearables/AIDLAB-HAR` | `6792fbbaa5905171d2bba6e8c29532cd3d87043b` |
+| `PolyAI/minds14` | `40ce77cb32a384e4d50a568e1ec39ac804019d33` |
+
+The pinned build still has 473,400 staged text bytes and zero approved training
+bytes. Pinning fixes reproducibility; it does not grant data rights or privacy
+approval.
