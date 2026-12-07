@@ -24,3 +24,34 @@ The current research config deliberately sets
 untrained. The staged 500-row multimodal corpus is not a cleared text-training
 manifest. Do not bypass these gates or relabel a smoke test as meaningful
 pretraining.
+
+
+## Reproducible tokenizer provenance
+
+When an exact-sample-cleared text manifest and rights receipt are available,
+train SentencePiece using only the training split:
+
+```bash
+python scripts/benchmark_tokenizers.py \
+  --input path/to/research-sample.txt \
+  --output runs/tokenizer/benchmark.json \
+  --train-sentencepiece \
+  --training-manifest path/to/training-manifest.json \
+  --corpus-root path/to/corpus \
+  --rights-report path/to/training-rights.json \
+  --model-prefix runs/tokenizer/aurora-spm \
+  --tokenizer-receipt runs/tokenizer/aurora-spm.receipt.json
+```
+
+The tokenizer receipt binds the model and vocabulary hashes to the exact
+manifest, rights-report hash, and training-split sample IDs/content hashes. It
+does not certify the legal status or authenticity of supplied evidence and
+does not authorize model training or tokenizer migration.
+
+## Compute smoke benchmark
+
+Before reserving a training runner, run
+`python scripts/benchmark_modern_candidate.py --device auto`. This uses
+synthetic inputs, checks finite gradients, and records throughput and peak GPU
+memory without an optimizer step or weight update. Repeat at the configured
+full context length on the intended GPU before planning a real run.
