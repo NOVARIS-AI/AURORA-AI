@@ -386,7 +386,7 @@ def train_modern_foundation_model(
                 "history": history, "seed": seed,
                 "tokenizer_sha256": tokenizer_sha, "manifest_sha256": manifest_sha,
                 "rights_receipt_status": rights_receipt["status"],
-        "tokenizer_receipt": tokenizer_receipt,
+                "tokenizer_receipt": tokenizer_receipt,
                 "batch_generator_state": generator.get_state(),
             }
             _atomic_save(checkpoint, output / "aurora-modern-latest.pt")
@@ -407,6 +407,7 @@ def train_modern_foundation_model(
         "source_count": len({sample.source_id for sample in samples}),
         "split_sample_counts": {split: sum(s.split == split for s in samples) for split in ("train", "validation", "test")},
         "tokenizer_sha256": tokenizer_sha, "manifest_sha256": manifest_sha,
+        "tokenizer_receipt": tokenizer_receipt,
         "rights_gate": rights_receipt, "corpus_quality": corpus_audit,
         "small_corpus_experiment": suitability == "small_engineering_experiment_only",
         "steps": max_steps, "resumed_from_step": start_step, "tokens_seen": tokens_seen,
