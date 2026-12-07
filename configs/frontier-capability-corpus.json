@@ -812,6 +812,22 @@
         "time_series_prediction"
       ],
       "license_claim": "CC-BY-4.0 declared by dataset card; verify original publication and participant privacy terms"
+    },
+    {
+      "path": "PolyAI/minds14",
+      "config": "en-US",
+      "family": "audio_speech_music",
+      "split": "train",
+      "modalities": [
+        "audio",
+        "text"
+      ],
+      "task_types": [
+        "speech_recognition",
+        "spoken_intent_understanding",
+        "audio_text_alignment"
+      ],
+      "license_claim": "CC-BY-NC-4.0 reported by dataset card; verify exact terms; non-commercial restriction means not eligible for commercial training"
     }
   ],
   "streaming_policy": {
