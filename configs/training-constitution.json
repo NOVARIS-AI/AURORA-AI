@@ -6,7 +6,7 @@
   "title": "AURORA Foundation Model Training Constitution",
   "mission": "Train a unified, globally capable foundation model that learns reusable representations, grounded knowledge, reasoning, communication, adaptation and multimodal understanding. Capabilities must be demonstrated by held-out evaluations, not inferred from corpus size or architecture.",
   "scope": {
-    "model_type": "independent_unified_foundation_model",
+    "model_type": "unified_multimodal_foundation_model",
     "geography": "worldwide",
     "languages": "open-ended multilingual coverage; preserve source language and script",
     "knowledge_routes": [
@@ -27,7 +27,23 @@
       "emerging"
     ],
     "ontology_policy": "Open-world. The subject ontology is a discovery scaffold, not a closed list or completeness claim.",
-    "certification_policy": "Certification status never determines whether a subject or knowledge system exists; evidence, rights, privacy, safety and quality are assessed independently."
+    "certification_policy": "Certification status never determines whether a subject or knowledge system exists; evidence, rights, privacy, safety and quality are assessed independently.",
+    "multimodal_policy": {
+      "architecture": "Shared learned backbone with modality-aware input/output pathways and typed sequence segments; architecture choices remain experimental until matched evaluations.",
+      "modalities": [
+        "text_and_code",
+        "images_and_diagrams",
+        "audio_and_speech",
+        "music_and_non_speech_audio",
+        "video_and_temporal_events",
+        "spatial_geometry_and_3d",
+        "scientific_and_sensor_data",
+        "structured_tables_and_graphs"
+      ],
+      "unification": "Learn shared representations and cross-modal relationships while preserving modality-specific structure, units, timestamps, coordinate frames, sample rates and provenance.",
+      "sequencing": "Text-first engineering does not mean text-only model design. Modality interfaces, data schemas, evaluation suites and checkpoint compatibility must be planned from the start.",
+      "no_modality_is_optional_in_the_long_term_goal": true
+    }
   },
   "principles": [
     "Learn transferable structure and skills, not only memorized facts.",
@@ -242,7 +258,11 @@
         "video and temporal event understanding",
         "spatial and geometric representation",
         "structured scientific data understanding",
-        "cross-modal grounding"
+        "cross-modal grounding",
+        "joint cross-modal reasoning across text, image, audio, video and structured/spatial signals",
+        "temporal synchronization and alignment across streams",
+        "modality-conditioned generation and transformation",
+        "robust reasoning when one or more modalities are missing or noisy"
       ],
       "task_families": [
         "caption and question answering",
@@ -326,7 +346,8 @@
         "causal next-token prediction",
         "document and source boundary preservation",
         "balanced mixture experiments",
-        "stable resumable training"
+        "stable resumable training",
+        "preserve a multimodal-ready sequence and representation interface even while the first sustained run is text-only"
       ],
       "gate": "Sustained run, consumed-token report, validation curves and reproducible checkpoint."
     },
@@ -380,9 +401,12 @@
         "modality-specific learning",
         "cross-modal alignment",
         "temporal/spatial grounding",
-        "joint task training"
+        "joint task training",
+        "train modality encoders and decoders with shared-backbone objectives",
+        "learn cross-modal correspondences and temporal/spatial grounding",
+        "evaluate joint tasks that require evidence from more than one modality"
       ],
-      "gate": "End-to-end held-out cross-modal gains and modality-specific quality."
+      "gate": "Each modality has a validated end-to-end data path and trained pathway; cross-modal tasks show held-out gains, and no modality is declared integrated from metadata links or untrained scaffolding."
     },
     {
       "id": "S8_continual_learning_and_release",
@@ -438,6 +462,24 @@
       "stage": "S8_continual_learning_and_release",
       "signal": "learn new material while preserving prior performance",
       "caveat": "No update is accepted without regression and rollback evidence."
+    },
+    {
+      "id": "masked_or_denoising_modality_learning",
+      "stage": "S7_multimodal_unification",
+      "signal": "reconstruct or predict masked/noisy modality content using modality-appropriate objectives",
+      "caveat": "Reconstruction quality alone does not prove semantic understanding."
+    },
+    {
+      "id": "cross_modal_grounding",
+      "stage": "S7_multimodal_unification",
+      "signal": "align and reason over correctly paired text, image, audio, video and structured signals",
+      "caveat": "Pairing noise, temporal misalignment and dataset shortcuts can produce false gains."
+    },
+    {
+      "id": "temporal_sequence_prediction",
+      "stage": "S7_multimodal_unification",
+      "signal": "predict temporal and spatial relationships in audio/video/sensor streams",
+      "caveat": "Predictions must be evaluated against held-out observations and simulator assumptions."
     }
   ],
   "data_admission": {
@@ -515,7 +557,8 @@
       "calibration and abstention",
       "confidence intervals where meaningful",
       "failure cases and regressions",
-      "actual compute, tokens and wall time"
+      "actual compute, tokens and wall time",
+      "per-modality and cross-modal results, including missing-modality robustness"
     ],
     "promotion": "No checkpoint promotion on training loss alone; require capability gains, regression checks, safety/privacy checks and reproducible artifacts."
   },
@@ -572,8 +615,10 @@
       "strong general reasoning",
       "continual learning without forgetting",
       "validated world-model capability",
-      "unified multimodal competence"
+      "unified multimodal competence",
+      "end-to-end image, audio, video, spatial and scientific modality understanding and generation"
     ],
-    "training_launch": "not_authorized_by_this_specification"
+    "training_launch": "not_authorized_by_this_specification",
+    "multimodal_commitment": "Core architectural and training objective; not a later optional add-on."
   }
 }
