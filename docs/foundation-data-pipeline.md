@@ -40,19 +40,22 @@ Optional evaluation fingerprint file format:
 
 Language labels come only from explicit `language` or `language_code` metadata;
 otherwise they remain `und` (undetermined). No country or language is inferred.
-The mixture configuration produces per-sample weights and experiment metadata.
-**The current training sampler does not yet consume those weights**; this stage
-does not claim that weighted sampling has been applied or that mixture experiments
-have trained a model.
+The mixture configuration produces per-sample weights and a mathematical
+simulation of expected document shares. The modern SentencePiece trainer now
+consumes these weights when selecting training documents (weighted sampling with
+replacement). Validation and test document selection remain uniform so metrics
+are not biased by the training mixture. This integration is tested, but no
+mixture-training experiment has yet been run.
 
-The current implementation is text-only. It keeps document boundaries and is
-designed to leave room for future modality-specific records, but does not prepare
-image/audio/video training batches. It does not launch training or change model
-weights.
+The preparation and training integration is text-only. It keeps document
+boundaries and is designed to leave room for future modality-specific records,
+but does not prepare image/audio/video training batches. Dataset preparation
+does not launch training or change model weights.
 
 ## Mixture configuration
 
 See `configs/training-data-mixture.example.json`. Missing language/source entries
 receive weight 1.0. Weights are positive relative factors, not guaranteed final
-sampling proportions. A later sampler integration and measured training runs are
-required before claiming realized balancing.
+sampling proportions. The modern trainer applies the weights during training document selection.
+The reported shares remain mathematical expectations; actual sampled proportions
+must be measured from a training run before claiming realized balancing.
