@@ -18,13 +18,13 @@ Benchmark byte-v1 only:
 
 Train and benchmark a SentencePiece candidate:
 
-    python scripts/benchmark_tokenizers.py --input path/to/permitted-tokenizer-training.txt --input path/to/second-training-source.txt --train-sentencepiece --model-type unigram --vocab-size 32000 --model-prefix runs/tokenizer/aurora-unigram-32k --output runs/tokenizer/unigram-32k-report.json
+    python scripts/benchmark_tokenizers.py --input path/to/held-out-multilingual.txt --train-sentencepiece --training-manifest path/to/rights-screened-manifest.json --corpus-root path/to/corpus --rights-report path/to/exact-sample-rights-receipt.json --model-type unigram --vocab-size 32000 --model-prefix runs/tokenizer/aurora-unigram-32k --output runs/tokenizer/unigram-32k-report.json
 
 Benchmark an existing model using the same sample inputs:
 
     python scripts/benchmark_tokenizers.py --input path/to/held-out-multilingual.txt --sentencepiece-model runs/tokenizer/aurora-unigram-32k.model --output runs/tokenizer/comparison.json
 
-The benchmark CLI is bounded by a configurable UTF-8 byte sample limit. Input files must be valid UTF-8. Keep tokenizer-training data separate from held-out evaluation data.
+The benchmark CLI is bounded by a configurable UTF-8 byte sample limit. Input files must be valid UTF-8. For tokenizer training, the CLI requires the same exact-hash corpus manifest and rights receipt used by model training; only the manifest training split is used to fit the vocabulary. The --input file remains the evaluation sample. Keep tokenizer-training data separate from held-out evaluation data.
 
 ## Required sample composition
 
@@ -53,4 +53,4 @@ A benchmark does not switch the model tokenizer. Migration requires a versioned 
 
 ## Current status
 
-The benchmark harness and optional SentencePiece training path have been implemented. No SentencePiece model has yet been trained or benchmarked on AURORA's approved corpus.
+The benchmark harness and rights-gated optional SentencePiece training path have been implemented. No SentencePiece model has yet been trained or benchmarked on an approved corpus.
