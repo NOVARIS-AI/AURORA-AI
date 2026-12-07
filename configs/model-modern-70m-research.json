@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "purpose": "Experimental modern dense Transformer candidate; random initialization only, not a replacement checkpoint.",
+  "status": "architecture_candidate_not_pretrained",
+  "model": {
+    "vocab_size": 32000,
+    "block_size": 4096,
+    "d_model": 512,
+    "n_layers": 18,
+    "n_heads": 8,
+    "n_kv_heads": 2,
+    "ffn_hidden_size": 1408,
+    "dropout": 0.0,
+    "rope_theta": 10000.0,
+    "tokenizer": "sentencepiece-candidate-untrained",
+    "target_parameters": 70000000,
+    "max_parameters": 75000000
+  },
+  "architecture": {
+    "normalization": "RMSNorm",
+    "position_encoding": "RoPE",
+    "attention": "Grouped-Query Attention",
+    "feed_forward": "SwiGLU",
+    "attention_implementation": "PyTorch scaled_dot_product_attention",
+    "embedding_weights": "tied",
+    "projection_biases": false
+  },
+  "promotion": {
+    "replaces_byte_v1_baseline": false,
+    "tokenizer_migration_authorized": false,
+    "training_authorized": false,
+    "requires_matched_compute_and_data_comparison": true,
+    "requires_per_language_and_domain_evaluation": true
+  }
+}
