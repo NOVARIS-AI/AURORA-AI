@@ -96,3 +96,10 @@ def test_evaluation_restores_training_mode():
     )
     assert loss > 0
     assert model.training is True
+
+
+def test_training_runtime_has_separate_modern_architecture_entrypoint():
+    from pathlib import Path
+
+    assert Path("scripts/train_modern_foundation.py").is_file()
+    assert Path("aurora/unified_training.py").is_file()
