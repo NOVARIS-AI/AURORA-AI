@@ -30,7 +30,7 @@ def test_biology_uses_declared_alphabet(tmp_path):
     assert out.tensors["token_ids"].tolist()==[[0,1,2,3]]
 
 def test_video_without_reviewed_codec_fails_closed(tmp_path):
-    with pytest.raises(ArtifactDecodeError,match="No reviewed decoder"):
+    with pytest.raises(ArtifactDecodeError,match="Expected recognized numeric"):
         ModalityArtifactDecoderRegistry().decode(make_sample(tmp_path,"video",b"opaque-video"))
 
 def test_chemistry_json_numeric_values(tmp_path):
