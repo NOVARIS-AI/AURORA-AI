@@ -49,3 +49,7 @@ See [training-resource-catalog.json](../configs/training-resource-catalog.json) 
 ## Current decision
 
 Do not download the full FineWeb, Dolma or Common Crawl archives. First build a small candidate shortlist, inspect cards and licences, run a tiny data-loader test, pass ADIPE/AAIA training eligibility, create source-isolated splits and run multimodal preflight. The current Knowledge Exposure lane remains separate and does not update weights.
+
+## Frontier-capability corpus coverage
+
+The new [frontier-capability corpus blueprint](frontier-capability-corpus-blueprint.md) connects reasoning, coding, tools, GUI/browser use, long context, memory/retrieval, interleaved vision, audio, video, scientific/structured data, robotics/action and real-time interaction into one extensible corpus programme. Its [machine-readable register](../configs/frontier-capability-corpus.json) records candidate datasets and per-family review gates. All candidates remain subject to exact-release rights, privacy, quality, safety and benchmark-contamination checks; the register is not training approval.
