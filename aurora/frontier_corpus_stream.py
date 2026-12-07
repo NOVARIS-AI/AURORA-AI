@@ -88,7 +88,7 @@ def stream_frontier_corpus(
     max_sources: int = 100,
     max_total_rows: int = 10_000,
 ) -> dict[str, Any]:
-    """Stage bounded streaming rows from all configured capability families."""
+    """Stage a bounded, round-robin sample and report actual coverage."""
     if not 1 <= max_rows_per_source <= 100_000:
         raise FrontierStreamError("max_rows_per_source must be between 1 and 100000.")
     if not 1 <= max_total_rows <= 1_000_000:
@@ -107,94 +107,133 @@ def stream_frontier_corpus(
     root.mkdir(parents=True, exist_ok=True)
     records: list[dict[str, Any]] = []
     outcomes: list[dict[str, Any]] = []
+    active: list[dict[str, Any]] = []
+    disabled_count = sum(1 for item in sources if isinstance(item, dict) and item.get("enabled", True) is False)
+
     for source in sources:
-        if len(records) >= max_total_rows or len(outcomes) >= max_sources:
+        if len(active) >= max_sources:
             break
         if not isinstance(source, dict) or source.get("enabled", True) is False:
             continue
         dataset_id = source.get("path")
         family = source.get("family", "unclassified")
-        outcome = {"dataset_id": dataset_id, "family": family, "status": "pending",
-                   "rows_staged": 0, "error": None}
+        outcome = {"dataset_id": dataset_id, "family": family,
+                   "modalities": list(source.get("modalities") or []),
+                   "status": "pending", "rows_staged": 0, "error": None}
+        outcomes.append(outcome)
         try:
-            stream = _load_stream(source)
-            revision = str(source.get("revision") or "hub-resolved-at-run-time")
-            split = str(source.get("split") or "train")
-            source_limit = min(max_rows_per_source, max_total_rows - len(records))
-            for index, row in enumerate(stream):
-                if index >= source_limit:
-                    break
-                safe = _safe_value(dict(row))
-                encoded = json.dumps(safe, ensure_ascii=False, sort_keys=True,
-                                     separators=(",", ":")).encode("utf-8")
-                digest = hashlib.sha256(encoded).hexdigest()
-                sample_id = f"{re.sub(r'[^A-Za-z0-9_.-]+', '-', str(dataset_id))}-{index}-{digest[:12]}"
-                filename = sample_id + ".json"
-                (root / filename).write_bytes(encoded + b"\n")
-                records.append({
-                    "sample_id": sample_id,
-                    "source_id": f"huggingface:{dataset_id}@{revision}",
-                    "family": family,
-                    "modalities": source.get("modalities", []),
-                    "task_types": source.get("task_types", []),
-                    "artifact_ref": filename,
-                    "content_sha256": digest,
-                    "source_context": {
-                        "provider": "huggingface_datasets_streaming",
-                        "dataset_id": dataset_id,
-                        "dataset_url": f"https://huggingface.co/datasets/{dataset_id}",
-                        "revision": revision,
-                        "split": split,
-                        "row_index": index,
-                        "license_claim": source.get("license_claim"),
-                        "rights_status": "pending",
-                        "privacy_status": "not_independently_reviewed",
-                        "quality_status": "not_independently_reviewed",
-                        "training_status": "not_approved",
-                    },
-                })
-                outcome["rows_staged"] += 1
-            outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
+            iterator = iter(_load_stream(source))
+            active.append({"source": source, "iterator": iterator,
+                           "outcome": outcome, "revision": str(source.get("revision") or "hub-resolved-at-run-time"),
+                           "split": str(source.get("split") or "train")})
         except Exception as exc:
             outcome["status"] = "source_error"
             outcome["error"] = str(exc)[:1000]
-        outcomes.append(outcome)
+
+    # Round-robin sampling prevents early large sources from starving later
+    # modalities and capability families when the global cap is reached.
+    while active and len(records) < max_total_rows:
+        next_active = []
+        for state in active:
+            if len(records) >= max_total_rows:
+                next_active.append(state)
+                continue
+            source, outcome = state["source"], state["outcome"]
+            if outcome["rows_staged"] >= max_rows_per_source:
+                outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
+                continue
+            try:
+                row = next(state["iterator"])
+            except StopIteration:
+                outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
+                continue
+            except Exception as exc:
+                outcome["status"] = "source_error"
+                outcome["error"] = str(exc)[:1000]
+                continue
+
+            index = outcome["rows_staged"]
+            dataset_id = source.get("path")
+            safe = _safe_value(dict(row))
+            encoded = json.dumps(safe, ensure_ascii=False, sort_keys=True,
+                                 separators=(",", ":")).encode("utf-8")
+            digest = hashlib.sha256(encoded).hexdigest()
+            sample_id = f"{re.sub(r'[^A-Za-z0-9_.-]+', '-', str(dataset_id))}-{index}-{digest[:12]}"
+            filename = sample_id + ".json"
+            (root / filename).write_bytes(encoded + b"\\n")
+            records.append({
+                "sample_id": sample_id,
+                "source_id": f"huggingface:{dataset_id}@{state['revision']}",
+                "family": state["source"].get("family", "unclassified"),
+                "modalities": state["source"].get("modalities", []),
+                "task_types": state["source"].get("task_types", []),
+                "artifact_ref": filename,
+                "content_sha256": digest,
+                "source_context": {
+                    "provider": "huggingface_datasets_streaming",
+                    "dataset_id": dataset_id,
+                    "dataset_config": source.get("config"),
+                    "dataset_url": f"https://huggingface.co/datasets/{dataset_id}",
+                    "revision": state["revision"],
+                    "split": state["split"],
+                    "row_index": index,
+                    "license_claim": source.get("license_claim"),
+                    "rights_status": "pending",
+                    "privacy_status": "not_independently_reviewed",
+                    "quality_status": "not_independently_reviewed",
+                    "training_status": "not_approved",
+                },
+            })
+            outcome["rows_staged"] += 1
+            next_active.append(state)
+        active = next_active
+
+    for state in active:
+        outcome = state["outcome"]
+        if outcome["status"] == "pending":
+            outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
+
+    family_counts: dict[str, int] = {}
+    modality_counts: dict[str, int] = {}
+    source_counts: dict[str, int] = {}
+    for record in records:
+        family = str(record.get("family") or "unclassified")
+        family_counts[family] = family_counts.get(family, 0) + 1
+        source_id = str(record.get("source_context", {}).get("dataset_id") or "unknown")
+        source_counts[source_id] = source_counts.get(source_id, 0) + 1
+        for modality in set(record.get("modalities") or []):
+            modality_counts[str(modality)] = modality_counts.get(str(modality), 0) + 1
 
     created = datetime.now(timezone.utc).isoformat()
     manifest = {
-        "schema_version": 1,
-        "pipeline": "AURORA_FRONTIER_STREAM_V1",
-        "created_at": created,
-        "records": records,
-        "training_approved": False,
-        "training_started": False,
+        "schema_version": 1, "pipeline": "AURORA_FRONTIER_STREAM_V1",
+        "created_at": created, "records": records,
+        "training_approved": False, "training_started": False,
     }
     report = {
-        "schema_version": 1,
-        "pipeline": "AURORA_FRONTIER_STREAM_V1",
-        "created_at": created,
-        "sources_configured": len(sources),
-        "sources_disabled": sum(1 for item in sources if isinstance(item, dict) and item.get("enabled", True) is False),
-        "sources_attempted": len(outcomes),
+        "schema_version": 2, "pipeline": "AURORA_FRONTIER_STREAM_V1",
+        "created_at": created, "sources_configured": len(sources),
+        "sources_disabled": disabled_count, "sources_attempted": len(outcomes),
         "sources_staged": sum(item["status"] == "staged" for item in outcomes),
-        "rows_staged": len(records),
-        "row_limit": max_total_rows,
+        "rows_staged": len(records), "row_limit": max_total_rows,
         "row_limit_reached": len(records) >= max_total_rows,
-        "outcomes": outcomes,
-        "manifest": str(root / "manifest.json"),
+        "coverage": {"by_capability_family": family_counts,
+                     "by_modality": modality_counts, "by_source": source_counts,
+                     "families_covered": sorted(family_counts),
+                     "modalities_covered": sorted(modality_counts)},
+        "outcomes": outcomes, "manifest": str(root / "manifest.json"),
         "policy": {
-            "streaming_enabled": True,
-            "bulk_download": False,
+            "streaming_enabled": True, "bulk_download": False,
             "max_rows_per_source": max_rows_per_source,
             "max_total_rows": max_total_rows,
+            "sampling_strategy": "round_robin_across_sources",
             "binary_media_materialized": False,
             "source_revision_must_be_pinned_for_reproduction": True,
             "disabled_catalogue_entries_are_not_attempted": True,
             "rights_privacy_quality_review_required_before_training": True,
-            "training_started": False,
-            "weights_changed": False,
+            "training_started": False, "weights_changed": False,
         },
     }
-    (root / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (root / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (root / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (root / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     return report
