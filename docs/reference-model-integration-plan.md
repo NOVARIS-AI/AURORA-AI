@@ -66,3 +66,16 @@
 - No third-party checkpoint has been downloaded or adopted.
 - No AURORA multimodal pretraining has started.
 - This document does not authorize training on any dataset.
+
+
+## Predictive video pathway implementation
+
+AURORA now has an independently authored experimental pathway in `aurora/predictive_video.py`:
+
+- A shared `VideoFrameEncoder` encodes an earlier context clip and a later target clip.
+- A cross-attention predictor maps context tokens to the target token sequence length.
+- The target encoding runs under `torch.no_grad()`; the latent prediction objective therefore updates the context/predictor path without backpropagating through the target pass.
+- Strict timestamp ordering prevents accidentally treating a non-future clip as a future-prediction target.
+- An optional boolean target-token mask supports selecting only chosen target patches for the latent loss.
+
+The pathway is experimental and AURORA-authored. It is JEPA-inspired at the objective level, not a reproduction of V-JEPA 2's architecture, masking strategy, data pipeline, or training recipe. It has not been trained on video data and does not establish video understanding or action anticipation capability. The new unit tests are committed but must be run in CI or a local PyTorch environment before this pathway is considered verified.
