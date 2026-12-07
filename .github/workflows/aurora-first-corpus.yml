@@ -81,6 +81,11 @@ jobs:
             --context-bytes 4096 \
             --report data/frontier-corpus-stream/training-readiness.json \
             --allow-blocked
+      - name: Generate pending source review ledger
+        run: |
+          python scripts/create_source_review_ledger.py \
+            --manifest data/frontier-corpus-stream/manifest.json \
+            --output data/frontier-corpus-stream/source-review-ledger.json
       - name: Upload first corpus sample and provenance report
         uses: actions/upload-artifact@v4
         with:
