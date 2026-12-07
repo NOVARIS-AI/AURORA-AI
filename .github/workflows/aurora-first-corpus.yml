@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/aurora-first-corpus.yml'
       - 'configs/frontier-capability-corpus.json'
+      - 'configs/aurora-s1-master-dataset-registry.json'
+      - 'aurora/s1_registry.py'
+      - 'scripts/validate_s1_dataset_registry.py'
+      - 'tests/test_s1_registry.py'
       - 'aurora/frontier_corpus_stream.py'
       - 'scripts/stream_frontier_corpus.py'
       - 'aurora/frontier_readiness_audit.py'
@@ -38,6 +42,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install 'datasets>=3.0' 'huggingface_hub>=0.26'
           python -m pip install --no-deps -e .
+      - name: Validate preserved user-supplied S1 source registry
+        run: |
+          python scripts/validate_s1_dataset_registry.py \
+            --registry configs/aurora-s1-master-dataset-registry.json \
+            --report data/frontier-corpus-stream/s1-registry-validation.json
       - name: Build first cross-family corpus sample
         run: |
           python scripts/stream_frontier_corpus.py \
