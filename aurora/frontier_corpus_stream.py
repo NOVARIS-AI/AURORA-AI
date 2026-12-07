@@ -160,7 +160,7 @@ def stream_frontier_corpus(
             digest = hashlib.sha256(encoded).hexdigest()
             sample_id = f"{re.sub(r'[^A-Za-z0-9_.-]+', '-', str(dataset_id))}-{index}-{digest[:12]}"
             filename = sample_id + ".json"
-            (root / filename).write_bytes(encoded + b"\\n")
+            (root / filename).write_bytes(encoded + b"\n")
             records.append({
                 "sample_id": sample_id,
                 "source_id": f"huggingface:{dataset_id}@{state['revision']}",
@@ -234,6 +234,6 @@ def stream_frontier_corpus(
             "training_started": False, "weights_changed": False,
         },
     }
-    (root / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
-    (root / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    (root / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (root / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
