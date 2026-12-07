@@ -102,7 +102,7 @@ def test_audit_requires_immutable_source_revision_for_training_readiness(tmp_pat
     root.mkdir()
     data = {"text": "a small staged explanation"}
     raw = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    (root / "row.json").write_bytes(raw + b"\\n")
+    (root / "row.json").write_bytes(raw + b"\n")
     manifest_path = tmp_path / "manifest.json"
     manifest_path.write_text(json.dumps({
         "schema_version": 1,
