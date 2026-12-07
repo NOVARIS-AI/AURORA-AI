@@ -47,7 +47,7 @@
       "code_license": "MIT majority; identified dataset utility files use Apache-2.0",
       "checkpoint_license": "requires exact-artifact review",
       "data_license": "requires per-dataset review",
-      "status": "audit_selected_no_code_import_no_weights",
+      "status": "aurora_authored_predictive_video_pathway_experimental",
       "fork_status": "not_forked"
     },
     {
