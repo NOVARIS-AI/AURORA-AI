@@ -243,10 +243,8 @@ class AuroraModernTransformer(nn.Module):
             raise ValueError("Embedded input sequence exceeds configured block_size.")
         if not embeddings.is_floating_point() or not torch.isfinite(embeddings).all():
             raise ValueError("embeddings must be finite floating-point values.")
-        hidden = embeddings
-        for block in self.blocks:
-            hidden = block(hidden)
-        logits = self.output(self.final_norm(hidden))
+        hidden = self.encode_embeddings(embeddings)
+        logits = self.output(hidden)
         loss = None
         if targets is not None:
             if targets.shape != (batch, sequence) or targets.dtype != torch.long:
@@ -256,18 +254,24 @@ class AuroraModernTransformer(nn.Module):
             )
         return logits, loss
 
-    def forward_multimodal(
-        self,
-        modalities: list[Any],
-        targets: torch.Tensor | None = None,
-    ) -> tuple[torch.Tensor, torch.Tensor | None]:
-        """Concatenate aligned modality token sequences and process them jointly.
+    def encode_embeddings(self, embeddings: torch.Tensor) -> torch.Tensor:
+        """Return shared-backbone hidden states for modality-specific output decoders."""
+        if not isinstance(embeddings, torch.Tensor) or embeddings.ndim != 3:
+            raise ValueError("embeddings must have shape [batch, sequence, d_model].")
+        batch, sequence, width = embeddings.shape
+        if batch < 1 or sequence < 1 or width != self.config.d_model:
+            raise ValueError("Embedded input dimensions must be non-empty and match d_model.")
+        if sequence > self.config.block_size:
+            raise ValueError("Embedded input sequence exceeds configured block_size.")
+        if not embeddings.is_floating_point() or not torch.isfinite(embeddings).all():
+            raise ValueError("embeddings must be finite floating-point values.")
+        hidden = embeddings
+        for block in self.blocks:
+            hidden = block(hidden)
+        return self.final_norm(hidden)
 
-        This is an initial shared-backbone integration point, not a complete
-        multimodal objective. It requires equal batch/device/dtype and all-valid
-        positions; padding, asynchronous stream fusion and timestamp-aware
-        attention are rejected/deferred rather than silently discarded.
-        """
+    def encode_multimodal(self, modalities: list[Any]) -> torch.Tensor:
+        """Fuse unpadded encoded modalities and return hidden states for output heads."""
         if not isinstance(modalities, list) or not modalities:
             raise ValueError("modalities must be a non-empty list of EncodedModality values.")
         parts = []
@@ -286,7 +290,30 @@ class AuroraModernTransformer(nn.Module):
             elif (embeddings.shape[0], embeddings.device, embeddings.dtype) != reference:
                 raise ValueError("All modality sequences must share batch size, device and dtype.")
             parts.append(embeddings)
-        return self.forward_embeddings(torch.cat(parts, dim=1), targets)
+        return self.encode_embeddings(torch.cat(parts, dim=1))
+
+    def forward_multimodal(
+        self,
+        modalities: list[Any],
+        targets: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor | None]:
+        """Concatenate aligned modality token sequences and process them jointly.
+
+        This is an initial shared-backbone integration point, not a complete
+        multimodal objective. It requires equal batch/device/dtype and all-valid
+        positions; padding, asynchronous stream fusion and timestamp-aware
+        attention are rejected/deferred rather than silently discarded.
+        """
+        hidden = self.encode_multimodal(modalities)
+        logits = self.output(hidden)
+        loss = None
+        if targets is not None:
+            if targets.shape != hidden.shape[:2] or targets.dtype != torch.long:
+                raise ValueError("targets must be torch.long and match fused [batch, sequence].")
+            loss = F.cross_entropy(
+                logits.reshape(-1, self.config.vocab_size), targets.reshape(-1)
+            )
+        return logits, loss
 
     def forward(
         self, input_ids: torch.Tensor, targets: torch.Tensor | None = None
