@@ -29,8 +29,9 @@ def test_biological_ce_supports_ignore_index_and_valid_mask():
 
 def test_reconstruction_requires_exact_shape_and_valid_mask():
     pred = torch.randn(2, 3, 4, requires_grad=True)
-    loss = feature_reconstruction_loss(pred, torch.randn_like(pred),
-                                       mask=torch.ones(2, 3, 1, dtype=torch.bool))
+    prefix_mask = torch.ones(2, 3, dtype=torch.bool)
+    prefix_mask[1, -1] = False
+    loss = feature_reconstruction_loss(pred, torch.randn_like(pred), mask=prefix_mask)
     loss.backward()
     assert pred.grad is not None
     with pytest.raises(ObjectiveError, match="shapes must match"):
