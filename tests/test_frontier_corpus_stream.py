@@ -41,3 +41,17 @@ def test_stream_limits_are_bounded(tmp_path):
     config.write_text('{"streaming_sources": []}', encoding="utf-8")
     with pytest.raises(stream.FrontierStreamError):
         stream.stream_frontier_corpus(config, tmp_path / "out", max_rows_per_source=100001)
+
+
+def test_disabled_catalogue_sources_are_not_attempted(tmp_path, monkeypatch):
+    config = tmp_path / "sources.json"
+    config.write_text(json.dumps({"streaming_sources": [
+        {"path": "org/disabled", "family": "tool_api_use", "enabled": False},
+        {"path": "org/enabled", "family": "reasoning_verification"},
+    ]}), encoding="utf-8")
+    seen = []
+    monkeypatch.setattr(stream, "_load_stream", lambda source: (seen.append(source["path"]) or iter([{"x": 1}])))
+    report = stream.stream_frontier_corpus(config, tmp_path / "out")
+    assert seen == ["org/enabled"]
+    assert report["sources_disabled"] == 1
+    assert report["sources_configured"] == 2
