@@ -16,9 +16,12 @@ from aurora.config import ModelConfig
 from aurora.multimodal_generation import GeneratedModality, GenerationError
 from aurora.modality_decoders import (
     AuroraAudioFrameDecoder,
+    AuroraBiologicalSequenceDecoder,
     AuroraByteDecoder,
     AuroraGraphEdgeDecoder,
+    AuroraGraphStructureDecoder,
     AuroraImagePatchDecoder,
+    AuroraPointCloudDecoder,
     AuroraSpatialDecoder,
     AuroraStructuredDecoder,
 )
@@ -52,6 +55,8 @@ class AuroraMultimodalSystem(nn.Module):
         audio_embed_dim: int | None = None,
         vision_image_size: int = 128,
         vision_patch_size: int = 16,
+        biological_vocab_size: int = 32,
+        point_feature_dim: int = 0,
     ) -> None:
         super().__init__()
         if not structured_input_dims or not spatial_input_dims:
@@ -112,6 +117,15 @@ class AuroraMultimodalSystem(nn.Module):
             for name, dim in spatial_input_dims.items()
         })
         self.graph_edge_decoder = AuroraGraphEdgeDecoder(hidden_dim=width)
+        self.graph_structure_decoder = AuroraGraphStructureDecoder(
+            hidden_dim=width, node_feature_dim=graph_node_feature_dim
+        )
+        self.point_cloud_decoder = AuroraPointCloudDecoder(
+            hidden_dim=width, point_feature_dim=point_feature_dim
+        )
+        self.biological_sequence_decoder = AuroraBiologicalSequenceDecoder(
+            hidden_dim=width, vocab_size=biological_vocab_size
+        )
         self.video_order_decoder = nn.Linear(width, 4)
 
     def _encode(self, modality: str, inputs: Mapping[str, torch.Tensor]) -> torch.Tensor:
@@ -175,8 +189,9 @@ class AuroraMultimodalSystem(nn.Module):
         elif modality in self.SPATIAL:
             result["reconstruction"] = self.spatial_decoders[modality](hidden)
         elif modality == "graphs_knowledge":
+            result.update(self.graph_structure_decoder(hidden))
             if "edge_index" in inputs:
-                result["edge_logits"] = self.graph_edge_decoder(hidden, inputs["edge_index"])
+                result["candidate_edge_logits"] = self.graph_edge_decoder(hidden, inputs["edge_index"])
         elif modality == "video":
             result["temporal_order_logits"] = self.video_order_decoder(hidden.mean(dim=1))
         return result
@@ -258,7 +273,14 @@ class AuroraMultimodalSystem(nn.Module):
         if not hidden_states.is_floating_point() or not torch.isfinite(hidden_states).all():
             raise GenerationError("hidden_states must be finite floating-point values.")
 
-        if modality in {"text", "code", "documents", "mathematics", "biological_sequences", "tool_traces"}:
+        if modality == "biological_sequences":
+            logits = self.biological_sequence_decoder(hidden_states)
+            tokens = logits.argmax(dim=-1)
+            return request(modality, {"token_ids": tokens, "logits": logits},
+                           {"operation": "parallel_biological_token_prediction",
+                            "vocab_size": self.biological_sequence_decoder.vocab_size,
+                            "alphabet": meta.get("alphabet", "caller_defined"), **meta})
+        if modality in {"text", "code", "documents", "mathematics", "tool_traces"}:
             logits = self.byte_decoder(hidden_states)
             tokens = logits.argmax(dim=-1)
             return request(modality, {"token_ids": tokens, "logits": logits},
@@ -283,6 +305,25 @@ class AuroraMultimodalSystem(nn.Module):
                             "patch_size": self.image_decoder.patch_size,
                             "note": "Each hidden token is interpreted as one frame patch; spatial patch-grid assembly is external.",
                             **meta})
+        if modality == "graphs_knowledge":
+            graph = self.graph_structure_decoder(hidden_states)
+            threshold = meta.get("edge_threshold", 0.0)
+            if not isinstance(threshold, (int, float)) or not math.isfinite(threshold):
+                raise GenerationError("edge_threshold must be finite.")
+            adjacency = graph["edge_logits"] >= float(threshold)
+            if not meta.get("allow_self_loops", False):
+                diagonal = torch.eye(adjacency.size(-1), device=adjacency.device, dtype=torch.bool)
+                adjacency = adjacency & ~diagonal.unsqueeze(0)
+            return request(modality, {**graph, "adjacency": adjacency},
+                           {"representation": "dense_directed_graph", **meta})
+        if modality == "3d_geometry":
+            geometry = self.point_cloud_decoder(hidden_states)
+            frame = meta.get("coordinate_frame")
+            units = meta.get("coordinate_units")
+            if not isinstance(frame, str) or not frame.strip() or not isinstance(units, str) or not units.strip():
+                raise GenerationError("3D geometry output requires coordinate_frame and coordinate_units metadata.")
+            return request(modality, geometry,
+                           {"coordinate_frame": frame, "coordinate_units": units, **meta})
         if modality in self.structured_decoders:
             values = self.structured_decoders[modality](hidden_states)
             return request(modality, {"values": values},
