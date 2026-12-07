@@ -77,7 +77,7 @@ def test_global_row_limit_is_respected_across_sources(tmp_path, monkeypatch):
     assert report["rows_staged"] == 12
     assert report["row_limit"] == 12
     assert report["row_limit_reached"] is True
-    assert [item["rows_staged"] for item in report["outcomes"]] == [10, 2]
+    assert [item["rows_staged"] for item in report["outcomes"]] == [4, 4, 4]
     assert len(manifest["records"]) == 12
 
 
@@ -88,3 +88,35 @@ def test_global_row_limit_must_be_positive_and_bounded(tmp_path):
         stream.stream_frontier_corpus(config, tmp_path / "out", max_total_rows=0)
     with pytest.raises(stream.FrontierStreamError):
         stream.stream_frontier_corpus(config, tmp_path / "out", max_total_rows=1_000_001)
+
+
+
+def test_round_robin_sampling_reports_family_and_modality_coverage(tmp_path, monkeypatch):
+    config = tmp_path / "sources.json"
+    config.write_text(json.dumps({"streaming_sources": [
+        {"path": "org/text", "family": "language", "modalities": ["text"]},
+        {"path": "org/audio", "family": "speech", "modalities": ["audio", "text"]},
+        {"path": "org/video", "family": "video", "modalities": ["video", "text"]},
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(stream, "_load_stream", lambda source: ({"value": i} for i in range(20)))
+    report = stream.stream_frontier_corpus(
+        config, tmp_path / "out", max_rows_per_source=10, max_total_rows=9)
+    manifest = json.loads((tmp_path / "out" / "manifest.json").read_text(encoding="utf-8"))
+    counts = [item["rows_staged"] for item in report["outcomes"]]
+    assert counts == [3, 3, 3]
+    assert report["coverage"]["by_capability_family"] == {"language": 3, "speech": 3, "video": 3}
+    assert report["coverage"]["by_modality"] == {"text": 9, "audio": 3, "video": 3}
+    assert len(manifest["records"]) == 9
+
+
+def test_load_stream_passes_dataset_config(monkeypatch):
+    captured = {}
+    fake = types.ModuleType("datasets")
+    def load_dataset(**kwargs):
+        captured.update(kwargs)
+        return iter([])
+    fake.load_dataset = load_dataset
+    monkeypatch.setitem(sys.modules, "datasets", fake)
+    list(stream._load_stream({"path": "facebook/voxpopuli", "config": "en", "split": "train"}))
+    assert captured["name"] == "en"
+    assert captured["streaming"] is True
