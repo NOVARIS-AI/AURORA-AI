@@ -55,7 +55,30 @@ jobs:
             --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '50' }}" \
             --max-total-rows 750 \
             --max-sources 50
-      - name: Build user-format AURORA S1 starter shards and manifest\n        run: |\n          python scripts/build_aurora_s1.py \\\n            --output-dir aurora_s1_corpus \\\n            --max-samples-per-source 50 \\\n            --max-total-samples 100\n      - name: Validate user-format S1 manifest and shards\n        run: |\n          python - <<'PY'\n          import json\n          from pathlib import Path\n          root = Path('aurora_s1_corpus')\n          manifest = json.loads((root / 'aurora_s1_manifest.json').read_text())\n          assert manifest['record_schema'] == ['id','lane','modality','text','media_paths','metadata']\n          assert manifest['training_authorized'] is False\n          assert manifest['training_started'] is False\n          for lane in manifest['lanes']:\n              if lane.get('shard_path'):\n                  for line in Path(lane['shard_path']).read_text().splitlines():\n                      row = json.loads(line)\n                      assert set(row) == set(manifest['record_schema'])\n          print(json.dumps({'total_samples': manifest['total_samples'], 'lanes': manifest['lanes']}, indent=2))\n          PY\n      - name: Validate staged corpus manifest and report
+      - name: Build user-format AURORA S1 starter shards and manifest
+        run: |
+          python scripts/build_aurora_s1.py \
+            --output-dir aurora_s1_corpus \
+            --max-samples-per-source 50 \
+            --max-total-samples 100
+      - name: Validate user-format S1 manifest and shards
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path('aurora_s1_corpus')
+          manifest = json.loads((root / 'aurora_s1_manifest.json').read_text())
+          assert manifest['record_schema'] == ['id','lane','modality','text','media_paths','metadata']
+          assert manifest['policy']['training_authorized'] is False
+          assert manifest['policy']['training_started'] is False
+          for lane in manifest['lanes']:
+              if lane.get('shard_path'):
+                  for line in Path(lane['shard_path']).read_text().splitlines():
+                      row = json.loads(line)
+                      assert set(row) == set(manifest['record_schema'])
+          print(json.dumps({'total_samples': manifest['total_samples'], 'lanes': manifest['lanes']}, indent=2))
+          PY
+      - name: Validate staged corpus manifest and report
         run: |
           python - <<'PY'
           import json
