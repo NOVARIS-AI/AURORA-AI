@@ -115,6 +115,7 @@ def prepare_foundation_dataset(
 
     exact_seen: dict[str, str] = {}
     canonical_seen: dict[str, str] = {}
+    split_by_fingerprint: dict[str, str] = {}
     simhash_buckets: dict[tuple[int, int], set[tuple[int, str]]] = defaultdict(set)
     duplicates: list[dict[str, Any]] = []
     contamination: list[dict[str, Any]] = []
@@ -136,10 +137,16 @@ def prepare_foundation_dataset(
             contamination.append({"sample_id": sample.sample_id, "source_id": sample.source_id, "sha256": digest, "reason": "evaluation_fingerprint_match"})
             continue
         if digest in exact_seen:
-            duplicates.append({"sample_id": sample.sample_id, "duplicate_of": exact_seen[digest], "sha256": digest, "source_id": sample.source_id})
+            previous_id = exact_seen[digest]
+            duplicates.append({"sample_id": sample.sample_id, "duplicate_of": previous_id, "sha256": digest, "source_id": sample.source_id})
+            if split_by_fingerprint[digest] != sample.split:
+                contamination.append({"sample_id": sample.sample_id, "duplicate_of": previous_id, "sha256": digest, "reason": "exact_duplicate_crosses_dataset_splits"})
             continue
         if normalized_hash in canonical_seen:
-            duplicates.append({"sample_id": sample.sample_id, "duplicate_of": canonical_seen[normalized_hash], "sha256": digest, "reason": "normalized_exact_duplicate", "source_id": sample.source_id})
+            previous_id = canonical_seen[normalized_hash]
+            duplicates.append({"sample_id": sample.sample_id, "duplicate_of": previous_id, "sha256": digest, "reason": "normalized_exact_duplicate", "source_id": sample.source_id})
+            if split_by_fingerprint[normalized_hash] != sample.split:
+                contamination.append({"sample_id": sample.sample_id, "duplicate_of": previous_id, "sha256": digest, "reason": "normalized_duplicate_crosses_dataset_splits"})
             continue
 
         signature = _simhash(text)
@@ -147,7 +154,7 @@ def prepare_foundation_dataset(
         candidates: set[tuple[int, str]] = set()
         for band in range(4):
             candidates.update(simhash_buckets[(band, (signature >> (band * 16)) & 0xFFFF)])
-        for previous_signature, previous_id in candidates:
+        for previous_signature, previous_id in sorted(candidates, key=lambda item: item[1]):
             distance = _distance(signature, previous_signature)
             if distance <= near_duplicate_distance:
                 near_duplicates.append({"sample_id": sample.sample_id, "possible_duplicate_of": previous_id, "simhash_hamming_distance": distance, "action": "flag_only_keep_for_review"})
@@ -155,7 +162,9 @@ def prepare_foundation_dataset(
         for band in range(4):
             simhash_buckets[(band, (signature >> (band * 16)) & 0xFFFF)].add((signature, sample.sample_id))
         exact_seen[digest] = sample.sample_id
+        split_by_fingerprint[digest] = sample.split
         canonical_seen[normalized_hash] = sample.sample_id
+        split_by_fingerprint[normalized_hash] = sample.split
 
         language = row.get("language") or row.get("language_code") or "und"
         if not isinstance(language, str) or not language.strip():
