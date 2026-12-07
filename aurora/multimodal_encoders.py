@@ -166,3 +166,188 @@ class VideoFrameEncoder(nn.Module):
             timestamps_seconds=times,
             segment_metadata={"frame_count": frame_count, "patches_per_frame": patch_count},
         )
+
+class GraphStructureEncoder(nn.Module):
+    """Encode batched graphs as node-token sequences using directed message passing.
+
+    Inputs use padded dense adjacency matrices so batches can contain graphs with
+    different node counts. adjacency[b, i, j] means an edge from node i to j.
+    The encoder keeps node order and graph structure; it does not invent a
+    universal serialization for arbitrary graph schemas.
+    """
+
+    def __init__(self, node_feature_count: int, hidden_size: int, *,
+                 message_layers: int = 2, max_nodes: int = 4096) -> None:
+        super().__init__()
+        if min(node_feature_count, hidden_size, message_layers, max_nodes) < 1:
+            raise ValueError("Graph encoder dimensions must be positive.")
+        self.node_feature_count = node_feature_count
+        self.hidden_size = hidden_size
+        self.max_nodes = max_nodes
+        self.input_projection = nn.Linear(node_feature_count, hidden_size)
+        self.incoming = nn.ModuleList(
+            nn.Linear(hidden_size, hidden_size, bias=False) for _ in range(message_layers)
+        )
+        self.outgoing = nn.ModuleList(
+            nn.Linear(hidden_size, hidden_size, bias=False) for _ in range(message_layers)
+        )
+        self.updates = nn.ModuleList(
+            nn.Sequential(
+                nn.Linear(hidden_size * 3, hidden_size * 2),
+                nn.GELU(),
+                nn.Linear(hidden_size * 2, hidden_size),
+            ) for _ in range(message_layers)
+        )
+        self.norms = nn.ModuleList(nn.LayerNorm(hidden_size) for _ in range(message_layers))
+
+    def forward(self, node_features: torch.Tensor, adjacency: torch.Tensor, *,
+                node_mask: torch.Tensor | None = None, graph_type: str = "generic",
+                node_feature_schema: str | None = None) -> EncodedModality:
+        if not isinstance(node_features, torch.Tensor) or node_features.ndim != 3:
+            raise ModalityAdapterError("Node features must have shape [batch, nodes, features].")
+        batch, nodes, features = node_features.shape
+        if nodes < 1 or nodes > self.max_nodes or features != self.node_feature_count:
+            raise ModalityAdapterError("Graph node count or feature width is invalid.")
+        if not node_features.is_floating_point() or not torch.isfinite(node_features).all():
+            raise ModalityAdapterError("Graph node features must be finite floating-point values.")
+        if not isinstance(adjacency, torch.Tensor) or tuple(adjacency.shape) != (batch, nodes, nodes):
+            raise ModalityAdapterError("Adjacency must have shape [batch, nodes, nodes].")
+        if adjacency.dtype == torch.bool:
+            edge_mask = adjacency
+        elif adjacency.is_floating_point() or adjacency.dtype in (
+            torch.uint8, torch.int8, torch.int16, torch.int32, torch.int64
+        ):
+            if not torch.isfinite(adjacency).all():
+                raise ModalityAdapterError("Adjacency must be finite.")
+            if torch.any(adjacency < 0):
+                raise ModalityAdapterError("Adjacency weights cannot be negative.")
+            edge_mask = adjacency != 0
+        else:
+            raise ModalityAdapterError("Adjacency must be boolean or numeric.")
+        if node_mask is None:
+            node_mask = torch.ones((batch, nodes), dtype=torch.bool, device=node_features.device)
+        if not isinstance(node_mask, torch.Tensor) or tuple(node_mask.shape) != (batch, nodes):
+            raise ModalityAdapterError("node_mask must have shape [batch, nodes].")
+        if not torch.all((node_mask == 0) | (node_mask == 1)):
+            raise ModalityAdapterError("node_mask values must be binary.")
+        node_mask = node_mask.to(device=node_features.device, dtype=torch.bool)
+        edge_mask = edge_mask.to(device=node_features.device)
+        if torch.any(edge_mask & ~(node_mask[:, :, None] & node_mask[:, None, :])):
+            raise ModalityAdapterError("Edges cannot reference padded or masked nodes.")
+
+        weights = adjacency.to(device=node_features.device, dtype=node_features.dtype)
+        weights = weights * (node_mask[:, :, None] & node_mask[:, None, :]).to(weights.dtype)
+        outgoing_degree = weights.sum(dim=-1, keepdim=True).clamp_min(1.0)
+        incoming_degree = weights.sum(dim=-2).unsqueeze(-1).clamp_min(1.0)
+        h = self.input_projection(node_features)
+        for in_layer, out_layer, update, norm in zip(
+            self.incoming, self.outgoing, self.updates, self.norms
+        ):
+            outgoing_messages = torch.bmm(weights, h) / outgoing_degree
+            incoming_messages = torch.bmm(weights.transpose(1, 2), h) / incoming_degree
+            delta = update(torch.cat((h, out_layer(outgoing_messages),
+                                      in_layer(incoming_messages)), dim=-1))
+            h = norm(h + delta)
+            h = h * node_mask.unsqueeze(-1).to(h.dtype)
+
+        edge_counts = edge_mask.sum(dim=(1, 2)).tolist()
+        metadata = {
+            "graph_type": graph_type,
+            "directed_adjacency": True,
+            "node_counts": node_mask.sum(dim=1).tolist(),
+            "edge_counts": [int(value) for value in edge_counts],
+        }
+        if node_feature_schema is not None:
+            metadata["node_feature_schema"] = node_feature_schema
+        encoded = EncodedModality(
+            "graphs_and_networks", h, node_mask, segment_metadata=metadata
+        )
+        encoded.validate(expected_hidden_size=self.hidden_size)
+        return encoded
+
+
+class PointCloud3DEncoder(nn.Module):
+    """Encode 3D point clouds as geometry-aware point-token sequences.
+
+    Coordinates are retained in the caller's declared frame and units. The
+    encoder does not silently normalize away physical scale or coordinate
+    meaning; optional point attributes are projected alongside xyz geometry.
+    """
+
+    def __init__(self, hidden_size: int, *, point_feature_count: int = 0,
+                 max_points: int = 65536, fourier_bands: int = 4) -> None:
+        super().__init__()
+        if min(hidden_size, max_points, fourier_bands) < 1 or point_feature_count < 0:
+            raise ValueError("3D encoder dimensions are invalid.")
+        self.hidden_size = hidden_size
+        self.point_feature_count = point_feature_count
+        self.max_points = max_points
+        self.fourier_bands = fourier_bands
+        geometry_width = 3 * (1 + 2 * fourier_bands)
+        self.projection = nn.Sequential(
+            nn.Linear(geometry_width + point_feature_count, hidden_size * 2),
+            nn.GELU(),
+            nn.Linear(hidden_size * 2, hidden_size),
+            nn.LayerNorm(hidden_size),
+        )
+
+    def forward(self, points: torch.Tensor, *, point_features: torch.Tensor | None = None,
+                point_mask: torch.Tensor | None = None, coordinate_frame: str,
+                coordinate_units: str) -> EncodedModality:
+        if not isinstance(points, torch.Tensor) or points.ndim != 3 or points.shape[-1] != 3:
+            raise ModalityAdapterError("3D points must have shape [batch, points, 3].")
+        batch, count, _ = points.shape
+        if count < 1 or count > self.max_points:
+            raise ModalityAdapterError(f"Point count must be in [1, {self.max_points}].")
+        if not points.is_floating_point() or not torch.isfinite(points).all():
+            raise ModalityAdapterError("3D coordinates must be finite floating-point values.")
+        if not isinstance(coordinate_frame, str) or not coordinate_frame.strip():
+            raise ModalityAdapterError("coordinate_frame must be declared.")
+        if not isinstance(coordinate_units, str) or not coordinate_units.strip():
+            raise ModalityAdapterError("coordinate_units must be declared.")
+
+        if point_features is None:
+            if self.point_feature_count:
+                raise ModalityAdapterError("This encoder configuration requires point_features.")
+            point_features = points.new_zeros((batch, count, 0))
+        if not isinstance(point_features, torch.Tensor) or tuple(point_features.shape) != (
+            batch, count, self.point_feature_count
+        ):
+            raise ModalityAdapterError(
+                f"point_features must have shape [batch, points, {self.point_feature_count}]."
+            )
+        if not point_features.is_floating_point() or not torch.isfinite(point_features).all():
+            raise ModalityAdapterError("Point attributes must be finite floating-point values.")
+
+        if point_mask is None:
+            point_mask = torch.ones((batch, count), dtype=torch.bool, device=points.device)
+        if not isinstance(point_mask, torch.Tensor) or tuple(point_mask.shape) != (batch, count):
+            raise ModalityAdapterError("point_mask must have shape [batch, points].")
+        if not torch.all((point_mask == 0) | (point_mask == 1)):
+            raise ModalityAdapterError("point_mask values must be binary.")
+        point_mask = point_mask.to(device=points.device, dtype=torch.bool)
+
+        frequencies = (2.0 ** torch.arange(
+            self.fourier_bands, device=points.device, dtype=points.dtype
+        )) * torch.pi
+        phase = points.unsqueeze(-1) * frequencies
+        geometry = torch.cat(
+            (points, torch.sin(phase).flatten(-2), torch.cos(phase).flatten(-2)), dim=-1
+        )
+        embeddings = self.projection(torch.cat(
+            (geometry, point_features.to(points.dtype)), dim=-1
+        ))
+        embeddings = embeddings * point_mask.unsqueeze(-1).to(embeddings.dtype)
+        encoded = EncodedModality(
+            "3d_geometry_and_point_clouds", embeddings, point_mask,
+            segment_metadata={
+                "coordinate_frame": coordinate_frame,
+                "coordinate_units": coordinate_units,
+                "point_counts": point_mask.sum(dim=1).tolist(),
+                "fourier_bands": self.fourier_bands,
+                "scale_preserved": True,
+            },
+        )
+        encoded.validate(expected_hidden_size=self.hidden_size)
+        return encoded
+
