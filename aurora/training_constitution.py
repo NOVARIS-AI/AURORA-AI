@@ -34,6 +34,15 @@ def validate_constitution(data: dict[str, Any], *, ontology: dict[str, Any] | No
         raise ValueError("scope must explicitly be worldwide")
     if "open-ended" not in str(scope.get("languages", "")):
         raise ValueError("language coverage must remain open-ended")
+    multimodal = scope.get("multimodal_policy")
+    required_modalities = {"text_and_code", "images_and_diagrams", "audio_and_speech",
+                           "music_and_non_speech_audio", "video_and_temporal_events",
+                           "spatial_geometry_and_3d", "scientific_and_sensor_data",
+                           "structured_tables_and_graphs"}
+    if not isinstance(multimodal, dict) or multimodal.get("no_modality_is_optional_in_the_long_term_goal") is not True:
+        raise ValueError("multimodal learning must be a core long-term commitment")
+    if not required_modalities.issubset(set(multimodal.get("modalities", []))):
+        raise ValueError("multimodal scope is missing one or more required modality families")
     routes = scope.get("knowledge_routes", [])
     for route in ("formal", "informal", "non_certified", "indigenous", "apprenticeship", "self_directed"):
         if route not in routes:
