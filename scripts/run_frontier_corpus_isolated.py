@@ -57,11 +57,17 @@ def verify_output(root: Path) -> tuple[bool, str]:
         if not artifact.is_file():
             return False, f"record {index} artifact is missing: {name}"
         try:
-            payload = artifact.read_bytes().rstrip(b"\r\n")
-        except OSError as exc:
-            return False, f"record {index} artifact cannot be read: {exc}"
-        if hashlib.sha256(payload).hexdigest() != digest:
+            # Verify the canonical JSON payload, not newline-sensitive file bytes.
+            # The streamer hashes compact sorted JSON before appending a storage newline.
+            stored = json.loads(artifact.read_text(encoding="utf-8"))
+            canonical = json.dumps(
+                stored, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            return False, f"record {index} artifact is unreadable JSON: {exc}"
+        if hashlib.sha256(canonical).hexdigest() != digest:
             return False, f"record {index} artifact hash mismatch: {name}"
+
     return True, f"verified {len(records)} staged sample files"
 
 
