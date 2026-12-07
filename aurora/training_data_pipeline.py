@@ -69,8 +69,8 @@ def prepare_foundation_dataset(
     near_duplicate_distance: int = 3,
 ) -> dict[str, Any]:
     """Validate, tokenize, audit and fingerprint an existing cleared candidate corpus."""
-    if not 0 <= near_duplicate_distance <= 8:
-        raise DataPipelineError("near_duplicate_distance must be between 0 and 8.")
+    if not 0 <= near_duplicate_distance <= 3:
+        raise DataPipelineError("near_duplicate_distance must be between 0 and 3.")
 
     manifest_path, root = Path(manifest_path), Path(corpus_root).resolve()
     samples, _ = load_corpus(manifest_path, root)
