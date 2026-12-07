@@ -24,7 +24,7 @@ This baseline is valuable because it is executable and auditable. It is not the 
 | Candidate | Research question | Adoption condition |
 |---|---|---|
 | Dense decoder-only Transformer | Establish a reproducible quality/throughput baseline | Baseline tests and matched training run |
-| RMSNorm + RoPE + GQA + SwiGLU | Improve stability, attention efficiency and parameter use | Better quality or efficiency at matched compute |
+| RMSNorm + RoPE + GQA + SwiGLU | Improve stability, attention efficiency and parameter use | Experimental 67.1M candidate implemented; training and matched evaluation still required |
 | Local/global attention | Improve long-context efficiency | Better long-context quality and memory with no unacceptable regression |
 | Multi-token prediction | Improve representation or training efficiency | Controlled held-out gain |
 | Mixture-of-Experts | Increase capacity per active FLOP | Quality/latency/cost benefit after distributed-system overhead |
@@ -112,6 +112,6 @@ Prevent train/test contamination at source, document and entity levels where pos
 
 ## 9. First implementation milestone
 
-Stage 1 creates this research blueprint, a versioned architecture and tokenizer hypothesis configuration, an optional SentencePiece tokenizer benchmark/training utility, a first-order compute estimator and unit tests.
+Stage 1 creates this research blueprint, a versioned architecture and tokenizer hypothesis configuration, an experimental RMSNorm/RoPE/GQA/SwiGLU model candidate, an optional rights-gated SentencePiece tokenizer benchmark/training utility, a first-order compute estimator and unit tests.
 
 It does not replace byte-v1, alter the 70M model architecture, approve training data, launch training, or claim capability improvement. Those require subsequent controlled experiments.
