@@ -43,15 +43,15 @@ def train_sentencepiece(input_files: Iterable[str | Path], model_prefix: str | P
                         vocab_size: int = 32000, model_type: str = "unigram") -> dict[str, str]:
     """Train an optional SentencePiece candidate; never changes model configs."""
     files = [str(Path(path)) for path in input_files]
+    if vocab_size < 300:
+        raise ValueError("vocab_size must be at least 300 when byte_fallback is enabled.")
+    if model_type not in {"unigram", "bpe", "char", "word"}:
+        raise ValueError("model_type must be unigram, bpe, char or word.")
     if not files:
         raise ValueError("At least one corpus file is required.")
     missing = [path for path in files if not Path(path).is_file()]
     if missing:
         raise FileNotFoundError(f"Tokenizer input file not found: {missing[0]}")
-    if vocab_size < 300:
-        raise ValueError("vocab_size must be at least 300 when byte_fallback is enabled.")
-    if model_type not in {"unigram", "bpe", "char", "word"}:
-        raise ValueError("model_type must be unigram, bpe, char or word.")
     try:
         import sentencepiece as spm
     except ImportError as exc:
