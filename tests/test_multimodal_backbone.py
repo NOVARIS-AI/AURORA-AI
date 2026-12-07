@@ -48,3 +48,23 @@ def test_shared_backbone_rejects_padded_sequences_until_masked_attention_exists(
         assert "Padded modality sequences" in str(exc)
     else:
         raise AssertionError("Expected padded input to be rejected.")
+
+
+
+def test_gradients_flow_from_multiple_modalities_through_shared_backbone():
+    from aurora.multimodal_encoders import AudioFrameEncoder, ImagePatchEncoder
+
+    model = _tiny_model()
+    image_encoder = ImagePatchEncoder(16, patch_size=8)
+    audio_encoder = AudioFrameEncoder(16, frame_size=8, hop_size=4)
+    image = image_encoder(torch.randn(2, 3, 16, 16))
+    audio = audio_encoder(torch.randn(2, 1, 24), sample_rate_hz=8000)
+    logits, _ = model.forward_multimodal([image, audio])
+    loss = logits.square().mean()
+    loss.backward()
+
+    assert image_encoder.projection.weight.grad is not None
+    assert audio_encoder.projection.weight.grad is not None
+    assert model.blocks[0].attention.query.weight.grad is not None
+    assert torch.isfinite(image_encoder.projection.weight.grad).all()
+    assert torch.isfinite(audio_encoder.projection.weight.grad).all()
