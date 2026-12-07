@@ -35,6 +35,9 @@ def main() -> int:
     parser.add_argument("--jsonl", action="store_true",
                         help="Read JSONL records with explicit language and text fields.")
     parser.add_argument("--train-sentencepiece", action="store_true")
+    parser.add_argument("--training-manifest")
+    parser.add_argument("--corpus-root")
+    parser.add_argument("--rights-report")
     parser.add_argument("--sentencepiece-model")
     parser.add_argument("--model-prefix", default="runs/tokenizer/aurora-spm")
     parser.add_argument("--vocab-size", type=int, default=32000)
@@ -99,8 +102,11 @@ def main() -> int:
 
     model_path = args.sentencepiece_model
     if args.train_sentencepiece:
+        required = (args.training_manifest, args.corpus_root, args.rights_report)
+        if any(value is None for value in required):
+            parser.error("--train-sentencepiece requires --training-manifest, --corpus-root and --rights-report.")
         trained = train_sentencepiece(
-            args.input, args.model_prefix,
+            args.training_manifest, args.corpus_root, args.rights_report, args.model_prefix,
             vocab_size=args.vocab_size, model_type=args.model_type,
         )
         report["sentencepiece_training"] = trained
