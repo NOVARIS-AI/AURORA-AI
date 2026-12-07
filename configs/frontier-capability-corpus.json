@@ -554,20 +554,20 @@
       "ingestion": "catalogued_not_ingested"
     },
     {
-      "id": "ucf101_video",
-      "name": "UCF101 video",
-      "family": "video_temporal_understanding",
-      "url": "https://huggingface.co/datasets/Sierkinhane/ucf101",
-      "review": "dataset card/licence needs confirmation; not eligible for training yet",
-      "ingestion": "catalogued_candidate"
-    },
-    {
       "id": "graphinfer",
       "name": "GraphInfer graph reasoning corpus",
       "family": "reasoning_verification",
       "url": "https://huggingface.co/datasets/graphinfer/graphinfer",
       "review": "verify exact dataset card, source provenance and task split before ingestion",
       "ingestion": "catalogued_not_ingested"
+    },
+    {
+      "id": "video_generic_intake",
+      "name": "Rights-cleared general-purpose video datasets",
+      "family": "video_temporal_understanding",
+      "url": "https://huggingface.co/docs/hub/en/datasets-video",
+      "review": "generic intake specification only; add individual datasets after content, rights, privacy and source schema review",
+      "ingestion": "catalogue_specification_only"
     }
   ],
   "implementation_notes": {
@@ -748,20 +748,6 @@
         "music_understanding"
       ],
       "license_claim": "unverified; stage for provenance and exact-source review only"
-    },
-    {
-      "path": "Sierkinhane/ucf101",
-      "family": "video_temporal_understanding",
-      "split": "train",
-      "modalities": [
-        "video",
-        "text"
-      ],
-      "task_types": [
-        "action_recognition",
-        "temporal_understanding"
-      ],
-      "license_claim": "not stated in surfaced dataset card; stage for provenance and rights review only"
     },
     {
       "path": "isaaccorley/GeoPathfinder",
