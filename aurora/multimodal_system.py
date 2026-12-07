@@ -189,9 +189,11 @@ class AuroraMultimodalSystem(nn.Module):
         elif modality in self.SPATIAL:
             result["reconstruction"] = self.spatial_decoders[modality](hidden)
         elif modality == "graphs_knowledge":
-            result.update(self.graph_structure_decoder(hidden))
+            graph_output = self.graph_structure_decoder(hidden)
+            result["node_feature_predictions"] = graph_output["node_features"]
+            result["adjacency_logits"] = graph_output["edge_logits"]
             if "edge_index" in inputs:
-                result["candidate_edge_logits"] = self.graph_edge_decoder(hidden, inputs["edge_index"])
+                result["edge_logits"] = self.graph_edge_decoder(hidden, inputs["edge_index"])
         elif modality == "video":
             result["temporal_order_logits"] = self.video_order_decoder(hidden.mean(dim=1))
         return result
