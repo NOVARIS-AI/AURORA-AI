@@ -143,3 +143,26 @@ def test_stream_iterators_are_closed_when_global_cap_is_reached(tmp_path, monkey
     monkeypatch.setattr(stream, "_load_stream", lambda source: ClosingIterator())
     stream.stream_frontier_corpus(config, tmp_path / "out", max_rows_per_source=10, max_total_rows=2)
     assert len(closed) == 2
+
+
+
+def test_media_references_are_linked_without_copying_binary_payloads():
+    refs = stream._collect_media_references({
+        "audio": {"path": "https://example.org/audio/sample.wav"},
+        "video": {"bytes": b"video-bytes"},
+        "image": {"path": "/runner/private/cache/image.png"},
+        "caption": "A short caption",
+    }, ["audio", "video", "image", "text"])
+    by_type = {item["modality"]: item for item in refs}
+    assert by_type["audio"]["reference_type"] == "remote_url"
+    assert by_type["audio"]["reference"] == "https://example.org/audio/sample.wav"
+    assert by_type["video"]["reference_type"] == "inline_payload_omitted"
+    assert by_type["video"]["byte_length"] == len(b"video-bytes")
+    assert by_type["image"]["reference_type"] == "local_path_omitted"
+    assert by_type["image"]["reference"] is None
+    assert all(item["modality"] != "text" for item in refs)
+
+
+def test_declared_media_without_asset_is_explicitly_metadata_only():
+    refs = stream._collect_media_references({"caption": "speech transcript"}, ["audio", "video"])
+    assert {item["modality"]: item["reference_type"] for item in refs} == {"audio": "metadata_only", "video": "metadata_only"}
