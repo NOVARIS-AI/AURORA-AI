@@ -1,5 +1,5 @@
 import pytest
-from aurora.tokenizer_research import benchmark_byte_tokenizer, train_sentencepiece
+from aurora.tokenizer_research import (benchmark_byte_tokenizer, benchmark_byte_tokenizer_by_language, train_sentencepiece)
 
 def test_byte_tokenizer_metrics_cover_multilingual_scripts_and_emoji():
     texts = ["Hello world", "ગુજરાતી ભાષા", "العربية", "日本語", "हिन्दी", "🌍"]
@@ -21,3 +21,14 @@ def test_sentencepiece_training_validates_before_optional_import(tmp_path):
         train_sentencepiece([], tmp_path / "bad", vocab_size=100)
     with pytest.raises(ValueError, match="At least one corpus"):
         train_sentencepiece([], tmp_path / "bad")
+
+
+def test_language_metrics_are_reported_separately():
+    reports = benchmark_byte_tokenizer_by_language({
+        "en": ["Hello world"],
+        "yo": ["Ẹ káàbọ̀"],
+        "ja": ["こんにちは"],
+    })
+    assert set(reports) == {"en", "yo", "ja"}
+    assert reports["en"]["bytes_per_token"] == 1.0
+    assert reports["yo"]["utf8_bytes"] > reports["yo"]["unicode_characters"]
