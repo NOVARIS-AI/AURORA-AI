@@ -145,3 +145,22 @@ def test_encode_samples_attaches_weights_to_document_chunks(tmp_path):
     assert streams["train"].sampling_weights == [4.5]
     assert streams["validation"].sampling_weights == [1.0]
     assert streams["test"].sampling_weights == [1.0]
+
+
+def test_modern_training_requires_explicit_candidate_authorization(tmp_path):
+    import json
+    from pathlib import Path
+    from aurora.unified_training import train_modern_foundation_model
+
+    config_path = Path("configs/model-modern-70m-research.json")
+    with pytest.raises(UnifiedTrainingError, match="not authorized"):
+        train_modern_foundation_model(
+            config_path=config_path,
+            tokenizer_model_path=tmp_path / "missing.model",
+            manifest_path=tmp_path / "missing-manifest.json",
+            corpus_root=tmp_path / "missing-corpus",
+            rights_report_path=tmp_path / "missing-rights.json",
+            output_dir=tmp_path / "output",
+            max_steps=1,
+            warmup_steps=0,
+        )
