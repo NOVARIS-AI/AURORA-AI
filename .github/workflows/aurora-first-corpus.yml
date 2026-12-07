@@ -124,6 +124,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: aurora-unified-multimodal-corpus-750-v6
-          path: |\n            data/frontier-corpus-stream/\n            aurora_s1_corpus/
+          path: |
+            data/frontier-corpus-stream/
+            aurora_s1_corpus/
           if-no-files-found: error
           retention-days: 30
