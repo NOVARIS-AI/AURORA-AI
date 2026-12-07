@@ -178,12 +178,29 @@ def stream_frontier_corpus(
         family = source.get("family", "unclassified")
         outcome = {"dataset_id": dataset_id, "family": family,
                    "modalities": list(source.get("modalities") or []),
-                   "status": "pending", "rows_staged": 0, "error": None}
+                   "status": "pending", "row_offset": source.get("row_offset", 0),
+                   "rows_staged": 0, "error": None}
         outcomes.append(outcome)
         try:
+            row_offset = source.get("row_offset", 0)
+            if isinstance(row_offset, bool) or not isinstance(row_offset, int) or not 0 <= row_offset <= 1_000_000:
+                raise FrontierStreamError("row_offset must be an integer between 0 and 1000000.")
             iterator = iter(_load_stream(source))
+            exhausted = False
+            for _ in range(row_offset):
+                try:
+                    next(iterator)
+                except StopIteration:
+                    exhausted = True
+                    break
+            if exhausted:
+                outcome["status"] = "empty"
+                outcome["error"] = "Source ended before the configured row_offset."
+                _close_stream(iterator)
+                continue
             active.append({"source": source, "iterator": iterator,
-                           "outcome": outcome, "revision": str(source.get("revision") or "hub-resolved-at-run-time"),
+                           "outcome": outcome, "row_offset": row_offset,
+                           "revision": str(source.get("revision") or "hub-resolved-at-run-time"),
                            "split": str(source.get("split") or "train")})
         except Exception as exc:
             outcome["status"] = "source_error"
@@ -214,7 +231,7 @@ def stream_frontier_corpus(
                 _close_stream(state["iterator"])
                 continue
 
-            index = outcome["rows_staged"]
+            index = state["row_offset"] + outcome["rows_staged"]
             dataset_id = source.get("path")
             raw_row = dict(row)
             safe = _safe_value(raw_row)
