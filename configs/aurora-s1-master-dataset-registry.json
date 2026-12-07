@@ -1092,7 +1092,7 @@
         "sensor"
       ],
       "source_identifier": "VisGel",
-      "source_url": "https://github.com/",
+      "source_url": "https://github.com/search?q=VisGel&type=repositories",
       "source_kind": "dataset_or_data_portal",
       "supplied_by": "user_master_directory_2026-12-07",
       "collection_group": "new_master_directory",
@@ -1360,7 +1360,7 @@
     {
       "id": "previous_source_16",
       "name": "WebVid",
-      "url": "https://huggingface.co/datasets/TempoFunk/webvid-10M",
+      "url": "https://huggingface.co/datasets?search=WebVid",
       "source_kind": "dataset_candidate",
       "supplied_by": "user_previous_source_list",
       "collection_group": "previous_user_supplied_sources",
