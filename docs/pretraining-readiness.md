@@ -110,3 +110,11 @@ This snapshot is a coverage/intake test, not a pretraining corpus. The immediate
 data work is to resolve and pin source revisions, complete source-specific and
 sample-specific rights/privacy/quality reviews, and expand eligible text well
 beyond this small engineering sample.
+
+
+Every corpus workflow artifact now also contains
+`source-review-ledger.json`. It groups samples by exact source/revision and
+provides pending review fields for release identity, license/permission evidence,
+privacy, quality, contamination, reviewer and rationale. It is a review
+checklist only; it cannot approve any sample or replace the exact-sample rights
+receipt.
