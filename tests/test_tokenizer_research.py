@@ -43,3 +43,25 @@ def test_bounded_utf8_prefix_trims_only_partial_trailing_codepoint():
     assert _decode_bounded_utf8("Yorùbá".encode("utf-8")[:-1]) == "Yorùb"
     with pytest.raises(UnicodeDecodeError):
         _decode_bounded_utf8(b"valid\xffinvalid")
+
+
+def test_jsonl_cli_emits_per_language_report(tmp_path, monkeypatch):
+    import json
+    import sys
+    from scripts.benchmark_tokenizers import main
+
+    source = tmp_path / "samples.jsonl"
+    source.write_text(
+        '{"language":"en","text":"Hello world"}\n'
+        '{"language":"yo","text":"Ẹ káàbọ̀"}\n',
+        encoding="utf-8",
+    )
+    output = tmp_path / "tokenizer-report.json"
+    monkeypatch.setattr(sys, "argv", [
+        "benchmark_tokenizers", "--input", str(source), "--jsonl",
+        "--output", str(output),
+    ])
+    assert main() == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert set(report["per_language_byte_v1"]) == {"en", "yo"}
+    assert report["tokenizer_migration_authorized"] is False
