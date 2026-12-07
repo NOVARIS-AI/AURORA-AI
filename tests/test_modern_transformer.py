@@ -51,7 +51,7 @@ def test_modern_config_rejects_invalid_grouping_and_rope_dimensions():
     with pytest.raises(ValueError, match="divisible by n_kv_heads"):
         tiny_config(n_heads=6, n_kv_heads=4, d_model=24)
     with pytest.raises(ValueError, match="even attention head"):
-        tiny_config(d_model=30, n_heads=5, n_kv_heads=1)
+        tiny_config(d_model=35, n_heads=5, n_kv_heads=1)
 
 
 def test_modern_model_respects_parameter_budget():
