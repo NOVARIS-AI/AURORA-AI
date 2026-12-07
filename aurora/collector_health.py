@@ -18,19 +18,26 @@ EXCLUDED = {"collector-health-history.jsonl", "collector-health-state.json"}
 def _fingerprint(row: Any) -> str:
     if isinstance(row, dict):
         identity = None
-        for key in ("source_id", "content_sha256", "doi", "url", "uri", "id", "qid", "page_id"):
+        for key in ("source_id", "doi", "url", "uri", "id", "qid", "page_id"):
             value = row.get(key)
             if isinstance(value, (str, int)) and str(value).strip():
                 identity = f"{key}:{str(value).strip().lower()}"
                 break
         if identity is not None:
-            raw = identity.encode("utf-8")
+            content_digest = row.get("content_sha256")
+            if not (isinstance(content_digest, str) and len(content_digest) == 64):
+                payload = next((row.get(key) for key in ("content", "definition_text", "text", "abstract") if isinstance(row.get(key), str) and row.get(key).strip()), None)
+                if payload is not None:
+                    content_digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+            if isinstance(content_digest, str) and content_digest:
+                raw = f"{identity}|payload:{content_digest}".encode("utf-8")
+            else:
+                raw = json.dumps(row, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str).encode("utf-8")
         else:
             raw = json.dumps(row, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str).encode("utf-8")
     else:
         raw = json.dumps(row, sort_keys=True, ensure_ascii=False, default=str).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
-
 
 def build_collector_health(
     root_dir: str | Path,
