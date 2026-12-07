@@ -7,7 +7,11 @@ import torch
 from torch import nn
 
 from aurora.multimodal_adapters import ModalityAdapterError, ModalityInput
-from aurora.reference_integrations import VJEPA2VideoAdapter, load_qwen3_omni
+from aurora.reference_integrations import (
+    TransformersFeatureAdapter,
+    VJEPA2VideoAdapter,
+    load_qwen3_omni,
+)
 
 
 def test_qwen_loader_imports_official_transformers_classes_lazily(monkeypatch):
