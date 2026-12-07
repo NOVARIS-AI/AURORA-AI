@@ -57,3 +57,28 @@ def test_invalid_objective_supervision_is_rejected():
         feature_reconstruction_loss(torch.randn(2, 3, 4), torch.randn(2, 3, 5))
     with pytest.raises(MultimodalObjectiveError, match="labels"):
         graph_link_prediction_loss(torch.randn(1, 2), torch.tensor([[0.0, 2.0]]))
+
+
+def test_latent_prediction_loss_uses_stop_gradient_target_and_mask():
+    from aurora.multimodal_objectives import latent_prediction_loss
+
+    predictions = torch.randn(2, 5, 8, requires_grad=True)
+    targets = torch.randn(2, 5, 8, requires_grad=True)
+    mask = torch.tensor([[True, False, True, False, False],
+                         [False, True, False, True, False]])
+    loss = latent_prediction_loss(predictions, targets, mask=mask)
+    loss.backward()
+    assert loss.item() >= 0
+    assert predictions.grad is not None
+    assert targets.grad is None
+
+
+def test_latent_prediction_loss_rejects_empty_or_misaligned_masks():
+    from aurora.multimodal_objectives import latent_prediction_loss
+
+    predictions = torch.randn(2, 3, 4)
+    targets = torch.randn(2, 3, 4)
+    with pytest.raises(MultimodalObjectiveError, match="select"):
+        latent_prediction_loss(predictions, targets, mask=torch.zeros(2, 3, dtype=torch.bool))
+    with pytest.raises(MultimodalObjectiveError, match="identical"):
+        latent_prediction_loss(predictions, torch.randn(2, 4, 4))
