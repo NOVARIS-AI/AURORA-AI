@@ -1,0 +1,488 @@
+{
+  "schema_version": 1,
+  "title": "AURORA frontier-capability corpus coverage register",
+  "reviewed_on": "2026-12-07",
+  "status": "research_catalogue_only",
+  "decision": "one_global_open_world_corpus_ecosystem_covering_all_capability_families",
+  "policy": {
+    "public_access_is_not_training_permission": true,
+    "review_exact_release_and_subset": true,
+    "review_code_weights_media_annotations_separately": true,
+    "keep_benchmarks_out_of_training_unless_explicitly_authorized": true,
+    "source_isolated_splits_and_contamination_checks": true,
+    "streaming_does_not_remove_rights_or_compute_requirements": true,
+    "no_private_user_conversation_ingestion_by_default": true,
+    "no_hidden_chain_of_thought_dump_requirement": true
+  },
+  "capability_families": [
+    {
+      "id": "general_knowledge_language",
+      "modalities": [
+        "text",
+        "speech",
+        "image",
+        "video",
+        "structured"
+      ],
+      "task_types": [
+        "explanation",
+        "qa",
+        "summarization",
+        "translation",
+        "dialogue",
+        "citation_grounding"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "reasoning_verification",
+      "modalities": [
+        "text",
+        "code",
+        "math",
+        "scientific_data",
+        "graphs"
+      ],
+      "task_types": [
+        "proof",
+        "worked_solution",
+        "constraint_solving",
+        "counterexample",
+        "verification",
+        "calibrated_uncertainty"
+      ],
+      "candidates": [
+        "OpenR1",
+        "OpenThoughts",
+        "NuminaMath",
+        "MATH"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "coding_software_engineering",
+      "modalities": [
+        "code",
+        "text"
+      ],
+      "task_types": [
+        "code_completion",
+        "repository_qa",
+        "bug_localization",
+        "patch_generation",
+        "code_review",
+        "test_debugging"
+      ],
+      "candidates": [
+        "The Stack v2",
+        "SWE-bench",
+        "official software documentation",
+        "licensed commit histories"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "tool_api_use",
+      "modalities": [
+        "text",
+        "structured_actions"
+      ],
+      "task_types": [
+        "function_calling",
+        "api_selection",
+        "multi_step_tool_use",
+        "error_recovery",
+        "state_verification"
+      ],
+      "candidates": [
+        "ToolBench",
+        "Gorilla APIBench",
+        "AURORA-owned deterministic tool tasks"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "browser_computer_use",
+      "modalities": [
+        "image",
+        "video",
+        "text",
+        "structured_actions"
+      ],
+      "task_types": [
+        "screen_grounding",
+        "dom_grounding",
+        "navigation",
+        "form_completion",
+        "ui_state_tracking",
+        "recovery"
+      ],
+      "candidates": [
+        "OSWorld",
+        "Mind2Web",
+        "SeeClick"
+      ],
+      "priority": "advanced"
+    },
+    {
+      "id": "long_context",
+      "modalities": [
+        "text",
+        "code",
+        "image",
+        "audio",
+        "video"
+      ],
+      "task_types": [
+        "long_document_qa",
+        "repository_reasoning",
+        "multi_document_synthesis",
+        "needle_retrieval",
+        "cross_reference"
+      ],
+      "candidates": [
+        "Long-Data-Collections",
+        "ProLong",
+        "licensed books and repository snapshots"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "memory_retrieval",
+      "modalities": [
+        "text",
+        "structured",
+        "temporal_graph"
+      ],
+      "task_types": [
+        "entity_linking",
+        "temporal_update",
+        "contradiction_resolution",
+        "source_attributed_recall",
+        "expiry_and_forgetting"
+      ],
+      "candidates": [
+        "privacy-safe synthetic temporal knowledge graphs",
+        "document-grounded retrieval tasks"
+      ],
+      "priority": "advanced"
+    },
+    {
+      "id": "image_document_understanding",
+      "modalities": [
+        "image",
+        "text",
+        "structured"
+      ],
+      "task_types": [
+        "ocr",
+        "layout",
+        "chart_qa",
+        "diagram_reasoning",
+        "document_grounding"
+      ],
+      "candidates": [
+        "OBELICS",
+        "MINT-1T",
+        "DataComp selected subsets"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "audio_speech_music",
+      "modalities": [
+        "audio",
+        "text",
+        "music_symbolic"
+      ],
+      "task_types": [
+        "asr",
+        "speech_generation",
+        "audio_event_understanding",
+        "prosody",
+        "music_structure",
+        "audio_text_alignment"
+      ],
+      "candidates": [
+        "Emilia",
+        "Common Voice",
+        "LibriSpeech",
+        "AudioSet"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "video_temporal_understanding",
+      "modalities": [
+        "video",
+        "audio",
+        "text"
+      ],
+      "task_types": [
+        "temporal_localization",
+        "event_ordering",
+        "audio_video_alignment",
+        "scene_understanding",
+        "future_prediction"
+      ],
+      "candidates": [
+        "FineVideo",
+        "InternVid"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "scientific_structured_domains",
+      "modalities": [
+        "text",
+        "tables",
+        "math",
+        "biological_sequences",
+        "graphs",
+        "geospatial",
+        "three_d",
+        "sensor"
+      ],
+      "task_types": [
+        "unit_aware_reasoning",
+        "measurement_analysis",
+        "sequence_analysis",
+        "graph_prediction",
+        "spatial_reasoning",
+        "simulation"
+      ],
+      "candidates": [
+        "OpenAlex discovery",
+        "NIST/NASA/NIH item-cleared resources",
+        "domain-specific open datasets"
+      ],
+      "priority": "foundational"
+    },
+    {
+      "id": "robotics_action_control",
+      "modalities": [
+        "video",
+        "sensor",
+        "spatial",
+        "structured_actions"
+      ],
+      "task_types": [
+        "state_estimation",
+        "trajectory_prediction",
+        "action_conditioned_prediction",
+        "safe_control"
+      ],
+      "candidates": [
+        "safe reproducible simulation environments",
+        "licensed robotics datasets"
+      ],
+      "priority": "advanced"
+    },
+    {
+      "id": "real_time_interaction",
+      "modalities": [
+        "streaming_audio",
+        "streaming_video",
+        "text"
+      ],
+      "task_types": [
+        "chunked_transcription",
+        "streaming_generation",
+        "turn_taking",
+        "interruption_recovery",
+        "cross_modal_sync"
+      ],
+      "candidates": [
+        "timestamped streaming corpora and controlled AURORA capture with consent"
+      ],
+      "priority": "advanced"
+    }
+  ],
+  "named_candidates": [
+    {
+      "id": "openr1",
+      "name": "OpenR1",
+      "family": "reasoning_verification",
+      "url": "https://github.com/huggingface/open-r1",
+      "review": "exact_dataset_and_code_release_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "openthoughts",
+      "name": "OpenThoughts",
+      "family": "reasoning_verification",
+      "url": "https://huggingface.co/open-thoughts",
+      "review": "exact_dataset_card_and_trace_quality_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "numinamath",
+      "name": "NuminaMath",
+      "family": "reasoning_verification",
+      "url": "https://huggingface.co/AI-MO/NuminaMath-CoT",
+      "review": "exact_release_licence_and_solution_quality_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "math",
+      "name": "MATH",
+      "family": "reasoning_verification",
+      "url": "https://github.com/hendrycks/math",
+      "review": "dataset_terms_and_benchmark_contamination_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "the_stack_v2",
+      "name": "The Stack v2",
+      "family": "coding_software_engineering",
+      "url": "https://www.bigcode-project.org/docs/about/the-stack-v2/",
+      "review": "per_file_licence_provenance_and_personal_data_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "swe_bench",
+      "name": "SWE-bench",
+      "family": "coding_software_engineering",
+      "url": "https://www.swebench.com/",
+      "review": "benchmark_terms_and_training_evaluation_separation_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "toolbench",
+      "name": "ToolBench",
+      "family": "tool_api_use",
+      "url": "https://github.com/OpenBMB/ToolBench",
+      "review": "dataset_terms_api_validity_and_trajectory_quality_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "gorilla_apibench",
+      "name": "Gorilla APIBench",
+      "family": "tool_api_use",
+      "url": "https://github.com/ShishirPatil/gorilla",
+      "review": "exact_data_and_code_terms_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "osworld",
+      "name": "OSWorld",
+      "family": "browser_computer_use",
+      "url": "https://os-world.github.io/",
+      "review": "environment_and_recording_terms_privacy_and_safe_sandbox_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "mind2web",
+      "name": "Mind2Web",
+      "family": "browser_computer_use",
+      "url": "https://osu-nlp-group.github.io/Mind2Web/",
+      "review": "dataset_terms_website_terms_and_privacy_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "seeclick",
+      "name": "SeeClick",
+      "family": "browser_computer_use",
+      "url": "https://github.com/njucckevin/SeeClick",
+      "review": "exact_release_and_screenshot_privacy_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "long_data_collections",
+      "name": "Long-Data-Collections",
+      "family": "long_context",
+      "url": "https://github.com/togethercomputer/Long-Data-Collections",
+      "review": "component_dataset_rights_and_split_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "prolong",
+      "name": "ProLong",
+      "family": "long_context",
+      "url": "https://github.com/princeton-nlp/ProLong",
+      "review": "exact_release_and_benchmark_contamination_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "obelics",
+      "name": "OBELICS",
+      "family": "image_document_understanding",
+      "url": "https://huggingface.co/datasets/HuggingFaceM4/OBELICS",
+      "review": "dataset_card_and_original_source_rights_privacy_safety_review_required",
+      "ingestion": "catalogued_existing_entry"
+    },
+    {
+      "id": "mint_1t",
+      "name": "MINT-1T",
+      "family": "image_document_understanding",
+      "url": "https://github.com/mlfoundations/MINT-1T",
+      "review": "exact_release_original_media_rights_and_privacy_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "datacomp",
+      "name": "DataComp",
+      "family": "image_document_understanding",
+      "url": "https://www.datacomp.ai/",
+      "review": "benchmark_and_underlying_image_rights_review_required",
+      "ingestion": "catalogued_existing_entry"
+    },
+    {
+      "id": "finevideo",
+      "name": "FineVideo",
+      "family": "video_temporal_understanding",
+      "url": "https://huggingface.co/datasets/HuggingFaceFV/finevideo",
+      "review": "exact_release_underlying_video_rights_and_privacy_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "internvid",
+      "name": "InternVid",
+      "family": "video_temporal_understanding",
+      "url": "https://github.com/OpenGVLab/InternVideo",
+      "review": "dataset_release_and_original_video_rights_review_required",
+      "ingestion": "catalogued_existing_entry"
+    },
+    {
+      "id": "emilia",
+      "name": "Emilia",
+      "family": "audio_speech_music",
+      "url": "https://github.com/open-mmlab/Emilia",
+      "review": "exact_release_speaker_privacy_consent_and_licence_review_required",
+      "ingestion": "not_ingested"
+    },
+    {
+      "id": "common_voice",
+      "name": "Mozilla Common Voice",
+      "family": "audio_speech_music",
+      "url": "https://commonvoice.mozilla.org/en/datasets",
+      "review": "exact_locale_release_terms_and_contributor_privacy_review_required",
+      "ingestion": "catalogued_existing_entry"
+    },
+    {
+      "id": "librispeech",
+      "name": "LibriSpeech",
+      "family": "audio_speech_music",
+      "url": "https://www.openslr.org/12/",
+      "review": "exact_release_attribution_and_split_review_required",
+      "ingestion": "catalogued_existing_entry"
+    }
+  ],
+  "implementation_notes": {
+    "corpus_is_not_architecture": [
+      "test_time_compute",
+      "agent_controller_and_permissions",
+      "persistent_memory_runtime",
+      "streaming_full_duplex_runtime",
+      "mixture_of_experts_routing"
+    ],
+    "training_sequence": [
+      "multimodal_pretraining",
+      "long_context_and_domain_midtraining",
+      "supervised_capability_posttraining",
+      "verifiable_preference_and_reinforcement_learning",
+      "cross_capability_evaluation"
+    ],
+    "current_truth": "Catalogue only unless an existing source adapter explicitly records otherwise. This file grants no rights, triggers no download, and does not approve training."
+  }
+}
