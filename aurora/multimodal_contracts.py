@@ -86,6 +86,7 @@ def validate_multimodal_manifest(
         raise MultimodalManifestError("samples must be a non-empty list.")
 
     seen_ids: set[str] = set()
+    source_splits: dict[str, str] = {}
     seen_payloads: set[tuple[str, str]] = set()
     modality_counts: dict[str, int] = {}
     split_counts = {split: 0 for split in sorted(_SPLITS)}
@@ -105,7 +106,12 @@ def validate_multimodal_manifest(
         if split not in _SPLITS:
             raise MultimodalManifestError(f"{prefix}.split must be one of {sorted(_SPLITS)}.")
         split_counts[split] += 1
-        _require_string(row.get("source_id"), f"{prefix}.source_id")
+        source_id = _require_string(row.get("source_id"), f"{prefix}.source_id")
+        previous_split = source_splits.setdefault(source_id, split)
+        if previous_split != split:
+            raise MultimodalManifestError(
+                f"Source {source_id} appears in multiple splits; source isolation is required."
+            )
         segments = row.get("segments")
         if not isinstance(segments, list) or not segments:
             raise MultimodalManifestError(f"{prefix}.segments must be a non-empty list.")
@@ -152,7 +158,8 @@ def validate_multimodal_manifest(
                     raise MultimodalManifestError(
                         f"{sp}.governance.{key} is not approved for training."
                     )
-            if not governance.get("permission_receipt_id"):
+            receipt_id = governance.get("permission_receipt_id")
+            if not isinstance(receipt_id, str) or not receipt_id.strip():
                 raise MultimodalManifestError(f"{sp}.governance.permission_receipt_id is required.")
 
             resolved = (root / Path(*payload_rel.parts)).resolve()
