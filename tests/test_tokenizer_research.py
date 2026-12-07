@@ -40,4 +40,4 @@ def test_bounded_utf8_prefix_trims_only_partial_trailing_codepoint():
     assert _decode_bounded_utf8("Yorùbá".encode("utf-8")) == "Yorùbá"
     assert _decode_bounded_utf8("Yorùbá".encode("utf-8")[:-1]) == "Yorùb"
     with pytest.raises(UnicodeDecodeError):
-        _decode_bounded_utf8(b"valid\\xffinvalid")
+        _decode_bounded_utf8(b"valid\xffinvalid")
