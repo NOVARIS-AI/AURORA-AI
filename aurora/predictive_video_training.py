@@ -108,7 +108,7 @@ def run_predictive_video_epoch(
                     raise PredictiveVideoTrainingError("Non-finite predictive-video evaluation loss.")
             total_loss += float(output.loss.detach().item())
             batches_seen += 1
-            tokens_seen += int(output.target_latents.shape[0] * output.target_latents.shape[1])
+            tokens_seen += int(output.target_latents.shape[1])
         if training and pending:
             # Undo division by the configured accumulation size for the short final group.
             scale = gradient_accumulation / pending
