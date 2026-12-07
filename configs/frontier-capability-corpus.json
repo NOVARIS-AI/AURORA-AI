@@ -520,6 +520,46 @@
       "url": "https://www.openslr.org/12/",
       "review": "exact_release_attribution_and_split_review_required",
       "ingestion": "catalogued_existing_entry"
+    },
+    {
+      "id": "uniref100",
+      "name": "UniRef100 protein sequences",
+      "family": "scientific_structured_domains",
+      "url": "https://huggingface.co/datasets/ConvergeBio/uniref100",
+      "review": "CC-BY-4.0 is declared; verify underlying UniProt source terms and attribution before training",
+      "ingestion": "catalogued_not_ingested"
+    },
+    {
+      "id": "hyve_3d",
+      "name": "HYVE 3D point-cloud collection",
+      "family": "scientific_structured_domains",
+      "url": "https://huggingface.co/datasets/stefan-jeske/hyve-datasets",
+      "review": "per-subdataset source licences must be checked independently",
+      "ingestion": "catalogued_not_ingested"
+    },
+    {
+      "id": "graphinfer",
+      "name": "GraphInfer graph reasoning corpus",
+      "family": "reasoning_verification",
+      "url": "https://huggingface.co/datasets/graphinfer/graphinfer",
+      "review": "verify exact dataset card, source provenance and task split before ingestion",
+      "ingestion": "catalogued_not_ingested"
+    },
+    {
+      "id": "uci_har_sensor",
+      "name": "UCI Human Activity Recognition sensor records",
+      "family": "robotics_action_control",
+      "url": "https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones",
+      "review": "verify original dataset terms and participant privacy conditions",
+      "ingestion": "catalogued_not_ingested"
+    },
+    {
+      "id": "ucf101_video",
+      "name": "UCF101 video",
+      "family": "video_temporal_understanding",
+      "url": "https://huggingface.co/datasets/Sierkinhane/ucf101",
+      "review": "dataset card/licence needs confirmation; not eligible for training yet",
+      "ingestion": "catalogued_candidate"
     }
   ],
   "implementation_notes": {
@@ -594,22 +634,6 @@
         "temporal_understanding"
       ],
       "license_claim": "verify exact dataset card"
-    },
-    {
-      "path": "facebook/voxpopuli",
-      "config": "en",
-      "family": "audio_speech_music",
-      "split": "train",
-      "modalities": [
-        "audio",
-        "text"
-      ],
-      "task_types": [
-        "speech_recognition",
-        "multilingual_speech",
-        "transcription"
-      ],
-      "license_claim": "CC0; verify exact dataset card and release terms before any training"
     },
     {
       "path": "allenai/ai2_arc",
@@ -700,6 +724,53 @@
       "enabled": false,
       "disable_reason": "Confirm current dataset ID, terms, and API trajectory safety before enabling.",
       "license_claim": "verify exact release"
+    },
+    {
+      "path": "ParitKansal/marsyas-gtzan",
+      "family": "audio_speech_music",
+      "split": "train",
+      "modalities": [
+        "audio",
+        "text",
+        "music_symbolic"
+      ],
+      "task_types": [
+        "music_genre",
+        "audio_representation",
+        "music_understanding"
+      ],
+      "license_claim": "unverified; stage for provenance and exact-source review only"
+    },
+    {
+      "path": "Sierkinhane/ucf101",
+      "family": "video_temporal_understanding",
+      "split": "train",
+      "modalities": [
+        "video",
+        "text"
+      ],
+      "task_types": [
+        "action_recognition",
+        "temporal_understanding"
+      ],
+      "license_claim": "not stated in surfaced dataset card; stage for provenance and rights review only"
+    },
+    {
+      "path": "isaaccorley/GeoPathfinder",
+      "family": "scientific_structured_domains",
+      "split": "train",
+      "modalities": [
+        "image",
+        "text",
+        "geospatial",
+        "structured"
+      ],
+      "task_types": [
+        "satellite_image_reasoning",
+        "spatial_connectivity",
+        "geographic_generalization"
+      ],
+      "license_claim": "CC-BY-4.0; verify exact dataset card and terms"
     }
   ],
   "streaming_policy": {
