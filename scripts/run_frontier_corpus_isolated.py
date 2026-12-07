@@ -34,6 +34,10 @@ def verify_output(root: Path) -> tuple[bool, str]:
         return False, "report pipeline identifier is invalid"
     if report.get("rows_staged") != len(records):
         return False, "report row count does not match manifest"
+    if not records:
+        return False, "corpus contains zero staged rows"
+    if not isinstance(report.get("sources_staged"), int) or report["sources_staged"] < 1:
+        return False, "corpus contains zero successfully staged sources"
     for index, record in enumerate(records):
         if not isinstance(record, dict):
             return False, f"record {index} is not an object"
@@ -43,6 +47,12 @@ def verify_output(root: Path) -> tuple[bool, str]:
             return False, f"record {index} has an unsafe artifact path"
         if not isinstance(digest, str) or len(digest) != 64:
             return False, f"record {index} has an invalid content hash"
+        context = record.get("source_context")
+        if not isinstance(context, dict) or not context.get("dataset_id"):
+            return False, f"record {index} is missing dataset provenance"
+        revision = context.get("revision")
+        if not isinstance(revision, str) or len(revision) != 40:
+            return False, f"record {index} is missing an immutable source revision"
         artifact = root / name
         if not artifact.is_file():
             return False, f"record {index} artifact is missing: {name}"
