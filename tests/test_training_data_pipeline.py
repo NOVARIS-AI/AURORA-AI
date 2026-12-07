@@ -89,6 +89,10 @@ def test_pipeline_keeps_near_duplicates_and_flags_them(tmp_path, monkeypatch):
     repeated = "the same words appear in this document many times " * 12
     texts = [repeated, repeated + " extra", "an unrelated document " * 20]
     root, manifest, rights, tokenizer, _ = _fixture(tmp_path, monkeypatch, texts)
+    monkeypatch.setattr(
+        pipeline, "_simhash",
+        lambda text: 0 if text.startswith("the same words") else 1 if text.startswith("the same words") else (1 << 64) - 1,
+    )
     report = pipeline.prepare_foundation_dataset(
         manifest_path=manifest, corpus_root=root, rights_report_path=rights,
         tokenizer_model_path=tokenizer, output_dir=tmp_path / "prepared",
