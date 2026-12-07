@@ -101,3 +101,15 @@ The pathway is experimental and AURORA-authored. It is JEPA-inspired at the obje
 - The same adapter contract can be registered for multiple modality names with different checkpoints/processors. It does not make every checkpoint compatible: processor field names, output semantics, sampling rates, image/video layouts, and licensing must be validated per exact model.
 - This is an interoperability layer, not an encoder trained by AURORA. It does not cover all modalities: scientific, biological, geospatial, sensor, graph, 3D, robotics/action and other structured domains still need domain-aware encoders and decoders. Nor does it provide native image/audio/music/video generation.
 - Mocked contract tests were added. They verify processor/model routing, sequence feature validation, padding masks, timestamp provenance, and pooled-output rejection; live checkpoints remain untested.
+
+## Native structured-domain encoder expansion (2026-12-07)
+
+AURORA now has two additional trainable research encoders in `aurora/multimodal_encoders.py`:
+
+- `GraphStructureEncoder` maps padded batches of directed graphs into node-token sequences. It performs separate incoming and outgoing message aggregation, retains node masks, and records graph type, node/edge counts, and optional feature-schema provenance. This is a baseline for molecular, biological, knowledge, social, infrastructure, and other graph-shaped data; each domain still needs its own feature schema and evaluations.
+- `PointCloud3DEncoder` maps 3D coordinates plus optional point attributes into point-token sequences. Fourier coordinate features preserve geometric information, and the caller must declare coordinate frame and units. It does not silently normalize physical scale.
+
+Both encoders emit the existing `EncodedModality` contract and are suitable for the shared multimodal pathway. Tests cover shape/mask handling, directed edge metadata, padded-node rejection, coordinate provenance, and invalid inputs.
+
+These are trainable input encoders only. They do not yet provide graph generation, molecular validity, mesh/voxel reconstruction, 3D scene synthesis, or domain-specific scientific reasoning. Those require matching output decoders, task objectives, licensed datasets, and benchmark suites before capability claims.
+
