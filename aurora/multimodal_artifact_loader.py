@@ -95,42 +95,50 @@ def _numpy(payload: bytes, sample: VerifiedSample):
     return result
 
 def _numeric_auto(payload: bytes, sample: VerifiedSample):
-    # Dispatch only by recognized container signatures; never guess binary formats.
-    if payload.startswith(bytes([0x93]) + b"NUMPY") or payload.startswith(b"PK" + bytes([3, 4])):
-        return _numpy(payload, sample)
-    if payload.lstrip().startswith((b"{", b"[")):
+    # Recognize text containers first; optional NumPy is used only for NPY/NPZ.
+    stripped = payload.lstrip()
+    if stripped.startswith((b"{", b"[")):
         return _json_values(payload, sample)
     if b"," in payload[:4096] and bytes([10]) in payload[:4096]:
         return _csv_values(payload, sample)
-    raise ArtifactDecodeError("Expected a recognized numeric JSON, CSV, NPY or NPZ container.")
+    if payload.startswith(bytes([0x93]) + b"NUMPY") or payload.startswith(b"PK" + bytes([3, 4])):
+        return _numpy(payload, sample)
+    raise ArtifactDecodeError("Expected recognized numeric JSON, CSV, NPY or NPZ.")
+
 
 def _image(payload: bytes, sample: VerifiedSample):
     try:
         from PIL import Image
-        import numpy as np
-        im=Image.open(io.BytesIO(payload)); im.load()
-        pixels=torch.from_numpy(np.asarray(im.convert("RGB")).copy()).permute(2,0,1).float()/255
+        im=Image.open(io.BytesIO(payload)); im.load(); im=im.convert("RGB")
+        pixels=torch.tensor(list(im.getdata()),dtype=torch.float32).view(im.height,im.width,3).permute(2,0,1)/255
         return {"pixels":pixels.unsqueeze(0)}
     except Exception as exc: raise ArtifactDecodeError("Valid image and Pillow are required.") from exc
 
+
 def _wav(payload: bytes, sample: VerifiedSample):
+    import struct
     try:
-        import numpy as np
         with wave.open(io.BytesIO(payload),"rb") as f:
             channels,width,rate,count=f.getnchannels(),f.getsampwidth(),f.getframerate(),f.getnframes()
             raw=f.readframes(count)
         if channels<1 or rate<1 or width not in (1,2,3,4): raise ArtifactDecodeError("Unsupported PCM WAV format.")
-        if width==1: data=np.frombuffer(raw,dtype=np.uint8).astype(np.float32)/127.5-1
-        elif width==2: data=np.frombuffer(raw,dtype="<i2").astype(np.float32)/32768
-        elif width==4: data=np.frombuffer(raw,dtype="<i4").astype(np.float32)/2147483648
+        if width==1: values=[(x-128)/128.0 for x in raw]
+        elif width==2:
+            ints=struct.unpack("<"+"h"*(len(raw)//2),raw); values=[x/32768.0 for x in ints]
+        elif width==4:
+            ints=struct.unpack("<"+"i"*(len(raw)//4),raw); values=[x/2147483648.0 for x in ints]
         else:
-            p=np.frombuffer(raw,dtype=np.uint8).reshape(-1,3)
-            n=p[:,0].astype(np.int32)|(p[:,1].astype(np.int32)<<8)|(p[:,2].astype(np.int32)<<16)
-            data=((n^0x800000)-0x800000).astype(np.float32)/8388608
-        return {"waveform":torch.from_numpy(data.reshape(-1,channels).T.copy()).unsqueeze(0),
-                "sample_rate_hz":torch.tensor([rate],dtype=torch.long)}
+            values=[]
+            for i in range(0,len(raw),3):
+                n=raw[i] | (raw[i+1]<<8) | (raw[i+2]<<16)
+                if n & 0x800000: n-=0x1000000
+                values.append(n/8388608.0)
+        frames=[values[i:i+channels] for i in range(0,len(values),channels)]
+        waveform=torch.tensor(frames,dtype=torch.float32).transpose(0,1).unsqueeze(0)
+        return {"waveform":waveform,"sample_rate_hz":torch.tensor([rate],dtype=torch.long)}
     except ArtifactDecodeError: raise
     except Exception as exc: raise ArtifactDecodeError("Invalid PCM WAV payload.") from exc
+
 
 class ModalityArtifactDecoderRegistry:
     """Reviewed decoder registry; missing codec handlers fail closed."""
@@ -139,7 +147,7 @@ class ModalityArtifactDecoderRegistry:
         for m in ("text","code","documents","mathematics","tool_traces","realtime_streaming","long_context"): self.register(m,_text)
         self.register("biological_sequences",_biology)
         for m in ("tables","scientific_data","sensor_timeseries","geospatial","graphs_knowledge","chemistry","physics","3d_geometry","spatial_motion","robotics_actions","haptics"): self.register(m,_json_values)
-        self.register("images",_image); self.register("image",_image)
+        self.register("images",_image); self.register("image",_image)\n        self.register("video",_numeric_auto)
         for m in ("audio","speech","music"): self.register(m,_wav)
         for m in ("tables","scientific_data","sensor_timeseries","geospatial","graphs_knowledge","chemistry","physics","3d_geometry","spatial_motion","robotics_actions","haptics"): self.register(m,_numeric_auto,replace=True)
     def register(self,modality,decoder,*,replace=False):
