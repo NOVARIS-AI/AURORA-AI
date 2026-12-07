@@ -40,6 +40,8 @@ def main() -> int:
     parser.add_argument("--rights-report")
     parser.add_argument("--sentencepiece-model")
     parser.add_argument("--model-prefix", default="runs/tokenizer/aurora-spm")
+    parser.add_argument("--tokenizer-receipt",
+                        help="Optional path for the hash-bound tokenizer training receipt.")
     parser.add_argument("--vocab-size", type=int, default=32000)
     parser.add_argument("--model-type", choices=("unigram", "bpe", "char", "word"),
                         default="unigram")
@@ -108,6 +110,7 @@ def main() -> int:
         trained = train_sentencepiece(
             args.training_manifest, args.corpus_root, args.rights_report, args.model_prefix,
             vocab_size=args.vocab_size, model_type=args.model_type,
+            receipt_path=args.tokenizer_receipt,
         )
         report["sentencepiece_training"] = trained
         model_path = trained["model"]
