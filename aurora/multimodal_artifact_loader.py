@@ -147,7 +147,8 @@ class ModalityArtifactDecoderRegistry:
         for m in ("text","code","documents","mathematics","tool_traces","realtime_streaming","long_context"): self.register(m,_text)
         self.register("biological_sequences",_biology)
         for m in ("tables","scientific_data","sensor_timeseries","geospatial","graphs_knowledge","chemistry","physics","3d_geometry","spatial_motion","robotics_actions","haptics"): self.register(m,_json_values)
-        self.register("images",_image); self.register("image",_image)\n        self.register("video",_numeric_auto)
+        self.register("images",_image); self.register("image",_image)
+        self.register("video",_numeric_auto)
         for m in ("audio","speech","music"): self.register(m,_wav)
         for m in ("tables","scientific_data","sensor_timeseries","geospatial","graphs_knowledge","chemistry","physics","3d_geometry","spatial_motion","robotics_actions","haptics"): self.register(m,_numeric_auto,replace=True)
     def register(self,modality,decoder,*,replace=False):
