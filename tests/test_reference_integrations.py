@@ -85,7 +85,8 @@ def test_vjepa_adapter_conforms_to_encoded_modality_contract(monkeypatch):
     )
     assert encoded.embeddings.shape == (1, 5, 8)
     assert encoded.attention_mask.shape == (1, 5)
-    assert encoded.timestamps_seconds.tolist() == [0.0, 1.0]
+    assert encoded.timestamps_seconds is None
+    assert encoded.segment_metadata["source_frame_timestamps_seconds"].tolist() == [0.0, 1.0]
     assert encoded.segment_metadata["upstream"] == "facebookresearch/vjepa2"
     assert not adapter.encoder.training
 
