@@ -683,20 +683,20 @@
       "license_claim": "verify"
     },
     {
-      "path": "osunlp/ metaworld",
-      "family": "robotics_action_control",
+      "path": "OpenBMB/ToolBench",
+      "family": "tool_api_use",
       "split": "train",
       "modalities": [
-        "structured_actions",
-        "sensor"
+        "text",
+        "structured_actions"
       ],
       "task_types": [
-        "simulated_control",
-        "state_transition"
+        "api_selection",
+        "tool_trajectory"
       ],
       "enabled": false,
-      "disable_reason": "Placeholder discovery lead; resolve official dataset ID and terms before enabling.",
-      "license_claim": "unverified"
+      "disable_reason": "Confirm current dataset ID, terms, and API trajectory safety before enabling.",
+      "license_claim": "verify exact release"
     }
   ],
   "streaming_policy": {
