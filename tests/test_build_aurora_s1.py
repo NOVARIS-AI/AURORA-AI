@@ -14,7 +14,7 @@ def test_math_normalizer_uses_solution_not_hidden_think_protocol():
     entry = next(x for x in LANE_REGISTRY if x["lane"] == "mathematics")
     record = normalize_record(entry, {"problem": "2+2?", "solution": "4"}, 0, {})
     assert record is not None
-    assert record["text"] == "Problem:\\n2+2?\\n\\nSolution:\\n4"
+    assert record["text"] == "Problem:\n2+2?\n\nSolution:\n4"
     assert "<think>" not in record["text"]
 
 
