@@ -59,7 +59,7 @@ jobs:
           if [ -n "$HF_TOKEN" ]; then echo 'HF_TOKEN is configured.'; else echo 'HF_TOKEN is not configured; public Hub requests may be rate-limited.'; fi
       - name: Build first cross-family corpus sample
         run: |
-          python scripts/stream_frontier_corpus.py \
+          python scripts/run_frontier_corpus_isolated.py \
             --config configs/frontier-capability-corpus.json \
             --output-dir data/frontier-corpus-stream \
             --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '50' }}" \
