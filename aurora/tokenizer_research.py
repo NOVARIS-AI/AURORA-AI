@@ -1,5 +1,9 @@
 """Tokenizer comparison utilities for AURORA foundation-model research."""
 from __future__ import annotations
+import hashlib
+import json
+import os
+import tempfile
 from pathlib import Path
 from typing import Iterable, Any
 from aurora.tokenizer import ByteTokenizer
@@ -70,12 +74,34 @@ def _train_sentencepiece_files(
             "model_type": model_type, "requested_vocab_size": str(vocab_size)}
 
 
+def _sha256_file(path: str | Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def _atomic_write_json(payload: dict[str, Any], destination: Path) -> None:
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=destination.name, suffix=".tmp", dir=destination.parent)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            json.dump(payload, stream, indent=2, ensure_ascii=False)
+            stream.write("\\n")
+        os.replace(temporary, destination)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 def train_sentencepiece(
     manifest_path: str | Path, corpus_root: str | Path,
     rights_report_path: str | Path, model_prefix: str | Path, *,
-    vocab_size: int = 32000, model_type: str = "unigram"
+    vocab_size: int = 32000, model_type: str = "unigram",
+    receipt_path: str | Path | None = None,
 ) -> dict[str, Any]:
-    """Train only on the train split after exact-sample rights receipt checks."""
+    """Train on the approved train split and emit a hash-bound tokenizer receipt."""
     if vocab_size < 300:
         raise ValueError("vocab_size must be at least 300 when byte_fallback is enabled.")
     if model_type not in {"unigram", "bpe", "char", "word"}:
@@ -92,10 +118,45 @@ def train_sentencepiece(
         [sample.path for sample in training_samples], model_prefix,
         vocab_size=vocab_size, model_type=model_type,
     )
+    model_file = Path(artifact["model"])
+    vocabulary_file = Path(artifact["vocabulary"])
+    if not model_file.is_file() or not vocabulary_file.is_file():
+        raise RuntimeError("SentencePiece did not produce both model and vocabulary artifacts.")
+    manifest_file = Path(manifest_path)
+    rights_file = Path(rights_report_path)
+    receipt_file = Path(receipt_path) if receipt_path is not None else Path(str(model_file) + ".receipt.json")
+    receipt = {
+        "schema_version": 1,
+        "purpose": "aurora_tokenizer_training_provenance",
+        "tokenizer": "sentencepiece",
+        "model_type": model_type,
+        "requested_vocab_size": vocab_size,
+        "model_path": str(model_file),
+        "model_sha256": _sha256_file(model_file),
+        "vocabulary_path": str(vocabulary_file),
+        "vocabulary_sha256": _sha256_file(vocabulary_file),
+        "manifest_sha256": _sha256_file(manifest_file),
+        "rights_report_sha256": _sha256_file(rights_file),
+        "training_sample_count": len(training_samples),
+        "training_samples": [
+            {"sample_id": sample.sample_id, "source_id": sample.source_id,
+             "content_sha256": sample.content_sha256, "split": sample.split}
+            for sample in training_samples
+        ],
+        "training_split_only": True,
+        "rights_receipt_status": rights_receipt["status"],
+        "legal_clearance_certified": False,
+        "issuer_authenticity_verified": False,
+        "tokenizer_migration_authorized": False,
+        "note": "Hash-bound provenance record for tokenizer construction; it does not independently certify the supplied rights evidence or authorize model training.",
+    }
+    _atomic_write_json(receipt, receipt_file)
     return {
         **artifact,
         "training_sample_count": len(training_samples),
         "rights_receipt_status": rights_receipt["status"],
+        "receipt_path": str(receipt_file),
+        "receipt_sha256": _sha256_file(receipt_file),
         "legal_clearance_certified": False,
         "issuer_authenticity_verified": False,
         "training_split_only": True,
