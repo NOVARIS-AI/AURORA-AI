@@ -112,6 +112,6 @@ Prevent train/test contamination at source, document and entity levels where pos
 
 ## 9. First implementation milestone
 
-Stage 1 creates this research blueprint, a versioned architecture and tokenizer hypothesis configuration, an experimental RMSNorm/RoPE/GQA/SwiGLU model candidate, an optional rights-gated SentencePiece tokenizer benchmark/training utility, a first-order compute estimator and unit tests.
+Stage 1 creates this research blueprint, a versioned architecture and tokenizer hypothesis configuration, an experimental RMSNorm/RoPE/GQA/SwiGLU model candidate, an optional rights-gated SentencePiece tokenizer benchmark/training utility, a first-order compute estimator, and a single-node rights-gated training runtime with validation and resumable checkpoints.
 
 It does not replace byte-v1, alter the 70M model architecture, approve training data, launch training, or claim capability improvement. Those require subsequent controlled experiments.
