@@ -45,7 +45,7 @@ A single-node, rights-gated trainer for the experimental modern dense candidate 
 
 The first reproducible preparation lane now connects an already rights-screened text manifest to the modern tokenizer. Run `scripts/prepare_foundation_dataset.py` with an exact-sample rights receipt and versioned SentencePiece model. It validates the existing trainer manifest, preserves source-isolated splits and provenance, counts tokenizer tokens by explicit language/source metadata, records exact duplicates, flags near-duplicates for review, screens supplied evaluation fingerprints, and emits a deterministic dataset fingerprint. See [the foundation data pipeline guide](docs/foundation-data-pipeline.md).
 
-The multilingual/source mixture configuration currently emits explicit per-sample relative weights and experiment metadata; the modern trainer's sampler does not yet apply those weights. This is dataset preparation and simulation metadata, not a training run. No rights are granted, no model weights change, and no training starts automatically. A dedicated GitHub Actions test workflow covers the repository suite.
+The multilingual/source mixture configuration emits explicit per-sample relative weights and expected-mixture simulation metadata. The modern SentencePiece trainer now consumes those weights for training document selection while keeping validation/test sampling uniform. This is implementation only, not a completed mixture-training experiment. No rights are granted and dataset preparation does not start training. A dedicated GitHub Actions test workflow covers the repository suite.
 
 ## Experimental modern Transformer candidate
 
