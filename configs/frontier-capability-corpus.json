@@ -483,6 +483,103 @@
       "verifiable_preference_and_reinforcement_learning",
       "cross_capability_evaluation"
     ],
-    "current_truth": "Catalogue only unless an existing source adapter explicitly records otherwise. This file grants no rights, triggers no download, and does not approve training."
-  }
+    "current_truth": "Catalogue only unless an existing source adapter explicitly records otherwise. This file grants no rights, triggers no download, and does not approve training.",
+    "streaming_pipeline": "scripts/stream_frontier_corpus.py uses Hugging Face Datasets streaming and writes bounded provenance-preserving JSON rows. Add sources to streaming_sources; install the corpus optional dependency. Media decoder objects and binary payloads are represented by bounded metadata only in this first streaming lane; modality-specific binary materializers remain separate."
+  },
+  "streaming_sources": [
+    {
+      "path": "AI-MO/NuminaMath-CoT",
+      "family": "reasoning_verification",
+      "split": "train",
+      "modalities": [
+        "text",
+        "math"
+      ],
+      "task_types": [
+        "worked_solution",
+        "verification"
+      ],
+      "license_claim": "verify exact dataset card"
+    },
+    {
+      "path": "HuggingFaceH4/CodeAlpaca_20K",
+      "family": "coding_software_engineering",
+      "split": "train",
+      "modalities": [
+        "text",
+        "code"
+      ],
+      "task_types": [
+        "code_generation",
+        "explanation"
+      ],
+      "license_claim": "verify exact dataset card"
+    },
+    {
+      "path": "HuggingFaceM4/OBELICS",
+      "family": "image_document_understanding",
+      "split": "train",
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "task_types": [
+        "interleaved_document_understanding"
+      ],
+      "license_claim": "verify exact dataset card"
+    },
+    {
+      "path": "HuggingFaceFV/finevideo",
+      "family": "video_temporal_understanding",
+      "split": "train",
+      "modalities": [
+        "video",
+        "text"
+      ],
+      "task_types": [
+        "temporal_understanding"
+      ],
+      "license_claim": "verify exact dataset card"
+    },
+    {
+      "path": "mozilla-foundation/common_voice_17_0",
+      "family": "audio_speech_music",
+      "split": "train",
+      "modalities": [
+        "audio",
+        "text"
+      ],
+      "task_types": [
+        "speech_recognition",
+        "multilingual_speech"
+      ],
+      "license_claim": "verify exact release terms"
+    },
+    {
+      "path": "allenai/ai2_arc",
+      "family": "reasoning_verification",
+      "split": "train",
+      "modalities": [
+        "text"
+      ],
+      "task_types": [
+        "science_qa",
+        "reasoning"
+      ],
+      "license_claim": "verify exact dataset card"
+    },
+    {
+      "path": "HuggingFaceH4/ultrachat_200k",
+      "family": "general_knowledge_language",
+      "split": "train_sft",
+      "modalities": [
+        "text"
+      ],
+      "task_types": [
+        "dialogue",
+        "instruction_following"
+      ],
+      "license_claim": "verify exact dataset card"
+    }
+  ]
 }
