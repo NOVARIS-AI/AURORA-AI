@@ -1,43 +1,56 @@
-# Tokenizer research: byte baseline versus subword candidates
+# AURORA tokenizer research protocol
 
-## Current decision
+## Baseline and candidates
 
-Keep the UTF-8 byte tokenizer for the current foundation prototype. Do not silently replace it or add a tokenizer dependency before a controlled comparison.
+Keep the repository ByteTokenizer (byte-v1, 256 IDs) as the compatibility baseline. Evaluate SentencePiece Unigram and BPE candidates, initially at 16K, 32K and 64K vocabularies. Byte fallback remains enabled so all UTF-8 input can be represented. Experiments use identity normalization and preserve whitespace.
 
-The byte tokenizer has important prototype advantages:
-- tiny, transparent implementation with no external vocabulary download;
-- complete coverage of every valid UTF-8 input;
-- no unknown-token problem;
-- simple reproducibility and licensing/provenance story.
+The byte tokenizer is transparent, requires no downloaded vocabulary and covers all valid UTF-8. Its main cost is sequence inefficiency: common words and multi-byte characters use multiple token positions.
 
-Its main cost is sequence inefficiency. Common words and multi-byte characters occupy several token positions, increasing context use, attention cost, and the number of prediction steps compared with a suitable subword vocabulary.
+Install the optional dependency:
 
-## Candidate research
+    python -m pip install -e ".[tokenization]"
 
-Evaluate a trained subword tokenizer (for example, BPE or unigram) on the same permitted corpus used for tokenizer research. Do not assume an off-the-shelf tokenizer is automatically suitable for AURORA's data or languages.
+## Reproducible commands
 
-Compare:
-1. **Compression:** tokens per UTF-8 byte and tokens per representative document.
-2. **Coverage:** round-trip exactness for multilingual text, code, punctuation, emoji and unusual strings.
-3. **Context efficiency:** how much source text fits into the same context window.
-4. **Training cost:** tokenizer training time, model vocabulary/embedding cost, and resulting sequence lengths.
-5. **Model quality:** byte-normalised held-out likelihood or another carefully defined comparable metric. Raw token-level losses from different vocabularies are not directly comparable.
-6. **Robustness:** behaviour on rare names, mixed scripts, malformed input and domain-shifted text.
-7. **Operational cost:** dependency size, deterministic training, versioning, and licensing.
+Benchmark byte-v1 only:
 
-## Fair comparison protocol
+    python scripts/benchmark_tokenizers.py --input path/to/held-out-multilingual.txt --output runs/tokenizer/byte-v1-report.json
 
-- Use the same documented, permitted tokenizer-training corpus for all candidates.
-- Keep a separate held-out corpus for compression and coverage measurements.
-- Record corpus hashes, tokenizer version/configuration, vocabulary size, training time, and exact package versions.
-- Train model candidates with declared compute/token budgets and report both token and byte counts.
-- Compare downstream task quality and byte-normalised metrics; do not select by compression alone.
-- Preserve the byte tokenizer as a reproducible baseline.
+Train and benchmark a SentencePiece candidate:
 
-## Decision gate
+    python scripts/benchmark_tokenizers.py --input path/to/permitted-tokenizer-training.txt --input path/to/second-training-source.txt --train-sentencepiece --model-type unigram --vocab-size 32000 --model-prefix runs/tokenizer/aurora-unigram-32k --output runs/tokenizer/unigram-32k-report.json
 
-Adopt a subword tokenizer only if measured context/training efficiency gains justify the added vocabulary, complexity, and dependency, while multilingual round-trip and downstream quality remain acceptable. A tokenizer change alters the model's vocabulary and embedding shapes, so it requires a new model configuration/checkpoint lineage; it is not a drop-in change to an existing byte-tokenized checkpoint.
+Benchmark an existing model using the same sample inputs:
+
+    python scripts/benchmark_tokenizers.py --input path/to/held-out-multilingual.txt --sentencepiece-model runs/tokenizer/aurora-unigram-32k.model --output runs/tokenizer/comparison.json
+
+The benchmark CLI is bounded by a configurable UTF-8 byte sample limit. Input files must be valid UTF-8. Keep tokenizer-training data separate from held-out evaluation data.
+
+## Required sample composition
+
+Build versioned, permissioned evaluation samples covering languages and scripts, not only English. Include Latin diacritics and combining marks, Cyrillic, Greek, Arabic and other right-to-left scripts, Indic scripts, Ethiopic, CJK, Southeast Asian scripts, low-resource languages, code, identifiers, URLs, mathematical notation and scientific symbols.
+
+Report metrics separately by language/script. A single aggregate compression figure can conceal severe regressions.
+
+## Metrics
+
+- UTF-8 bytes per token.
+- Tokens per 1,000 Unicode characters.
+- Exact round-trip rate.
+- Vocabulary utilization and rare-token fragmentation for trained candidates.
+- Code and mathematical expression efficiency.
+- Per-language and per-script distribution.
+- Training time and vocabulary/embedding parameter cost.
+- Downstream model quality under matched training budgets.
+
+Raw token-level losses from different vocabularies are not directly comparable. Use byte-normalised likelihood or other explicitly defined comparable metrics.
+
+The current CLI reports baseline compression and round-trip metrics. It does not claim semantic quality, fairness or model capability from compression.
+
+## Migration gate
+
+A benchmark does not switch the model tokenizer. Migration requires a versioned tokenizer artifact, vocabulary checksum, new model configuration, data retokenization, compatibility documentation, regression tests and a matched training/evaluation comparison. Existing byte-v1 checkpoints remain tied to byte-v1.
 
 ## Current status
 
-This is a research plan. No subword tokenizer has been trained or benchmarked in the repository yet.
+The benchmark harness and optional SentencePiece training path have been implemented. No SentencePiece model has yet been trained or benchmarked on AURORA's approved corpus.
