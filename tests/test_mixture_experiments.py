@@ -47,3 +47,16 @@ def test_rejects_duplicate_sample_ids(tmp_path):
     ]}), encoding="utf-8")
     with pytest.raises(MixtureExperimentError, match="duplicate"):
         build_mixture_experiments(manifest_path=source, output_dir=tmp_path / "out")
+
+def test_balanced_weights_obey_hard_cap_and_mean_one(tmp_path):
+    source = tmp_path / "manifest.json"
+    rows = [{"sample_id": f"common-{i}", "split": "train", "language": "en"}
+            for i in range(20)]
+    rows.append({"sample_id": "rare", "split": "train", "language": "yo"})
+    source.write_text(json.dumps({"samples": rows}), encoding="utf-8")
+    build_mixture_experiments(manifest_path=source, output_dir=tmp_path / "out",
+                              max_weight=1.5)
+    variant = json.loads((tmp_path / "out/language_balanced/dataset-manifest.json").read_text())
+    weights = [row["sampling_weight"] for row in variant["samples"]]
+    assert max(weights) <= 1.5 + 1e-9
+    assert sum(weights) / len(weights) == pytest.approx(1.0, abs=1e-9)
