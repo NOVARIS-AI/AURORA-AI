@@ -97,3 +97,32 @@ def test_registry_does_not_approve_unapproved_batches():
         {"logits": torch.randn(1, 3, 5), "target_ids": torch.randint(0, 5, (1, 3))})
     with pytest.raises(ValueError, match="not approved"):
         scheduler.run_step([batch])
+
+
+def test_default_objective_registry_covers_all_21_capability_lanes():
+    from aurora.multimodal_training import MultimodalObjectiveScheduler
+    from aurora.task_objectives import register_default_objectives
+    scheduler = MultimodalObjectiveScheduler({
+        "text": 1, "code": 1, "documents": 1, "symbolic": 1,
+        "biological_sequences": 1, "images": 1, "audio": 1, "speech": 1,
+        "music": 1, "video": 1, "3d_geometry": 1, "graphs_knowledge": 1,
+        "structured": 1, "sensor_timeseries": 1, "geospatial": 1,
+        "chemistry": 1, "physics": 1, "haptics": 1,
+        "robotics_actions": 1, "spatial_motion": 1, "tables": 1,
+        "realtime_streaming": 1, "long_context": 1,
+    })
+    registered = set(register_default_objectives(scheduler))
+    required = {
+        ("text", "next_token"), ("code", "next_token"), ("documents", "next_token"),
+        ("biological_sequences", "categorical"), ("images", "reconstruction"),
+        ("audio", "reconstruction"), ("speech", "reconstruction"),
+        ("music", "reconstruction"), ("video", "temporal_order"),
+        ("3d_geometry", "chamfer"), ("graphs_knowledge", "structure"),
+        ("structured", "reconstruction"), ("sensor_timeseries", "reconstruction"),
+        ("geospatial", "reconstruction"), ("chemistry", "reconstruction"),
+        ("physics", "reconstruction"), ("haptics", "reconstruction"),
+        ("robotics_actions", "reconstruction"), ("spatial_motion", "reconstruction"),
+        ("tables", "reconstruction"), ("realtime_streaming", "reconstruction"),
+        ("long_context", "next_token"),
+    }
+    assert required <= registered
