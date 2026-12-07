@@ -289,6 +289,8 @@ def stream_frontier_corpus(
                 },
             })
             outcome["rows_staged"] += 1
+            if len(records) % 25 == 0:
+                gc.collect()
             next_active.append(state)
         active = next_active
 
