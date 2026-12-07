@@ -87,12 +87,12 @@ def test_pipeline_fingerprint_is_deterministic(tmp_path, monkeypatch):
 
 def test_pipeline_keeps_near_duplicates_and_flags_them(tmp_path, monkeypatch):
     repeated = "the same words appear in this document many times " * 12
-    texts = [repeated, repeated.replace("many", "several"), "an unrelated document " * 20]
+    texts = [repeated, repeated + " extra", "an unrelated document " * 20]
     root, manifest, rights, tokenizer, _ = _fixture(tmp_path, monkeypatch, texts)
     report = pipeline.prepare_foundation_dataset(
         manifest_path=manifest, corpus_root=root, rights_report_path=rights,
         tokenizer_model_path=tokenizer, output_dir=tmp_path / "prepared",
-        near_duplicate_distance=8,
+        near_duplicate_distance=3,
     )
     assert report["prepared_samples"] == 3
     assert report["near_duplicate_flags"] >= 1
