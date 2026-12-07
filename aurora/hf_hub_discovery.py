@@ -155,9 +155,9 @@ def discover_models(
             ("expand[]", "tags"),
         ])
         url = f"{API_ROOT}?{params}"
+        requests_made += 1
         try:
             payload, _link = get_json(url)
-            requests_made += 1
             if not isinstance(payload, list):
                 raise HubDiscoveryError("Hub model search response was not a list.")
             for raw in payload:
