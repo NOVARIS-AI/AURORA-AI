@@ -1,0 +1,132 @@
+import hashlib
+import json
+import sys
+import types
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+from aurora import training_data_pipeline as pipeline
+
+
+class FakeTokenizer:
+    def __init__(self, model_file):
+        self.model_file = model_file
+
+    def encode(self, text, out_type=int):
+        return [ord(char) % 100 for char in text]
+
+
+def _fixture(tmp_path, monkeypatch, texts=None):
+    texts = texts or ["first independent text " * 8, "second independent text " * 8, "third independent text " * 8]
+    root = tmp_path / "source"
+    root.mkdir()
+    samples = []
+    rows = []
+    for i, text in enumerate(texts):
+        path = root / f"doc-{i}.txt"
+        raw = text.encode()
+        path.write_bytes(raw)
+        samples.append(SimpleNamespace(
+            sample_id=f"sample-{i}", source_id=f"source-{i}",
+            content_sha256=hashlib.sha256(raw).hexdigest(), path=path,
+            split=("train", "validation", "test")[i % 3],
+        ))
+        rows.append({
+            "sample_id": f"sample-{i}", "source_id": f"source-{i}",
+            "content_sha256": hashlib.sha256(raw).hexdigest(),
+            "path": path.name, "split": ("train", "validation", "test")[i % 3],
+            "content_origin": "externally_authored", "chatgpt_generated": False,
+            "training_use": "model_training", "language": ("en", "sw", "yo")[i % 3],
+            "source": f"provider-{i}",
+        })
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "schema_version": 1, "purpose": "aurora_text_model_training",
+        "corpus_status": "rights_cleared_candidate_corpus", "samples": rows,
+    }))
+    rights = tmp_path / "rights.json"
+    rights.write_text('{"receipt":"fixture"}')
+    tokenizer_model = tmp_path / "tokenizer.model"
+    tokenizer_model.write_bytes(b"fake-model")
+    monkeypatch.setattr(pipeline, "load_corpus", lambda *_: (samples, {}))
+    monkeypatch.setattr(pipeline, "verify_training_rights", lambda *_: {"status": "verified_fixture"})
+    monkeypatch.setitem(sys.modules, "sentencepiece", types.SimpleNamespace(SentencePieceProcessor=FakeTokenizer))
+    return root, manifest, rights, tokenizer_model, samples
+
+
+def test_pipeline_preserves_source_splits_and_emits_tokenized_manifest(tmp_path, monkeypatch):
+    root, manifest, rights, tokenizer, samples = _fixture(tmp_path, monkeypatch)
+    output = tmp_path / "prepared"
+    report = pipeline.prepare_foundation_dataset(
+        manifest_path=manifest, corpus_root=root, rights_report_path=rights,
+        tokenizer_model_path=tokenizer, output_dir=output,
+    )
+    payload = json.loads((output / "dataset-manifest.json").read_text())
+    assert report["prepared_samples"] == 3
+    assert report["language_document_counts"] == {"en": 1, "sw": 1, "yo": 1}
+    assert {row["split"] for row in payload["samples"]} == {"train", "validation", "test"}
+    assert all(row["token_count"] > 0 for row in payload["samples"])
+    assert all((output / row["path"]).is_file() for row in payload["samples"])
+    assert report["training_started"] is False
+
+
+def test_pipeline_fingerprint_is_deterministic(tmp_path, monkeypatch):
+    root, manifest, rights, tokenizer, _ = _fixture(tmp_path, monkeypatch)
+    first = pipeline.prepare_foundation_dataset(
+        manifest_path=manifest, corpus_root=root, rights_report_path=rights,
+        tokenizer_model_path=tokenizer, output_dir=tmp_path / "out-a",
+    )
+    second = pipeline.prepare_foundation_dataset(
+        manifest_path=manifest, corpus_root=root, rights_report_path=rights,
+        tokenizer_model_path=tokenizer, output_dir=tmp_path / "out-b",
+    )
+    assert first["dataset_fingerprint"] == second["dataset_fingerprint"]
+
+
+def test_pipeline_keeps_near_duplicates_and_flags_them(tmp_path, monkeypatch):
+    repeated = "the same words appear in this document many times " * 12
+    texts = [repeated, repeated.replace("many", "several"), "an unrelated document " * 20]
+    root, manifest, rights, tokenizer, _ = _fixture(tmp_path, monkeypatch, texts)
+    report = pipeline.prepare_foundation_dataset(
+        manifest_path=manifest, corpus_root=root, rights_report_path=rights,
+        tokenizer_model_path=tokenizer, output_dir=tmp_path / "prepared",
+        near_duplicate_distance=8,
+    )
+    assert report["prepared_samples"] == 3
+    assert report["near_duplicate_flags"] >= 1
+
+
+def test_pipeline_blocks_evaluation_contamination(tmp_path, monkeypatch):
+    root, manifest, rights, tokenizer, samples = _fixture(tmp_path, monkeypatch)
+    fingerprints = tmp_path / "eval.json"
+    fingerprints.write_text(json.dumps({"sha256": [samples[0].content_sha256]}))
+    output = tmp_path / "prepared"
+    with pytest.raises(pipeline.DataPipelineError, match="Evaluation contamination"):
+        pipeline.prepare_foundation_dataset(
+            manifest_path=manifest, corpus_root=root, rights_report_path=rights,
+            tokenizer_model_path=tokenizer, output_dir=output,
+            evaluation_fingerprints_path=fingerprints,
+        )
+    assert json.loads((output / "contamination-report.json").read_text())
+
+
+def test_pipeline_rejects_invalid_mixture_weights(tmp_path, monkeypatch):
+    root, manifest, rights, tokenizer, _ = _fixture(tmp_path, monkeypatch)
+    mixture = tmp_path / "mixture.json"
+    mixture.write_text(json.dumps({"language_weights": {"en": 0}, "source_weights": {}}))
+    with pytest.raises(pipeline.DataPipelineError, match="positive weight"):
+        pipeline.prepare_foundation_dataset(
+            manifest_path=manifest, corpus_root=root, rights_report_path=rights,
+            tokenizer_model_path=tokenizer, output_dir=tmp_path / "prepared",
+            mixture_config_path=mixture,
+        )
+
+
+def test_simhash_is_deterministic_and_distance_is_symmetric():
+    left = pipeline._simhash("A sample sentence for deterministic hashing.")
+    right = pipeline._simhash("A sample sentence for deterministic hashing.")
+    other = pipeline._simhash("An entirely different collection of words.")
+    assert left == right
+    assert pipeline._distance(left, other) == pipeline._distance(other, left)
