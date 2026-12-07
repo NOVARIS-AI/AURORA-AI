@@ -66,6 +66,8 @@ def test_pipeline_preserves_source_splits_and_emits_tokenized_manifest(tmp_path,
     payload = json.loads((output / "dataset-manifest.json").read_text())
     assert report["prepared_samples"] == 3
     assert report["language_document_counts"] == {"en": 1, "sw": 1, "yo": 1}
+    assert sum(report["simulated_language_sampling_share"].values()) == pytest.approx(1.0)
+    assert (output / "mixture-simulation.json").is_file()
     assert {row["split"] for row in payload["samples"]} == {"train", "validation", "test"}
     assert all(row["token_count"] > 0 for row in payload["samples"])
     assert all((output / row["path"]).is_file() for row in payload["samples"])
@@ -91,7 +93,7 @@ def test_pipeline_keeps_near_duplicates_and_flags_them(tmp_path, monkeypatch):
     root, manifest, rights, tokenizer, _ = _fixture(tmp_path, monkeypatch, texts)
     monkeypatch.setattr(
         pipeline, "_simhash",
-        lambda text: 0 if text.startswith("the same words") else 1 if text.startswith("the same words") else (1 << 64) - 1,
+        lambda text: 0 if text.startswith("the same words") else (1 << 64) - 1,
     )
     report = pipeline.prepare_foundation_dataset(
         manifest_path=manifest, corpus_root=root, rights_report_path=rights,
