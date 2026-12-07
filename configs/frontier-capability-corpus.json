@@ -585,8 +585,14 @@
       "verifiable_preference_and_reinforcement_learning",
       "cross_capability_evaluation"
     ],
-    "current_truth": "Catalogue only unless an existing source adapter explicitly records otherwise. This file grants no rights, triggers no download, and does not approve training.",
-    "streaming_pipeline": "scripts/stream_frontier_corpus.py uses Hugging Face Datasets streaming and writes bounded provenance-preserving JSON rows. Add sources to streaming_sources; install the corpus optional dependency. Media decoder objects and binary payloads are represented by bounded metadata only in this first streaming lane; modality-specific binary materializers remain separate."
+    "current_truth": "The new user-supplied sources are now connected to the corpus source configuration: FineWeb-Edu is enabled for bounded provenance-preserving staging at an immutable revision; The Stack Smol remains disabled pending its access agreement and per-file licence handling; The Cauldron AI2D remains disabled pending subset-level rights review; WikiTableQuestions remains disabled until exact repository identity and licence are verified. Staging does not grant training permission.",
+    "streaming_pipeline": "scripts/stream_frontier_corpus.py uses Hugging Face Datasets streaming and writes bounded provenance-preserving JSON rows. Add sources to streaming_sources; install the corpus optional dependency. Media decoder objects and binary payloads are represented by bounded metadata only in this first streaming lane; modality-specific binary materializers remain separate.",
+    "new_user_sources_added": [
+      "HuggingFaceFW/fineweb-edu",
+      "bigcode/the-stack-smol (existing candidate retained; access gated and not enabled)",
+      "HuggingFaceM4/the_cauldron (ai2d config; pending)",
+      "wikitablequestions (identity pending)"
+    ]
   },
   "streaming_sources": [
     {
@@ -825,6 +831,63 @@
       ],
       "license_claim": "CC-BY-NC-4.0 reported by dataset card; verify exact terms; non-commercial restriction means not eligible for commercial training",
       "row_offset": 50
+    },
+    {
+      "path": "HuggingFaceFW/fineweb-edu",
+      "revision": "253323d8a7b40c0ca715cf115deab59a5fb92a0d",
+      "family": "general_knowledge_language",
+      "split": "train",
+      "config": "CC-MAIN-2024-10",
+      "modalities": [
+        "text"
+      ],
+      "task_types": [
+        "educational_pretraining",
+        "knowledge",
+        "explanation"
+      ],
+      "enabled": true,
+      "row_offset": 0,
+      "license_claim": "ODC-By-1.0 declared by dataset card; Common Crawl Terms of Use also apply; source-level and content-level review still required",
+      "source_collection": "user_master_directory_2026-12-07",
+      "ingestion_status": "bounded_staging_enabled_training_blocked"
+    },
+    {
+      "path": "HuggingFaceM4/the_cauldron",
+      "config": "ai2d",
+      "family": "image_document_understanding",
+      "split": "train",
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "task_types": [
+        "diagram_understanding",
+        "visual_question_answering"
+      ],
+      "enabled": false,
+      "disable_reason": "AI2D subset source rights and image payload provenance require separate review; The Cauldron has per-subdataset licensing, so do not stream until approved.",
+      "license_claim": "AI2D original source declares CC BY-SA 4.0; Cauldron prompt rights differ and must be reviewed independently",
+      "source_collection": "user_master_directory_2026-12-07",
+      "ingestion_status": "catalogued_pending_source_review"
+    },
+    {
+      "path": "wikitablequestions",
+      "family": "scientific_structured_domains",
+      "split": "train",
+      "modalities": [
+        "text",
+        "structured"
+      ],
+      "task_types": [
+        "table_question_answering",
+        "table_grounded_reasoning"
+      ],
+      "enabled": false,
+      "disable_reason": "Exact Hugging Face dataset repository/config and source licence not yet verified; resolve before streaming.",
+      "license_claim": "unverified",
+      "source_collection": "user_master_directory_2026-12-07",
+      "ingestion_status": "catalogued_pending_identity_and_rights_review"
     }
   ],
   "streaming_policy": {
