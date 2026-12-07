@@ -103,3 +103,35 @@ def test_training_runtime_has_separate_modern_architecture_entrypoint():
 
     assert Path("scripts/train_modern_foundation.py").is_file()
     assert Path("aurora/unified_training.py").is_file()
+
+
+def test_weighted_sampler_prefers_higher_weight_document():
+    stream = TokenStream(
+        [torch.zeros(64, dtype=torch.long), torch.full((64,), 7, dtype=torch.long)],
+        [0.001, 100.0],
+    )
+    generator = torch.Generator(device="cpu").manual_seed(123)
+    inputs, _ = sample_token_batch(
+        stream, batch_size=128, block_size=8, device=torch.device("cpu"),
+        generator=generator,
+    )
+    assert torch.all(inputs == 7)
+
+
+def test_weighted_sampler_rejects_misaligned_weights():
+    stream = TokenStream([torch.arange(20), torch.arange(30, 50)], [1.0])
+    with pytest.raises(UnifiedTrainingError, match="do not align"):
+        sample_token_batch(
+            stream, batch_size=2, block_size=6, device=torch.device("cpu"),
+            generator=torch.Generator().manual_seed(3),
+        )
+
+
+def test_encode_samples_attaches_weights_to_document_chunks(tmp_path):
+    source = tmp_path / "weighted.txt"
+    source.write_text("training document", encoding="utf-8")
+    sample = TextSample("weighted-id", "source", "unused", source, "train")
+    streams = encode_samples(
+        [sample], FakeSentencePiece(), {"weighted-id": 4.5}
+    )
+    assert streams["train"].sampling_weights == [4.5]
