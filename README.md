@@ -41,6 +41,14 @@ The Wikidata candidate-corpus builder now creates readable UTF-8 text from struc
 
 A configurable decoder-only text architecture is now implemented alongside the original tiny baseline. The exact instantiated model has **70,405,120 trainable parameters** (70.4M), with 14 layers, width 640, 10 heads, a 2,048-byte-token context, tied embeddings and a 75M hard parameter ceiling. A regression test pins this exact count. These are randomly initialised parameters until a valid training run updates them. Audit the actual instantiated parameter count with `python scripts/audit_scalable_model.py --config configs/model-70m.json --output runs/scalable-audit/report.json`. This architecture audit is not pretraining and does not establish capability. See [the 70M architecture and compute plan](docs/70m-architecture-plan.md).
 
+## Unified foundation-model research
+
+AURORA's research target is an independently trained unified multimodal foundation model. The versioned research decisions are in [the foundation-model research blueprint](docs/foundation-model-research-blueprint.md) and [research configuration](configs/foundation-model-research.json). The blueprint distinguishes implemented baselines from proposed experiments and trained capabilities.
+
+Tokenizer experiments preserve byte-v1 compatibility while benchmarking optional SentencePiece candidates. Install with `python -m pip install -e ".[tokenization]"`; see [the tokenizer research protocol](docs/tokenizer-research.md). Run `python scripts/benchmark_tokenizers.py --input permitted-sample.txt --output runs/tokenizer/report.json`.
+
+Estimate dense-model compute without launching training: `python scripts/estimate_training_compute.py --parameters 70405120 --tokens-per-parameter 20 --output runs/compute/70m-estimate.json`. This uses a first-order 6ND approximation and is not a hardware benchmark.
+
 ## First prototype
 
 The initial baseline is a small decoder-only Transformer with UTF-8 byte tokenisation, causal self-attention, next-byte prediction, local training and generation, and held-out evaluation. It is a research starting point, not a claim of broad knowledge or reasoning ability.
