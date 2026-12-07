@@ -192,6 +192,12 @@ class AuroraModernTransformer(nn.Module):
 
     def __init__(self, config: ModernTransformerConfig) -> None:
         super().__init__()
+        estimated = config.estimated_parameter_count()
+        if estimated > config.max_parameters:
+            raise ValueError(
+                f"Estimated model has {estimated:,} parameters, exceeding configured maximum "
+                f"{config.max_parameters:,}."
+            )
         self.config = config
         self.token_embedding = nn.Embedding(config.vocab_size, config.d_model)
         self.blocks = nn.ModuleList([ModernTransformerBlock(config) for _ in range(config.n_layers)])
@@ -200,9 +206,9 @@ class AuroraModernTransformer(nn.Module):
         self.apply(self._initialize)
         self.output.weight = self.token_embedding.weight
         count = self.parameter_count()
-        if count > config.max_parameters:
-            raise ValueError(
-                f"Model has {count:,} parameters, exceeding configured maximum {config.max_parameters:,}."
+        if count != estimated:
+            raise RuntimeError(
+                f"Instantiated parameter count {count:,} does not match config estimate {estimated:,}."
             )
 
     @staticmethod
