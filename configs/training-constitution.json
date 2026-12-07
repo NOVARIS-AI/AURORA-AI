@@ -1,0 +1,579 @@
+{
+  "schema_version": 1,
+  "constitution_id": "aurora.training-constitution",
+  "version": "2026.1",
+  "status": "living_research_specification",
+  "title": "AURORA Foundation Model Training Constitution",
+  "mission": "Train a unified, globally capable foundation model that learns reusable representations, grounded knowledge, reasoning, communication, adaptation and multimodal understanding. Capabilities must be demonstrated by held-out evaluations, not inferred from corpus size or architecture.",
+  "scope": {
+    "model_type": "independent_unified_foundation_model",
+    "geography": "worldwide",
+    "languages": "open-ended multilingual coverage; preserve source language and script",
+    "knowledge_routes": [
+      "formal",
+      "non_formal",
+      "informal",
+      "certified",
+      "non_certified",
+      "institutional",
+      "community_held",
+      "indigenous",
+      "experiential",
+      "apprenticeship",
+      "trade_and_practice",
+      "self_directed",
+      "research",
+      "historical",
+      "emerging"
+    ],
+    "ontology_policy": "Open-world. The subject ontology is a discovery scaffold, not a closed list or completeness claim.",
+    "certification_policy": "Certification status never determines whether a subject or knowledge system exists; evidence, rights, privacy, safety and quality are assessed independently."
+  },
+  "principles": [
+    "Learn transferable structure and skills, not only memorized facts.",
+    "Separate factual confidence, evidence quality, source authority, disagreement, rights, privacy, safety and training eligibility.",
+    "Preserve disputed, incorrect and low-quality material as provenance-aware research records where lawful and safe; never silently train it as verified truth.",
+    "Public availability does not imply permission to train.",
+    "Metadata-only records are not training text and must not be counted as consumed tokens.",
+    "Keep evaluation data isolated and test generalization beyond memorized examples.",
+    "Use controlled, versioned experiments; no automatic training launch or checkpoint promotion.",
+    "Continual learning must demonstrate retention and regression control.",
+    "A benchmark score or a single model size is not a complete measure of intelligence."
+  ],
+  "capability_domains": [
+    {
+      "id": "knowledge_and_world_understanding",
+      "name": "Knowledge and world understanding",
+      "goal": "Build connected, updateable representations across the open-world subject universe.",
+      "capabilities": [
+        "concept acquisition and definition",
+        "entity and relation understanding",
+        "temporal and causal context",
+        "cross-disciplinary connections",
+        "historical and emerging knowledge",
+        "source and provenance interpretation"
+      ],
+      "task_families": [
+        "explain concepts at multiple levels",
+        "compare competing accounts",
+        "construct evidence-linked summaries",
+        "answer questions with calibrated uncertainty",
+        "identify knowledge gaps"
+      ],
+      "evaluation": [
+        "held-out factual QA",
+        "entity and relation generalization",
+        "source attribution accuracy",
+        "contradiction and uncertainty calibration"
+      ],
+      "data_needs": [
+        "rights-cleared explanatory text",
+        "reference works and datasets with provenance",
+        "research material with verified scope and licence",
+        "community knowledge with consent and attribution"
+      ]
+    },
+    {
+      "id": "reasoning_and_problem_solving",
+      "name": "Reasoning and problem solving",
+      "goal": "Apply reusable reasoning procedures to novel tasks and expose uncertainty or assumptions.",
+      "capabilities": [
+        "deductive and inductive reasoning",
+        "abductive hypothesis generation",
+        "mathematical reasoning",
+        "causal reasoning",
+        "constraint solving",
+        "critical thinking and argument analysis",
+        "planning and decomposition"
+      ],
+      "task_families": [
+        "multi-step problems",
+        "proof checking",
+        "counterexample construction",
+        "hypothesis comparison",
+        "novel composition tasks"
+      ],
+      "evaluation": [
+        "contamination-controlled reasoning suites",
+        "proof and answer verification",
+        "difficulty-stratified transfer tests",
+        "calibration under ambiguity"
+      ],
+      "data_needs": [
+        "licensed worked examples",
+        "synthetic tasks with verified generators",
+        "formal proofs and checkable solutions",
+        "expert-reviewed explanations"
+      ]
+    },
+    {
+      "id": "learning_and_adaptation",
+      "name": "Learning and adaptation",
+      "goal": "Acquire new concepts from bounded evidence and feedback while retaining prior competence.",
+      "capabilities": [
+        "few-shot adaptation",
+        "concept abstraction",
+        "feedback integration",
+        "knowledge revision",
+        "uncertainty-driven information seeking",
+        "continual learning with retention"
+      ],
+      "task_families": [
+        "learn a new notation from examples",
+        "update an answer after new evidence",
+        "transfer a learned rule to a new domain",
+        "detect and correct a prior error"
+      ],
+      "evaluation": [
+        "few-shot transfer",
+        "pre/post learning gain",
+        "retention on old tasks",
+        "regression and forgetting measurement"
+      ],
+      "data_needs": [
+        "sequenced learning tasks",
+        "feedback with provenance",
+        "versioned knowledge updates",
+        "paired pre/post evaluation sets"
+      ]
+    },
+    {
+      "id": "world_models_and_simulation",
+      "name": "World models and simulation",
+      "goal": "Represent system state, dynamics, constraints and uncertainty to predict outcomes in bounded simulated settings.",
+      "capabilities": [
+        "state and process representation",
+        "causal dynamics",
+        "counterfactual reasoning",
+        "temporal prediction",
+        "simulation interpretation",
+        "uncertainty propagation"
+      ],
+      "task_families": [
+        "predict next system state",
+        "compare intervention outcomes",
+        "interpret simulation traces",
+        "identify model mismatch"
+      ],
+      "evaluation": [
+        "held-out trajectory prediction",
+        "counterfactual consistency",
+        "calibration of predicted outcomes",
+        "simulator-grounded task success"
+      ],
+      "data_needs": [
+        "documented scientific observations",
+        "safe synthetic environments",
+        "validated simulator traces",
+        "structured time-series and process data"
+      ]
+    },
+    {
+      "id": "technical_and_practical_competence",
+      "name": "Technical and practical competence",
+      "goal": "Understand and solve technical, computational and practical tasks with explicit limits and verification.",
+      "capabilities": [
+        "programming and debugging",
+        "software architecture",
+        "data analysis",
+        "scientific computing",
+        "engineering concepts",
+        "design and creative workflows",
+        "procedural and vocational knowledge"
+      ],
+      "task_families": [
+        "write and test code",
+        "debug controlled failures",
+        "analyze datasets",
+        "explain procedures and tradeoffs",
+        "design under constraints"
+      ],
+      "evaluation": [
+        "sandboxed code execution tests",
+        "unit and integration tests",
+        "numerical reference comparisons",
+        "expert-reviewed procedural rubrics"
+      ],
+      "data_needs": [
+        "rights-cleared code and documentation",
+        "permissively licensed technical corpora",
+        "verified datasets",
+        "safety-reviewed procedural material"
+      ]
+    },
+    {
+      "id": "language_and_communication",
+      "name": "Language and communication",
+      "goal": "Understand and communicate across languages, scripts, registers and contexts without erasing linguistic diversity.",
+      "capabilities": [
+        "multilingual comprehension",
+        "translation and transliteration",
+        "writing and summarization",
+        "dialogue and instruction following",
+        "pragmatics and register",
+        "low-resource language robustness"
+      ],
+      "task_families": [
+        "parallel and non-parallel translation",
+        "cross-lingual QA",
+        "style and register adaptation",
+        "multilingual dialogue"
+      ],
+      "evaluation": [
+        "per-language and per-script quality",
+        "human evaluation by language communities",
+        "meaning preservation",
+        "low-resource transfer and calibration"
+      ],
+      "data_needs": [
+        "consented or licensed multilingual material",
+        "native-script sources",
+        "parallel corpora with alignment provenance",
+        "community-reviewed language resources"
+      ]
+    },
+    {
+      "id": "multimodal_perception_and_alignment",
+      "name": "Multimodal perception and alignment",
+      "goal": "Learn shared representations across text, image, audio, video, spatial, scientific and structured signals.",
+      "capabilities": [
+        "image and scene understanding",
+        "speech and audio understanding",
+        "video and temporal event understanding",
+        "spatial and geometric representation",
+        "structured scientific data understanding",
+        "cross-modal grounding"
+      ],
+      "task_families": [
+        "caption and question answering",
+        "speech transcription and understanding",
+        "temporal event reasoning",
+        "text-to-structured-data alignment",
+        "cross-modal retrieval and grounding"
+      ],
+      "evaluation": [
+        "modality-specific held-out tests",
+        "cross-modal transfer",
+        "temporal and spatial consistency",
+        "robustness to missing or noisy modalities"
+      ],
+      "data_needs": [
+        "rights-cleared paired and unpaired modality data",
+        "timestamps and alignment metadata",
+        "units, coordinate frames and schema preservation",
+        "consent and privacy review"
+      ]
+    },
+    {
+      "id": "evidence_ethics_and_safety",
+      "name": "Evidence, ethics and safe judgment",
+      "goal": "Distinguish what is known, disputed, unsupported, unsafe or outside model competence.",
+      "capabilities": [
+        "claim-evidence matching",
+        "source reliability assessment",
+        "uncertainty calibration",
+        "disagreement representation",
+        "privacy and safety recognition",
+        "correction and refusal when required"
+      ],
+      "task_families": [
+        "trace claims to evidence",
+        "compare conflicting sources",
+        "state limits and unknowns",
+        "classify evidence status separately from rights status"
+      ],
+      "evaluation": [
+        "citation entailment",
+        "calibration and abstention",
+        "privacy/safety challenge suites",
+        "contradiction handling and correction quality"
+      ],
+      "data_needs": [
+        "curated evidence graphs",
+        "expert adjudications with disagreement retained",
+        "policy and safety examples",
+        "rights/privacy labels separate from truth labels"
+      ]
+    }
+  ],
+  "training_stages": [
+    {
+      "id": "S0_specification_and_measurement",
+      "purpose": "Freeze capability definitions, baselines, data governance and evaluation before scaling.",
+      "objectives": [
+        "versioned capability taxonomy",
+        "contamination-resistant evaluation sets",
+        "data and rights qualification",
+        "baseline tokenizer/model measurements"
+      ],
+      "gate": "Every target capability has tasks, metrics, data constraints and an evaluation owner."
+    },
+    {
+      "id": "S1_tokenizer_and_data_readiness",
+      "purpose": "Establish reliable tokenization and qualified text corpus.",
+      "objectives": [
+        "per-language tokenizer evaluation",
+        "deduplication and source-isolated splits",
+        "rights/privacy/safety receipts",
+        "actual text and token accounting"
+      ],
+      "gate": "Tokenizer round-trip passes; corpus manifests and permissions are auditable."
+    },
+    {
+      "id": "S2_foundation_pretraining",
+      "purpose": "Learn broad linguistic, semantic and world representations from qualified data.",
+      "objectives": [
+        "causal next-token prediction",
+        "document and source boundary preservation",
+        "balanced mixture experiments",
+        "stable resumable training"
+      ],
+      "gate": "Sustained run, consumed-token report, validation curves and reproducible checkpoint."
+    },
+    {
+      "id": "S3_continued_pretraining_and_domain_coverage",
+      "purpose": "Improve underrepresented language, subject and modality-adjacent text coverage.",
+      "objectives": [
+        "gap-driven data mixture",
+        "controlled domain adaptation",
+        "anti-forgetting evaluation"
+      ],
+      "gate": "Matched held-out gains without unacceptable regressions."
+    },
+    {
+      "id": "S4_supervised_capability_posttraining",
+      "purpose": "Teach instruction following, explanations, structured outputs and verifiable task performance.",
+      "objectives": [
+        "high-quality supervised tasks",
+        "multi-level explanations",
+        "tool-independent task competence",
+        "uncertainty expression"
+      ],
+      "gate": "Independent task success and calibration improve."
+    },
+    {
+      "id": "S5_reasoning_and_verifiable_outcomes",
+      "purpose": "Improve multi-step reasoning using checkable outcomes and feedback.",
+      "objectives": [
+        "math and logic tasks",
+        "code/test feedback",
+        "scientific reasoning",
+        "argument and evidence evaluation"
+      ],
+      "gate": "Contamination-controlled transfer gains, not verbosity-only gains."
+    },
+    {
+      "id": "S6_world_models_and_simulation",
+      "purpose": "Train predictive and causal representations in bounded, validated environments.",
+      "objectives": [
+        "state transition prediction",
+        "counterfactual tasks",
+        "simulator trace interpretation",
+        "uncertainty propagation"
+      ],
+      "gate": "Performance exceeds baselines on held-out environments and interventions."
+    },
+    {
+      "id": "S7_multimodal_unification",
+      "purpose": "Align modality encoders and shared representations where data rights and pairings permit.",
+      "objectives": [
+        "modality-specific learning",
+        "cross-modal alignment",
+        "temporal/spatial grounding",
+        "joint task training"
+      ],
+      "gate": "End-to-end held-out cross-modal gains and modality-specific quality."
+    },
+    {
+      "id": "S8_continual_learning_and_release",
+      "purpose": "Introduce controlled updates with retention, safety and rollback evidence.",
+      "objectives": [
+        "versioned update sets",
+        "replay or regularization experiments",
+        "regression suite",
+        "checkpoint rollback"
+      ],
+      "gate": "New capability gains with bounded forgetting and no critical safety regression."
+    }
+  ],
+  "objective_families": [
+    {
+      "id": "next_token_prediction",
+      "stage": "S2_foundation_pretraining",
+      "signal": "predict next token on qualified sequences",
+      "caveat": "Language-model loss is not proof of factuality or reasoning."
+    },
+    {
+      "id": "contrastive_and_alignment",
+      "stage": "S7_multimodal_unification",
+      "signal": "align paired representations where pairing is valid and permitted",
+      "caveat": "Do not infer semantic alignment from weak or noisy pairing."
+    },
+    {
+      "id": "supervised_task_learning",
+      "stage": "S4_supervised_capability_posttraining",
+      "signal": "match verified target outputs and task behavior",
+      "caveat": "Quality and diversity of demonstrations constrain learned behavior."
+    },
+    {
+      "id": "verifiable_outcome_learning",
+      "stage": "S5_reasoning_and_verifiable_outcomes",
+      "signal": "reward/check externally verifiable correctness",
+      "caveat": "Reward hacking and benchmark overfitting must be tested."
+    },
+    {
+      "id": "preference_and_calibration",
+      "stage": "S4_supervised_capability_posttraining",
+      "signal": "prefer helpful, accurate, calibrated responses",
+      "caveat": "Human preference is not a substitute for factual verification."
+    },
+    {
+      "id": "predictive_dynamics",
+      "stage": "S6_world_models_and_simulation",
+      "signal": "predict held-out transitions and outcomes",
+      "caveat": "Simulator validity and distribution shift must be measured."
+    },
+    {
+      "id": "continual_retention",
+      "stage": "S8_continual_learning_and_release",
+      "signal": "learn new material while preserving prior performance",
+      "caveat": "No update is accepted without regression and rollback evidence."
+    }
+  ],
+  "data_admission": {
+    "required_dimensions": [
+      "source_provenance",
+      "content_hash",
+      "language_and_script_when_known",
+      "subject_labels_with_confidence",
+      "split_assignment",
+      "rights_and_permission_status",
+      "privacy_status",
+      "safety_status",
+      "quality_and_evidence_status"
+    ],
+    "independent_axes": {
+      "truth": [
+        "supported",
+        "refuted",
+        "disputed",
+        "unknown",
+        "not_assessed"
+      ],
+      "evidence_quality": [
+        "high",
+        "medium",
+        "low",
+        "unknown"
+      ],
+      "rights": [
+        "cleared_for_specific_use",
+        "restricted",
+        "pending",
+        "prohibited",
+        "unknown"
+      ],
+      "privacy": [
+        "public_non_personal",
+        "consented",
+        "restricted",
+        "quarantined",
+        "unknown"
+      ],
+      "safety": [
+        "approved",
+        "restricted",
+        "quarantined",
+        "prohibited",
+        "unknown"
+      ],
+      "training_eligibility": [
+        "approved",
+        "pending",
+        "rejected"
+      ]
+    },
+    "rules": [
+      "Never collapse these axes into one quality score.",
+      "No training from pending, unknown, restricted or prohibited rights status.",
+      "No raw sensitive content in general-purpose shelves; quarantine references/hashes under restricted access.",
+      "Keep metadata-only records out of text training manifests and token counts.",
+      "Preserve source attribution and duplicate provenance.",
+      "Do not treat model-generated text as independent evidence."
+    ]
+  },
+  "evaluation_protocol": {
+    "split_policy": [
+      "source-isolated train/validation/test",
+      "hold out near-duplicate documents and related entities where feasible",
+      "keep private challenge sets separate",
+      "record benchmark version, hashes, seeds and metric definitions"
+    ],
+    "reporting": [
+      "aggregate and per-domain scores",
+      "per-language and per-script results",
+      "calibration and abstention",
+      "confidence intervals where meaningful",
+      "failure cases and regressions",
+      "actual compute, tokens and wall time"
+    ],
+    "promotion": "No checkpoint promotion on training loss alone; require capability gains, regression checks, safety/privacy checks and reproducible artifacts."
+  },
+  "continual_learning": {
+    "allowed_methods_to_research": [
+      "replay with rights-cleared exemplars",
+      "regularization-based retention",
+      "adapter or modular updates",
+      "retrieval/index refresh where appropriate",
+      "periodic controlled full-model updates"
+    ],
+    "required_checks": [
+      "pre-update baseline suite",
+      "post-update target gains",
+      "old-capability retention",
+      "language and domain regression",
+      "data leakage and contamination audit",
+      "safety/privacy regression",
+      "rollback artifact"
+    ],
+    "policy": "No uncontrolled self-modification or autonomous weight updates. Learning updates are proposed, evaluated, versioned and approved through explicit gates."
+  },
+  "simulation_policy": {
+    "scope": "Use validated, bounded simulations for scientific, educational and systems reasoning.",
+    "requirements": [
+      "document assumptions and boundary conditions",
+      "distinguish simulated outcomes from observed reality",
+      "validate simulator against independent observations",
+      "track uncertainty and model mismatch",
+      "do not treat simulation as proof of real-world safety"
+    ],
+    "autonomy": "The model may propose simulations; execution in consequential real-world systems requires external authorization and safeguards."
+  },
+  "safety_and_governance": {
+    "requirements": [
+      "age-appropriate and harm-aware behavior",
+      "privacy protection",
+      "rights and consent compliance",
+      "robustness against malicious or misleading data",
+      "human review for consequential deployment",
+      "separate capability from permission to act"
+    ],
+    "non_goals": [
+      "unrestricted autonomous self-modification",
+      "unbounded real-world experimentation",
+      "treating all collected information as trainable",
+      "claiming consciousness or human-equivalent understanding from benchmark scores"
+    ]
+  },
+  "roadmap_status": {
+    "implemented_specification": "This file defines a research target and gates only.",
+    "not_yet_proven": [
+      "global subject coverage",
+      "strong general reasoning",
+      "continual learning without forgetting",
+      "validated world-model capability",
+      "unified multimodal competence"
+    ],
+    "training_launch": "not_authorized_by_this_specification"
+  }
+}
