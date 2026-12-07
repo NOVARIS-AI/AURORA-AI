@@ -45,3 +45,8 @@ The audit validates specification structure only. It does not validate dataset p
 ## Current boundary
 
 The constitution does not launch training, approve any corpus, select a final architecture, claim consciousness, or establish human-equivalent understanding. Those require separate evidence and explicit gates.
+
+
+## Universal multimodal understanding and generation
+
+See [`docs/universal-multimodal-capability-contract.md`](universal-multimodal-capability-contract.md). Every modality family, current or future, must have both an understanding pathway and a meaningful generation/output pathway. The open-world capability matrix in the JSON constitution defines input forms, understanding tasks, generation tasks, transformations and output validation for each initial family. This is a target and audit contract, not a claim that all pathways are implemented or trained.
