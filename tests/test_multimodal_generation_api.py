@@ -59,8 +59,9 @@ def test_typed_spatial_output_and_missing_head_error(system):
     hidden = torch.randn(1, 3, 16)
     spatial = system.generate_from_hidden("spatial_motion", hidden)
     assert spatial.payload["coordinates_or_actions"].shape == (1, 3, 4)
-    with pytest.raises(GenerationError, match="No native output head"):
-        system.generate_from_hidden("graphs_knowledge", hidden)
+    graph = system.generate_from_hidden("graphs_knowledge", hidden)
+    assert graph.payload["node_features"].shape == (1, 3, 5)
+    assert graph.payload["adjacency"].shape == (1, 3, 3)
 
 
 def test_hidden_generation_rejects_wrong_width(system):
