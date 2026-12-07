@@ -37,12 +37,27 @@
         "music_and_non_speech_audio",
         "video_and_temporal_events",
         "spatial_geometry_and_3d",
+        "depth_and_point_clouds",
+        "thermal_and_infrared",
+        "motion_and_inertial_measurements",
+        "touch_and_haptics",
+        "action_and_control_sequences",
+        "robotics_and_proprioception",
         "scientific_and_sensor_data",
-        "structured_tables_and_graphs"
+        "biomedical_and_biosignal_data",
+        "geospatial_and_remote_sensing",
+        "time_series_and_event_streams",
+        "structured_tables_and_graphs",
+        "mathematical_and_symbolic_representations",
+        "molecular_genomic_and_protein_data",
+        "software_ui_and_interaction_state",
+        "textual_and_programming_languages"
       ],
       "unification": "Learn shared representations and cross-modal relationships while preserving modality-specific structure, units, timestamps, coordinate frames, sample rates and provenance.",
       "sequencing": "Text-first engineering does not mean text-only model design. Modality interfaces, data schemas, evaluation suites and checkpoint compatibility must be planned from the start.",
-      "no_modality_is_optional_in_the_long_term_goal": true
+      "no_modality_is_optional_in_the_long_term_goal": true,
+      "modality_taxonomy_policy": "Open-world and extensible. The listed modality families are a non-exhaustive seed taxonomy for planning and validation, not a ceiling. New signal types, sensor types, representations, and input/output pathways may be added through versioned research review.",
+      "reference_research_policy": "Study public technical reports, model cards, papers and implementations from multiple model families. Extract transferable design lessons and limitations; do not assume any one reference architecture is universally optimal or copy proprietary internals."
     }
   },
   "principles": [
