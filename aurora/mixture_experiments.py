@@ -33,14 +33,30 @@ def _group_value(row: dict[str, Any], strategy: str) -> str:
     return value.strip() if isinstance(value, str) and value.strip() else "unclassified"
 
 def _balanced_weights(rows: list[dict[str, Any]], strategy: str, max_weight: float) -> list[float]:
+    """Return inverse-frequency weights with mean 1 and a hard upper bound.
+
+    A scalar is found by bisection so clipping does not require a final
+    renormalization that could silently violate max_weight.
+    """
+    if not rows:
+        raise MixtureExperimentError("Cannot balance an empty training split.")
     groups = [_group_value(row, strategy) for row in rows]
     counts = Counter(groups)
     raw = [1.0 / counts[group] for group in groups]
-    mean = sum(raw) / len(raw)
-    normalized = [weight / mean for weight in raw]
-    capped = [min(max_weight, weight) for weight in normalized]
-    capped_mean = sum(capped) / len(capped)
-    return [weight / capped_mean for weight in capped]
+    target = 1.0
+    low, high = 0.0, max_weight / min(raw)
+    for _ in range(100):
+        scale = (low + high) / 2.0
+        mean = sum(min(max_weight, scale * value) for value in raw) / len(raw)
+        if mean < target:
+            low = scale
+        else:
+            high = scale
+    weights = [min(max_weight, ((low + high) / 2.0) * value) for value in raw]
+    # Floating-point tolerance only; do not renormalize and break the cap.
+    if abs(sum(weights) / len(weights) - 1.0) > 1e-9 or max(weights) > max_weight + 1e-9:
+        raise MixtureExperimentError("Could not satisfy mean-one and maximum-weight constraints.")
+    return weights
 
 def build_mixture_experiments(*, manifest_path: str | Path, output_dir: str | Path,
                               seed: int = 42, max_weight: float = 10.0,
@@ -106,7 +122,8 @@ def build_mixture_experiments(*, manifest_path: str | Path, output_dir: str | Pa
             "sampling_unit": "training_documents_with_replacement",
             "group_count": group_count, "train_document_count": len(train_rows),
             "weight_summary": {"min": min(train_weights), "max": max(train_weights),
-                               "mean": sum(train_weights) / len(train_weights)},
+                               "mean": sum(train_weights) / len(train_weights),
+                               "maximum_weight_limit": float(max_weight)},
             "execution_status": "planned_not_started",
             "rights_note": "Inherits the source manifest's externally verified rights receipt; planning grants no rights.",
         }
