@@ -1,6 +1,6 @@
 # AURORA Reference-Model Integration Plan
 
-**Status:** research-backed integration plan; no upstream repository has been forked or vendored yet.
+**Status:** first-wave upstream commits audited and pinned; optional runtime adapters committed; no upstream repository has been forked or vendored yet.
 **Scope:** reusable research implementations for AURORA's own globally scoped, open-world multimodal foundation model. These references are building blocks and evaluation baselines, not AURORA's identity or final modality boundary.
 
 ## Integration rules
@@ -23,7 +23,8 @@
 - Do not copy wholesale: its full large-scale MoE stack, serving stack, model identity, or inference dependencies.
 - Code licence: upstream repository declares Apache-2.0. Retain the licence and notices if code is copied.
 - Checkpoint status: the official Hugging Face Qwen3-Omni Instruct model card declares Apache-2.0. Still verify the exact checkpoint card and any additional terms at the point of use. Training-data rights are a separate unresolved review.
-- Initial action: architecture study and small, isolated compatibility experiments. No weights imported.
+- Verified upstream commit: `e4235853125589c789f06a2dd83e9f4126df5e9d` (reviewed README, official Transformers loader in `web_demo.py`, captioner loader, and Apache-2.0 LICENSE). The upstream README identifies `Qwen3OmniMoeForConditionalGeneration` and `Qwen3OmniMoeProcessor` and recommends Transformers >=5.2.0.
+- AURORA implementation: `load_qwen3_omni()` lazily loads those official Transformers classes. It does not download weights until called, and the caller must independently approve the exact checkpoint and hardware requirements. No weights imported or tested against a live checkpoint.
 
 ### 2. V-JEPA 2 — predictive visual/video representation learning
 
@@ -32,7 +33,9 @@
 - Candidate AURORA learning targets: predictive latent objectives, temporal consistency, masked prediction, and evaluation of learned representations before attaching task-specific heads.
 - Code licence: majority MIT; the upstream README identifies specific dataset utility files under Apache-2.0. Preserve per-file notices and check all transitive components before copying.
 - Checkpoint/data status: not approved by this plan. Verify each exact checkpoint and dataset's terms independently; do not assume the code licence applies to them.
-- Initial action: inspect model, masking, loss, and evaluation modules; port only a minimal research objective after a dependency and licence audit.
+- Verified upstream commit: `204698b45b3712590f06245fbfba32d3be539812` (reviewed README, LICENSE, `src/models/vision_transformer.py`, `src/models/predictor.py`, and `src/models/ac_predictor.py`). The README documents a Hugging Face `AutoVideoProcessor` + `AutoModel` inference route.
+- AURORA implementation: `VJEPA2VideoAdapter` uses that Hugging Face loading boundary and maps token features into `EncodedModality`; an explicit projection is required when upstream and AURORA hidden widths differ. It freezes the upstream encoder by default. Frame timestamps are not falsely assigned to patch tokens: when lengths differ, source frame times remain in segment metadata until a valid alignment method is implemented.
+- No V-JEPA weights have been downloaded, and no live checkpoint inference has been run.
 
 ### 3. DreamerV3 — learned dynamics and imagined-trajectory research
 
@@ -41,7 +44,8 @@
 - Candidate AURORA learning targets: latent dynamics, prediction of future representations/rewards, and offline or sandboxed simulation evaluation.
 - Code licence: MIT.
 - Important boundary: this is a reinforcement-learning implementation, not a general-purpose multimodal foundation model. Use it as a later-stage world-model research reference; do not add open-ended autonomous execution to the current foundation pretraining loop.
-- Initial action: study its representation, dynamics, and training/evaluation separation. No environment interaction or policy deployment is part of this integration step.
+- Verified upstream commit: `e01491fad6434b2245a3b8ca201dd7faedcc458c` (reviewed README, MIT LICENSE, `dreamerv3/agent.py`, `dreamerv3/rssm.py`, and `dreamerv3/configs.yaml`). The implementation is JAX-based and combines a recurrent state-space world model with actor-critic learning from imagined trajectories.
+- Decision: retain DreamerV3 as a later-stage dynamics/simulation reference. No Dreamer code is imported into the PyTorch AURORA core in this step; a cross-framework bridge would add complexity before AURORA's shared multimodal token and training contracts are ready.
 
 ## Deferred references
 
@@ -79,3 +83,13 @@ AURORA now has an independently authored experimental pathway in `aurora/predict
 - An optional boolean target-token mask supports selecting only chosen target patches for the latent loss.
 
 The pathway is experimental and AURORA-authored. It is JEPA-inspired at the objective level, not a reproduction of V-JEPA 2's architecture, masking strategy, data pipeline, or training recipe. It has not been trained on video data and does not establish video understanding or action anticipation capability. The new unit tests are committed but must be run in CI or a local PyTorch environment before this pathway is considered verified.
+
+
+## Implemented optional reference boundary (2026-12-07)
+
+- `aurora/reference_integrations.py` adds lazy Qwen3-Omni loading and a Hugging Face V-JEPA 2 video adapter.
+- `tests/test_reference_integrations.py` checks lazy class loading, the common encoded-modality contract, frozen-encoder behavior, projection-width validation, and honest timestamp handling using mocked upstream classes. These tests do not prove live checkpoint compatibility.
+- `pyproject.toml` adds a separate `references` extra (`transformers>=5.2.0`, `accelerate>=1.0`). The base AURORA install remains free of those dependencies.
+- The exact upstream commit pins and reviewed paths are recorded in `configs/reference-models.json`.
+- DreamerV3 remains deferred to the later world-model stage; its JAX training stack is not mixed into the current PyTorch core.
+- No upstream source files were copied, no organization forks were created, no checkpoints were downloaded, and no model training was started. The wrappers are integration seams, not proof of AURORA capabilities.
