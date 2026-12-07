@@ -86,3 +86,27 @@ Every corpus workflow build now runs the read-only readiness audit and stores
 non-blocking for staging: a blocked report does not fail corpus collection,
 but it never marks the corpus approved. Review this report before preparing any
 training manifest.
+
+
+## First audited 500-row staging snapshot (2026-12-07)
+
+The completed corpus workflow artifact (run `47875578394`) contains 500
+metadata/artifact records from 10 successful sources; the gated FineVideo
+source did not stage. Independent verification of the downloaded artifact found
+all 500 canonical content hashes valid. The current text extractor finds 200
+usable text views, approximately 461,837 UTF-8 bytes, and 47 documents longer
+than the 4,096-byte context threshold. Those text views come from four sources.
+The other records contribute non-text metadata or structured payload views;
+binary image/audio/video payloads were not materialized.
+
+None of the 500 rows has all four independent rights, privacy, quality and
+training approvals. Therefore approved training text is zero bytes, regardless
+of the staged text volume. All source revisions in this snapshot are
+`hub-resolved-at-run-time`, not immutable commit hashes. The readiness audit
+now reports staged text volume separately from approved text volume and blocks
+training readiness when source revisions are not pinned.
+
+This snapshot is a coverage/intake test, not a pretraining corpus. The immediate
+data work is to resolve and pin source revisions, complete source-specific and
+sample-specific rights/privacy/quality reviews, and expand eligible text well
+beyond this small engineering sample.
