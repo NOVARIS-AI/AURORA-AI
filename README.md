@@ -542,3 +542,8 @@ AURORA selectively adapts ideas and components from established research impleme
 ## Experimental predictive-video training
 
 The JEPA-inspired video representation experiment now has a reusable PyTorch training/evaluation runtime in `aurora/predictive_video_training.py`, including gradient accumulation, validation, and atomic checkpoints. See [`docs/predictive-video-training.md`](docs/predictive-video-training.md) for the batch contract and limitations. This is not yet a trained video model or multimodal foundation-model pretraining.
+
+
+## Joint multimodal training lane
+
+AURORA now includes an open-world paired-modality alignment trainer in `aurora/joint_multimodal_training.py`. It accepts any two or more registered modality encoders through the shared `EncodedModality` contract, with tests and a documented data contract. This is an experimental cross-modal alignment component, not complete multimodal foundation-model pretraining or a claim of universal generation. See [joint multimodal training](docs/joint-multimodal-training.md).
