@@ -104,9 +104,11 @@ def stream_frontier_corpus(
     root.mkdir(parents=True, exist_ok=True)
     records: list[dict[str, Any]] = []
     outcomes: list[dict[str, Any]] = []
-    for source in sources[:max_sources]:
-        if not isinstance(source, dict):
+    for source in sources:
+        if not isinstance(source, dict) or source.get("enabled", True) is False:
             continue
+        if len(outcomes) >= max_sources:
+            break
         dataset_id = source.get("path")
         family = source.get("family", "unclassified")
         outcome = {"dataset_id": dataset_id, "family": family, "status": "pending",
@@ -167,7 +169,8 @@ def stream_frontier_corpus(
         "schema_version": 1,
         "pipeline": "AURORA_FRONTIER_STREAM_V1",
         "created_at": created,
-        "sources_configured": len(sources),\n        "sources_disabled": sum(1 for item in sources if isinstance(item, dict) and item.get("enabled", True) is False),\n        "sources_attempted": len(outcomes),
+        "sources_configured": len(sources),
+        "sources_disabled": sum(1 for item in sources if isinstance(item, dict) and item.get("enabled", True) is False),\n        "sources_attempted": len(outcomes),
         "sources_staged": sum(item["status"] == "staged" for item in outcomes),
         "rows_staged": len(records),
         "outcomes": outcomes,
@@ -176,7 +179,8 @@ def stream_frontier_corpus(
             "streaming_enabled": True,
             "bulk_download": False,
             "binary_media_materialized": False,
-            "source_revision_must_be_pinned_for_reproduction": True,\n            "disabled_catalogue_entries_are_not_attempted": True,
+            "source_revision_must_be_pinned_for_reproduction": True,
+            "disabled_catalogue_entries_are_not_attempted": True,
             "rights_privacy_quality_review_required_before_training": True,
             "training_started": False,
             "weights_changed": False,
