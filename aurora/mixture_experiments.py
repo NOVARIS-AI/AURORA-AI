@@ -35,9 +35,12 @@ def _group_value(row: dict[str, Any], strategy: str) -> str:
 def _balanced_weights(rows: list[dict[str, Any]], strategy: str, max_weight: float) -> list[float]:
     groups = [_group_value(row, strategy) for row in rows]
     counts = Counter(groups)
-    raw = [min(max_weight, 1.0 / counts[group]) for group in groups]
+    raw = [1.0 / counts[group] for group in groups]
     mean = sum(raw) / len(raw)
-    return [weight / mean for weight in raw]
+    normalized = [weight / mean for weight in raw]
+    capped = [min(max_weight, weight) for weight in normalized]
+    capped_mean = sum(capped) / len(capped)
+    return [weight / capped_mean for weight in capped]
 
 def build_mixture_experiments(*, manifest_path: str | Path, output_dir: str | Path,
                               seed: int = 42, max_weight: float = 10.0,
