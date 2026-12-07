@@ -94,6 +94,16 @@ def _numpy(payload: bytes, sample: VerifiedSample):
         if t.is_floating_point() and not torch.isfinite(t).all(): raise ArtifactDecodeError(f"Non-finite array {name}.")
     return result
 
+def _numeric_auto(payload: bytes, sample: VerifiedSample):
+    # Dispatch only by recognized container signatures; never guess binary formats.
+    if payload.startswith(b"\\x93NUMPY") or payload.startswith(b"PK\\x03\\x04"):
+        return _numpy(payload, sample)
+    if payload.lstrip().startswith((b"{", b"[")):
+        return _json_values(payload, sample)
+    if b"," in payload[:4096] and b"\\n" in payload[:4096]:
+        return _csv_values(payload, sample)
+    raise ArtifactDecodeError("Expected a recognized numeric JSON, CSV, NPY or NPZ container.")
+
 def _image(payload: bytes, sample: VerifiedSample):
     try:
         from PIL import Image
@@ -131,7 +141,7 @@ class ModalityArtifactDecoderRegistry:
         for m in ("tables","scientific_data","sensor_timeseries","geospatial","graphs_knowledge","chemistry","physics","3d_geometry","spatial_motion","robotics_actions","haptics"): self.register(m,_json_values)
         self.register("images",_image); self.register("image",_image)
         for m in ("audio","speech","music"): self.register(m,_wav)
-        for m in ("tables","scientific_data","sensor_timeseries","geospatial","graphs_knowledge","chemistry","physics","3d_geometry","spatial_motion","robotics_actions","haptics"): self.register(m,_numpy,replace=True)
+        for m in ("tables","scientific_data","sensor_timeseries","geospatial","graphs_knowledge","chemistry","physics","3d_geometry","spatial_motion","robotics_actions","haptics"): self.register(m,_numeric_auto,replace=True)
     def register(self,modality,decoder,*,replace=False):
         if modality not in MODALITY_TO_LANE: raise ArtifactDecodeError(f"Unknown modality {modality!r}.")
         if not callable(decoder): raise ArtifactDecodeError("Decoder must be callable.")
