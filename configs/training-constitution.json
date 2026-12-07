@@ -57,7 +57,195 @@
       "sequencing": "Text-first engineering does not mean text-only model design. Modality interfaces, data schemas, evaluation suites and checkpoint compatibility must be planned from the start.",
       "no_modality_is_optional_in_the_long_term_goal": true,
       "modality_taxonomy_policy": "Open-world and extensible. The listed modality families are a non-exhaustive seed taxonomy for planning and validation, not a ceiling. New signal types, sensor types, representations, and input/output pathways may be added through versioned research review.",
-      "reference_research_policy": "Study public technical reports, model cards, papers and implementations from multiple model families. Extract transferable design lessons and limitations; do not assume any one reference architecture is universally optimal or copy proprietary internals."
+      "reference_research_policy": "Study public technical reports, model cards, papers and implementations from multiple model families. Extract transferable design lessons and limitations; do not assume any one reference architecture is universally optimal or copy proprietary internals.",
+      "capability_contract": {
+        "status": "required_research_target_not_implemented_capability",
+        "principle": "Every registered modality family must have a validated path for perception/understanding and for generation, prediction, reconstruction or another semantically appropriate output. No modality is excluded from the long-term target.",
+        "required_lifecycle": [
+          "ingest_and_validate",
+          "encode_or_tokenize",
+          "understand_and_reason",
+          "generate_predict_or_transform",
+          "decode_or_serialize",
+          "validate_output",
+          "evaluate_end_to_end"
+        ],
+        "generation_semantics": "Generation is modality-appropriate: synthesis, reconstruction, prediction, simulation, transformation, structured output or action representation. It does not mean arbitrary generation where the modality has no meaningful generative interpretation.",
+        "architecture": "A shared foundation with modality-aware encoders/tokenizers and modality-aware decoders/generators. Specialized pathways are allowed, but must exchange information through shared representations and support cross-modal conditioning.",
+        "open_world_rule": "New modality families may be registered without changing a fixed global enum. Each new family must declare input representation, understanding tasks, generation/output tasks, transformations, validation and evaluation before being admitted to training.",
+        "evidence_gate": "A modality is not considered supported because a schema, adapter interface, downloaded checkpoint or metadata link exists. Support requires trained end-to-end pathways, reproducible evaluation and held-out evidence.",
+        "safety_and_governance": "Generation must preserve applicable rights, privacy, safety, provenance, units, coordinate frames, temporal constraints and domain-specific validity checks."
+      },
+      "modality_capability_matrix": [
+        {
+          "modality_family": "text_and_code",
+          "input_forms": "Text, token sequences, source code, markup and programming-language structures",
+          "understanding_tasks": "language understanding; semantic parsing; reasoning; code comprehension; syntax and dependency analysis",
+          "generation_tasks": "text and code synthesis; translation; summarization; program generation; structured document generation",
+          "transformation_tasks": "rewrite; translate; compile or transpile; refactor; summarize; convert between text and structured representations",
+          "output_validation": "grammar and semantic checks; tests and static analysis for code; provenance and factuality checks"
+        },
+        {
+          "modality_family": "images_and_diagrams",
+          "input_forms": "Raster images, vector graphics, diagrams and visual patches",
+          "understanding_tasks": "scene and object understanding; OCR; spatial relations; visual question answering; diagram interpretation",
+          "generation_tasks": "image synthesis; illustration; diagram and chart generation; image reconstruction",
+          "transformation_tasks": "edit; inpaint; transform style; convert diagram to structured representation and back",
+          "output_validation": "visual quality; semantic consistency; geometry/layout checks; source and rights checks"
+        },
+        {
+          "modality_family": "audio_and_speech",
+          "input_forms": "Waveforms, acoustic features, phonetic and speech tokens",
+          "understanding_tasks": "speech recognition; speaker-independent acoustic understanding; sound event recognition; prosody analysis",
+          "generation_tasks": "speech synthesis; sound generation; voice output; acoustic reconstruction",
+          "transformation_tasks": "transcribe; translate speech; voice conversion where permitted; audio enhancement; speech-to-text and text-to-speech",
+          "output_validation": "intelligibility; acoustic fidelity; timing; consent and voice-rights checks"
+        },
+        {
+          "modality_family": "music_and_non_speech_audio",
+          "input_forms": "Waveforms, symbolic music, spectrograms and event sequences",
+          "understanding_tasks": "music structure; rhythm; timbre; harmony; environmental sound understanding",
+          "generation_tasks": "music composition; accompaniment; sound effects; environmental audio synthesis",
+          "transformation_tasks": "arrange; remix; separate or transform stems where permitted; audio-to-symbolic representation",
+          "output_validation": "audio quality; temporal structure; musical constraints; rights checks"
+        },
+        {
+          "modality_family": "video_and_temporal_events",
+          "input_forms": "Frame sequences, timestamps, motion tracks and audiovisual streams",
+          "understanding_tasks": "event understanding; action recognition; temporal ordering; scene transitions; audiovisual grounding",
+          "generation_tasks": "video synthesis; animation; frame-sequence generation; future-frame and event prediction",
+          "transformation_tasks": "edit; interpolate; continue; summarize; transform video into event timelines or other modalities",
+          "output_validation": "temporal coherence; motion consistency; audiovisual synchronization; provenance checks"
+        },
+        {
+          "modality_family": "spatial_geometry_and_3d",
+          "input_forms": "Meshes, point sets, transforms, scene graphs and geometric tokens",
+          "understanding_tasks": "shape understanding; topology; spatial relations; pose and scene interpretation",
+          "generation_tasks": "3D object and scene synthesis; geometry completion; procedural scene generation",
+          "transformation_tasks": "edit geometry; remesh; convert between mesh, point cloud and scene representations",
+          "output_validation": "geometric validity; topology; scale and coordinate consistency"
+        },
+        {
+          "modality_family": "depth_and_point_clouds",
+          "input_forms": "Depth maps, point clouds, range measurements and spatial samples",
+          "understanding_tasks": "surface and distance understanding; segmentation; scene geometry estimation",
+          "generation_tasks": "depth completion; point-cloud synthesis; geometry prediction",
+          "transformation_tasks": "depth-to-point-cloud conversion; registration; denoising; projection",
+          "output_validation": "metric accuracy; geometric consistency; sensor-model checks"
+        },
+        {
+          "modality_family": "thermal_and_infrared",
+          "input_forms": "Thermal images, infrared sequences and calibrated measurements",
+          "understanding_tasks": "thermal pattern interpretation; anomaly detection; temperature-field understanding",
+          "generation_tasks": "thermal field synthesis; reconstruction; prediction and simulation",
+          "transformation_tasks": "cross-sensor translation; calibration-aware enhancement; thermal-to-structured-data conversion",
+          "output_validation": "calibration, units, physical plausibility and uncertainty"
+        },
+        {
+          "modality_family": "motion_and_inertial_measurements",
+          "input_forms": "IMU streams, motion capture, trajectories and orientation signals",
+          "understanding_tasks": "movement recognition; trajectory understanding; kinematic analysis",
+          "generation_tasks": "motion sequence synthesis; trajectory prediction; motion reconstruction",
+          "transformation_tasks": "retarget; transform coordinate frames; derive motion features and summaries",
+          "output_validation": "kinematic plausibility; temporal continuity; units and coordinate-frame validation"
+        },
+        {
+          "modality_family": "touch_and_haptics",
+          "input_forms": "Pressure arrays, tactile images, force and vibration signals",
+          "understanding_tasks": "contact and texture recognition; force-pattern understanding; tactile event interpretation",
+          "generation_tasks": "tactile signal synthesis; haptic pattern generation; contact prediction",
+          "transformation_tasks": "map tactile signals to descriptions or control parameters; transform haptic patterns",
+          "output_validation": "device constraints; force limits; temporal and physical consistency"
+        },
+        {
+          "modality_family": "action_and_control_sequences",
+          "input_forms": "Typed action tokens, state-action trajectories and control parameters",
+          "understanding_tasks": "action-sequence interpretation; policy-state understanding; intent and constraint analysis",
+          "generation_tasks": "action sequence proposals; trajectory and control-signal generation in validated environments",
+          "transformation_tasks": "retarget actions; translate between action schemas; condition plans on predicted states",
+          "output_validation": "sandboxed execution tests; constraint checks; authorization and safety gates"
+        },
+        {
+          "modality_family": "robotics_and_proprioception",
+          "input_forms": "Joint states, motor feedback, force/torque and robot observations",
+          "understanding_tasks": "body-state estimation; sensor fusion; pose and contact understanding",
+          "generation_tasks": "predicted proprioceptive states; motion plans; robot-state sequence synthesis",
+          "transformation_tasks": "coordinate transforms; trajectory adaptation; sensor-to-state conversion",
+          "output_validation": "kinematic limits; simulator validation; hardware-specific safety checks"
+        },
+        {
+          "modality_family": "scientific_and_sensor_data",
+          "input_forms": "Scientific arrays, measurements, spectra, instrument outputs and typed observations",
+          "understanding_tasks": "pattern discovery; measurement interpretation; anomaly and relationship analysis",
+          "generation_tasks": "synthetic observations; field prediction; scientific signal reconstruction and simulation",
+          "transformation_tasks": "resample; normalize with preserved units; convert to scientific structures and visualizations",
+          "output_validation": "dimensional analysis; calibration; uncertainty; domain-specific validation"
+        },
+        {
+          "modality_family": "biomedical_and_biosignal_data",
+          "input_forms": "Physiological waveforms, microscopy-derived signals and biomedical arrays",
+          "understanding_tasks": "signal interpretation; pattern and event detection; multimodal biomedical reasoning",
+          "generation_tasks": "synthetic signals; denoising and reconstruction; bounded predictive trajectories",
+          "transformation_tasks": "transform between signal and structured clinical/research representations under strict governance",
+          "output_validation": "privacy; consent; clinical validation boundaries; units and uncertainty"
+        },
+        {
+          "modality_family": "geospatial_and_remote_sensing",
+          "input_forms": "Coordinates, raster tiles, vector layers, satellite and aerial observations",
+          "understanding_tasks": "terrain and land-cover understanding; spatial relationships; change detection",
+          "generation_tasks": "map and geospatial layer synthesis; remote-sensing reconstruction; spatial prediction",
+          "transformation_tasks": "reproject; convert raster/vector; derive maps and structured spatial summaries",
+          "output_validation": "coordinate reference systems; spatial resolution; temporal provenance"
+        },
+        {
+          "modality_family": "time_series_and_event_streams",
+          "input_forms": "Timestamped scalar/vector sequences, logs and event records",
+          "understanding_tasks": "trend, seasonality, anomaly, event and temporal-dependency understanding",
+          "generation_tasks": "forecasting; sequence synthesis; event-stream prediction and simulation",
+          "transformation_tasks": "resample; aggregate; segment; transform between event and time-series forms",
+          "output_validation": "temporal split integrity; uncertainty; sampling and unit checks"
+        },
+        {
+          "modality_family": "structured_tables_and_graphs",
+          "input_forms": "Tables, relational records, knowledge graphs and typed schemas",
+          "understanding_tasks": "schema understanding; query reasoning; graph and table relationship analysis",
+          "generation_tasks": "table and graph synthesis; database query and schema generation; structured records",
+          "transformation_tasks": "join; normalize; serialize; convert tables to graphs and vice versa",
+          "output_validation": "schema validation; referential integrity; type and constraint checks"
+        },
+        {
+          "modality_family": "mathematical_and_symbolic_representations",
+          "input_forms": "Equations, expressions, proofs, symbolic trees and formal languages",
+          "understanding_tasks": "symbolic parsing; theorem and relation understanding; mathematical reasoning",
+          "generation_tasks": "equation, proof and expression generation; symbolic derivation",
+          "transformation_tasks": "simplify; transform; translate between notation and executable symbolic forms",
+          "output_validation": "formal proof checking; symbolic equivalence; numerical verification"
+        },
+        {
+          "modality_family": "molecular_genomic_and_protein_data",
+          "input_forms": "Molecular graphs, sequences, structures and biological feature tensors",
+          "understanding_tasks": "sequence and structure understanding; molecular relationship and function inference",
+          "generation_tasks": "candidate sequence/structure generation; molecular graph synthesis; bounded structural prediction",
+          "transformation_tasks": "mutate or transform representations in silico; convert sequence, graph and structure formats",
+          "output_validation": "biological plausibility; domain validation; uncertainty; biosafety review"
+        },
+        {
+          "modality_family": "software_ui_and_interaction_state",
+          "input_forms": "UI trees, accessibility trees, interaction events, layouts and application state",
+          "understanding_tasks": "interface understanding; state and workflow interpretation; interaction-context reasoning",
+          "generation_tasks": "UI layout and component generation; interaction-state and workflow synthesis",
+          "transformation_tasks": "transform designs to UI structures; generate tests; map between interaction representations",
+          "output_validation": "accessibility; state-transition tests; sandbox and permission checks"
+        },
+        {
+          "modality_family": "textual_and_programming_languages",
+          "input_forms": "Natural-language grammars, scripts, formal grammars and language metadata",
+          "understanding_tasks": "grammar induction; syntax and semantics; multilingual and cross-language understanding",
+          "generation_tasks": "text and formal-language generation; grammar and parser specification generation",
+          "transformation_tasks": "transliteration; translation; code/text conversion; grammar transformation",
+          "output_validation": "meaning preservation; syntax validation; community and language-specific evaluation"
+        }
+      ]
     }
   },
   "principles": [
@@ -266,7 +454,7 @@
     {
       "id": "multimodal_perception_and_alignment",
       "name": "Multimodal perception and alignment",
-      "goal": "Learn shared representations across text, image, audio, video, spatial, scientific and structured signals.",
+      "goal": "Build shared representations and validated end-to-end understanding, reasoning, generation, prediction and transformation pathways for every modality family in an open-world modality universe.",
       "capabilities": [
         "image and scene understanding",
         "speech and audio understanding",
@@ -277,26 +465,39 @@
         "joint cross-modal reasoning across text, image, audio, video and structured/spatial signals",
         "temporal synchronization and alignment across streams",
         "modality-conditioned generation and transformation",
-        "robust reasoning when one or more modalities are missing or noisy"
+        "robust reasoning when one or more modalities are missing or noisy",
+        "modality-appropriate generation, synthesis, reconstruction and prediction across all registered modality families",
+        "cross-modal generation conditioned on one or more other modalities",
+        "modality-specific output validation and decoding"
       ],
       "task_families": [
         "caption and question answering",
         "speech transcription and understanding",
         "temporal event reasoning",
         "text-to-structured-data alignment",
-        "cross-modal retrieval and grounding"
+        "cross-modal retrieval and grounding",
+        "text-to-image, text-to-audio, text-to-video and other supported cross-modal generation",
+        "within-modality synthesis, reconstruction and forecasting",
+        "cross-modal transformation and synchronized multimodal output",
+        "end-to-end generation quality and validity evaluation for each modality family"
       ],
       "evaluation": [
         "modality-specific held-out tests",
         "cross-modal transfer",
         "temporal and spatial consistency",
-        "robustness to missing or noisy modalities"
+        "robustness to missing or noisy modalities",
+        "per-modality generation quality and validity",
+        "cross-modal generation and conditioning accuracy",
+        "temporal, spatial, physical and semantic output consistency",
+        "coverage audit ensuring every registered modality has understanding and generation/output evaluations"
       ],
       "data_needs": [
         "rights-cleared paired and unpaired modality data",
         "timestamps and alignment metadata",
         "units, coordinate frames and schema preservation",
-        "consent and privacy review"
+        "consent and privacy review",
+        "rights-cleared generation targets and paired/unpaired conditioning data",
+        "domain-specific output validators, simulators and reference metrics"
       ]
     },
     {
@@ -419,9 +620,12 @@
         "joint task training",
         "train modality encoders and decoders with shared-backbone objectives",
         "learn cross-modal correspondences and temporal/spatial grounding",
-        "evaluate joint tasks that require evidence from more than one modality"
+        "evaluate joint tasks that require evidence from more than one modality",
+        "provide trained perception and generation/output pathways for every registered modality family",
+        "train within-modality generation and cross-modal conditional generation where meaningful",
+        "validate each modality end-to-end, including decoding, output constraints and held-out generation quality"
       ],
-      "gate": "Each modality has a validated end-to-end data path and trained pathway; cross-modal tasks show held-out gains, and no modality is declared integrated from metadata links or untrained scaffolding."
+      "gate": "Every registered modality has a validated end-to-end understanding path and a semantically appropriate trained generation, prediction, reconstruction or output path; cross-modal tasks show held-out gains; no modality is declared integrated from metadata links or untrained scaffolding."
     },
     {
       "id": "S8_continual_learning_and_release",
@@ -495,6 +699,12 @@
       "stage": "S7_multimodal_unification",
       "signal": "predict temporal and spatial relationships in audio/video/sensor streams",
       "caveat": "Predictions must be evaluated against held-out observations and simulator assumptions."
+    },
+    {
+      "id": "modality_conditioned_generation",
+      "stage": "S7_multimodal_unification",
+      "signal": "generate, reconstruct, predict or transform valid outputs within each modality and condition outputs on other modalities where supported",
+      "caveat": "Generation quality, semantic correctness, physical validity, temporal consistency, rights and safety require modality-specific evaluation; one generic metric is insufficient."
     }
   ],
   "data_admission": {
