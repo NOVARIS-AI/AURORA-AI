@@ -15,6 +15,16 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
+def _close_stream(iterator: Any) -> None:
+    """Best-effort close of a streaming iterator and its background readers."""
+    close = getattr(iterator, "close", None)
+    if callable(close):
+        try:
+            close()
+        except Exception:
+            pass
+
+
 class FrontierStreamError(ValueError):
     """Invalid streaming corpus configuration or source record."""
 
@@ -141,15 +151,18 @@ def stream_frontier_corpus(
             source, outcome = state["source"], state["outcome"]
             if outcome["rows_staged"] >= max_rows_per_source:
                 outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
+                _close_stream(state["iterator"])
                 continue
             try:
                 row = next(state["iterator"])
             except StopIteration:
                 outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
+                _close_stream(state["iterator"])
                 continue
             except Exception as exc:
                 outcome["status"] = "source_error"
                 outcome["error"] = str(exc)[:1000]
+                _close_stream(state["iterator"])
                 continue
 
             index = outcome["rows_staged"]
@@ -192,6 +205,7 @@ def stream_frontier_corpus(
         outcome = state["outcome"]
         if outcome["status"] == "pending":
             outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
+        _close_stream(state["iterator"])
 
     family_counts: dict[str, int] = {}
     modality_counts: dict[str, int] = {}
