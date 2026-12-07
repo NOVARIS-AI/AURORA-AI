@@ -169,3 +169,56 @@ def latent_prediction_loss(
 
 
 OBJECTIVES["latent_prediction"] = latent_prediction_loss
+
+
+def biological_sequence_loss(
+    logits: torch.Tensor,
+    targets: torch.Tensor,
+    *,
+    ignore_index: int = -100,
+    token_mask: torch.Tensor | None = None,
+) -> torch.Tensor:
+    """Categorical biological-alphabet prediction with explicit padding mask."""
+    if logits.ndim != 3 or targets.shape != logits.shape[:2] or targets.dtype != torch.long:
+        raise MultimodalObjectiveError("biological logits must be [B,S,V] and targets [B,S] long.")
+    if logits.size(0) < 1 or logits.size(1) < 1 or not torch.isfinite(logits).all():
+        raise MultimodalObjectiveError("biological logits must be non-empty and finite.")
+    if targets.numel() and ((targets >= logits.size(-1)) | (targets < 0)).any():
+        if not (targets == ignore_index).logical_or((targets >= 0) & (targets < logits.size(-1))).all():
+            raise MultimodalObjectiveError("biological target token is outside the configured alphabet.")
+    losses = F.cross_entropy(
+        logits.reshape(-1, logits.size(-1)), targets.reshape(-1),
+        ignore_index=ignore_index, reduction="none",
+    )
+    valid = targets.reshape(-1) != ignore_index
+    if token_mask is not None:
+        if token_mask.shape != targets.shape or token_mask.dtype != torch.bool:
+            raise MultimodalObjectiveError("biological token_mask must be boolean [B,S].")
+        valid = valid & token_mask.reshape(-1)
+    if not valid.any():
+        raise MultimodalObjectiveError("biological sequence batch contains no valid target tokens.")
+    return losses[valid].mean()
+
+
+def point_cloud_chamfer_loss(
+    predictions: torch.Tensor,
+    targets: torch.Tensor,
+    *,
+    max_points: int = 2048,
+) -> torch.Tensor:
+    """Symmetric squared Chamfer distance for bounded [B,N,3] point clouds."""
+    if predictions.ndim != 3 or targets.ndim != 3 or predictions.size(-1) != 3 or targets.size(-1) != 3:
+        raise MultimodalObjectiveError("point clouds must have shape [B,N,3].")
+    if predictions.size(0) != targets.size(0) or predictions.size(0) < 1:
+        raise MultimodalObjectiveError("point clouds must have matching non-empty batches.")
+    if predictions.size(1) < 1 or targets.size(1) < 1:
+        raise MultimodalObjectiveError("point clouds must contain at least one point.")
+    if predictions.size(1) > max_points or targets.size(1) > max_points:
+        raise MultimodalObjectiveError(f"point clouds are bounded to {max_points} points per set.")
+    _same_batch(predictions, targets)
+    distances = torch.cdist(predictions.float(), targets.float(), p=2).pow(2)
+    return distances.min(dim=2).values.mean() + distances.min(dim=1).values.mean()
+
+
+OBJECTIVES["biological_sequence"] = biological_sequence_loss
+OBJECTIVES["point_cloud_chamfer"] = point_cloud_chamfer_loss
