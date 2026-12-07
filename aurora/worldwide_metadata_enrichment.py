@@ -66,7 +66,7 @@ def enrich_record_metadata(record: dict[str, Any]) -> dict[str, Any]:
         normalized: list[str] = []
         if field == "world_region":
             for value in values:
-                key = value.casefold().replace("-", "_")
+                key = value.casefold().replace("-", "_").replace(" ", "_")
                 normalized.append(REGION_ALIASES.get(value.casefold(), REGION_ALIASES.get(key, key)))
         elif field == "country_codes":
             normalized = [v.upper() for v in values]
@@ -74,7 +74,7 @@ def enrich_record_metadata(record: dict[str, Any]) -> dict[str, Any]:
             normalized = [v.replace("_", "-").casefold() for v in values]
         elif field == "learning_pathways":
             for value in values:
-                normalized.append(PATHWAY_ALIASES.get(value.casefold(), value.casefold().replace("-", "_")))
+                normalized.append(PATHWAY_ALIASES.get(value.casefold(), value.casefold().replace("-", "_").replace(" ", "_"))
         else:
             normalized = [v.casefold() for v in values]
         if normalized:
