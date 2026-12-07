@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
+import re
 import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -82,19 +84,21 @@ def prepare_foundation_dataset(
     mixture = _load_json(Path(mixture_config_path)) if mixture_config_path else {
         "schema_version": 1, "language_weights": {}, "source_weights": {}
     }
+    if mixture.get("schema_version", 1) != 1:
+        raise DataPipelineError("Unsupported data-mixture configuration schema.")
     for field in ("language_weights", "source_weights"):
         values = mixture.get(field, {})
         if not isinstance(values, dict):
             raise DataPipelineError(f"Mixture {field} must be an object.")
         for key, weight in values.items():
-            if not isinstance(key, str) or not key.strip() or isinstance(weight, bool) or not isinstance(weight, (int, float)) or weight <= 0:
+            if not isinstance(key, str) or not key.strip() or isinstance(weight, bool) or not isinstance(weight, (int, float)) or not math.isfinite(float(weight)) or weight <= 0:
                 raise DataPipelineError(f"Invalid positive weight for {field}.{key}.")
 
     eval_hashes: set[str] = set()
     if evaluation_fingerprints_path:
         payload = _load_json(Path(evaluation_fingerprints_path))
         values = payload.get("sha256", [])
-        if not isinstance(values, list) or any(not isinstance(v, str) or len(v) != 64 for v in values):
+        if not isinstance(values, list) or any(not isinstance(v, str) or re.fullmatch(r"[0-9a-f]{64}", v) is None for v in values):
             raise DataPipelineError("Evaluation fingerprints must contain a sha256 list of 64-character hashes.")
         eval_hashes = set(values)
 
