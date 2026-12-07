@@ -159,3 +159,146 @@ class VJEPA2VideoAdapter(nn.Module):
         )
         result.validate(expected_hidden_size=hidden_size)
         return result
+
+class TransformersFeatureAdapter(nn.Module):
+    """Generic optional Hugging Face encoder bridge for non-video modalities.
+
+    Supply modality-specific processor fields such as text, images, or audio.
+    Only sequence hidden states are accepted; pooled vectors and task logits
+    are never silently re-labelled as token sequences.
+    """
+
+    def __init__(
+        self,
+        modality: str,
+        checkpoint: str,
+        *,
+        projection: nn.Module | None = None,
+        freeze_encoder: bool = True,
+        model_kwargs: Mapping[str, Any] | None = None,
+        processor_kwargs: Mapping[str, Any] | None = None,
+    ) -> None:
+        super().__init__()
+        if not isinstance(modality, str) or not modality.strip():
+            raise ModalityAdapterError("modality must be a non-empty identifier.")
+        try:
+            from transformers import AutoModel, AutoProcessor
+        except ImportError as exc:
+            raise ImportError(
+                'Generic feature integration requires the AURORA "references" extra.'
+            ) from exc
+
+        self.modality = modality
+        self.checkpoint = checkpoint
+        self.processor = AutoProcessor.from_pretrained(
+            checkpoint, **dict(processor_kwargs or {})
+        )
+        self.encoder = AutoModel.from_pretrained(checkpoint, **dict(model_kwargs or {}))
+        self.projection = projection if projection is not None else nn.Identity()
+        self.freeze_encoder = bool(freeze_encoder)
+        if self.freeze_encoder:
+            self.encoder.requires_grad_(False)
+            self.encoder.eval()
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+        if self.freeze_encoder:
+            self.encoder.eval()
+        return self
+
+    def _device(self) -> torch.device:
+        parameter = next(self.encoder.parameters(), None)
+        if parameter is not None:
+            return parameter.device
+        buffer = next(self.encoder.buffers(), None)
+        return buffer.device if buffer is not None else torch.device("cpu")
+
+    def encode(self, item: ModalityInput, *, hidden_size: int) -> EncodedModality:
+        if item.modality != self.modality:
+            raise ModalityAdapterError(
+                f"Adapter accepts modality {self.modality!r}, got {item.modality!r}."
+            )
+        if not isinstance(item.payload, Mapping) or not item.payload:
+            raise ModalityAdapterError(
+                "Payload must be a non-empty mapping of processor input fields."
+            )
+
+        payload = dict(item.payload)
+        source_timestamps = payload.pop("timestamps_seconds", None)
+        device = self._device()
+        try:
+            processed = self.processor(**payload, return_tensors="pt")
+        except (TypeError, ValueError, KeyError) as exc:
+            raise ModalityAdapterError(f"Processor rejected the {self.modality} payload: {exc}") from exc
+        if not isinstance(processed, Mapping) or not processed:
+            raise ModalityAdapterError("Processor must return a non-empty tensor mapping.")
+        model_inputs = {
+            key: value.to(device) if isinstance(value, torch.Tensor) else value
+            for key, value in processed.items()
+        }
+
+        if self.freeze_encoder:
+            with torch.no_grad():
+                output = self.encoder(**model_inputs)
+        else:
+            output = self.encoder(**model_inputs)
+
+        tokens = getattr(output, "last_hidden_state", None)
+        if tokens is None:
+            hidden_states = getattr(output, "hidden_states", None)
+            if isinstance(hidden_states, (tuple, list)) and hidden_states:
+                tokens = hidden_states[-1]
+        if tokens is None and isinstance(output, (tuple, list)) and output:
+            tokens = output[0]
+        if not isinstance(tokens, torch.Tensor) or tokens.ndim != 3:
+            raise ModalityAdapterError(
+                "Encoder must expose sequence features shaped [batch, sequence, hidden]; "
+                "pooled outputs and logits are not accepted."
+            )
+
+        tokens = self.projection(tokens)
+        if not isinstance(tokens, torch.Tensor) or tokens.ndim != 3:
+            raise ModalityAdapterError("Projection must preserve [batch, sequence, hidden] features.")
+        if tokens.shape[-1] != hidden_size:
+            raise ModalityAdapterError(
+                f"Encoder features have width {tokens.shape[-1]}, but AURORA expects "
+                f"{hidden_size}; supply a projection module with that output width."
+            )
+
+        mask = model_inputs.get("attention_mask")
+        if not isinstance(mask, torch.Tensor) or tuple(mask.shape) != tuple(tokens.shape[:2]):
+            mask = torch.ones(tokens.shape[:2], dtype=torch.bool, device=tokens.device)
+        else:
+            mask = mask.to(device=tokens.device)
+
+        timestamps = None
+        segment_metadata: dict[str, Any] = {
+            "upstream": "huggingface/transformers",
+            "checkpoint": self.checkpoint,
+            "encoder_frozen": self.freeze_encoder,
+        }
+        if source_timestamps is not None:
+            source_timestamps = torch.as_tensor(
+                source_timestamps, dtype=torch.float32, device=tokens.device
+            )
+            if source_timestamps.ndim not in (1, 2) or not torch.isfinite(source_timestamps).all():
+                raise ModalityAdapterError("timestamps_seconds must be finite and one- or two-dimensional.")
+            if torch.any(source_timestamps < 0):
+                raise ModalityAdapterError("timestamps_seconds must be non-negative.")
+            if tuple(source_timestamps.shape) in {
+                (tokens.shape[1],), tuple(tokens.shape[:2])
+            }:
+                timestamps = source_timestamps
+            else:
+                segment_metadata["source_timestamps_seconds"] = source_timestamps
+
+        result = EncodedModality(
+            modality=self.modality,
+            embeddings=tokens,
+            attention_mask=mask,
+            timestamps_seconds=timestamps,
+            segment_metadata=segment_metadata,
+        )
+        result.validate(expected_hidden_size=hidden_size)
+        return result
+
