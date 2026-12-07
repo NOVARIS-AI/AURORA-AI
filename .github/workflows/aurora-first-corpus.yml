@@ -41,7 +41,8 @@ jobs:
           python scripts/stream_frontier_corpus.py \
             --config configs/frontier-capability-corpus.json \
             --output-dir data/frontier-corpus-stream \
-            --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '5' }}" \
+            --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '100' }}" \
+            --max-total-rows 200 \
             --max-sources 50
       - name: Validate staged corpus manifest and report
         run: |
