@@ -552,3 +552,8 @@ AURORA now includes an open-world paired-modality alignment trainer in `aurora/j
 ## Unified multi-objective learning
 
 `aurora/objective_mixer.py` composes losses emitted by available task heads, with per-objective weights, epoch warmup, sparse task batches, and finite-value validation. This is a shared optimization primitive, not a claim that all modality-specific heads or datasets are already implemented. See [multi-objective training](docs/multi-objective-training.md).
+
+
+## Unified multi-objective task training
+
+`aurora/multi_objective_training.py` connects registered task heads to the objective mixer under one optimizer, supports sparse task batches, gradient accumulation, validation, per-task metrics, and atomic checkpoints. It is an execution layer for implemented task heads, not a claim that every modality pathway exists. See [unified multi-objective training](docs/unified-multi-objective-training.md).
