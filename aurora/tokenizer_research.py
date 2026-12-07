@@ -113,7 +113,7 @@ def train_sentencepiece(
     training_samples = [sample for sample in samples if sample.split == "train"]
     if not training_samples:
         raise ValueError("The corpus manifest contains no training-split samples.")
-    rights_receipt = verify_training_rights(training_samples, rights_report_path)
+    rights_receipt = verify_training_rights(samples, rights_report_path)
     artifact = _train_sentencepiece_files(
         [sample.path for sample in training_samples], model_prefix,
         vocab_size=vocab_size, model_type=model_type,
