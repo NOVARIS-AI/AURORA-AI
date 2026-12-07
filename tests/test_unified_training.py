@@ -160,6 +160,7 @@ def test_modern_training_requires_explicit_candidate_authorization(tmp_path):
             manifest_path=tmp_path / "missing-manifest.json",
             corpus_root=tmp_path / "missing-corpus",
             rights_report_path=tmp_path / "missing-rights.json",
+            tokenizer_receipt_path=tmp_path / "missing-tokenizer-receipt.json",
             output_dir=tmp_path / "output",
             max_steps=1,
             warmup_steps=0,
