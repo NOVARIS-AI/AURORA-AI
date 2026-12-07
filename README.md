@@ -37,6 +37,10 @@ The repository includes a rights-gated text-pretraining CLI and a Kaggle noteboo
 
 The Wikidata candidate-corpus builder now creates readable UTF-8 text from structured statements, resolves property/entity labels in bounded shared API batches, and keeps the original structured record as a separately hashed metadata sidecar. The corpus auditor verifies both training-text hashes and sidecar hashes and reports volume, source diversity, exact duplicates, split coverage and context-length coverage. This is an automated CC0 source-policy screen, not independent legal or privacy certification. The current candidate corpus is not automatically suitable for serious 70M pretraining. See [the hosted training guide](docs/free-hosted-70m-training.md).
 
+## Experimental modern Transformer candidate
+
+A second, independently initialized dense architecture candidate now implements RMSNorm, RoPE, grouped-query attention and SwiGLU. Its 67.1M research configuration is separate from the existing 70.4M byte-v1 baseline; it is not pretrained and does not replace the baseline. See [the modern Transformer candidate study](docs/modern-transformer-candidate.md) and `configs/model-modern-70m-research.json`.
+
 ## Configurable 70M text backbone
 
 A configurable decoder-only text architecture is now implemented alongside the original tiny baseline. The exact instantiated model has **70,405,120 trainable parameters** (70.4M), with 14 layers, width 640, 10 heads, a 2,048-byte-token context, tied embeddings and a 75M hard parameter ceiling. A regression test pins this exact count. These are randomly initialised parameters until a valid training run updates them. Audit the actual instantiated parameter count with `python scripts/audit_scalable_model.py --config configs/model-70m.json --output runs/scalable-audit/report.json`. This architecture audit is not pretraining and does not establish capability. See [the 70M architecture and compute plan](docs/70m-architecture-plan.md).
