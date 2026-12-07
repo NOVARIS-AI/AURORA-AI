@@ -94,3 +94,34 @@ def test_audit_uses_staged_content_hash_and_plural_modality_fields(tmp_path):
     assert report["rows_with_valid_artifacts"] == 1
     assert report["modality_coverage"] == {"image": 1, "text": 1}
     assert report["rows_passing_four_source_context_gates"] == 0
+
+
+def test_audit_requires_immutable_source_revision_for_training_readiness(tmp_path):
+    root = tmp_path / "staged"
+    root.mkdir()
+    data = {"text": "a small staged explanation"}
+    raw = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    (root / "row.json").write_bytes(raw + b"\\n")
+    manifest_path = tmp_path / "manifest.json"
+    manifest_path.write_text(json.dumps({
+        "schema_version": 1,
+        "records": [{
+            "sample_id": "row",
+            "source_id": "dataset@runtime",
+            "family": "general_knowledge_language",
+            "modalities": ["text"],
+            "artifact_ref": "row.json",
+            "content_sha256": hashlib.sha256(raw).hexdigest(),
+            "source_context": {
+                "revision": "hub-resolved-at-run-time",
+                "rights_status": "pending",
+                "privacy_status": "not_independently_reviewed",
+                "quality_status": "not_independently_reviewed",
+                "training_status": "not_approved",
+            },
+        }],
+    }), encoding="utf-8")
+    report = audit_frontier_training_readiness(manifest_path, root)
+    assert report["rows_with_valid_artifacts"] == 1
+    assert report["rejection_counts"].get("content_hash_mismatch", 0) == 0
+    assert any("immutable 40-character source revisions" in item for item in report["blockers"])
