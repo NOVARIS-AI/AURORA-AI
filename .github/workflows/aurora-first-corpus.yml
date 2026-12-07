@@ -8,6 +8,8 @@ on:
       - 'configs/frontier-capability-corpus.json'
       - 'aurora/frontier_corpus_stream.py'
       - 'scripts/stream_frontier_corpus.py'
+      - 'aurora/frontier_readiness_audit.py'
+      - 'scripts/audit_frontier_training_readiness.py'
   workflow_dispatch:
     inputs:
       max_rows_per_source:
@@ -68,10 +70,17 @@ jobs:
               'sources_staged': report['sources_staged'],
               'rows_staged': report['rows_staged'],
               'coverage': report['coverage'],
-              'coverage': report['coverage'],
               'training_approved': manifest['training_approved'],
           }, indent=2))
           PY
+      - name: Audit staged text readiness without changing approvals
+        run: |
+          python scripts/audit_frontier_training_readiness.py \
+            --manifest data/frontier-corpus-stream/manifest.json \
+            --staged-root data/frontier-corpus-stream \
+            --context-bytes 4096 \
+            --report data/frontier-corpus-stream/training-readiness.json \
+            --allow-blocked
       - name: Upload first corpus sample and provenance report
         uses: actions/upload-artifact@v4
         with:
