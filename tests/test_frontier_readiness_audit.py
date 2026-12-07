@@ -39,6 +39,7 @@ def test_audit_reports_missing_approvals_without_promoting_rows(tmp_path):
     assert report["rows_with_text_view"] == 1
     assert report["rows_passing_four_source_context_gates"] == 0
     assert report["approved_text_bytes"] == 0
+    assert report["staged_text_bytes_not_approval"] > 0
     assert report["training_authorized"] is False
     assert "rights_not_approved" in report["rejection_counts"]
     assert "training_not_approved" in report["rejection_counts"]
