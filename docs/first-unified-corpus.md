@@ -28,3 +28,17 @@ Seven sources were attempted. FineVideo was gated and required authentication; C
 Run it from GitHub Actions → AURORA First Unified Corpus Build → Run workflow. The workflow also runs when its source configuration or ingestion implementation changes on `main`.
 
 This is corpus staging, not a model training run. The 200 records span four sources, but they do not yet constitute complete multimodal training data: OBELICS image payloads are still metadata/references, and audio/video source access remains unresolved. The next stage is to repair the source configs/access, materialise media for eligible sources, create source-isolated splits and explicit training receipts before the multimodal experiment runner can consume the records.
+
+
+## 300-record expansion (v2)
+
+The intake now samples enabled sources in round-robin order rather than exhausting one source before moving to the next. This keeps a large text source from consuming the entire global quota before audio, image/document, science, or other capability sources are sampled. The report now includes counts by capability family, declared modality, and source, plus the set of families and modalities actually represented.
+
+Source repairs in this iteration:
+- AI2 ARC now explicitly selects the `ARC-Challenge` configuration.
+- The failed Common Voice 17.0 entry was replaced for this trial with the public `facebook/voxpopuli` English (`en`) training configuration, providing a speech/audio lane. The exact dataset card and release terms still require review before training.
+- FineVideo remains enabled as a video candidate but may still fail if repository access or current dataset conditions require additional authorization. No access restriction is bypassed.
+
+The GitHub Actions workflow now targets up to 300 rows (50 per source) and validates that audio is represented in the staged source metadata. The exact final count, source successes, and modality/family coverage must be read from the v2 run report; a declared audio modality is not proof that decoded audio bytes have been materialized. This streaming pass still stores bounded JSON records and media metadata/references, not raw image/audio/video payloads.
+
+The earlier 200-record artifact remains preserved as the v1 baseline. V2 is a separate artifact named `aurora-first-unified-corpus-300-v2`. Training remains disabled until rights, privacy, quality, and training-use gates are independently cleared.
