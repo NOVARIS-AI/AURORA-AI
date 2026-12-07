@@ -55,3 +55,36 @@ def test_disabled_catalogue_sources_are_not_attempted(tmp_path, monkeypatch):
     assert seen == ["org/enabled"]
     assert report["sources_disabled"] == 1
     assert report["sources_configured"] == 2
+
+
+def test_global_row_limit_is_respected_across_sources(tmp_path, monkeypatch):
+    config = tmp_path / "sources.json"
+    config.write_text(json.dumps({"streaming_sources": [
+        {"path": "org/one", "family": "reasoning"},
+        {"path": "org/two", "family": "vision"},
+        {"path": "org/three", "family": "audio"},
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(
+        stream, "_load_stream",
+        lambda source: ({"row": i} for i in range(10)),
+    )
+    report = stream.stream_frontier_corpus(
+        config, tmp_path / "out",
+        max_rows_per_source=10,
+        max_total_rows=12,
+    )
+    manifest = json.loads((tmp_path / "out" / "manifest.json").read_text(encoding="utf-8"))
+    assert report["rows_staged"] == 12
+    assert report["row_limit"] == 12
+    assert report["row_limit_reached"] is True
+    assert [item["rows_staged"] for item in report["outcomes"]] == [10, 2]
+    assert len(manifest["records"]) == 12
+
+
+def test_global_row_limit_must_be_positive_and_bounded(tmp_path):
+    config = tmp_path / "sources.json"
+    config.write_text('{"streaming_sources": []}', encoding="utf-8")
+    with pytest.raises(stream.FrontierStreamError):
+        stream.stream_frontier_corpus(config, tmp_path / "out", max_total_rows=0)
+    with pytest.raises(stream.FrontierStreamError):
+        stream.stream_frontier_corpus(config, tmp_path / "out", max_total_rows=1_000_001)
