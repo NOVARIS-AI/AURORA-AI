@@ -65,3 +65,8 @@ The active source list now also includes:
 - **Sensor/time-series:** `aidlab-wearables/AIDLAB-HAR`, a compact inertial-sensor activity dataset whose card declares CC-BY-4.0.
 
 The v4 workflow raises the bounded target to 500 rows. This broadens staged *representations and metadata* across text, code, math, image/document, audio/music, video, geospatial, biological sequence, and sensor/time-series families. It does not mean all those raw media types have been decoded or converted into training tensors yet.
+
+
+### Media stream handling update
+
+Audio and video dataset columns are now cast to lazy, non-decoded feature representations during metadata staging. This avoids eagerly decoding media just to build a provenance manifest and preserves media paths/references for a later dedicated materialization stage. An additional English speech source (`PolyAI/minds14`) is registered; its card reports a non-commercial Creative Commons licence, so it is not automatically eligible for commercial training. Workflow output now prints each source's status/error and observed audio/video counts instead of assuming that configured modality labels prove a source actually contributed.
