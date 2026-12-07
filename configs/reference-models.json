@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "project": "AURORA",
+  "policy": {
+    "independent_foundation_model": true,
+    "open_world_modalities": true,
+    "third_party_models_are_building_blocks_not_identity": true,
+    "allow_unreviewed_checkpoints": false,
+    "allow_unreviewed_training_data": false,
+    "vendor_large_weights_into_git": false,
+    "require_immutable_upstream_commit_before_code_import": true,
+    "require_attribution_and_license_preservation": true,
+    "require_isolated_optional_dependencies": true,
+    "require_adapter_tests_and_matched_benchmarks": true
+  },
+  "references": [
+    {
+      "id": "qwen3_omni",
+      "upstream": "QwenLM/Qwen3-Omni",
+      "url": "https://github.com/QwenLM/Qwen3-Omni",
+      "role": "unified_multimodal_architecture_reference",
+      "integration_priority": 1,
+      "candidate_components": [
+        "multimodal sequence orchestration",
+        "Thinker-Talker separation study",
+        "audio-video temporal alignment",
+        "specialized modality encoders and decoders"
+      ],
+      "code_license": "Apache-2.0",
+      "checkpoint_license": "Apache-2.0 for the official Qwen3-Omni-30B-A3B-Instruct Hugging Face model card; recheck exact artifact",
+      "data_license": "not established by repository code licence; audit per dataset",
+      "status": "audit_selected_no_code_import_no_weights",
+      "fork_status": "not_forked"
+    },
+    {
+      "id": "vjepa2",
+      "upstream": "facebookresearch/vjepa2",
+      "url": "https://github.com/facebookresearch/vjepa2",
+      "role": "predictive_video_representation_learning",
+      "integration_priority": 2,
+      "candidate_components": [
+        "masked latent prediction",
+        "predictive representation losses",
+        "temporal consistency",
+        "action anticipation evaluation"
+      ],
+      "code_license": "MIT majority; identified dataset utility files use Apache-2.0",
+      "checkpoint_license": "requires exact-artifact review",
+      "data_license": "requires per-dataset review",
+      "status": "audit_selected_no_code_import_no_weights",
+      "fork_status": "not_forked"
+    },
+    {
+      "id": "dreamerv3",
+      "upstream": "danijar/dreamerv3",
+      "url": "https://github.com/danijar/dreamerv3",
+      "role": "latent_world_model_and_model_based_learning_reference",
+      "integration_priority": 3,
+      "candidate_components": [
+        "latent dynamics",
+        "imagined trajectory objectives",
+        "world-model evaluation"
+      ],
+      "code_license": "MIT",
+      "checkpoint_license": "not adopted; verify any specific artifact",
+      "data_license": "environment and dataset terms require separate review",
+      "status": "deferred_research_reference",
+      "fork_status": "not_forked"
+    },
+    {
+      "id": "td_mpc2",
+      "upstream": "nicklashansen/tdmpc2",
+      "url": "https://github.com/nicklashansen/tdmpc2",
+      "role": "alternative_model_based_control_reference",
+      "integration_priority": 4,
+      "status": "deferred_comparative_audit",
+      "fork_status": "not_forked"
+    },
+    {
+      "id": "hunyuanvideo",
+      "upstream": "Tencent-Hunyuan/HunyuanVideo",
+      "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo",
+      "role": "video_generation_reference",
+      "integration_priority": 5,
+      "status": "deferred_license_compute_audit",
+      "fork_status": "not_forked"
+    },
+    {
+      "id": "kandinsky6",
+      "upstream": "kandinskylab/kandinsky-6",
+      "url": "https://github.com/kandinskylab/kandinsky-6",
+      "role": "video_and_synchronized_audio_generation_reference",
+      "integration_priority": 6,
+      "status": "deferred_license_compute_audit",
+      "fork_status": "not_forked"
+    },
+    {
+      "id": "openspiel",
+      "upstream": "google-deepmind/open_spiel",
+      "url": "https://github.com/google-deepmind/open_spiel",
+      "role": "structured_decision_and_game_theoretic_evaluation",
+      "integration_priority": 7,
+      "status": "deferred_until_reasoning_evaluation_stage",
+      "fork_status": "not_forked"
+    }
+  ]
+}
