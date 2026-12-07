@@ -538,6 +538,10 @@ A bounded CC0-only Wikidata corpus builder is available at `aurora/cc0_wikidata_
 
 AURORA selectively adapts ideas and components from established research implementations while retaining its own trainable foundation model. The current integration plan and machine-readable registry are [here](docs/reference-model-integration-plan.md) and [here](configs/reference-models.json). The first wave includes optional Qwen3-Omni loading, a V-JEPA 2 video feature adapter, and a general Hugging Face sequence-feature adapter for compatible text, image, audio, speech, and music encoders. The general adapter uses each checkpoint's native processor and requires sequence hidden states; it does not claim universal checkpoint compatibility or native media generation. AURORA also has a JEPA-style latent prediction objective with stop-gradient target representations. These are research integrations and interfaces, not trained AURORA capabilities. No third-party weights have been downloaded, no live checkpoint inference has been verified, and no upstream repository has yet been forked.
 
+## Expanded modality encoders
+
+The trainable encoder baselines now include images, audio/speech, video, scientific sensor sequences, graph/network structures, and 3D point clouds. Graph inputs use directed message passing; 3D inputs preserve declared coordinate frames and units. These encoders share the `EncodedModality` interface but remain research baselines—not trained perception capabilities or native generators. See [the integration plan](docs/reference-model-integration-plan.md) for boundaries and next steps.
+
 ## Experimental predictive-video training
 
 The JEPA-inspired video representation experiment now has a reusable PyTorch training/evaluation runtime in `aurora/predictive_video_training.py`, including gradient accumulation, validation, and atomic checkpoints. See [`docs/predictive-video-training.md`](docs/predictive-video-training.md) for the batch contract and limitations. This is not yet a trained video model or multimodal foundation-model pretraining.
