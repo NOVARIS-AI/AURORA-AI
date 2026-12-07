@@ -166,3 +166,29 @@ def test_media_references_are_linked_without_copying_binary_payloads():
 def test_declared_media_without_asset_is_explicitly_metadata_only():
     refs = stream._collect_media_references({"caption": "speech transcript"}, ["audio", "video"])
     assert {item["modality"]: item["reference_type"] for item in refs} == {"audio": "metadata_only", "video": "metadata_only"}
+
+
+def test_stream_supports_non_overlapping_source_row_offsets(tmp_path, monkeypatch):
+    config = tmp_path / "sources.json"
+    config.write_text(json.dumps({"streaming_sources": [
+        {"path": "org/offset", "family": "reasoning", "modalities": ["text"], "row_offset": 2}
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(stream, "_load_stream", lambda source: ({"row": i} for i in range(5)))
+    report = stream.stream_frontier_corpus(
+        config, tmp_path / "out", max_rows_per_source=2, max_total_rows=2
+    )
+    manifest = json.loads((tmp_path / "out" / "manifest.json").read_text(encoding="utf-8"))
+    assert report["outcomes"][0]["row_offset"] == 2
+    assert [row["source_context"]["row_index"] for row in manifest["records"]] == [2, 3]
+    assert [json.loads((tmp_path / "out" / row["artifact_ref"]).read_text())["row"] for row in manifest["records"]] == [2, 3]
+
+
+def test_stream_rejects_invalid_source_row_offsets(tmp_path, monkeypatch):
+    config = tmp_path / "sources.json"
+    config.write_text(json.dumps({"streaming_sources": [
+        {"path": "org/bad-offset", "row_offset": -1}
+    ]}), encoding="utf-8")
+    monkeypatch.setattr(stream, "_load_stream", lambda source: iter([{"row": 1}]))
+    report = stream.stream_frontier_corpus(config, tmp_path / "out")
+    assert report["outcomes"][0]["status"] == "source_error"
+    assert "row_offset" in report["outcomes"][0]["error"]
