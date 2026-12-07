@@ -172,6 +172,7 @@ def train_modern_foundation_model(
     manifest_path: str | Path,
     corpus_root: str | Path,
     rights_report_path: str | Path,
+    tokenizer_receipt_path: str | Path,
     output_dir: str | Path,
     max_steps: int = 1000,
     eval_interval: int = 100,
@@ -215,6 +216,15 @@ def train_modern_foundation_model(
     if not training_samples:
         raise UnifiedTrainingError("No training-split samples were found.")
     rights_receipt = verify_training_rights(samples, rights_report_path)
+    from aurora.tokenizer_research import verify_tokenizer_training_receipt
+    try:
+        tokenizer_receipt = verify_tokenizer_training_receipt(
+            samples, manifest_path=manifest_path,
+            rights_report_path=rights_report_path,
+            model_path=tokenizer_path, receipt_path=tokenizer_receipt_path,
+        )
+    except (OSError, ValueError) as exc:
+        raise UnifiedTrainingError(f"Tokenizer provenance verification failed: {exc}") from exc
     chosen_block = config.block_size
     corpus_audit = audit_text_corpus(manifest_path, corpus_root, context_bytes=chosen_block)
     suitability = corpus_audit.get("training_suitability")
@@ -376,6 +386,7 @@ def train_modern_foundation_model(
                 "history": history, "seed": seed,
                 "tokenizer_sha256": tokenizer_sha, "manifest_sha256": manifest_sha,
                 "rights_receipt_status": rights_receipt["status"],
+        "tokenizer_receipt": tokenizer_receipt,
                 "batch_generator_state": generator.get_state(),
             }
             _atomic_save(checkpoint, output / "aurora-modern-latest.pt")
