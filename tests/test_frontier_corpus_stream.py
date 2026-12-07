@@ -120,3 +120,26 @@ def test_load_stream_passes_dataset_config(monkeypatch):
     list(stream._load_stream({"path": "facebook/voxpopuli", "config": "en", "split": "train"}))
     assert captured["name"] == "en"
     assert captured["streaming"] is True
+
+
+
+def test_stream_iterators_are_closed_when_global_cap_is_reached(tmp_path, monkeypatch):
+    config = tmp_path / "sources.json"
+    config.write_text(json.dumps({"streaming_sources": [
+        {"path": "org/one", "family": "text", "modalities": ["text"]},
+        {"path": "org/two", "family": "video", "modalities": ["video"]},
+    ]}), encoding="utf-8")
+    closed = []
+    class ClosingIterator:
+        def __init__(self):
+            self.i = 0
+        def __iter__(self):
+            return self
+        def __next__(self):
+            self.i += 1
+            return {"row": self.i}
+        def close(self):
+            closed.append(True)
+    monkeypatch.setattr(stream, "_load_stream", lambda source: ClosingIterator())
+    stream.stream_frontier_corpus(config, tmp_path / "out", max_rows_per_source=10, max_total_rows=2)
+    assert len(closed) == 2
