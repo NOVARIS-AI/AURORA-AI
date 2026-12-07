@@ -47,7 +47,15 @@ def _fixture(tmp_path, monkeypatch, texts=None):
         "corpus_status": "rights_cleared_candidate_corpus", "samples": rows,
     }))
     rights = tmp_path / "rights.json"
-    rights.write_text('{"receipt":"fixture"}')
+    rights.write_text(json.dumps({
+        "schema_version": 1, "purpose": "aurora_model_training",
+        "clearances": [
+            {"sample_id": sample.sample_id, "source_id": sample.source_id,
+             "content_sha256": sample.content_sha256, "status": "approved_for_model_training",
+             "scope": "model_training"}
+            for sample in samples
+        ],
+    }))
     tokenizer_model = tmp_path / "tokenizer.model"
     tokenizer_model.write_bytes(b"fake-model")
     monkeypatch.setattr(pipeline, "load_corpus", lambda *_: (samples, {}))
@@ -71,6 +79,9 @@ def test_pipeline_preserves_source_splits_and_emits_tokenized_manifest(tmp_path,
     assert {row["split"] for row in payload["samples"]} == {"train", "validation", "test"}
     assert all(row["token_count"] > 0 for row in payload["samples"])
     assert all((output / row["path"]).is_file() for row in payload["samples"])
+    scoped_rights = json.loads((output / "training-rights-receipt.json").read_text())
+    assert {item["sample_id"] for item in scoped_rights["clearances"]} == {row["sample_id"] for row in payload["samples"]}
+    assert "No new rights approval" in scoped_rights["derivation_note"]
     assert report["training_started"] is False
 
 
