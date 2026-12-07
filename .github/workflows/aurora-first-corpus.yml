@@ -75,7 +75,7 @@ jobs:
       - name: Upload first corpus sample and provenance report
         uses: actions/upload-artifact@v4
         with:
-          name: aurora-unified-multimodal-corpus-500-v4
+          name: aurora-unified-multimodal-corpus-500-v5
           path: data/frontier-corpus-stream/
           if-no-files-found: error
           retention-days: 30
