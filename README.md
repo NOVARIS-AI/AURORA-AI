@@ -560,3 +560,7 @@ AURORA now includes an open-world paired-modality alignment trainer in `aurora/j
 ## Unified multi-objective task training
 
 `aurora/multi_objective_training.py` connects registered task heads to the objective mixer under one optimizer, supports sparse task batches, gradient accumulation, validation, per-task metrics, and atomic checkpoints. It is an execution layer for implemented task heads, not a claim that every modality pathway exists. See [unified multi-objective training](docs/unified-multi-objective-training.md).
+
+## Frontier-capability corpus coverage
+
+AURORA's Knowledge Ocean is intended to cover **all capability families together**, not a single selected corpus: multilingual knowledge, verifiable reasoning, code and software engineering, tool/API use, browser/computer interaction, long-context retrieval, privacy-safe memory tasks, interleaved image/document understanding, audio/speech/music, video/temporal learning, scientific and structured domains, robotics/action simulation, and real-time streaming interaction. See the [frontier-capability corpus blueprint](docs/frontier-capability-corpus-blueprint.md) and its [machine-readable coverage register](configs/frontier-capability-corpus.json). These are research coverage plans and dataset discovery leads; they do not imply that every named dataset is ingested, rights-cleared, or approved for training. Architecture/system work (test-time compute, agent controller, persistent memory runtime, full-duplex serving and MoE routing) is tracked separately from corpus collection.
