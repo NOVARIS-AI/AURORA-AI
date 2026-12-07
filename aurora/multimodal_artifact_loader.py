@@ -96,11 +96,11 @@ def _numpy(payload: bytes, sample: VerifiedSample):
 
 def _numeric_auto(payload: bytes, sample: VerifiedSample):
     # Dispatch only by recognized container signatures; never guess binary formats.
-    if payload.startswith(b"\\x93NUMPY") or payload.startswith(b"PK\\x03\\x04"):
+    if payload.startswith(bytes([0x93]) + b"NUMPY") or payload.startswith(b"PK" + bytes([3, 4])):
         return _numpy(payload, sample)
     if payload.lstrip().startswith((b"{", b"[")):
         return _json_values(payload, sample)
-    if b"," in payload[:4096] and b"\\n" in payload[:4096]:
+    if b"," in payload[:4096] and bytes([10]) in payload[:4096]:
         return _csv_values(payload, sample)
     raise ArtifactDecodeError("Expected a recognized numeric JSON, CSV, NPY or NPZ container.")
 
