@@ -47,7 +47,7 @@ def verify_output(root: Path) -> tuple[bool, str]:
         if not artifact.is_file():
             return False, f"record {index} artifact is missing: {name}"
         try:
-            payload = artifact.read_bytes().rstrip(b"\\r\\n")
+            payload = artifact.read_bytes().rstrip(b"\r\n")
         except OSError as exc:
             return False, f"record {index} artifact cannot be read: {exc}"
         if hashlib.sha256(payload).hexdigest() != digest:
