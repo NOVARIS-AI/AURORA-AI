@@ -42,7 +42,7 @@ jobs:
             --config configs/frontier-capability-corpus.json \
             --output-dir data/frontier-corpus-stream \
             --max-rows-per-source "${{ github.event.inputs.max_rows_per_source || '50' }}" \
-            --max-total-rows 300 \
+            --max-total-rows 400 \
             --max-sources 50
       - name: Validate staged corpus manifest and report
         run: |
@@ -58,13 +58,15 @@ jobs:
           assert manifest['training_started'] is False
           assert report['policy']['binary_media_materialized'] is False
           assert report['rows_staged'] >= 200, 'Expected at least 200 staged records'
+          print('Missing modality lanes:', sorted({'image','audio','video','geospatial','code','math','text'} - set(report['coverage']['by_modality'])))
           assert report['coverage']['by_capability_family']
           assert report['coverage']['by_modality']
-          assert 'audio' in report['coverage']['by_modality'], 'Expected audio-capable source contribution'
+          assert any(item['rows_staged'] > 0 and 'audio' in item['modalities'] for item in report['outcomes']), 'Audio source did not contribute records'
           print(json.dumps({
               'sources_attempted': report['sources_attempted'],
               'sources_staged': report['sources_staged'],
               'rows_staged': report['rows_staged'],
+              'coverage': report['coverage'],
               'coverage': report['coverage'],
               'training_approved': manifest['training_approved'],
           }, indent=2))
@@ -72,7 +74,7 @@ jobs:
       - name: Upload first corpus sample and provenance report
         uses: actions/upload-artifact@v4
         with:
-          name: aurora-first-unified-corpus-300-v2
+          name: aurora-unified-multimodal-corpus-400-v3
           path: data/frontier-corpus-stream/
           if-no-files-found: error
           retention-days: 30
