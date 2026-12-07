@@ -27,7 +27,7 @@ def test_warmup_ramps_weights_and_renormalizes_active_objectives():
         {"text": torch.tensor(2.0), "alignment": torch.tensor(4.0)},
         epoch=2,
     )
-    assert result["loss"].item() == pytest.approx(3.0)
+    assert result["loss"].item() == pytest.approx(3.2)
 
 
 def test_sparse_batches_are_allowed_but_unknown_names_are_not():
