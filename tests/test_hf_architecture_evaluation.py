@@ -7,7 +7,7 @@ TARGET={"hidden_size":512,"num_hidden_layers":18,"num_attention_heads":8,"num_ke
 def test_exact_structural_metadata_is_compared_without_claiming_quality():
     candidate={"architecture_metadata":{"hidden_size":512,"num_hidden_layers":18,"num_attention_heads":8,"num_key_value_heads":2,"vocab_size":32000,"max_position_embeddings":4096}}
     result=compare_architecture(candidate,TARGET)
-    assert result["status"]=="partial_structural_alignment"
+    assert result["status"]=="structural_alignment"
     assert result["matched_fields"]==6 and result["mismatched_fields"]==0
     assert "not a benchmark" in result["interpretation"]
 
