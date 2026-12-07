@@ -70,3 +70,8 @@ The v4 workflow raises the bounded target to 500 rows. This broadens staged *rep
 ### Media stream handling update
 
 Audio and video dataset columns are now cast to lazy, non-decoded feature representations during metadata staging. This avoids eagerly decoding media just to build a provenance manifest and preserves media paths/references for a later dedicated materialization stage. An additional English speech source (`PolyAI/minds14`) is registered; its card reports a non-commercial Creative Commons licence, so it is not automatically eligible for commercial training. Workflow output now prints each source's status/error and observed audio/video counts instead of assuming that configured modality labels prove a source actually contributed.
+
+
+### Per-record media reference bridge
+
+Each staged manifest record now carries a `media_assets` list and a `media_payload_status`. This captures public media URLs, hashes/byte lengths for inline binary fields without retaining the bytes, and explicit metadata-only placeholders for declared image/audio/video modalities. Local runner/cache paths are deliberately omitted. This is a provenance/reference bridge, not media decoding or materialization; downstream modality-specific loaders must fetch only rights-cleared assets and convert them into validated tensors.
