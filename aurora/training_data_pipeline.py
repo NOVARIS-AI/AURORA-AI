@@ -209,6 +209,20 @@ def prepare_foundation_dataset(
     for row in prepared:
         row["sampling_weight"] = float(language_weights.get(row["language"], 1.0)) * float(source_weights.get(str(row["source"]), 1.0))
 
+    language_weight_totals: Counter[str] = Counter()
+    source_weight_totals: Counter[str] = Counter()
+    for row in prepared:
+        language_weight_totals[row["language"]] += row["sampling_weight"]
+        source_weight_totals[str(row["source"])] += row["sampling_weight"]
+    total_weight = sum(language_weight_totals.values())
+    mixture_simulation = {
+        "status": "simulated_expected_sampling_distribution",
+        "sampling_units": "documents",
+        "language_share": {key: value / total_weight for key, value in sorted(language_weight_totals.items())} if total_weight else {},
+        "source_share": {key: value / total_weight for key, value in sorted(source_weight_totals.items())} if total_weight else {},
+        "note": "Mathematical expectation from declared per-document weights; not an observed training mixture. The current trainer does not yet apply these weights.",
+    }
+
     tokenizer_digest = tokenizer_sha
     fingerprint_payload = {
         "schema_version": 1,
@@ -244,6 +258,8 @@ def prepare_foundation_dataset(
         "contamination_matches": len(contamination),
         "language_document_counts": dict(sorted(language_counts.items())),
         "language_token_counts": dict(sorted(token_counts.items())),
+        "simulated_language_sampling_share": mixture_simulation["language_share"],
+        "simulated_source_sampling_share": mixture_simulation["source_share"],
         "source_document_counts": dict(sorted(source_counts.items())),
         "split_document_counts": dict(sorted(split_counts.items())),
         "tokenizer_sha256": tokenizer_digest,
@@ -254,6 +270,7 @@ def prepare_foundation_dataset(
     }
     (output / "dataset-manifest.json").write_text(json.dumps(output_manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (output / "dataset-fingerprint.json").write_text(json.dumps(fingerprint_payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    (output / "mixture-simulation.json").write_text(json.dumps(mixture_simulation, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (output / "duplicate-ledger.json").write_text(json.dumps(duplicates, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "near-duplicate-review.json").write_text(json.dumps(near_duplicates, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "contamination-report.json").write_text(json.dumps(contamination, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
