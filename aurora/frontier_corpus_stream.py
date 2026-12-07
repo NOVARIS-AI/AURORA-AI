@@ -85,7 +85,21 @@ def _load_stream(source: dict[str, Any]) -> Iterable[dict[str, Any]]:
     if source.get("config"):
         kwargs["name"] = source["config"]
     try:
-        return load_dataset(**kwargs)
+        dataset = load_dataset(**kwargs)
+        # Keep audio/video columns as lazy path/byte references. Decoding every
+        # media object during metadata staging can trigger unnecessary downloads
+        # and native decoder/thread shutdown problems.
+        try:
+            from datasets import Audio, Video
+            for column, feature in (getattr(dataset, "features", None) or {}).items():
+                feature_name = type(feature).__name__.lower()
+                if feature_name == "audio":
+                    dataset = dataset.cast_column(column, Audio(decode=False))
+                elif feature_name == "video":
+                    dataset = dataset.cast_column(column, Video(decode=False))
+        except (ImportError, AttributeError, TypeError, ValueError):
+            pass
+        return dataset
     except Exception as exc:
         raise FrontierStreamError(f"Cannot open streaming source {path}: {exc}") from exc
 
