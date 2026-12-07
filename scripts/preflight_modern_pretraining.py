@@ -19,7 +19,7 @@ from aurora.training_rights_gate import verify_training_rights
 
 
 def preflight(*, config_path, tokenizer_model_path, manifest_path, corpus_root,
-              rights_report_path, device_name="auto") -> dict:
+              rights_report_path, tokenizer_receipt_path=None, device_name="auto") -> dict:
     checks: list[dict] = []
 
     def record(name: str, passed: bool, detail: str) -> None:
@@ -30,6 +30,7 @@ def preflight(*, config_path, tokenizer_model_path, manifest_path, corpus_root,
     manifest_file = Path(manifest_path)
     root = Path(corpus_root)
     rights_file = Path(rights_report_path)
+    tokenizer_receipt_file = Path(tokenizer_receipt_path) if tokenizer_receipt_path else None
 
     config = {}
     try:
@@ -74,6 +75,22 @@ def preflight(*, config_path, tokenizer_model_path, manifest_path, corpus_root,
             record("exact_sample_rights", False, str(exc))
     else:
         record("exact_sample_rights", False, "Cannot verify rights without the exact manifest samples and rights report.")
+
+    if samples and rights_file.is_file() and tokenizer_file.is_file() and tokenizer_receipt_file and tokenizer_receipt_file.is_file():
+        try:
+            from aurora.tokenizer_research import verify_tokenizer_training_receipt
+            verified = verify_tokenizer_training_receipt(
+                samples, manifest_path=manifest_file,
+                rights_report_path=rights_file, model_path=tokenizer_file,
+                receipt_path=tokenizer_receipt_file,
+            )
+            record("tokenizer_provenance", True,
+                   f"Verified tokenizer receipt for {verified['training_sample_count']} exact train-split samples.")
+        except Exception as exc:
+            record("tokenizer_provenance", False, str(exc))
+    else:
+        record("tokenizer_provenance", False,
+               "A tokenizer receipt matching the exact train split, manifest, rights report and model file is required.")
 
     if manifest_file.is_file() and root.is_dir() and isinstance(model, dict):
         try:
@@ -145,6 +162,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/model-modern-70m-research.json")
     parser.add_argument("--tokenizer-model", required=True)
+    parser.add_argument("--tokenizer-receipt", required=True)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--corpus-root", required=True)
     parser.add_argument("--rights-report", required=True)
@@ -154,7 +172,8 @@ def main() -> int:
     report = preflight(
         config_path=args.config, tokenizer_model_path=args.tokenizer_model,
         manifest_path=args.manifest, corpus_root=args.corpus_root,
-        rights_report_path=args.rights_report, device_name=args.device,
+        rights_report_path=args.rights_report, tokenizer_receipt_path=args.tokenizer_receipt,
+        device_name=args.device,
     )
     Path(args.report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2))
