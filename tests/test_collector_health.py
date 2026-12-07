@@ -59,3 +59,13 @@ def test_malformed_rows_are_reported_and_history_is_not_counted(tmp_path):
     assert report["totals"]["records_seen"] == 1
     assert report["totals"]["malformed_jsonl_rows"] == 1
     assert report["totals"]["files_seen"] == 1
+
+
+def test_changed_payload_under_same_source_identifier_is_detected(tmp_path):
+    root = tmp_path / "ocean"
+    state = tmp_path / "state.json"
+    _write(root / "records.jsonl", [{"source_id": "same-id", "content": "version one"}])
+    build_collector_health(root, state_path=state)
+    _write(root / "records.jsonl", [{"source_id": "same-id", "content": "version two"}])
+    report = build_collector_health(root, state_path=state)
+    assert report["totals"]["new_unique_records_vs_previous_snapshot"] == 1
