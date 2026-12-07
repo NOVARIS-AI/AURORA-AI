@@ -104,15 +104,14 @@ def test_sentencepiece_training_writes_hash_bound_train_split_receipt(tmp_path, 
         "samples": rows,
     }), encoding="utf-8")
 
-    train_row = rows[0]
     rights = tmp_path / "rights.json"
     rights.write_text(json.dumps({
         "schema_version": 1,
         "purpose": "aurora_model_training",
         "clearances": [{
-            "sample_id": train_row["sample_id"],
-            "source_id": train_row["source_id"],
-            "content_sha256": train_row["content_sha256"],
+            "sample_id": row["sample_id"],
+            "source_id": row["source_id"],
+            "content_sha256": row["content_sha256"],
             "status": "approved_for_model_training",
             "scope": "model_training",
             "permission_basis": "test fixture",
@@ -121,9 +120,8 @@ def test_sentencepiece_training_writes_hash_bound_train_split_receipt(tmp_path, 
             "reviewed_by": "test reviewer",
             "reviewed_at": "2026-12-07",
             "evidence_urls": ["https://example.org/permission"],
-        }],
+        } for row in rows],
     }), encoding="utf-8")
-
     def fake_train(**kwargs):
         prefix = kwargs["model_prefix"]
         Path(prefix + ".model").write_bytes(b"fake sentencepiece model")
