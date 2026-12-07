@@ -88,7 +88,7 @@ def _atomic_write_json(payload: dict[str, Any], destination: Path) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
             json.dump(payload, stream, indent=2, ensure_ascii=False)
-            stream.write("\\n")
+            stream.write("\n")
         os.replace(temporary, destination)
     finally:
         if os.path.exists(temporary):
