@@ -156,6 +156,29 @@
           "direction": "lower"
         }
       ]
+    },
+    {
+      "suite_id": "aurora_byte_lm_eval",
+      "lane": "text_language",
+      "task": "held_out_next_token_prediction_on_aurora_byte_tokenizer",
+      "metrics": [
+        {
+          "name": "perplexity",
+          "direction": "lower"
+        },
+        {
+          "name": "tokens_per_second",
+          "direction": "higher"
+        },
+        {
+          "name": "time_to_first_batch_ms",
+          "direction": "lower"
+        },
+        {
+          "name": "peak_memory_mb",
+          "direction": "lower"
+        }
+      ]
     }
   ]
 }
