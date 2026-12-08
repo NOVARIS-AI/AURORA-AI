@@ -5,6 +5,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import shutil
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -118,9 +120,20 @@ def merge_hf_candidates_into_s1(
                 text = raw.decode("utf-8")
             except UnicodeDecodeError:
                 text = ""
+        suffix = path.suffix.lower()
+        if not re.fullmatch(r"\.[a-z0-9]{1,10}", suffix):
+            suffix = ".bin"
+        media_dir = root / "media" / lane
+        media_dir.mkdir(parents=True, exist_ok=True)
+        media_file = media_dir / (hashlib.sha256(sample_id.encode("utf-8")).hexdigest()[:20] + suffix)
+        if media_file.exists() and hashlib.sha256(media_file.read_bytes()).hexdigest() != digest:
+            raise MergeCandidatesError(f"Media destination collision for sample {sample_id}.")
+        if not media_file.exists():
+            shutil.copyfile(path, media_file)
         media_paths = [{
-            "reference": Path(os.path.relpath(path, root / "shards")).as_posix(),
-            "reference_type": "staged_payload",
+            "reference": media_file.relative_to(root).as_posix(),
+            "reference_root": "s1_corpus",
+            "reference_type": "materialized_staged_payload",
             "modality": modality,
             "media_type": media_type,
             "sha256": digest,
