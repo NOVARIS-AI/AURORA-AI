@@ -18,6 +18,10 @@ on:
       - 'tests/test_s1_readiness.py'
       - 'docs/s1-readiness-audit.md'
       - 'scripts/build_aurora_s1.py'
+      - 'configs/aurora-hf-dataset-discovery.json'
+      - 'aurora/hf_dataset_discovery.py'
+      - 'scripts/discover_hf_datasets.py'
+      - 'tests/test_hf_dataset_discovery.py'
       - 'tests/test_build_aurora_s1.py'
       - 'aurora/frontier_corpus_stream.py'
       - 'scripts/stream_frontier_corpus.py'
@@ -66,6 +70,13 @@ jobs:
       - name: Check optional Hugging Face authentication
         run: |
           if [ -n "$HF_TOKEN" ]; then echo 'HF_TOKEN is configured.'; else echo 'HF_TOKEN is not configured; public Hub requests may be rate-limited.'; fi
+      - name: Discover multiple Hugging Face datasets across all 20 lanes
+        run: |
+          python scripts/discover_hf_datasets.py \
+            --config configs/aurora-hf-dataset-discovery.json \
+            --output reports/huggingface-dataset-discovery.json \
+            --limit-per-query 12 \
+            --max-per-lane 40
       - name: Build first cross-family corpus sample
         run: |
           python scripts/run_frontier_corpus_isolated.py \
@@ -139,5 +150,6 @@ jobs:
           path: |
             data/frontier-corpus-stream/
             aurora_s1_corpus/
+            reports/huggingface-dataset-discovery.json
           if-no-files-found: error
           retention-days: 30
