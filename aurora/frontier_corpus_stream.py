@@ -225,6 +225,7 @@ def stream_frontier_corpus(
                 continue
             active.append({"source": source, "iterator": iterator,
                            "outcome": outcome, "row_offset": row_offset,
+                           "license_result": license_result,
                            "revision": str(source.get("_resolved_revision") or source.get("revision") or "unresolved-test-adapter"),
                            "split": str(source.get("split") or "train")})
         except Exception as exc:
@@ -240,6 +241,7 @@ def stream_frontier_corpus(
                 next_active.append(state)
                 continue
             source, outcome = state["source"], state["outcome"]
+            license_result = state["license_result"]
             if outcome["rows_staged"] >= max_rows_per_source:
                 outcome["status"] = "staged" if outcome["rows_staged"] else "empty"
                 _close_stream(state["iterator"])
