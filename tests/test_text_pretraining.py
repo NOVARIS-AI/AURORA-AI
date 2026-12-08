@@ -232,3 +232,46 @@ def test_corpus_preflight_imports_without_pytorch(tmp_path):
         capture_output=True, text=True, check=True,
     )
     assert result.stdout.strip() == "3"
+
+
+
+def test_load_corpus_preserves_positive_sampling_weights(tmp_path):
+    manifest, _ = make_corpus(tmp_path)
+    payload = json.loads(manifest.read_text())
+    for index, row in enumerate(payload["samples"]):
+        row["sampling_weight"] = float(index + 1)
+    manifest.write_text(json.dumps(payload), encoding="utf-8")
+    samples, streams = load_corpus(manifest, tmp_path)
+    assert [sample.sampling_weight for sample in samples] == [1.0, 2.0, 3.0]
+    assert streams["train"].weights == [1.0]
+
+
+def test_load_corpus_rejects_invalid_sampling_weights(tmp_path):
+    manifest, _ = make_corpus(tmp_path)
+    payload = json.loads(manifest.read_text())
+    payload["samples"][0]["sampling_weight"] = 0
+    manifest.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(TextPretrainingError, match="invalid positive sampling_weight"):
+        load_corpus(manifest, tmp_path)
+
+
+def test_weighted_batch_sampling_respects_document_weights(tmp_path):
+    first = torch.arange(32, dtype=torch.uint8)
+    second = torch.arange(32, dtype=torch.uint8)
+    stream = ByteStream([first, second], [1.0, 100.0])
+    import random
+    random.seed(123)
+    x, _ = _batch(stream, batch_size=200, block_size=4, device=torch.device("cpu"))
+    # The second document uses the same byte values, so inspect sampled windows
+    # through a deterministic spy on random.choices instead of tensor contents.
+    calls = []
+    original = random.choices
+    def spy(population, weights, k):
+        calls.append((list(population), list(weights), k))
+        return [population[-1]] * k
+    random.choices = spy
+    try:
+        _batch(stream, batch_size=3, block_size=4, device=torch.device("cpu"))
+    finally:
+        random.choices = original
+    assert calls == [([0, 1], [1.0, 100.0], 3)]
