@@ -209,3 +209,25 @@ def test_payload_ingest_never_falls_back_to_validation_or_test(tmp_path, monkeyp
     report = ingest_hf_payload_candidates(discovery, output_dir=tmp_path / "out")
     assert calls == []
     assert report["outcomes"][0]["status"] == "skipped_no_safe_source_split"
+
+
+def test_payload_ingest_selects_sources_round_robin_across_lanes(tmp_path, monkeypatch):
+    calls = install_fakes(monkeypatch, tmp_path, [{"text": "balanced sample"}])
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [
+        {"lane": "text_language", "candidates": [
+            {"repo_id": "org/text-a", "revision": REVISION, "training_candidate": True, "downloads": 100},
+            {"repo_id": "org/text-b", "revision": REVISION, "training_candidate": True, "downloads": 90},
+        ]},
+        {"lane": "audio_speech", "candidates": [
+            {"repo_id": "org/audio-a", "revision": REVISION, "training_candidate": True, "downloads": 50},
+        ]},
+        {"lane": "video_motion", "candidates": [
+            {"repo_id": "org/video-a", "revision": REVISION, "training_candidate": True, "downloads": 25},
+        ]},
+    ]}), encoding="utf-8")
+    report = ingest_hf_payload_candidates(
+        discovery, output_dir=tmp_path / "out", max_datasets=3, rows_per_dataset=1
+    )
+    assert [call[0] for call in calls] == ["org/audio-a", "org/text-a", "org/video-a"]
+    assert report["datasets_attempted"] == 3
