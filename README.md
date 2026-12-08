@@ -52,6 +52,15 @@ The first reproducible preparation lane now connects an already rights-screened 
 
 The multilingual/source mixture configuration emits explicit per-sample relative weights and expected-mixture simulation metadata. The modern SentencePiece trainer now consumes those weights for training document selection while keeping validation/test sampling uniform. This is implementation only, not a completed mixture-training experiment. No rights are granted and dataset preparation does not start training. A dedicated GitHub Actions test workflow covers the repository suite.
 
+## Zero-budget dual-track execution plan
+
+AURORA now follows a **text-first dual-track** strategy:
+
+- **Foundation Track:** AURORA's own randomly initialized modern 67.1M model, SentencePiece-v1 tokenizer and a 1.4B processed-token target. The byte-v1 model remains available as a matched-compute baseline.
+- **Practical Track:** a separate LoRA adapter based on the Apache-2.0 Qwen3-0.6B open-weight model. Its pretrained weights are never merged into the Foundation Track.
+
+New multimodal expansion and multimodal training are paused; existing code and artifacts are preserved. The all-lane corpus and foundation-pipeline workflows are no longer push-triggered and remain manually dispatchable. See [the zero-budget plan](docs/zero-budget-dual-track-plan.md), [the Foundation Kaggle notebook](notebooks/kaggle_free_gpu_70m.ipynb), and [the Practical LoRA notebook](notebooks/aurora-practical-lora-kaggle.ipynb). Neither notebook starts training until the user supplies private datasets and the required gates pass.
+
 ## Experimental modern Transformer candidate
 
 A second, independently initialized dense architecture candidate now implements RMSNorm, RoPE, grouped-query attention and SwiGLU. Its 67.1M research configuration is separate from the existing 70.4M byte-v1 baseline; it is not pretrained and does not replace the baseline. See [the modern Transformer candidate study](docs/modern-transformer-candidate.md) and `configs/model-modern-70m-research.json`.
