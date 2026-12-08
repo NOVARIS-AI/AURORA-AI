@@ -13,3 +13,17 @@ def test_unclear_compound_and_restrictive_claims_are_excluded():
         result = classify_source_license(claim)
         assert result["training_candidate"] is False
         assert result["reason"]
+
+def test_source_metadata_excludes_share_alike_and_upstream_terms():
+    from aurora.source_policy import classify_source_metadata
+    vision = classify_source_metadata("cc-by-sa-4.0", "AI2D diagram dataset")
+    table = classify_source_metadata("cc-by-4.0", "Creative Commons Attribution Share Alike 4.0 International")
+    mirror = classify_source_metadata("cc-by-4.0", "unchanged copy", "CC BY-SA 4.0 upstream")
+    assert not vision["training_candidate"]
+    assert not table["training_candidate"]
+    assert not mirror["training_candidate"]
+
+def test_source_metadata_excludes_gated_and_private_sources():
+    from aurora.source_policy import classify_source_metadata
+    assert not classify_source_metadata("MIT", gated=True)["training_candidate"]
+    assert not classify_source_metadata("MIT", private=True)["training_candidate"]
