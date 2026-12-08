@@ -415,6 +415,13 @@ jobs:
           python scripts/build_text_ocean_inventory.py \
             --root data/knowledge-ocean \
             --output data/knowledge-ocean/triage/text-ocean-inventory.json
+      - name: Measure actual text candidate volume by declared licence
+        run: |
+          set -euo pipefail
+          python scripts/audit_text_source_volume.py \
+            --candidate-pack data/knowledge-ocean/cumulative/candidate-pack \
+            --output data/knowledge-ocean/triage/text-source-volume-audit.json \
+            --target-tokens 1400000000
       - name: Measure observed worldwide knowledge coverage from collected records
         run: |
           set -euo pipefail
@@ -490,6 +497,7 @@ jobs:
             data/knowledge-ocean/triage/subject-expansion-directions.json
             data/knowledge-ocean/triage/subject-proposal-query-directions.json
             data/knowledge-ocean/triage/text-ocean-inventory.json
+            data/knowledge-ocean/triage/text-source-volume-audit.json
             data/knowledge-ocean/collector-health-report.json
             data/knowledge-ocean/cumulative/collector-health-history.jsonl
             data/knowledge-ocean/shelves/good.jsonl
