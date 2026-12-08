@@ -7,7 +7,6 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from aurora.modality_adapters import default_decoder_registry
 
 
 LANE_TO_MODALITY = {
@@ -31,6 +30,27 @@ LANE_TO_MODALITY = {
     "haptics": "spatial_motion",
     "real_time_streams": "video",
     "long_context_memory": "documents",
+}
+
+
+
+_SYMBOLIC_MEDIA = {
+    "text/plain", "text/markdown", "text/x-source-code", "application/x-latex",
+    "text/turtle", "application/x-ndjson", "application/json",
+}
+_SUPPORTED_DECODERS = {
+    **{(name, media) for name in ("text", "code", "mathematics", "biological_sequences", "tool_traces", "documents") for media in _SYMBOLIC_MEDIA},
+    **{("images", media) for media in ("image/jpeg", "image/png", "image/webp")},
+    ("documents", "application/pdf"),
+    ("documents", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+    **{("video", media) for media in ("video/mp4", "video/webm", "video/quicktime")},
+    **{(name, media) for name in ("tables", "scientific_data", "sensor_timeseries", "geospatial") for media in ("text/csv", "application/json")},
+    ("geospatial", "application/geo+json"),
+    **{(name, "application/json") for name in ("spatial_motion", "robotics_actions", "3d_geometry", "graphs_knowledge")},
+    ("3d_geometry", "model/obj"),
+    ("3d_geometry", "model/gltf+json"),
+    ("music", "application/x-midi"),
+    **{(name, media) for name in ("audio", "speech", "music") for media in ("audio/wav", "audio/flac", "audio/mpeg", "audio/ogg")},
 }
 
 
@@ -59,7 +79,6 @@ def audit_multimodal_readiness(
     root = Path(staging_root).resolve()
     if not root.is_dir():
         raise MultimodalReadinessError("staging_root must be an existing directory.")
-    registry = default_decoder_registry()
     seen: set[str] = set()
     counts: Counter[str] = Counter()
     modality_counts: Counter[str] = Counter()
@@ -96,7 +115,7 @@ def audit_multimodal_readiness(
             continue
         counts[str(row.get("metadata", {}).get("source_lane", "unclassified"))] += 1
         modality_counts[modality] += 1
-        if registry.supports(modality, media_type):
+        if (modality, media_type) in _SUPPORTED_DECODERS:
             decoder_ready[modality] += 1
         else:
             unsupported.append({"sample_id": sample_id, "modality": modality, "media_type": media_type})
