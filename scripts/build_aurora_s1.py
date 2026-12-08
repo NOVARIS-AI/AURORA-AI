@@ -16,7 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 import os
-from aurora.source_policy import classify_source_metadata\nfrom aurora.s1_lane_adapters import EXTENDED_LANE_CATALOGUE
+from aurora.source_policy import classify_source_metadata
+from aurora.s1_lane_adapters import EXTENDED_LANE_CATALOGUE
 
 from aurora.frontier_corpus_stream import (
     FrontierStreamError, _close_stream, _collect_media_references, _load_stream,
@@ -292,7 +293,9 @@ def build_corpus(output_dir: str | Path, *, max_samples_per_source: int | None =
     manifest = {
         "schema_version": 1, "project": "AURORA", "stage": "S1_data_readiness",
         "created_at": datetime.now(timezone.utc).isoformat(),
-        "total_samples": total, "lanes": lanes,\n        "capability_lane_count": len(lanes),\n        "catalogued_discovery_only_lanes": [item["lane"] for item in lanes if item.get("status") == "catalogued_discovery_only"],
+        "total_samples": total, "lanes": lanes,
+        "capability_lane_count": len(lanes),
+        "catalogued_discovery_only_lanes": [item["lane"] for item in lanes if item.get("status") == "catalogued_discovery_only"],
         "record_schema": ["id", "lane", "modality", "text", "media_paths", "metadata"],
         "policy": {
             "streaming": True, "bulk_download": False,
