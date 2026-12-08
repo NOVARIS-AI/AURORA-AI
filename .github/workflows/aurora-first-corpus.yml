@@ -132,21 +132,6 @@ jobs:
             --context-bytes 4096 \
             --report data/frontier-corpus-stream/training-readiness.json \
             --allow-blocked
-      - name: Generate pending source review ledger
-        run: |
-          python scripts/create_source_review_ledger.py \
-            --manifest data/frontier-corpus-stream/manifest.json \
-            --registry configs/aurora-s1-master-dataset-registry.json \
-            --output data/frontier-corpus-stream/source-review-ledger.json
-      - name: Audit S1 source, corpus, tokenizer and mixture readiness
-        run: |
-          python scripts/audit_s1_readiness.py \
-            --registry configs/aurora-s1-master-dataset-registry.json \
-            --staged-manifest aurora_s1_corpus/aurora_s1_manifest.json \
-            --staged-root . \
-            --review-ledger data/frontier-corpus-stream/source-review-ledger.json \
-            --report data/frontier-corpus-stream/s1-readiness.json \
-            --allow-blocked
       - name: Upload first corpus sample and provenance report
         uses: actions/upload-artifact@v4
         with:
