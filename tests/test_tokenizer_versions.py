@@ -73,3 +73,18 @@ def test_scalable_and_multimodal_models_accept_sentencepiece_vocabulary():
     )
     result = model("text", {"token_ids": tokens})
     assert result["logits"].shape == (1, 3, 512)
+
+
+
+def test_scalable_transformer_generates_tokenizer_native_ids():
+    from aurora.scalable_model import AuroraScalableTransformer
+    config = ScalableModelConfig(
+        vocab_size=512, tokenizer="sentencepiece-v1", block_size=16,
+        d_model=16, n_heads=4, n_layers=1, target_parameters=1,
+        max_parameters=100_000, gradient_checkpointing=False,
+    )
+    model = AuroraScalableTransformer(config).eval()
+    prompt = torch.tensor([[300, 301]], dtype=torch.long)
+    output = model.generate(prompt, max_new_tokens=3, temperature=0, top_k=None)
+    assert output.shape == (1, 5)
+    assert output.min() >= 0 and output.max() < 512
