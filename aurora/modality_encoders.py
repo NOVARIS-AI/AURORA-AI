@@ -129,7 +129,7 @@ class AuroraSymbolicEncoder(nn.Module):
         if batch < 1 or length < 1 or length > 4096:
             raise ValueError("symbolic sequence length must be between 1 and 4096.")
         if token_ids.min() < 0 or token_ids.max() >= self.embedding.num_embeddings:
-            raise ValueError(f"token IDs must be in [0,{self.embedding.num_embeddings - 1}].")
+            raise ValueError(f"token IDs are outside the allowed range [0,{self.embedding.num_embeddings - 1}].")
         positions = torch.arange(length, device=token_ids.device)
         return self.norm(self.embedding(token_ids) + self.position(positions).unsqueeze(0))
 
