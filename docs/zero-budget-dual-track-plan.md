@@ -39,20 +39,27 @@ New image, audio, video, music, document and other multimodal expansion/training
 
 No private Hugging Face repository has been created by this commit. No corpus has been uploaded or verified to contain 1.4B SentencePiece tokens. No SentencePiece tokenizer has been trained. Neither Foundation pretraining nor Practical LoRA training has started. No model weights have changed.
 
-## Start sequence
+## Run both tracks in parallel
 
-1. Prepare the text corpus and exact-sample rights receipt, then upload them to a private Hugging Face dataset repository.
-2. Add the three Hugging Face secrets to Kaggle and run the Foundation notebook. It stops if the corpus or rights checks fail.
-3. Run the Practical notebook separately with its own permissioned instruction dataset and private model repository.
-4. Compare both tracks on held-out evaluations. Do not claim capability improvements without measured results.
+Track A and Track B are concurrent workstreams, not sequential phases. Prepare and evaluate their datasets independently, then run both notebooks in separate Kaggle sessions whenever free GPU sessions are available. They share the same Hugging Face access token but use separate private repositories and never share model weights.
+
+- **Shared credential:** reuse the existing `HF_TOKEN` that already has both read and write access. Do not create a second token. Add the same token value to Kaggle Secrets under `HF_TOKEN` if it is not already there, and to GitHub Actions Secrets under `HF_TOKEN` for Knowledge Ocean persistence. Secret stores are separate; setting it in Kaggle does not automatically make it available to GitHub.
+- **Track A repositories:** `HF_DATASET_REPO` (private foundation corpus) and `HF_MODEL_REPO` (private 67M model/tokenizer/checkpoints).
+- **Track B repositories:** `HF_PRACTICAL_DATASET_REPO` (private instruction dataset with train/validation/test JSONL) and `HF_PRACTICAL_MODEL_REPO` (private Qwen3-0.6B LoRA adapter/checkpoints).
+- **Knowledge Ocean repository:** `HF_KNOWLEDGE_OCEAN_DATASET_REPO` is a separate private dataset repository used by GitHub Actions to persist cumulative candidate data. It is not the same as either training dataset.
+- Keep the tracks' corpus manifests, rights evidence, tokenizer, checkpoints and evaluations separate. Never merge Practical pretrained weights into the Foundation model.
+
+The Foundation notebook enforces the 1.4B qualified-token target and exact-sample rights/integrity gates. The Practical notebook requires its own permissioned, privacy-screened instruction dataset. A shared token does not make candidate data automatically training-approved. Compare both tracks on held-out evaluations; do not claim capability improvements without measured results.
 
 ## Persistent Knowledge Ocean storage
 
 The text intake workflow can use a private Hugging Face dataset repository as
 the durable cumulative-corpus store. Configure the repository once:
 
-1. Create a Hugging Face **write** access token and add it to the GitHub
-   repository as the Actions secret `HF_TOKEN`.
+1. Reuse the existing Hugging Face token with **read and write** access. Add
+   that same token value to the GitHub repository as the Actions secret
+   `HF_TOKEN` if it is not already configured. The Kaggle and GitHub secret
+   stores are separate, so each must be configured independently.
 2. Add the GitHub Actions repository variable
    `HF_KNOWLEDGE_OCEAN_DATASET_REPO` with the value
    `your-account/aurora-knowledge-ocean`.

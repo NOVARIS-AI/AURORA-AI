@@ -13,6 +13,7 @@ def _make_pack(root: Path, sample_path: str = "candidates/sample.txt"):
     (pack / "candidates" / "sample.txt").write_text("sample", encoding="utf-8")
     (pack / "provenance" / "sample.json").write_text("{}", encoding="utf-8")
     (pack / "candidate-manifest.json").write_text(json.dumps({
+        "schema_version": 1,
         "samples": [{"path": sample_path, "provenance_path": "provenance/sample.json"}]
     }), encoding="utf-8")
 

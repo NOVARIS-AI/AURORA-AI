@@ -54,10 +54,11 @@ The multilingual/source mixture configuration emits explicit per-sample relative
 
 ## Zero-budget dual-track execution plan
 
-AURORA now follows a **text-first dual-track** strategy:
+AURORA now follows a **text-first dual-track strategy running in parallel**:
 
 - **Foundation Track:** AURORA's own randomly initialized modern 67.1M model, SentencePiece-v1 tokenizer and a 1.4B processed-token target. The byte-v1 model remains available as a matched-compute baseline.
 - **Practical Track:** a separate LoRA adapter based on the Apache-2.0 Qwen3-0.6B open-weight model. Its pretrained weights are never merged into the Foundation Track.
+- Both tracks prepare data, train/evaluate and progress independently at the same time when free compute is available. They reuse the same read/write Hugging Face token but keep separate private dataset/model repositories and checkpoints.
 
 New multimodal expansion and multimodal training are paused; existing code and artifacts are preserved. The all-lane corpus and foundation-pipeline workflows are no longer push-triggered and remain manually dispatchable. See [the zero-budget plan](docs/zero-budget-dual-track-plan.md), [the Foundation Kaggle notebook](notebooks/kaggle_free_gpu_70m.ipynb), and [the Practical LoRA notebook](notebooks/aurora-practical-lora-kaggle.ipynb). Neither notebook starts training until the user supplies private datasets and the required gates pass.
 

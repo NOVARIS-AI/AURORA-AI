@@ -28,7 +28,7 @@ def validate_candidate_pack(local_dir: str | Path) -> dict:
             raise ValueError("Candidate manifest contains a non-object sample")
         for key in ("path", "provenance_path"):
             relative = sample.get(key)
-            if not isinstance(relative, str) or not relative.strip() or "\\\\" in relative:
+            if not isinstance(relative, str) or not relative.strip() or "\\" in relative:
                 raise ValueError(f"Candidate sample has invalid {key}")
             rel = PurePosixPath(relative)
             if rel.is_absolute() or ".." in rel.parts:
