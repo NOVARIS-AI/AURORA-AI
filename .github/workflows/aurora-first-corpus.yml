@@ -119,6 +119,7 @@ jobs:
             --output-dir data/hf-payload-candidates \
             --max-datasets 40 \
             --rows-per-dataset 8
+             --source-timeout-seconds 60
       - name: Audit staged multimodal payloads and all 20 lanes
         run: |
           python scripts/audit_multimodal_readiness.py \
