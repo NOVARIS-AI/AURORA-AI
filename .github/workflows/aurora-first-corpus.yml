@@ -91,7 +91,7 @@ jobs:
           python scripts/ingest_hf_payload_candidates.py \
             --discovery-report reports/huggingface-dataset-discovery.json \
             --output-dir data/hf-payload-candidates \
-            --max-datasets 12 \
+            --max-datasets 34 \
             --rows-per-dataset 8
       - name: Audit staged multimodal payloads and all 20 lanes
         run: |
