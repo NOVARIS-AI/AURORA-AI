@@ -1,24 +1,6 @@
 name: AURORA Foundation Pipeline
 
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - ".github/workflows/aurora-foundation-pipeline.yml"
-      - "scripts/audit_foundation.py"
-      - "configs/foundation-reference-models.json"
-      - "aurora/model.py"
-      - "aurora/config.py"
-      - "aurora/scalable_model.py"
-      - "configs/model-70m.json"
-      - "scripts/audit_scalable_model.py"
-      - "scripts/benchmark_scalable_model.py"
-      - "tests/test_scalable_model.py"
-      - "tests/test_scalable_benchmark.py"
-      - "tests/test_foundation_audit.py"
-      - "aurora/candidate_quality.py"
-      - "scripts/triage_dataset_candidates.py"
-      - "tests/test_candidate_quality.py"
   workflow_dispatch:
     inputs:
       launch:
