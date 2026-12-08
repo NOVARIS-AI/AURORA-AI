@@ -364,6 +364,21 @@ def test_text_metadata_is_not_mislabeled_as_geospatial_payload():
 
 
 
+def test_streaming_media_decode_is_disabled_before_feature_casts():
+    class Dataset:
+        def __init__(self):
+            self.decode_value = None
+
+        def decode(self, value):
+            self.decode_value = value
+            return self
+
+    dataset = Dataset()
+    result = _disable_media_decoding(dataset, SimpleNamespace())
+    assert result is dataset
+    assert dataset.decode_value is False
+
+
 def test_media_columns_are_cast_to_encoded_audio_and_video_features():
     class Audio:
         def __init__(self, decode=True):

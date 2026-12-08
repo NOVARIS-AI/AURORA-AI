@@ -232,6 +232,16 @@ def _json_safe(value: Any, depth: int = 0) -> Any:
 
 def _disable_media_decoding(dataset: Any, datasets_module: Any) -> Any:
     """Keep HF Audio/Video columns encoded so staging avoids native decoders."""
+    # Streaming IterableDataset exposes decode(False), disabling media
+    # decoders even when feature constructors cannot be resolved for casting.
+    decode = getattr(dataset, "decode", None)
+    if callable(decode):
+        try:
+            decoded = decode(False)
+            if decoded is not None:
+                return decoded
+        except (TypeError, ValueError, AttributeError):
+            pass
     features = getattr(dataset, "features", None)
     cast_column = getattr(dataset, "cast_column", None)
     if not isinstance(features, dict) or not callable(cast_column):
