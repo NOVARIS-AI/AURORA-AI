@@ -69,7 +69,7 @@ jobs:
       - name: Install bounded streaming dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install 'datasets==3.6.0' 'huggingface_hub>=0.26,<1.0' 'pyarrow>=18,<20'
+          python -m pip install 'datasets==3.6.0' 'huggingface_hub>=0.26,<1.0' 'pyarrow>=18,<20' 'Pillow>=10.0'
           python -m pip install --no-deps -e .
       - name: Validate preserved user-supplied S1 source registry
         run: |
@@ -93,6 +93,13 @@ jobs:
             --output-dir data/hf-payload-candidates \\
             --max-datasets 12 \\
             --rows-per-dataset 8
+      - name: Audit staged multimodal payloads and all 20 lanes
+        run: |
+          python scripts/audit_multimodal_readiness.py \\
+            --manifest data/hf-payload-candidates/manifest.json \\
+            --staging-root data/hf-payload-candidates/staging \\
+            --discovery-report reports/huggingface-dataset-discovery.json \\
+            --output reports/multimodal-readiness.json
       - name: Build first cross-family corpus sample
         run: |
           python scripts/run_frontier_corpus_isolated.py \
