@@ -177,6 +177,10 @@ def normalize_record(entry: dict[str, Any], row: dict[str, Any], idx: int,
                 text += "\nAnswer: " + answer_text
             if isinstance(table_safe, dict) and table_safe.get("name"):
                 metadata["table_source_name"] = table_safe["name"]
+    elif lane in {item["lane"] for item in EXTENDED_LANE_CATALOGUE}:
+        from aurora.s1_lane_adapters import normalize_extended_record
+        return normalize_extended_record(lane, row, idx, source_meta)
+
     if not text.strip() and not media_paths:
         return None
 
