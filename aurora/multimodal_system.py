@@ -91,7 +91,7 @@ class AuroraMultimodalSystem(nn.Module):
             embed_dim=width,
             n_heads=config.n_heads,
         )
-        self.symbolic_encoder = AuroraSymbolicEncoder(embed_dim=width)
+        self.symbolic_encoder = AuroraSymbolicEncoder(embed_dim=width, vocab_size=config.vocab_size)
         self.structured_encoders = nn.ModuleDict({
             name: AuroraStructuredEncoder(input_dim=dim, embed_dim=width)
             for name, dim in structured_input_dims.items()
@@ -105,7 +105,7 @@ class AuroraMultimodalSystem(nn.Module):
             embed_dim=width,
             n_heads=config.n_heads,
         )
-        self.byte_decoder = AuroraByteDecoder(hidden_dim=width)
+        self.byte_decoder = AuroraByteDecoder(hidden_dim=width, vocab_size=config.vocab_size)
         self.image_decoder = AuroraImagePatchDecoder(hidden_dim=width, patch_size=vision_patch_size)
         self.audio_decoder = AuroraAudioFrameDecoder(hidden_dim=width)
         self.structured_decoders = nn.ModuleDict({
