@@ -36,7 +36,7 @@ _LANE_MODALITY = {
     "video_motion": "video",
     "science_physics": "scientific_data",
     "biology_microscopy": "biological_sequences",
-    "chemistry_molecules": "scientific_data",
+    "chemistry_molecules": "text",
     "geospatial": "geospatial",
     "sensors_timeseries": "sensor_timeseries",
     "robotics_actions": "robotics_actions",
@@ -49,7 +49,7 @@ _LANE_MODALITY = {
 }
 _TEXT_KEYS = (
     "text", "content", "document", "body", "question", "answer",
-    "caption", "transcript", "description", "prompt", "problem",
+    "caption", "transcript", "description", "prompt", "problem", "sequence", "smiles", "formula", "molecular_formula",
     "solution", "code", "completion",
 )
 
