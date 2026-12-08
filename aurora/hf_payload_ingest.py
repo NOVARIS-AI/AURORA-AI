@@ -305,7 +305,7 @@ def ingest_hf_payload_candidates(
                 modality, raw, media_type, metadata = materialized
                 digest = hashlib.sha256(raw).hexdigest()
                 sample_id = f"hf-{hashlib.sha256(f'{repo_id}@{revision}:{index}:{digest}'.encode()).hexdigest()[:24]}"
-                filename = f"{sample_id}.bin" if media_type.startswith(("image/", "audio/")) else f"{sample_id}.txt"
+                filename = f"{sample_id}.bin" if media_type.startswith(("image/", "audio/", "video/")) or media_type == "application/x-midi" else f"{sample_id}.txt"
                 (staging / filename).write_bytes(raw)
                 records.append({
                     "sample_id": sample_id,
