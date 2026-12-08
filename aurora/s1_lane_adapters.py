@@ -52,8 +52,10 @@ def _pick(row: dict[str, Any], keys: tuple[str, ...]) -> list[tuple[str, Any]]:
     result = []
     for key in keys:
         value = row.get(key)
-        if value is None or value == "":
+        if value is None or (isinstance(value, str) and not value.strip()):
             continue
+        if hasattr(value, "tolist") and callable(value.tolist):
+            value = value.tolist()
         if isinstance(value, (str, int, float, bool)):
             rendered = str(value).strip()
         else:
