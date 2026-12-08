@@ -32,7 +32,7 @@ def install_fakes(monkeypatch, tmp_path, rows):
         hf_hub_download=lambda **kwargs: str(readme),
     ))
     calls = []
-    def load_dataset(repo_id, *, split, streaming, revision, token=None):
+    def load_dataset(repo_id, *, split, streaming, revision, token=None, name=None, trust_remote_code=False):
         calls.append((repo_id, split, streaming, revision))
         return iter(rows)
     monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
