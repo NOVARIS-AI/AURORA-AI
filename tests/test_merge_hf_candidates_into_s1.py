@@ -73,7 +73,8 @@ def test_merges_binary_payload_as_media_reference(tmp_path):
     assert report["merged_samples"] == 1
     assert row["text"] == ""
     assert row["media_paths"][0]["media_type"] == "image/png"
-    assert row["media_paths"][0]["reference"].startswith("../hf-payload-candidates/")
+    reference = row["media_paths"][0]["reference"]
+    assert (s1 / "shards" / reference).resolve() == (staging / "sample.bin").resolve()
 
 
 def test_rejects_changed_payload_hash(tmp_path):
