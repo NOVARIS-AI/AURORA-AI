@@ -55,3 +55,29 @@ def test_discovery_uses_supported_list_datasets_arguments(tmp_path, monkeypatch)
     report = discover_hf_datasets(config, limit_per_query=7, max_per_lane=10)
     assert report["lanes"][0]["query_errors"] == []
     assert calls == [{"search": "multilingual corpus", "limit": 7, "full": True}]
+
+
+
+def test_discovery_preserves_preferred_config_for_curated_seed(tmp_path, monkeypatch):
+    class SeedApi:
+        def __init__(self, token=None):
+            pass
+        def dataset_info(self, repo_id):
+            return SimpleNamespace(
+                id=repo_id, sha="c" * 40, cardData={"license": "cc-by-4.0"},
+                gated=False, private=False, downloads=1000, likes=10, tags=["audio"],
+            )
+        def list_datasets(self, **kwargs):
+            return []
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(HfApi=SeedApi))
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"lanes": [{
+        "lane": "audio_speech", "queries": [],
+        "seed_repo_ids": ["google/fleurs"],
+        "seed_configs": {"google/fleurs": "all"},
+    }]}))
+    report = discover_hf_datasets(config)
+    candidate = report["lanes"][0]["candidates"][0]
+    assert candidate["repo_id"] == "google/fleurs"
+    assert candidate["config_name"] == "all"
+    assert candidate["training_candidate"] is True
