@@ -34,3 +34,35 @@ def test_image_normalizer_does_not_materialize_binary_media():
     assert record is not None
     assert record["media_paths"]
     assert record["metadata"]["media_payload_policy"] == "reference_only_no_binary_write"
+
+def test_ai2d_qa_normalizer_keeps_question_answer_and_image_reference():
+    entry = next(x for x in LANE_REGISTRY if x["lane"] == "images_diagrams")
+    row = {"images": [{"path": "https://example.org/diagram.png"}],
+           "qa": [{"inputs": "What does the diagram show?",
+                   "choices_list": ["A", "B", "C", "D"], "labels": 2}]}
+    record = normalize_record(entry, row, 7, {"training_candidate": False})
+    assert record is not None
+    assert "What does the diagram show?" in record["text"]
+    assert "Answer: C" in record["text"]
+    assert record["media_paths"][0]["modality"] == "image"
+
+def test_wikitablequestions_normalizer_renders_table_and_answer():
+    entry = next(x for x in LANE_REGISTRY if x["lane"] == "structured_data")
+    row = {"question": "Which team won?", "answers": ["Falcons"],
+           "table": {"header": ["Team", "Wins"],
+                     "rows": [["Falcons", "8"], ["Bears", "5"]],
+                     "name": "tables/example.csv"}}
+    record = normalize_record(entry, row, 8, {})
+    assert record is not None
+    assert "| Team | Wins |" in record["text"]
+    assert "| Falcons | 8 |" in record["text"]
+    assert "Question: Which team won?" in record["text"]
+    assert "Answer: Falcons" in record["text"]
+    assert record["metadata"]["table_source_name"] == "tables/example.csv"
+
+def test_vision_and_structured_sources_are_enabled_but_metadata_gated():
+    lanes = {item["lane"]: item for item in LANE_REGISTRY}
+    for lane in ("images_diagrams", "structured_data"):
+        assert lanes[lane]["enabled"] is True
+        assert lanes[lane]["automatic_license_check"] is True
+        assert lanes[lane]["upstream_license_claim"].startswith("CC BY-SA 4.0")
