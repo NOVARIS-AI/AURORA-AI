@@ -231,3 +231,40 @@ def test_payload_ingest_selects_sources_round_robin_across_lanes(tmp_path, monke
     )
     assert [call[0] for call in calls] == ["org/audio-a", "org/text-a", "org/video-a"]
     assert report["datasets_attempted"] == 3
+
+
+def test_payload_ingest_times_out_a_slow_dataset_and_continues(tmp_path, monkeypatch):
+    import time
+    readme = tmp_path / "README.md"
+    readme.write_text("Dataset documentation.", encoding="utf-8")
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(
+        HfApi=FakeHub,
+        hf_hub_download=lambda **kwargs: str(readme),
+    ))
+    def load_dataset(repo_id, **kwargs):
+        if repo_id == "org/slow":
+            def slow_rows():
+                time.sleep(5.5)
+                yield {"text": "too late"}
+            return slow_rows()
+        return iter([{"text": "fast source sample"}])
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
+        load_dataset=load_dataset,
+        get_dataset_config_names=lambda *args, **kwargs: ["default"],
+        get_dataset_split_names=lambda *args, **kwargs: ["train"],
+    ))
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "text_language",
+        "candidates": [
+            {"repo_id": "org/slow", "revision": REVISION, "training_candidate": True, "downloads": 100},
+            {"repo_id": "org/fast", "revision": REVISION, "training_candidate": True, "downloads": 50},
+        ],
+    }]}), encoding="utf-8")
+    report = ingest_hf_payload_candidates(
+        discovery, output_dir=tmp_path / "out", max_datasets=2,
+        rows_per_dataset=1, source_timeout_seconds=5,
+    )
+    assert report["outcomes"][0]["status"] == "source_timeout"
+    assert report["outcomes"][1]["rows_staged"] == 1
+    assert report["samples_staged"] == 1
