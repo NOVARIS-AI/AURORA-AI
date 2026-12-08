@@ -376,7 +376,10 @@
       "payload_status": "unverified",
       "review_status": "pending",
       "training_eligible": false,
-      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training.",
+      "implementation_source_identifier": "tasksource/ai2d",
+      "implementation_source_url": "https://huggingface.co/datasets/tasksource/ai2d",
+      "implementation_license_signal": "CC-BY-SA-4.0; automatically excluded from current training allowlist"
     },
     {
       "id": "audio_speech_emilia",
@@ -951,7 +954,10 @@
       "payload_status": "unverified",
       "review_status": "pending",
       "training_eligible": false,
-      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training."
+      "notes": "User-supplied candidate. Verify exact dataset identity/revision, licence scope, privacy, safety, schema and actual payload before staging or training.",
+      "implementation_source_identifier": "bentrevett/wikitablequestions",
+      "implementation_source_url": "https://huggingface.co/datasets/bentrevett/wikitablequestions",
+      "implementation_license_signal": "CC-BY-SA-4.0 upstream; automatically excluded from current training allowlist"
     },
     {
       "id": "structured_data_spider",
