@@ -97,7 +97,8 @@ def build_benchmark_report(evidence_path: str | Path,suites_path: str | Path) ->
         result=validate_benchmark_evidence(item,suites)
         validated.append({"evidence":item,"validation":result})
     return {"schema_version":1,"report_type":"aurora_benchmark_evidence_report",
-        "result_count":len(validated),"validated_results":validated,\n        "matched_comparisons":compare_benchmark_records(records,suites),
+        "result_count":len(validated),"validated_results":validated,
+        "matched_comparisons":compare_benchmark_records(records,suites),
         "comparison_policy":{"composite_score_created":False,
           "cross_suite_ranking_created":False,
           "pairwise_comparison_only_when_suite_dataset_split_and_hardware_match":True,
