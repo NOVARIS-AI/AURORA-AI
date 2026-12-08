@@ -66,3 +66,8 @@ def test_vision_and_structured_sources_are_enabled_but_metadata_gated():
         assert lanes[lane]["enabled"] is True
         assert lanes[lane]["automatic_license_check"] is True
         assert lanes[lane]["upstream_license_claim"].startswith("CC BY-SA 4.0")
+
+
+def test_manifest_builder_catalogues_all_twenty_lanes():
+    from aurora.s1_lane_adapters import EXTENDED_LANE_CATALOGUE
+    assert len(LANE_REGISTRY) + len(EXTENDED_LANE_CATALOGUE) == 20
