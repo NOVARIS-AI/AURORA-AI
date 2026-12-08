@@ -95,6 +95,25 @@ def test_readiness_reports_native_audio_and_video_separately_from_text_metadata(
     assert lanes["video_motion"]["payload_samples_staged"] == 2
 
 
+
+def test_readiness_counts_native_pdf_documents_and_checks_signature(tmp_path):
+    staging = tmp_path / "staging"
+    staging.mkdir()
+    raw = b"%PDF-1.7\\n1 0 obj<</Type/Catalog>>endobj\\n%%EOF"
+    (staging / "paper.pdf").write_bytes(raw)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"purpose":"aurora_multimodal_candidate_staging","records":[{
+        "sample_id":"paper","source_id":"source","modality":"documents","artifact_ref":"paper.pdf",
+        "media_type":"application/pdf","content_sha256":hashlib.sha256(raw).hexdigest(),
+        "metadata":{"source_lane":"documents"},
+    }]}), encoding="utf-8")
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes":[]}), encoding="utf-8")
+    report = audit_multimodal_readiness(manifest, staging, discovery)
+    assert report["native_media_counts"] == {"documents": 1}
+    assert report["decoder_supported_counts"]["documents"] == 1
+    assert report["invalid_samples"] == []
+
 def test_readiness_rejects_media_type_without_matching_container_signature(tmp_path):
     staging = tmp_path / "staging"
     staging.mkdir()

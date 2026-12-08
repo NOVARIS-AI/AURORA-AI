@@ -175,6 +175,61 @@ def _audio_payload(value: Any, *, max_bytes: int = 32 * 1024 * 1024) -> tuple[by
     return payload, media_type, {"encoded_bytes": len(payload), "encoding": media_type}
 
 
+
+def _document_payload(value: Any, *, max_bytes: int = 48 * 1024 * 1024) -> tuple[bytes, str, dict[str, Any]] | None:
+    """Read bounded PDF/DOCX bytes and identify the real document container."""
+    if isinstance(value, dict):
+        raw, path_value = value.get("bytes"), value.get("path")
+    elif isinstance(value, (bytes, bytearray)):
+        raw, path_value = value, None
+    else:
+        raw, path_value = None, value if isinstance(value, str) else None
+    if isinstance(raw, (bytes, bytearray)):
+        payload = bytes(raw)
+    elif isinstance(path_value, str):
+        try:
+            path = Path(path_value)
+            if not path.is_file() or path.stat().st_size > max_bytes:
+                return None
+            payload = path.read_bytes()
+        except OSError:
+            return None
+    else:
+        return None
+    if not payload or len(payload) > max_bytes:
+        return None
+    if payload.startswith(b"%PDF-"):
+        return payload, "application/pdf", {"encoded_bytes": len(payload), "encoding": "pdf"}
+    if payload.startswith(b"PK"):
+        try:
+            import zipfile
+            with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+                names = set(archive.namelist())
+                if "[Content_Types].xml" in names and "word/document.xml" in names:
+                    return payload, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", {
+                        "encoded_bytes": len(payload), "encoding": "docx"
+                    }
+        except (OSError, ValueError, zipfile.BadZipFile):
+            return None
+    return None
+
+
+def _document_file_name(row: dict[str, Any], repo_id: str, revision: str) -> str | None:
+    """Resolve a safe file path from a pinned dataset's document feature."""
+    prefix = f"hf://datasets/{repo_id}@{revision}/"
+    for key, item in row.items():
+        if "document" not in str(key).lower() and "pdf" not in str(key).lower() and "file" not in str(key).lower():
+            continue
+        candidate = item.get("path") if isinstance(item, dict) else item
+        if not isinstance(candidate, str) or not candidate.startswith(prefix):
+            continue
+        relative = candidate[len(prefix):]
+        parts = relative.split("/")
+        if not relative or any(part in ("", ".", "..") for part in parts) or "\\\\" in relative:
+            return None
+        return relative
+    return None
+
 def _video_payload(value: Any, *, max_bytes: int = 64 * 1024 * 1024) -> tuple[bytes, str] | None:
     """Read an already-encoded video payload without invoking remote or native decoders."""
     if isinstance(value, dict):
@@ -302,6 +357,13 @@ def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, d
                 if result:
                     raw, width, height = result
                     return modality, raw, "image/png", {"width": width, "height": height}
+    if modality == "documents":
+        for key, value in row.items():
+            if any(term in str(key).lower() for term in ("document", "pdf", "file")):
+                result = _document_payload(value)
+                if result:
+                    raw, media_type, metadata = result
+                    return modality, raw, media_type, metadata
     if modality in {"audio", "music"}:
         for key, value in row.items():
             if any(term in str(key).lower() for term in ("audio", "sound", "music")):
@@ -546,6 +608,25 @@ def ingest_hf_payload_candidates(
                 # their Parquet row; the actual MP4 lives beside metadata in
                 # the pinned dataset repository. Fetch that exact file rather
                 # than staging its caption as if it were video.
+                if lane_name == "documents" and (
+                    materialized is None or materialized[0] != "documents"
+                ):
+                    file_name = _document_file_name(row, repo_id, revision)
+                    if file_name:
+                        try:
+                            local_document = hf_hub_download(
+                                repo_id=repo_id, filename=file_name,
+                                repo_type="dataset", revision=revision,
+                                token=auth_token,
+                            )
+                            document_result = _document_payload({"path": local_document})
+                            if document_result:
+                                document_raw, document_type, document_metadata = document_result
+                                materialized = ("documents", document_raw, document_type, {
+                                    **document_metadata, "source_file_name": file_name,
+                                })
+                        except Exception:
+                            pass
                 if lane_name in {"video_motion", "real_time_streams"} and (
                     materialized is None or materialized[0] != "video"
                 ):
@@ -571,7 +652,7 @@ def ingest_hf_payload_candidates(
                 modality, raw, media_type, metadata = materialized
                 digest = hashlib.sha256(raw).hexdigest()
                 sample_id = f"hf-{hashlib.sha256(f'{repo_id}@{revision}:{index}:{digest}'.encode()).hexdigest()[:24]}"
-                filename = f"{sample_id}.bin" if media_type.startswith(("image/", "audio/", "video/")) or media_type == "application/x-midi" else f"{sample_id}.txt"
+                filename = f"{sample_id}.bin" if media_type.startswith(("image/", "audio/", "video/")) or media_type in ("application/x-midi", "application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document") else f"{sample_id}.txt"
                 (staging / filename).write_bytes(raw)
                 records.append({
                     "sample_id": sample_id,

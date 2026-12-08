@@ -449,6 +449,41 @@ def test_payload_ingest_selects_first_available_preferred_config(tmp_path, monke
     assert report["outcomes"][0]["config_name"] == "yo_ng"
 
 
+
+def test_document_materializer_stages_native_pdf_and_docx_features():
+    import io
+    import zipfile
+    from aurora.hf_payload_ingest import _materialize_row
+    pdf = b"%PDF-1.7\\n1 0 obj<</Type/Catalog>>endobj\\n%%EOF"
+    result = _materialize_row({"pdf": {"bytes": pdf, "path": None}, "text": "A document"}, "documents")
+    assert result is not None
+    assert result[0] == "documents"
+    assert result[2] == "application/pdf"
+    assert result[1] == pdf
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, "w") as archive:
+        archive.writestr("[Content_Types].xml", "<Types/>")
+        archive.writestr("word/document.xml", "<document/>")
+    docx = _materialize_row({"document": {"bytes": output.getvalue(), "path": None}}, "documents")
+    assert docx is not None
+    assert docx[2] == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+
+def test_document_hf_uri_resolves_only_pinned_repo_paths():
+    from aurora.hf_payload_ingest import _document_file_name
+    assert _document_file_name(
+        {"pdf": {"path": f"hf://datasets/org/docs@{REVISION}/papers/sample.pdf"}},
+        "org/docs", REVISION,
+    ) == "papers/sample.pdf"
+    assert _document_file_name(
+        {"pdf": {"path": f"hf://datasets/other/docs@{REVISION}/papers/sample.pdf"}},
+        "org/docs", REVISION,
+    ) is None
+    assert _document_file_name(
+        {"pdf": {"path": f"hf://datasets/org/docs@{REVISION}/../private.pdf"}},
+        "org/docs", REVISION,
+    ) is None
+
 def test_video_file_name_download_stages_actual_mp4_not_caption(tmp_path, monkeypatch):
     readme = tmp_path / "README.md"
     readme.write_text("Dataset documentation.", encoding="utf-8")

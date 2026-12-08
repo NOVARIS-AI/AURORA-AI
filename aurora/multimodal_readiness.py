@@ -54,6 +54,18 @@ def _native_media_signature_matches(media_type: str, raw: bytes) -> bool:
         return raw.startswith(b"\x1aE\xdf\xa3")
     if media_type == "video/quicktime":
         return len(raw) >= 12 and raw[4:8] == b"ftyp"
+    if media_type == "application/pdf":
+        return raw.startswith(b"%PDF-")
+    if media_type == "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+        if not raw.startswith(b"PK"):
+            return False
+        try:
+            import io, zipfile
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                names = set(archive.namelist())
+            return "[Content_Types].xml" in names and "word/document.xml" in names
+        except (OSError, ValueError, zipfile.BadZipFile):
+            return False
     if media_type == "image/png":
         return raw.startswith(b"\x89PNG\r\n\x1a\n")
     if media_type == "image/jpeg":
@@ -127,7 +139,7 @@ def audit_multimodal_readiness(
         if hashlib.sha256(raw).hexdigest() != digest:
             invalid.append({"sample_id": sample_id, "reason": "sha256_mismatch"})
             continue
-        if media_type.startswith(("audio/", "video/", "image/")) and not _native_media_signature_matches(media_type, raw):
+        if (media_type.startswith(("audio/", "video/", "image/")) or media_type in ("application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")) and not _native_media_signature_matches(media_type, raw):
             invalid.append({"sample_id": sample_id, "reason": "native_media_signature_mismatch"})
             continue
         metadata = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
