@@ -29,7 +29,7 @@ def test_extended_lane_normalizers_emit_safe_six_field_records(lane, row):
     assert record["text"]
     assert record["metadata"]["training_candidate"] is False
     assert record["metadata"]["training_status"] == "not_approved"
-    assert all(not item.get("reference","").startswith("/private") for item in record["media_paths"])
+    assert all(not (item.get("reference") or "").startswith("/private") for item in record["media_paths"])
 
 
 def test_catalogue_covers_exactly_the_fifteen_remaining_lanes():
