@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -96,7 +97,7 @@ def merge_hf_candidates_into_s1(
             except UnicodeDecodeError:
                 text = ""
         media_paths = [{
-            "reference": f"../hf-payload-candidates/staging/{rel.as_posix()}",
+            "reference": Path(os.path.relpath(path, root / "shards")).as_posix(),
             "reference_type": "staged_payload",
             "modality": modality,
             "media_type": media_type,
