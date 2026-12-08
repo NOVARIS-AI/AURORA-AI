@@ -40,3 +40,18 @@ def classify_source_license(claim: Any) -> dict[str, Any]:
     if normalized in _ALLOWED:
         return {"license": _ALLOWED[normalized], "training_candidate": True, "reason": "exact_permissive_license_allowlist_match"}
     return {"license": None, "training_candidate": False, "reason": "license_not_on_permissive_allowlist"}
+
+def classify_source_metadata(license_claim: Any, card_text: Any = "",
+                             upstream_license_claim: Any = None,
+                             gated: bool = False, private: bool = False) -> dict[str, Any]:
+    """Conservatively classify Hub metadata plus known upstream terms."""
+    if gated or private:
+        return {"license": None, "training_candidate": False, "reason": "gated_or_private_source"}
+    combined = (str(upstream_license_claim or "") + "\n" + str(card_text or "")).lower()
+    share_alike = ("cc-by-sa", "cc by-sa", "cc by sa", "attribution share alike", "share-alike")
+    if any(marker in combined for marker in share_alike):
+        return {"license": None, "training_candidate": False, "reason": "share_alike_or_upstream_license_requires_separate_compatibility"}
+    restricted = ("non-commercial", "non commercial", "no derivatives", "no-derivatives", "research only", "all rights reserved")
+    if any(marker in combined for marker in restricted):
+        return {"license": None, "training_candidate": False, "reason": "restricted_or_ambiguous_dataset_card_terms"}
+    return classify_source_license(license_claim)
