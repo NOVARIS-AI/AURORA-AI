@@ -96,8 +96,7 @@ def main():
         parser.error("Limits must be 1-50 per query and 1-200 per lane.")
     report=discover_hf_datasets(args.config,args.limit_per_query,args.max_per_lane)
     output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True)
-    output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"
-",encoding="utf-8")
+    output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
     print(json.dumps(report["summary"],indent=2))
 
 if __name__=="__main__":main()
