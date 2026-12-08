@@ -303,7 +303,9 @@ def train_text_model(
             raise TextPretrainingError("Resume checkpoint format is not supported.")
         if saved.get("model_config") != model_config.to_dict():
             raise TextPretrainingError("Resume checkpoint model configuration does not match this run.")
-        if saved.get("tokenizer_model_sha256") != tokenizer_model_sha256:\n            raise TextPretrainingError("Resume checkpoint tokenizer model hash does not match this run.")\n        model.load_state_dict(saved["model_state_dict"], strict=True)
+        if saved.get("tokenizer_model_sha256") != tokenizer_model_sha256:
+            raise TextPretrainingError("Resume checkpoint tokenizer model hash does not match this run.")
+        model.load_state_dict(saved["model_state_dict"], strict=True)
         optimizer.load_state_dict(saved["optimizer_state_dict"])
         start_step = int(saved.get("step", 0))
         best_validation = float(saved.get("best_validation_loss", math.inf))
@@ -356,7 +358,8 @@ def train_text_model(
             history.append(record)
             checkpoint_payload = {
                 "format": "aurora-scalable-text-v1",
-                "model_config": model_config.to_dict(),\n                "tokenizer_model_sha256": tokenizer_model_sha256,
+                "model_config": model_config.to_dict(),
+                "tokenizer_model_sha256": tokenizer_model_sha256,
                 "model_state_dict": model.state_dict(),
                 "optimizer_state_dict": optimizer.state_dict(),
                 "step": step,
@@ -389,7 +392,10 @@ def train_text_model(
     elapsed = time.perf_counter() - start
     report = {
         "schema_version": 1,
-        "experiment": "AURORA_70M_TEXT_PRETRAINING_V2",\n        "tokenizer": model_config.tokenizer,\n        "tokenizer_vocab_size": model_config.vocab_size,\n        "tokenizer_model_sha256": tokenizer_model_sha256,
+        "experiment": "AURORA_70M_TEXT_PRETRAINING_V2",
+        "tokenizer": model_config.tokenizer,
+        "tokenizer_vocab_size": model_config.vocab_size,
+        "tokenizer_model_sha256": tokenizer_model_sha256,
         "status": "completed",
         "device": str(device),
         "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
