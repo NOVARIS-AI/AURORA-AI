@@ -14,16 +14,16 @@ from typing import Any
 
 
 _STRICT_LICENSE_PATTERNS = (
-    (re.compile(r"\\bcc0(?:-1\\.0|\\s+1\\.0(?:\\s+universal)?)\\b", re.I), "CC0-1.0"),
-    (re.compile(r"\\bpublic[ -]domain\\b", re.I), "Public Domain (declared)"),
-    (re.compile(r"\\bmit(?: license)?\\b", re.I), "MIT"),
-    (re.compile(r"\\bapache(?: license)?[ -]?2\\.0\\b", re.I), "Apache-2.0"),
-    (re.compile(r"\\bbsd[ -]?(?:2|3)[ -]?clause\\b", re.I), "BSD-2/3-Clause"),
-    (re.compile(r"\\bisc license\\b", re.I), "ISC"),
-    (re.compile(r"\\bunlicense\\b", re.I), "Unlicense"),
-    (re.compile(r"\\b0bsd\\b", re.I), "0BSD"),
+    (re.compile(r"\bcc0(?:-1\.0|\s+1\.0(?:\s+universal)?)\b", re.I), "CC0-1.0"),
+    (re.compile(r"\bpublic[ -]domain\b", re.I), "Public Domain (declared)"),
+    (re.compile(r"\bmit(?: license)?\b", re.I), "MIT"),
+    (re.compile(r"\bapache(?: license)?[ -]?2\.0\b", re.I), "Apache-2.0"),
+    (re.compile(r"\bbsd[ -]?(?:2|3)[ -]?clause\b", re.I), "BSD-2/3-Clause"),
+    (re.compile(r"\bisc license\b", re.I), "ISC"),
+    (re.compile(r"\bunlicense\b", re.I), "Unlicense"),
+    (re.compile(r"\b0bsd\b", re.I), "0BSD"),
 )
-_ATTRIBUTION_PATTERN = re.compile(r"\\bcc[ -]?by(?:[ -]?4\\.0|\\s+4\\.0)\\b", re.I)
+_ATTRIBUTION_PATTERN = re.compile(r"\bcc[ -]?by(?:[ -]?4\.0|\s+4\.0)\b", re.I)
 
 
 def _classify_license(value: Any) -> tuple[str, str]:
@@ -155,7 +155,7 @@ def main() -> int:
     report = audit_text_source_volume(args.candidate_pack, target_tokens=args.target_tokens)
     destination = Path(args.output)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    destination.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 
