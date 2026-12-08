@@ -81,7 +81,7 @@ def test_s1_audit_verifies_materialized_media_payload_hash(tmp_path):
         "sha256": hashlib.sha256(b"verified payload").hexdigest(),
         "bytes": len(b"verified payload"),
     }]
-    shard.write_text(json.dumps(row) + "\\n")
+    shard.write_text(json.dumps(row) + "\n")
     report = audit_s1_readiness(ROOT / "configs/aurora-s1-master-dataset-registry.json",
                                manifest, tmp_path, ledger)
     assert report["staged_corpus"]["materialized_media_reference_count"] == 1
@@ -101,7 +101,7 @@ def test_s1_audit_flags_tampered_materialized_media_payload(tmp_path):
         "reference_root": "s1_corpus",
         "sha256": "0" * 64,
     }]
-    shard.write_text(json.dumps(row) + "\\n")
+    shard.write_text(json.dumps(row) + "\n")
     report = audit_s1_readiness(ROOT / "configs/aurora-s1-master-dataset-registry.json",
                                manifest, tmp_path, ledger)
     assert any(issue["code"] == "media_payload_hash_mismatch" for issue in report["issues"])
