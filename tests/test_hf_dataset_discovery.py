@@ -24,6 +24,7 @@ def test_discovery_finds_multiple_repos_per_lane_and_keeps_training_unauthorized
     assert lane["training_candidate_count"]==1
     assert report["training_authorized"] is False
     assert report["payloads_downloaded"] is False
+    assert FakeApi().calls == []
 
 def test_discovery_handles_query_failures(tmp_path,monkeypatch):
     class BrokenApi:
@@ -36,3 +37,21 @@ def test_discovery_handles_query_failures(tmp_path,monkeypatch):
     report=discover_hf_datasets(config)
     assert report["lanes"][0]["candidate_count"]==0
     assert report["lanes"][0]["query_errors"]
+
+
+
+def test_discovery_uses_supported_list_datasets_arguments(tmp_path, monkeypatch):
+    calls = []
+    class StrictApi:
+        def __init__(self, token=None):
+            pass
+        def list_datasets(self, *, search, limit, full):
+            calls.append({"search": search, "limit": limit, "full": full})
+            return []
+    from types import SimpleNamespace
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(HfApi=StrictApi))
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({"lanes": [{"lane": "text_language", "queries": ["multilingual corpus"]}]}))
+    report = discover_hf_datasets(config, limit_per_query=7, max_per_lane=10)
+    assert report["lanes"][0]["query_errors"] == []
+    assert calls == [{"search": "multilingual corpus", "limit": 7, "full": True}]
