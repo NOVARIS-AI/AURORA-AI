@@ -71,3 +71,12 @@ def test_vision_and_structured_sources_are_enabled_but_metadata_gated():
 def test_manifest_builder_catalogues_all_twenty_lanes():
     from aurora.s1_lane_adapters import EXTENDED_LANE_CATALOGUE
     assert len(LANE_REGISTRY) + len(EXTENDED_LANE_CATALOGUE) == 20
+
+
+def test_extended_lane_normalizer_is_connected_to_s1_builder():
+    from scripts.build_aurora_s1 import normalize_record
+    entry = {"lane":"audio_speech","modality":"audio_text"}
+    record = normalize_record(entry, {"transcription":"hello world"}, 9, {"source_repo":"example/audio"})
+    assert record["lane"] == "audio_speech"
+    assert "hello world" in record["text"]
+    assert record["metadata"]["training_candidate"] is False
