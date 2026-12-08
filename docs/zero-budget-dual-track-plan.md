@@ -45,3 +45,28 @@ No private Hugging Face repository has been created by this commit. No corpus ha
 2. Add the three Hugging Face secrets to Kaggle and run the Foundation notebook. It stops if the corpus or rights checks fail.
 3. Run the Practical notebook separately with its own permissioned instruction dataset and private model repository.
 4. Compare both tracks on held-out evaluations. Do not claim capability improvements without measured results.
+
+## Persistent Knowledge Ocean storage
+
+The text intake workflow can use a private Hugging Face dataset repository as
+the durable cumulative-corpus store. Configure the repository once:
+
+1. Create a Hugging Face **write** access token and add it to the GitHub
+   repository as the Actions secret `HF_TOKEN`.
+2. Add the GitHub Actions repository variable
+   `HF_KNOWLEDGE_OCEAN_DATASET_REPO` with the value
+   `your-account/aurora-knowledge-ocean`.
+3. Keep that Hugging Face dataset repository private. The workflow creates it
+   privately on first upload if it does not exist, and refuses to restore from
+   or upload to a public repository.
+
+Each intake run restores the private snapshot before merging new candidates,
+then uploads the verified cumulative corpus after the licence/byte audit.
+GitHub Actions cache saving is best-effort only; it is no longer the sole
+persistence path. The workflow artifact remains a 90-day run snapshot.
+
+If the Hugging Face secret or repository variable is absent, the workflow
+continues with its existing Actions cache and artifact behavior. No credentials
+are committed to GitHub. This sync is storage, not legal clearance: candidate
+records remain unapproved for training until the separate rights, privacy,
+quality and split checks pass.

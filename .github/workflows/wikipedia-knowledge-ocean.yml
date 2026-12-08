@@ -173,6 +173,19 @@ jobs:
           key: aurora-knowledge-ocean-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             aurora-knowledge-ocean-
+      - name: Restore cumulative corpus from private Hugging Face dataset when configured
+        if: ${{ secrets.HF_TOKEN != '' && vars.HF_KNOWLEDGE_OCEAN_DATASET_REPO != '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET_REPO: ${{ vars.HF_KNOWLEDGE_OCEAN_DATASET_REPO }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check "huggingface_hub>=0.26"
+          python scripts/sync_knowledge_ocean_hf.py \
+            --mode restore \
+            --repo-id "$HF_DATASET_REPO" \
+            --token "$HF_TOKEN" \
+            --local-dir data/knowledge-ocean/cumulative
       - name: Collect Wikipedia pages with provenance
         env:
           MAX_PAGES: ${{ inputs.max_pages || '200' }}
@@ -408,6 +421,7 @@ jobs:
             --shelves data/knowledge-ocean/shelves \
             --output-dir data/knowledge-ocean/cumulative
       - name: Save cumulative Knowledge Ocean cache
+        continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: data/knowledge-ocean/cumulative
@@ -425,6 +439,19 @@ jobs:
             --candidate-pack data/knowledge-ocean/cumulative/candidate-pack \
             --output data/knowledge-ocean/triage/text-source-volume-audit.json \
             --target-tokens 1400000000
+      - name: Sync verified cumulative corpus to private Hugging Face dataset
+        if: ${{ secrets.HF_TOKEN != '' && vars.HF_KNOWLEDGE_OCEAN_DATASET_REPO != '' }}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET_REPO: ${{ vars.HF_KNOWLEDGE_OCEAN_DATASET_REPO }}
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check "huggingface_hub>=0.26"
+          python scripts/sync_knowledge_ocean_hf.py \
+            --mode upload \
+            --repo-id "$HF_DATASET_REPO" \
+            --token "$HF_TOKEN" \
+            --local-dir data/knowledge-ocean/cumulative
       - name: Measure observed worldwide knowledge coverage from collected records
         run: |
           set -euo pipefail
