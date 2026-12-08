@@ -324,8 +324,6 @@ def prepare_foundation_dataset(
         "weight_dimensions": ["lane", "modality", "language", "source"],
         "auto_balanced_dimensions": auto_balance,
         "balance_power": float(balance_power),
-        "auto_balanced_dimensions": auto_balance,
-        "balance_power": float(balance_power),
         "source_document_counts": dict(sorted(source_counts.items())),
         "split_document_counts": dict(sorted(split_counts.items())),
         "tokenizer_sha256": tokenizer_digest,
