@@ -420,7 +420,7 @@ def test_video_file_name_download_stages_actual_mp4_not_caption(tmp_path, monkey
     readme = tmp_path / "README.md"
     readme.write_text("Dataset documentation.", encoding="utf-8")
     video = tmp_path / "clip_00000.mp4"
-    video.write_bytes(b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 24)
+    video.write_bytes(b"\x00\x00\x00\x18ftypisom" + b"\x00" * 24)
     def download(*, repo_id, filename, repo_type, revision, token=None):
         if filename == "README.md":
             return str(readme)
