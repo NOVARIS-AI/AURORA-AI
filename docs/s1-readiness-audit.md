@@ -35,3 +35,24 @@ The rights report must match exact sample IDs, source IDs, SHA-256 hashes and mo
 **Important implementation boundary:** the native byte-level Transformer trainer does not yet consume the SentencePiece tokenization output or the emitted sampling weights. This preparation path creates an audited candidate corpus; tokenizer migration and weighted sampling require separate implementation and validation before a production training run.
 
 This audit never authorizes training, approves a dataset, downloads new payloads, or updates model weights. A blocked report is expected while approvals are outstanding.
+
+
+## Multi-source balanced sampling
+
+The native byte-level trainer now consumes a positive `sampling_weight` on each prepared manifest row. The preparation pipeline can combine explicit lane, modality, language and source weights, plus optional automatic inverse-frequency balancing:
+
+```json
+{
+  "schema_version": 1,
+  "auto_balance": ["lane", "modality", "language", "source"],
+  "balance_power": 0.5,
+  "lane_weights": {},
+  "modality_weights": {},
+  "language_weights": {},
+  "source_weights": {}
+}
+```
+
+The automatic factor for a group is `(largest_group_count / group_count) ** balance_power`. A power of 0.5 gives a square-root correction rather than forcing exact equality. Explicit weights multiply these factors. The trainer samples document windows in proportion to their per-document weights; documents remain isolated, and validation/test streams remain separate. Weights do not create absent data or make a source eligible.
+
+Use `configs/training-data-mixture.example.json` as a starting point. The trainer remains byte-tokenized end-to-end (`byte-v1`, vocabulary 256). SentencePiece preparation is not silently mixed into this model because that would require a matching model vocabulary and checkpoint architecture. A tokenizer migration must be a separate, tested model-config/checkpoint change.
