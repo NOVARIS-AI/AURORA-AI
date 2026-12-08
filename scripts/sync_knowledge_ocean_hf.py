@@ -8,15 +8,18 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 def validate_candidate_pack(local_dir: str | Path) -> dict:
     root = Path(local_dir).resolve()
-    manifest_path = root / "candidate-pack" / "candidate-manifest.json"
+    pack_root = (root / "candidate-pack").resolve()
+    manifest_path = pack_root / "candidate-manifest.json"
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Missing cumulative candidate manifest: {manifest_path}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
+        raise ValueError("Unsupported candidate manifest schema")
     samples = manifest.get("samples")
     if not isinstance(samples, list):
         raise ValueError("Candidate manifest must contain a samples list")
@@ -25,11 +28,14 @@ def validate_candidate_pack(local_dir: str | Path) -> dict:
             raise ValueError("Candidate manifest contains a non-object sample")
         for key in ("path", "provenance_path"):
             relative = sample.get(key)
-            if not isinstance(relative, str) or not relative:
-                raise ValueError(f"Candidate sample is missing {key}")
-            target = (root / "candidate-pack" / relative).resolve()
-            if root not in target.parents:
+            if not isinstance(relative, str) or not relative.strip() or "\\\\" in relative:
+                raise ValueError(f"Candidate sample has invalid {key}")
+            rel = PurePosixPath(relative)
+            if rel.is_absolute() or ".." in rel.parts:
                 raise ValueError(f"Unsafe candidate path in manifest: {relative}")
+            target = (pack_root / Path(*rel.parts)).resolve()
+            if pack_root not in target.parents or not target.is_file():
+                raise ValueError(f"Unsafe or missing candidate path in manifest: {relative}")
     return manifest
 
 

@@ -10,7 +10,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--metadata", required=True, help="Europe PMC metadata JSONL from the text Knowledge Ocean")
     parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--max-articles", type=int, default=5)
+    parser.add_argument("--max-articles", type=int, default=50)
     parser.add_argument("--pause-seconds", type=float, default=0.5)
     args = parser.parse_args()
     report = ingest_europe_pmc_fulltext(

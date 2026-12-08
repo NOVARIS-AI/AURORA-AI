@@ -37,6 +37,8 @@ on:
       - "aurora/text_candidate_pack.py"
       - "aurora/text_source_volume_audit.py"
       - "scripts/audit_text_source_volume.py"
+      - "scripts/sync_knowledge_ocean_hf.py"
+      - "tests/test_sync_knowledge_ocean_hf.py"
       - "tests/test_text_source_volume_audit.py"
       - "scripts/build_text_candidate_pack.py"
       - "tests/test_text_candidate_pack.py"
@@ -264,7 +266,7 @@ jobs:
           set -euo pipefail
           python scripts/collect_openstax_textbooks.py \
             --output-dir data/knowledge-ocean/additional-text/openstax \
-            --per-book 10 \
+            --per-book 20 \
             --start-index "${GITHUB_RUN_NUMBER}"
       - name: Index and sort dictionary and research discoveries immediately
         run: |
@@ -277,8 +279,8 @@ jobs:
           python scripts/ingest_europe_pmc_fulltext.py \
             --metadata data/knowledge-ocean/additional-text/research/europe-pmc-metadata.jsonl \
             --output-dir data/knowledge-ocean/europe-pmc-fulltext \
-            --max-articles 20 \
-            --pause-seconds 0.75
+            --max-articles 50 \
+            --pause-seconds 0.5
       - name: Index and sort newly retrieved Europe PMC full text
         run: |
           set -euo pipefail

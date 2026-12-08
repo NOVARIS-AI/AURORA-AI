@@ -95,3 +95,10 @@ def test_rejects_dtd_and_entity_declarations_even_after_large_prolog_padding(tmp
     report = ingest_europe_pmc_fulltext(metadata, tmp_path / "out")
     assert report["candidates_staged"] == 0
     assert report["errors"]
+
+
+def test_rejects_article_batch_above_safe_limit(tmp_path):
+    metadata = tmp_path / "metadata.jsonl"
+    _metadata(metadata)
+    with pytest.raises(ValueError, match="between 1 and 50"):
+        ingest_europe_pmc_fulltext(metadata, tmp_path / "out", max_articles=51)

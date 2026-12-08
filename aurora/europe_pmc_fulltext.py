@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 API_ROOT = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 USER_AGENT = "AURORA-KnowledgeOcean/1.0 (https://github.com/NOVARIS-AI/AURORA-AI)"
 MAX_XML_BYTES = 8_000_000
-MAX_ARTICLES = 20
+MAX_ARTICLES = 50
 SUPPORTED_LICENSES = {
     "CC0-1.0": "https://creativecommons.org/publicdomain/zero/1.0/",
     "CC-BY-4.0": "https://creativecommons.org/licenses/by/4.0/",
