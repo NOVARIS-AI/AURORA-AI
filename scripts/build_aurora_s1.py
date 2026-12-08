@@ -287,7 +287,7 @@ def build_corpus(output_dir: str | Path, *, max_samples_per_source: int | None =
                     saved += 1
                     total += 1
             _close_stream(stream)
-            lane_info.update({"sample_count": saved, "shard_path": str(shard_path),
+            lane_info.update({"sample_count": saved, "shard_path": shard_path.relative_to(root).as_posix(),
                               "status": "staged_research_only" if saved and entry.get("automatic_license_check") and not lane_info["training_candidate"] else ("staged" if saved else "empty")})
         except Exception as exc:
             lane_info["status"] = "source_error"
