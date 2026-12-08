@@ -110,3 +110,42 @@ def test_payload_ingest_skips_repo_when_revision_changes(tmp_path, monkeypatch):
     assert report["samples_staged"] == 0
     assert calls == []
     assert report["outcomes"][0]["status"] == "skipped_revision_changed_since_discovery"
+
+
+
+def test_materializer_preserves_numeric_and_graph_native_structures():
+    from aurora.hf_payload_ingest import _materialize_row
+    import json
+    modality, raw, media_type, metadata = _materialize_row(
+        {"values": [[1, 2], [3, 4]], "question": "forecast"},
+        "sensors_timeseries",
+    )
+    assert modality == "sensor_timeseries"
+    assert media_type == "application/json"
+    assert json.loads(raw)["values"] == [[1, 2], [3, 4]]
+    assert metadata["feature_width"] == 2
+
+    modality, raw, media_type, metadata = _materialize_row(
+        {"nodes": [[1.0, 0.0], [0.0, 1.0]], "edges": [[0, 1]]},
+        "graphs_networks",
+    )
+    assert modality == "graphs_knowledge"
+    assert media_type == "application/json"
+    assert len(json.loads(raw)["edges"]) == 1
+
+
+def test_materializer_extracts_long_context_and_code_as_symbolic_payloads():
+    from aurora.hf_payload_ingest import _materialize_row
+    modality, raw, media_type, _ = _materialize_row(
+        {"content": "A longer document body."}, "long_context_memory"
+    )
+    assert modality == "documents"
+    assert media_type == "text/plain"
+    assert b"A longer document body." in raw
+
+    modality, raw, media_type, _ = _materialize_row(
+        {"code": "print('hello')"}, "code_software"
+    )
+    assert modality == "code"
+    assert media_type == "text/x-source-code"
+    assert b"print('hello')" in raw
