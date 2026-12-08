@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import random
 from collections import Counter
 from pathlib import Path
@@ -37,15 +38,15 @@ def _balanced_sample_order(samples: list[VerifiedSample], seed: int) -> list[Ver
     target = max(len(group) for group in grouped.values())
     schedules: dict[str, list[VerifiedSample]] = {}
     for modality, group in grouped.items():
-        source_counts = Counter(getattr(sample, "source_id", sample.sample_id) for sample in group)
+        source_counts = Counter(getattr(sample, "source_id", getattr(sample, "sample_id", str(id(sample)))) for sample in group)
         weights: list[float] = []
         for sample in group:
-            source_id = getattr(sample, "source_id", sample.sample_id)
+            source_id = getattr(sample, "source_id", getattr(sample, "sample_id", str(id(sample))))
             metadata = getattr(sample, "metadata", {})
             explicit = metadata.get("sampling_weight", 1.0)
             if isinstance(explicit, bool) or not isinstance(explicit, (int, float)) or not math.isfinite(float(explicit)) or explicit <= 0:
                 raise MultimodalExperimentError(
-                    f"Sample {sample.sample_id} has an invalid positive sampling_weight."
+                    f"Sample {getattr(sample, 'sample_id', '<unknown>')} has an invalid positive sampling_weight."
                 )
             # Square-root inverse-frequency source correction reduces dominance
             # by large source groups without forcing equal source shares.
@@ -73,7 +74,7 @@ def _sampling_diagnostics(samples: list[VerifiedSample]) -> dict[str, Any]:
                 "presentations_per_epoch": target,
                 "oversampling_factor": round(target / count, 4),
                 "will_repeat_samples": count < target,
-                "source_groups": len({getattr(sample, "source_id", sample.sample_id) for sample in samples if sample.modality == name}),
+                "source_groups": len({getattr(sample, "source_id", getattr(sample, "sample_id", str(id(sample)))) for sample in samples if sample.modality == name}),
             }
             for name, count in sorted(counts.items())
         },
