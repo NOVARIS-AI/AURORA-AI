@@ -161,3 +161,34 @@ def test_pipeline_blocks_exact_duplicates_crossing_splits(tmp_path, monkeypatch)
             manifest_path=manifest, corpus_root=root, rights_report_path=rights,
             tokenizer_model_path=tokenizer, output_dir=tmp_path / "prepared",
         )
+
+
+
+def test_pipeline_combines_lane_modality_language_and_source_weights(tmp_path, monkeypatch):
+    root, manifest, rights, tokenizer, _ = _fixture(tmp_path, monkeypatch)
+    payload = json.loads(manifest.read_text())
+    for index, row in enumerate(payload["samples"]):
+        row["lane"] = "text_language" if index < 2 else "mathematics"
+        row["modality"] = "text"
+    manifest.write_text(json.dumps(payload))
+    mixture = tmp_path / "mixture.json"
+    mixture.write_text(json.dumps({
+        "schema_version": 1,
+        "lane_weights": {"mathematics": 2.0},
+        "modality_weights": {"text": 1.5},
+        "language_weights": {"yo": 3.0},
+        "source_weights": {"provider-0": 2.0},
+    }))
+    output = tmp_path / "prepared"
+    report = pipeline.prepare_foundation_dataset(
+        manifest_path=manifest, corpus_root=root, rights_report_path=rights,
+        tokenizer_model_path=tokenizer, output_dir=output,
+        mixture_config_path=mixture,
+    )
+    prepared = json.loads((output / "dataset-manifest.json").read_text())["samples"]
+    weights = {row["sample_id"]: row["sampling_weight"] for row in prepared}
+    assert weights["sample-0"] == pytest.approx(3.0)
+    assert weights["sample-1"] == pytest.approx(1.5)
+    assert weights["sample-2"] == pytest.approx(9.0)
+    assert report["weighted_sampling_enabled"] is True
+    assert report["weight_dimensions"] == ["lane", "modality", "language", "source"]
