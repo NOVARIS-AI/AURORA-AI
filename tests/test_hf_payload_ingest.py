@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from aurora.hf_payload_ingest import _audio_payload, _materialize_row, _video_payload, ingest_hf_payload_candidates
+from aurora.hf_payload_ingest import _audio_payload, _disable_media_decoding, _materialize_row, _video_payload, ingest_hf_payload_candidates
 
 
 REVISION = "a" * 40
@@ -361,3 +361,29 @@ def test_text_metadata_is_not_mislabeled_as_geospatial_payload():
     assert result[0] == "text"
     assert result[2] == "text/plain"
     assert result[3]["representation"] == "text_metadata_or_caption"
+
+
+
+def test_media_columns_are_cast_to_encoded_audio_and_video_features():
+    class Audio:
+        def __init__(self, decode=True):
+            self.decode = decode
+
+    class Video:
+        def __init__(self, decode=True):
+            self.decode = decode
+
+    class Dataset:
+        features = {"speech": Audio(), "clip": Video(), "caption": str()}
+
+        def __init__(self):
+            self.casts = []
+
+        def cast_column(self, name, feature):
+            self.casts.append((name, type(feature).__name__, feature.decode))
+            return self
+
+    dataset = Dataset()
+    result = _disable_media_decoding(dataset, SimpleNamespace(Audio=Audio, Video=Video))
+    assert result is dataset
+    assert dataset.casts == [("speech", "Audio", False), ("clip", "Video", False)]
