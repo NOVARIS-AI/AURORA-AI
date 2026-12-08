@@ -200,7 +200,7 @@ def _video_payload(value: Any, *, max_bytes: int = 64 * 1024 * 1024) -> tuple[by
     if not payload or len(payload) > max_bytes:
         return None
     suffix = source_path.suffix.lower() if source_path else ""
-    if payload.startswith(b"\\x1aE\\xdf\\xa3") or suffix == ".webm":
+    if payload.startswith(b"\x1aE\xdf\xa3") or suffix == ".webm":
         return payload, "video/webm"
     if (len(payload) >= 12 and payload[4:8] == b"ftyp") or suffix in {".mp4", ".mov", ".m4v"}:
         return payload, "video/mp4"
