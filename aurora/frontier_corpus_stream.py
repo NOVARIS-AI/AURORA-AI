@@ -14,6 +14,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
+from aurora.source_policy import classify_source_license
 
 
 def _close_stream(iterator: Any) -> None:
@@ -195,8 +196,12 @@ def stream_frontier_corpus(
             continue
         dataset_id = source.get("path")
         family = source.get("family", "unclassified")
+        license_result = classify_source_license(source.get("license_claim"))
         outcome = {"dataset_id": dataset_id, "family": family,
                    "modalities": list(source.get("modalities") or []),
+                   "license": license_result["license"],
+                   "training_candidate": license_result["training_candidate"],
+                   "training_exclusion_reason": license_result["reason"],
                    "status": "pending", "row_offset": source.get("row_offset", 0),
                    "rows_staged": 0, "error": None}
         outcomes.append(outcome)
@@ -282,7 +287,9 @@ def stream_frontier_corpus(
                     "split": state["split"],
                     "row_index": index,
                     "license_claim": source.get("license_claim"),
-                    "rights_status": "pending",
+                    "license_policy": license_result,
+                    "training_candidate": license_result["training_candidate"],
+                    "rights_status": "not_established",
                     "privacy_status": "not_independently_reviewed",
                     "quality_status": "not_independently_reviewed",
                     "training_status": "not_approved",
@@ -323,6 +330,8 @@ def stream_frontier_corpus(
         "created_at": created, "sources_configured": len(sources),
         "sources_disabled": disabled_count, "sources_attempted": len(outcomes),
         "sources_staged": sum(item["status"] == "staged" for item in outcomes),
+        "sources_training_candidates": sum(item["training_candidate"] for item in outcomes),
+        "sources_excluded_from_training": sum(not item["training_candidate"] for item in outcomes),
         "rows_staged": len(records), "row_limit": max_total_rows,
         "row_limit_reached": len(records) >= max_total_rows,
         "coverage": {"by_capability_family": family_counts,
