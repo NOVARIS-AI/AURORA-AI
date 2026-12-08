@@ -231,6 +231,7 @@ def ingest_hf_payload_candidates(
     if not isinstance(lanes, list):
         raise HFPayloadIngestError("Discovery report must contain lanes.")
 
+    import datasets
     from datasets import load_dataset
     from huggingface_hub import HfApi, hf_hub_download
 
@@ -302,9 +303,39 @@ def ingest_hf_payload_candidates(
                 outcome["status"] = "skipped_license_or_access_policy"
                 outcomes.append(outcome)
                 continue
+            auth_token = token or os.environ.get("HF_TOKEN") or None
+            config_names = ["default"]
+            get_configs = getattr(datasets, "get_dataset_config_names", None)
+            if callable(get_configs):
+                config_names = get_configs(
+                    repo_id, revision=revision, token=auth_token,
+                    trust_remote_code=False,
+                ) or ["default"]
+            preferred_config = candidate.get("config_name")
+            if preferred_config in config_names:
+                config_name = preferred_config
+            else:
+                config_name = config_names[0]
+            get_splits = getattr(datasets, "get_dataset_split_names", None)
+            split_names = ["train"]
+            if callable(get_splits):
+                split_names = get_splits(
+                    repo_id, config_name=config_name, revision=revision,
+                    token=auth_token, trust_remote_code=False,
+                ) or []
+            # Never silently stage validation/test data as training candidates.
+            preferred_splits = ("train", "full", "all_data")
+            selected_split = next((name for name in preferred_splits if name in split_names), None)
+            if selected_split is None:
+                outcome["status"] = "skipped_no_safe_source_split"
+                outcome["available_splits"] = list(split_names)[:20]
+                outcomes.append(outcome)
+                continue
+            outcome["config_name"] = config_name
+            outcome["source_split"] = selected_split
             dataset = load_dataset(
-                repo_id, split="train", streaming=True, revision=revision,
-                token=token or os.environ.get("HF_TOKEN") or None,
+                repo_id, name=config_name, split=selected_split, streaming=True,
+                revision=revision, token=auth_token, trust_remote_code=False,
             )
             for index, row in enumerate(dataset):
                 if index >= rows_per_dataset:
