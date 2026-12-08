@@ -176,6 +176,30 @@ def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, d
                 if result:
                     raw, rate = result
                     return modality, raw, "audio/wav", {"sample_rate_hz": rate}
+    if modality == "video":
+        for key, value in row.items():
+            if "video" in str(key).lower() or "clip" in str(key).lower():
+                raw = _video_bytes(value)
+                if raw:
+                    media_type = "video/webm" if isinstance(value, dict) and str(value.get("path", "")).lower().endswith(".webm") else "video/mp4"
+                    return modality, raw, media_type, {}
+    if modality in {"tables", "scientific_data", "sensor_timeseries", "geospatial"}:
+        values = row.get("values")
+        if isinstance(values, list) and values and all(isinstance(item, list) for item in values):
+            raw = (json.dumps({"values": values}, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+            return modality, raw, "application/json", {"feature_width": len(values[0])}
+    if modality in {"robotics_actions", "spatial_motion", "3d_geometry"}:
+        coordinates = row.get("coordinates", row.get("positions"))
+        if isinstance(coordinates, list) and coordinates:
+            payload = {"coordinates": coordinates, "kind_ids": row.get("kind_ids", [0] * len(coordinates))}
+            raw = (json.dumps(payload, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+            return modality, raw, "application/json", {"coordinate_steps": len(coordinates)}
+    if modality == "graphs_knowledge" and isinstance(row.get("nodes"), list) and isinstance(row.get("edges"), list):
+        raw = (json.dumps({"nodes": row["nodes"], "edges": row["edges"]}, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+        return modality, raw, "application/json", {"node_count": len(row["nodes"]), "edge_count": len(row["edges"])}
+    if modality == "geospatial" and isinstance(row.get("geometry"), dict):
+        raw = (json.dumps(row, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+        return modality, raw, "application/geo+json", {}
     text = _safe_text(row)
     if not text:
         # Structured rows remain JSON evidence, not silently coerced to numeric tensors.
