@@ -37,17 +37,17 @@ def _balanced_sample_order(samples: list[VerifiedSample], seed: int) -> list[Ver
     target = max(len(group) for group in grouped.values())
     schedules: dict[str, list[VerifiedSample]] = {}
     for modality, group in grouped.items():
-        source_counts = Counter(sample.source_id for sample in group)
+        source_counts = Counter(getattr(sample, "source_id", sample.sample_id) for sample in group)
         weights: list[float] = []
         for sample in group:
-            explicit = sample.metadata.get("sampling_weight", 1.0)
+            source_id = getattr(sample, "source_id", sample.sample_id)\n            metadata = getattr(sample, "metadata", {})\n            explicit = metadata.get("sampling_weight", 1.0)
             if isinstance(explicit, bool) or not isinstance(explicit, (int, float)) or not math.isfinite(float(explicit)) or explicit <= 0:
                 raise MultimodalExperimentError(
                     f"Sample {sample.sample_id} has an invalid positive sampling_weight."
                 )
             # Square-root inverse-frequency source correction reduces dominance
             # by large source groups without forcing equal source shares.
-            weights.append(float(explicit) * (max(source_counts.values()) / source_counts[sample.source_id]) ** 0.5)
+            weights.append(float(explicit) * (max(source_counts.values()) / source_counts[source_id]) ** 0.5)
         schedules[modality] = rng.choices(group, weights=weights, k=target)
     order: list[VerifiedSample] = []
     for index in range(target):
@@ -70,7 +70,7 @@ def _sampling_diagnostics(samples: list[VerifiedSample]) -> dict[str, Any]:
                 "unique_samples": count,
                 "presentations_per_epoch": target,
                 "oversampling_factor": round(target / count, 4),
-                "will_repeat_samples": count < target,\n                "source_groups": len({sample.source_id for sample in samples if sample.modality == name}),
+                "will_repeat_samples": count < target,\n                "source_groups": len({getattr(sample, "source_id", sample.sample_id) for sample in samples if sample.modality == name}),
             }
             for name, count in sorted(counts.items())
         },
