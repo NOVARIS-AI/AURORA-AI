@@ -30,6 +30,12 @@ _ALIASES = {
 
 def classify_source_license(claim: Any) -> dict[str, Any]:
     """Return a conservative training-candidate decision from a declared licence."""
+    if isinstance(claim, (list, tuple)):
+        # Hub cardData may serialize a single SPDX claim as a one-item array.
+        # Multiple claims are ambiguous and remain excluded.
+        if len(claim) != 1 or not isinstance(claim[0], str):
+            return {"license": None, "training_candidate": False, "reason": "ambiguous_multiple_license_claims"}
+        claim = claim[0]
     if not isinstance(claim, str) or not claim.strip():
         return {"license": None, "training_candidate": False, "reason": "missing_or_unverified_license"}
     raw = claim.strip().lower()

@@ -387,3 +387,63 @@ def test_media_columns_are_cast_to_encoded_audio_and_video_features():
     result = _disable_media_decoding(dataset, SimpleNamespace(Audio=Audio, Video=Video))
     assert result is dataset
     assert dataset.casts == [("speech", "Audio", False), ("clip", "Video", False)]
+
+
+def test_payload_ingest_selects_first_available_preferred_config(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text("Dataset documentation.", encoding="utf-8")
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(
+        HfApi=FakeHub, hf_hub_download=lambda **kwargs: str(readme),
+    ))
+    calls = []
+    def load_dataset(repo_id, *, name, split, streaming, revision, token=None, trust_remote_code=False):
+        calls.append(name)
+        return iter([{"text": "Yoruba speech transcript metadata"}])
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
+        load_dataset=load_dataset,
+        get_dataset_config_names=lambda *args, **kwargs: ["af_za", "yo_ng", "ig_ng"],
+        get_dataset_split_names=lambda *args, **kwargs: ["train"],
+    ))
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "audio_speech", "candidates": [{
+            "repo_id": "google/fleurs", "revision": REVISION, "training_candidate": True,
+            "config_names": ["yo_ng", "ig_ng", "ha_ng"],
+        }],
+    }]}), encoding="utf-8")
+    report = ingest_hf_payload_candidates(discovery, output_dir=tmp_path / "out")
+    assert calls == ["yo_ng"]
+    assert report["outcomes"][0]["config_name"] == "yo_ng"
+
+
+def test_video_file_name_download_stages_actual_mp4_not_caption(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text("Dataset documentation.", encoding="utf-8")
+    video = tmp_path / "clip_00000.mp4"
+    video.write_bytes(b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 24)
+    def download(*, repo_id, filename, repo_type, revision, token=None):
+        if filename == "README.md":
+            return str(readme)
+        assert filename == "videos/000/clip_00000.mp4"
+        return str(video)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(HfApi=FakeHub, hf_hub_download=download))
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
+        load_dataset=lambda *args, **kwargs: iter([{
+            "file_name": "videos/000/clip_00000.mp4", "caption": "A character speaking"
+        }]),
+        get_dataset_config_names=lambda *args, **kwargs: ["default"],
+        get_dataset_split_names=lambda *args, **kwargs: ["train"],
+    ))
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "video_motion", "candidates": [{
+            "repo_id": "org/video", "revision": REVISION, "training_candidate": True,
+        }],
+    }]}), encoding="utf-8")
+    out = tmp_path / "out"
+    report = ingest_hf_payload_candidates(discovery, output_dir=out)
+    assert report["samples_staged"] == 1
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["records"][0]["modality"] == "video"
+    assert manifest["records"][0]["media_type"] == "video/mp4"
+    assert (out / "staging" / manifest["records"][0]["artifact_ref"]).read_bytes() == video.read_bytes()

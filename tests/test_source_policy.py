@@ -27,3 +27,10 @@ def test_source_metadata_excludes_gated_and_private_sources():
     from aurora.source_policy import classify_source_metadata
     assert not classify_source_metadata("MIT", gated=True)["training_candidate"]
     assert not classify_source_metadata("MIT", private=True)["training_candidate"]
+
+def test_single_item_hub_license_array_is_normalized_but_mixed_arrays_are_not():
+    from aurora.source_policy import classify_source_license
+    assert classify_source_license(["cc-by-4.0"])["training_candidate"] is True
+    mixed = classify_source_license(["cc-by-4.0", "cc-by-nc-4.0"])
+    assert mixed["training_candidate"] is False
+    assert mixed["reason"] == "ambiguous_multiple_license_claims"

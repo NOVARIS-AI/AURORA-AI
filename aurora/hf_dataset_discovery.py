@@ -54,6 +54,10 @@ def discover_hf_datasets(config_path:str|Path,limit_per_query:int=12,
                     preferred_config = lane.get("seed_configs", {}).get(repo_id)
                     if isinstance(preferred_config, str) and preferred_config:
                         item["config_name"] = preferred_config
+                    elif isinstance(preferred_config, list):
+                        configs = [value for value in preferred_config if isinstance(value, str) and value]
+                        if configs:
+                            item["config_names"] = configs
                     found[item["repo_id"]]=item
             except Exception as exc:
                 seed_errors.append({"repo_id":repo_id,"error":f"{type(exc).__name__}: {str(exc)[:240]}"})
@@ -92,7 +96,8 @@ def main():
         parser.error("Limits must be 1-50 per query and 1-200 per lane.")
     report=discover_hf_datasets(args.config,args.limit_per_query,args.max_per_lane)
     output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True)
-    output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"
+",encoding="utf-8")
     print(json.dumps(report["summary"],indent=2))
 
 if __name__=="__main__":main()

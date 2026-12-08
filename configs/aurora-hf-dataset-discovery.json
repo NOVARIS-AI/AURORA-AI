@@ -84,7 +84,12 @@
         "amphion/Emilia-Dataset"
       ],
       "seed_configs": {
-        "google/fleurs": "all"
+        "google/fleurs": [
+          "yo_ng",
+          "ig_ng",
+          "ha_ng",
+          "en_us"
+        ]
       }
     },
     {

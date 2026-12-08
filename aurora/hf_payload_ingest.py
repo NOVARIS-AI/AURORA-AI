@@ -460,11 +460,15 @@ def ingest_hf_payload_candidates(
                     repo_id, revision=revision, token=auth_token,
                     trust_remote_code=False,
                 ) or ["default"]
-            preferred_config = candidate.get("config_name")
-            if preferred_config in config_names:
-                config_name = preferred_config
-            else:
-                config_name = config_names[0]
+            preferred_configs = candidate.get("config_names", [])
+            if isinstance(candidate.get("config_name"), str):
+                preferred_configs = [candidate["config_name"], *preferred_configs]
+            if not isinstance(preferred_configs, list):
+                preferred_configs = []
+            config_name = next(
+                (name for name in preferred_configs if isinstance(name, str) and name in config_names),
+                config_names[0],
+            )
             get_splits = getattr(datasets, "get_dataset_split_names", None)
             split_names = ["train"]
             if callable(get_splits):
@@ -493,6 +497,36 @@ def ingest_hf_payload_candidates(
                 if not isinstance(row, dict):
                     continue
                 materialized = _materialize_row(row, str(lane_name))
+                # Some Hub video datasets expose only a relative file_name in
+                # their Parquet row; the actual MP4 lives beside metadata in
+                # the pinned dataset repository. Fetch that exact file rather
+                # than staging its caption as if it were video.
+                if lane_name in {"video_motion", "real_time_streams"} and (
+                    materialized is None or materialized[0] != "video"
+                ):
+                    file_name = row.get("file_name") or row.get("video_file_name")
+                    if isinstance(file_name, str):
+                        relative_video = Path(file_name)
+                        if (
+                            not relative_video.is_absolute()
+                            and ".." not in relative_video.parts
+                            and relative_video.suffix.lower() in {".mp4", ".mov", ".m4v", ".webm"}
+                        ):
+                            try:
+                                local_video = hf_hub_download(
+                                    repo_id=repo_id, filename=relative_video.as_posix(),
+                                    repo_type="dataset", revision=revision,
+                                    token=auth_token,
+                                )
+                                video_result = _video_payload({"path": local_video})
+                                if video_result:
+                                    video_raw, video_type = video_result
+                                    materialized = (
+                                        "video", video_raw, video_type,
+                                        {"encoded_bytes": len(video_raw), "source_file_name": relative_video.as_posix()},
+                                    )
+                            except Exception:
+                                pass
                 if materialized is None:
                     continue
                 modality, raw, media_type, metadata = materialized
