@@ -149,7 +149,7 @@ def _atomic_torch_save(payload: dict[str, Any], destination: Path) -> None:
             os.unlink(temp_name)
 
 
-def _batch(stream: ByteStream, batch_size: int, block_size: int, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]:
+def _batch(stream: ByteStream, batch_size: int, block_size: int, device: torch.device, *, use_weights: bool = True) -> tuple[torch.Tensor, torch.Tensor]:
     eligible = [chunk for chunk in stream.chunks if chunk.numel() > block_size]
     if not eligible:
         longest = max((int(chunk.numel()) for chunk in stream.chunks), default=0)
@@ -158,7 +158,7 @@ def _batch(stream: ByteStream, batch_size: int, block_size: int, device: torch.d
             "requires at least block_size + 1 bytes in one sample. Add longer independently cleared text or reduce context."
         )
     eligible_indices = [index for index, chunk in enumerate(stream.chunks) if chunk.numel() > block_size]
-    if stream.weights is None:
+    if stream.weights is None or not use_weights:
         chosen_indices = [random.choice(eligible_indices) for _ in range(batch_size)]
     else:
         eligible_weights = [stream.weights[index] for index in eligible_indices]
@@ -177,7 +177,7 @@ def evaluate(model: AuroraScalableTransformer, streams: dict[str, ByteStream], *
     for split in ("train", "validation"):
         losses = []
         for _ in range(batches):
-            x, y = _batch(streams[split], batch_size, block_size, device)
+            x, y = _batch(streams[split], batch_size, block_size, device, use_weights=False)
             _, loss = model(x, y)
             if loss is None or not torch.isfinite(loss):
                 raise RuntimeError(f"Non-finite {split} evaluation loss.")
@@ -355,7 +355,7 @@ def train_text_model(
     model.eval()
     with torch.no_grad():
         for _ in range(eval_batches):
-            x, y = _batch(streams["test"], batch_size, chosen_block, device)
+            x, y = _batch(streams["test"], batch_size, chosen_block, device, use_weights=False)
             _, loss = model(x, y)
             if loss is None or not torch.isfinite(loss):
                 raise RuntimeError("Non-finite test loss.")
