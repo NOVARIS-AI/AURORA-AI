@@ -243,13 +243,29 @@ def ingest_hf_payload_candidates(
     outcomes: list[dict[str, Any]] = []
     visited: set[str] = set()
 
-    ordered = []
+    # Select candidates round-robin across lanes so a popular early lane cannot
+    # consume the bounded dataset budget before specialist modalities are reached.
+    by_lane: dict[str, list[dict[str, Any]]] = {}
     for lane_item in lanes:
         lane_name = lane_item.get("lane")
+        if not isinstance(lane_name, str) or not lane_name:
+            continue
+        bucket = by_lane.setdefault(lane_name, [])
         for candidate in lane_item.get("candidates", []):
             if isinstance(candidate, dict) and candidate.get("training_candidate") is True:
-                ordered.append((lane_name, candidate))
-    ordered.sort(key=lambda item: (item[0], -(item[1].get("downloads") or 0), item[1].get("repo_id", "")))
+                bucket.append(candidate)
+    for bucket in by_lane.values():
+        bucket.sort(key=lambda item: (
+            -(item.get("downloads") if isinstance(item.get("downloads"), (int, float)) else 0),
+            str(item.get("repo_id", "")),
+        ))
+    ordered: list[tuple[str, dict[str, Any]]] = []
+    max_depth = max((len(bucket) for bucket in by_lane.values()), default=0)
+    for depth in range(max_depth):
+        for lane_name in sorted(by_lane):
+            bucket = by_lane[lane_name]
+            if depth < len(bucket):
+                ordered.append((lane_name, bucket[depth]))
 
     for lane_name, candidate in ordered:
         repo_id = candidate.get("repo_id")
