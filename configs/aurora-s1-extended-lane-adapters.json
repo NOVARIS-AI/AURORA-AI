@@ -19,10 +19,10 @@
       "modality": "audio_text",
       "adapter": "speech_transcript",
       "sources": [
-        "amphion/Emilia-Dataset",
         "mozilla-foundation/common_voice_17_0",
         "esb/datasets",
-        "hf-audio/open-asr-leaderboard"
+        "hf-audio/open-asr-leaderboard",
+        "amphion/Emilia-Dataset"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
@@ -37,7 +37,6 @@
       "adapter": "music_caption_metadata",
       "sources": [
         "google/MusicCaps",
-        "FMA",
         "cvssp/WavCaps",
         "nvidia/AudioSkills",
         "gijs/audio-datasets"
@@ -72,9 +71,8 @@
       "adapter": "scientific_explanation",
       "sources": [
         "allenai/sciq",
-        "camel-ai/physics",
-        "arXiv",
         "opendatalab/Sci-Base",
+        "camel-ai/physics",
         "allenai/openbookqa"
       ],
       "enabled": false,
@@ -89,10 +87,9 @@
       "modality": "image_text_sequence",
       "adapter": "biology_observation",
       "sources": [
-        "HPA",
-        "UniProt/UniRef50",
         "tum-ai/HASSL-SingleCellBench",
-        "Laborator/microscopy-datasets-index"
+        "Laborator/microscopy-datasets-index",
+        "UniProt/UniRef50"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
@@ -106,12 +103,10 @@
       "modality": "molecule_graph_text",
       "adapter": "molecule_representation",
       "sources": [
-        "deepchem/qm9",
-        "ChEMBL",
-        "OC20/OC22",
         "liuganghuggingface/moldata-qm9",
         "liuganghuggingface/moldata-chembl_37",
-        "liuganghuggingface/moldata-pcqm4mv2"
+        "liuganghuggingface/moldata-pcqm4mv2",
+        "deepchem/qm9"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
@@ -125,12 +120,11 @@
       "modality": "geospatial_image",
       "adapter": "geo_observation",
       "sources": [
-        "allenai/satlaspretrain",
-        "reben-reben/BigEarthNet",
         "torchgeo/bigearthnet",
         "torchgeo/eurosat",
         "luismidv/EuroSAT",
-        "BIFOLD-BigEarthNetv2-0/BigEarthNet.txt"
+        "BIFOLD-BigEarthNetv2-0/BigEarthNet.txt",
+        "allenai/satlaspretrain"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
@@ -144,8 +138,6 @@
       "modality": "sensor_timeseries",
       "adapter": "timestamped_signal",
       "sources": [
-        "monash_tsf",
-        "PhysioNet",
         "Monash-University/monash_tsf",
         "adgtest/monash_tsf"
       ],
@@ -161,8 +153,8 @@
       "modality": "video_sensor_action",
       "adapter": "robot_trajectory",
       "sources": [
-        "jxu124/OpenX-Embodiment",
         "cadene/droid",
+        "jxu124/OpenX-Embodiment",
         "nvidia/PhysicalAI-Robotics-Open-H-Embodiment",
         "lerobot/droid_1.0.1",
         "TeleEmbodied/SMART-Data"
@@ -179,8 +171,6 @@
       "modality": "3d_geometry",
       "adapter": "spatial_geometry",
       "sources": [
-        "allenai/objaverse-xl",
-        "ABC",
         "allenai/objaverse",
         "Objaverse-2026/Objaverse-2026",
         "ShapeNet/ShapeNetCore",
@@ -199,12 +189,11 @@
       "modality": "graph_text",
       "adapter": "graph_structure",
       "sources": [
-        "snap-stanford/ogb",
-        "intfloat/wikidata5m",
         "graphs-datasets/MUTAG",
         "graphs-datasets/PROTEINS",
         "graphs-datasets/alchemy",
-        "graphinfer/graphinfer"
+        "graphinfer/graphinfer",
+        "intfloat/wikidata5m"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
@@ -218,13 +207,11 @@
       "modality": "document_image_text",
       "adapter": "document_layout_text",
       "sources": [
-        "allenai/dolma",
-        "allenai/peS2o",
-        "lmms-lab/DocVQA",
         "HuggingFaceM4/Docmatix",
         "vidore/docvqa_train",
         "vidore/arxivqa_train",
-        "danelcsb/UDD"
+        "danelcsb/UDD",
+        "lmms-lab/DocVQA"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
@@ -238,11 +225,9 @@
       "modality": "tactile_sensor",
       "adapter": "tactile_observation",
       "sources": [
-        "Touch-and-Go",
-        "ObjectFolder",
-        "VisGel",
         "BAAI/ToucHD-Sim",
-        "NeoteAIEmbodied/OpenNeoData"
+        "NeoteAIEmbodied/OpenNeoData",
+        "nvidia/PhysicalAI-Robotics-Open-H-Embodiment"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
@@ -256,10 +241,9 @@
       "modality": "synchronized_multistream",
       "adapter": "timestamped_event",
       "sources": [
-        "Ego4D",
-        "iejMac/CLIP-ActivityNet",
         "cadene/droid",
-        "nvidia/PhysicalAI-Robotics-Open-H-Embodiment"
+        "nvidia/PhysicalAI-Robotics-Open-H-Embodiment",
+        "iejMac/CLIP-ActivityNet"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
@@ -273,10 +257,10 @@
       "modality": "long_text_code",
       "adapter": "long_context_document",
       "sources": [
-        "togethercomputer/Long-Data-Collections",
-        "RULER",
         "zai-org/LongAlign-10k",
-        "THUDM/LongBench"
+        "togethercomputer/Long-Data-Collections",
+        "THUDM/LongBench",
+        "RULER"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
