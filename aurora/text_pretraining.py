@@ -1,4 +1,4 @@
-"""Rights-gated byte-level causal language-model pretraining for AURORA."""
+"""Rights-gated causal language-model pretraining with versioned AURORA tokenizers."""
 from __future__ import annotations
 
 import hashlib
@@ -18,11 +18,12 @@ from torch.nn.utils import clip_grad_norm_
 from aurora.corpus_quality import audit_text_corpus
 from aurora.scalable_model import AuroraScalableTransformer, ScalableModelConfig
 from aurora.training_rights_gate import verify_training_rights
+from aurora.tokenizer import ByteTokenizer, SentencePieceTokenizer
 
 
 @dataclass(frozen=True)
 class ByteStream:
-    """Disk-backed collection of source-isolated byte sequences."""
+    """Collection of source-isolated token sequences."""
     chunks: list[torch.Tensor]
     weights: list[float] | None = None
 
@@ -55,9 +56,13 @@ class TextPretrainingError(ValueError):
     pass
 
 
-def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[list[TextSample], dict[str, ByteStream]]:
+def load_corpus(manifest_path: str | Path, corpus_root: str | Path, *, tokenizer: Any | None = None) -> tuple[list[TextSample], dict[str, ByteStream]]:
     manifest_path = Path(manifest_path)
     root = Path(corpus_root).resolve()
+    tokenizer = tokenizer or ByteTokenizer()
+    tokenizer_name = getattr(tokenizer, "name", None)
+    if tokenizer_name not in {"byte-v1", "sentencepiece-v1"}:
+        raise TextPretrainingError("Only byte-v1 and sentencepiece-v1 tokenizers are supported.")
     try:
         payload = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -110,10 +115,17 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
             raise TextPretrainingError(f"Sample {sample_id} is not valid UTF-8 text.") from exc
         if not decoded.strip():
             raise TextPretrainingError(f"Sample {sample_id} is empty.")
-        # Map each sample from disk instead of concatenating/copying the full
-        # corpus into RAM. Each sample remains a separate sequence so batches
-        # never create artificial context across document boundaries.
-        mapped = torch.from_file(str(path), shared=False, size=len(raw), dtype=torch.uint8)
+        # Keep document boundaries intact. byte-v1 can memory-map raw bytes;
+        # SentencePiece encodes each document independently into token IDs.
+        if tokenizer_name == "byte-v1":
+            mapped = torch.from_file(str(path), shared=False, size=len(raw), dtype=torch.uint8)
+        else:
+            token_ids = tokenizer.encode(decoded)
+            if not token_ids:
+                raise TextPretrainingError(f"Tokenizer produced no tokens for sample {sample_id}.")
+            if min(token_ids) < 0 or max(token_ids) >= int(tokenizer.vocab_size):
+                raise TextPretrainingError(f"Tokenizer emitted an out-of-range ID for sample {sample_id}.")
+            mapped = torch.tensor(token_ids, dtype=torch.long)
         streams[split].append(mapped)
         stream_weights[split].append(float(sampling_weight))
         source_splits.setdefault(source_id, set()).add(split)
@@ -216,13 +228,27 @@ def train_text_model(
         raise ValueError("Learning-rate values are invalid.")
     config_payload = json.loads(Path(config_path).read_text(encoding="utf-8"))
     model_config = ScalableModelConfig.from_json(config_path)
+    if model_config.tokenizer == "sentencepiece-v1":
+        if tokenizer_model_path is None:
+            raise TextPretrainingError("sentencepiece-v1 requires --tokenizer-model.")
+        tokenizer = SentencePieceTokenizer(tokenizer_model_path)
+        if tokenizer.vocab_size != model_config.vocab_size:
+            raise TextPretrainingError(
+                f"SentencePiece model has {tokenizer.vocab_size} pieces but model config expects {model_config.vocab_size}."
+            )
+        tokenizer_model_sha256 = hashlib.sha256(Path(tokenizer_model_path).read_bytes()).hexdigest()
+    else:
+        if tokenizer_model_path is not None:
+            raise TextPretrainingError("--tokenizer-model is only valid when config tokenizer is sentencepiece-v1.")
+        tokenizer = ByteTokenizer()
+        tokenizer_model_sha256 = None
     training = config_payload.get("training", {})
     seed = int(training.get("seed", seed))
     random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    samples, streams = load_corpus(manifest_path, corpus_root)
+    samples, streams = load_corpus(manifest_path, corpus_root, tokenizer=tokenizer)
     rights_report = verify_training_rights(samples, rights_report_path)
     chosen_block = min(block_size or model_config.block_size, model_config.block_size)
     corpus_quality = audit_text_corpus(manifest_path, corpus_root, context_bytes=chosen_block)
@@ -246,7 +272,7 @@ def train_text_model(
         if not any(chunk.numel() > chosen_block for chunk in stream.chunks):
             longest = max((int(chunk.numel()) for chunk in stream.chunks), default=0)
             raise TextPretrainingError(
-                f"{split} longest individual sample has {longest} bytes; chosen block size {chosen_block} "
+                f"{split} longest individual sample has {longest} tokens; chosen block size {chosen_block} "
                 "needs at least block_size + 1 bytes in one sample. Set a smaller --block-size."
             )
 
@@ -277,7 +303,7 @@ def train_text_model(
             raise TextPretrainingError("Resume checkpoint format is not supported.")
         if saved.get("model_config") != model_config.to_dict():
             raise TextPretrainingError("Resume checkpoint model configuration does not match this run.")
-        model.load_state_dict(saved["model_state_dict"], strict=True)
+        if saved.get("tokenizer_model_sha256") != tokenizer_model_sha256:\n            raise TextPretrainingError("Resume checkpoint tokenizer model hash does not match this run.")\n        model.load_state_dict(saved["model_state_dict"], strict=True)
         optimizer.load_state_dict(saved["optimizer_state_dict"])
         start_step = int(saved.get("step", 0))
         best_validation = float(saved.get("best_validation_loss", math.inf))
@@ -330,7 +356,7 @@ def train_text_model(
             history.append(record)
             checkpoint_payload = {
                 "format": "aurora-scalable-text-v1",
-                "model_config": model_config.to_dict(),
+                "model_config": model_config.to_dict(),\n                "tokenizer_model_sha256": tokenizer_model_sha256,
                 "model_state_dict": model.state_dict(),
                 "optimizer_state_dict": optimizer.state_dict(),
                 "step": step,
@@ -363,7 +389,7 @@ def train_text_model(
     elapsed = time.perf_counter() - start
     report = {
         "schema_version": 1,
-        "experiment": "AURORA_70M_BYTE_TEXT_PRETRAINING_V1",
+        "experiment": "AURORA_70M_TEXT_PRETRAINING_V2",\n        "tokenizer": model_config.tokenizer,\n        "tokenizer_vocab_size": model_config.vocab_size,\n        "tokenizer_model_sha256": tokenizer_model_sha256,
         "status": "completed",
         "device": str(device),
         "gpu_name": torch.cuda.get_device_name(device) if device.type == "cuda" else None,
