@@ -39,3 +39,6 @@ A metadata-only discovery pass searches multiple Hub queries for **every one of 
 Curated candidate leads are expanded per lane rather than relying on one dataset per modality. Examples include Common Voice and ESB speech collections; MusicCaps and WavCaps; Sci-Base and SciQ; microscopy indexes and single-cell image data; QM9 and ChEMBL molecular mirrors; BigEarthNet and EuroSAT; Monash time series; DROID, Open X-Embodiment and LeRobot; Objaverse and ShapeNet; graph benchmark collections; Docmatix and DocVQA; ToucHD; and long-context collections.
 
 A search result is not a rights decision. Hub card metadata is a discovery signal, not a guarantee about upstream images, audio, video, annotations, personal data or per-item terms. The report never authorizes training, and the discovery pass does not download dataset payloads.
+
+
+The discovery config includes seed repository IDs for all 20 lanes plus two independent Hub search queries per lane. The workflow verifies seeds with `dataset_info`, searches each query, deduplicates repositories, pins the reported commit SHA, and produces a JSON inventory. Each lane is capped at 40 candidates by default; the cap can be raised for a broader scan. The search is not restricted to the curated seeds, so new relevant datasets can be found automatically.
