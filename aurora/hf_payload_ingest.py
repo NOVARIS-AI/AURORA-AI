@@ -230,6 +230,22 @@ def _json_safe(value: Any, depth: int = 0) -> Any:
     return str(value)[:500]
 
 
+def _disable_media_decoding(dataset: Any, datasets_module: Any) -> Any:
+    """Keep HF Audio/Video columns encoded so staging avoids native decoders."""
+    features = getattr(dataset, "features", None)
+    cast_column = getattr(dataset, "cast_column", None)
+    if not isinstance(features, dict) or not callable(cast_column):
+        return dataset
+    for column, feature in features.items():
+        feature_name = type(feature).__name__.lower()
+        if feature_name not in {"audio", "video"}:
+            continue
+        feature_class = getattr(datasets_module, type(feature).__name__, None)
+        if feature_class is not None:
+            dataset = dataset.cast_column(column, feature_class(decode=False))
+    return dataset
+
+
 def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, dict[str, Any]] | None:
     modality = _LANE_MODALITY.get(lane)
     if modality is None:
@@ -469,6 +485,7 @@ def ingest_hf_payload_candidates(
                 repo_id, name=config_name, split=selected_split, streaming=True,
                 revision=revision, token=auth_token, trust_remote_code=False,
             )
+            dataset = _disable_media_decoding(dataset, datasets)
             for index, row in enumerate(dataset):
                 if index >= rows_per_dataset:
                     break
