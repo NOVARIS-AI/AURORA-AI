@@ -164,8 +164,11 @@ def _load_stream(source: dict[str, Any]) -> Iterable[dict[str, Any]]:
                 if feature_name == "image":
                     lazy_feature = HFImage(decode=False)
                 elif nested is not None and type(nested).__name__.lower() == "image":
-                    lazy_feature = HFSequence(feature=HFImage(decode=False),
-                                              length=getattr(feature, "length", -1))
+                    try:
+                        lazy_feature = type(feature)(feature=HFImage(decode=False),
+                                                     length=getattr(feature, "length", -1))
+                    except TypeError:
+                        lazy_feature = type(feature)(feature=HFImage(decode=False))
                 else:
                     continue
                 dataset = dataset.cast_column(column, lazy_feature)
