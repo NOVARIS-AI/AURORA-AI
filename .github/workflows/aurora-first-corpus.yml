@@ -20,6 +20,8 @@ on:
       - 'docs/s1-extended-lanes.md'
       - 'docs/huggingface-dataset-map.md'
       - 'scripts/build_aurora_s1.py'
+      - 'scripts/run_build_aurora_s1_isolated.py'
+      - 'tests/test_s1_isolated_builder.py'
       - 'configs/aurora-hf-dataset-discovery.json'
       - 'aurora/hf_dataset_discovery.py'
       - 'scripts/discover_hf_datasets.py'
