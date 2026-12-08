@@ -32,7 +32,7 @@ def test_streams_all_configured_sources_with_provenance(tmp_path, monkeypatch):
     assert report["sources_staged"] == 2
     assert report["rows_staged"] == 2
     assert manifest["records"][1]["family"] == "audio_speech_music"
-    assert manifest["records"][0]["source_context"]["rights_status"] == "pending"
+    assert manifest["records"][0]["source_context"]["rights_status"] == "not_established"
     assert manifest["training_approved"] is False
 
 
