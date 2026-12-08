@@ -35,7 +35,11 @@ def install_fakes(monkeypatch, tmp_path, rows):
     def load_dataset(repo_id, *, split, streaming, revision, token=None):
         calls.append((repo_id, split, streaming, revision))
         return iter(rows)
-    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(load_dataset=load_dataset))
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
+        load_dataset=load_dataset,
+        get_dataset_config_names=lambda *args, **kwargs: ["default"],
+        get_dataset_split_names=lambda *args, **kwargs: ["train", "validation"],
+    ))
     return calls
 
 
@@ -149,3 +153,59 @@ def test_materializer_extracts_long_context_and_code_as_symbolic_payloads():
     assert modality == "code"
     assert media_type == "text/x-source-code"
     assert b"print('hello')" in raw
+
+
+
+def test_payload_ingest_resolves_nondefault_config_and_full_split_without_remote_code(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text("Dataset documentation.", encoding="utf-8")
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(
+        HfApi=FakeHub,
+        hf_hub_download=lambda **kwargs: str(readme),
+    ))
+    calls = []
+    def load_dataset(repo_id, *, name, split, streaming, revision, token=None, trust_remote_code=False):
+        calls.append((repo_id, name, split, streaming, revision, trust_remote_code))
+        return iter([{"text": "A sample from the full source split."}])
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
+        load_dataset=load_dataset,
+        get_dataset_config_names=lambda *args, **kwargs: ["paper", "textbook"],
+        get_dataset_split_names=lambda *args, **kwargs: ["full"],
+    ))
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "science_physics",
+        "candidates": [{
+            "repo_id": "org/science",
+            "revision": REVISION,
+            "training_candidate": True,
+        }],
+    }]}), encoding="utf-8")
+    report = ingest_hf_payload_candidates(discovery, output_dir=tmp_path / "out")
+    assert calls == [("org/science", "paper", "full", True, REVISION, False)]
+    assert report["outcomes"][0]["config_name"] == "paper"
+    assert report["outcomes"][0]["source_split"] == "full"
+    assert report["samples_staged"] == 1
+
+
+def test_payload_ingest_never_falls_back_to_validation_or_test(tmp_path, monkeypatch):
+    readme = tmp_path / "README.md"
+    readme.write_text("Dataset documentation.", encoding="utf-8")
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(
+        HfApi=FakeHub,
+        hf_hub_download=lambda **kwargs: str(readme),
+    ))
+    calls = []
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
+        load_dataset=lambda *args, **kwargs: calls.append((args, kwargs)),
+        get_dataset_config_names=lambda *args, **kwargs: ["default"],
+        get_dataset_split_names=lambda *args, **kwargs: ["validation", "test"],
+    ))
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "text_language",
+        "candidates": [{"repo_id": "org/eval-only", "revision": REVISION, "training_candidate": True}],
+    }]}), encoding="utf-8")
+    report = ingest_hf_payload_candidates(discovery, output_dir=tmp_path / "out")
+    assert calls == []
+    assert report["outcomes"][0]["status"] == "skipped_no_safe_source_split"
