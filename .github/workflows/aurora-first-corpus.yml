@@ -38,6 +38,8 @@ on:
       - 'tests/test_frontier_corpus_runner.py'
       - 'aurora/frontier_readiness_audit.py'
       - 'scripts/audit_frontier_training_readiness.py'
+      - 'scripts/merge_hf_candidates_into_s1.py'
+      - 'tests/test_merge_hf_candidates_into_s1.py'
       - 'aurora/__init__.py'
       - 'aurora/hf_payload_ingest.py'
       - 'scripts/ingest_hf_payload_candidates.py'
@@ -136,6 +138,13 @@ jobs:
             --output-dir aurora_s1_corpus \
             --max-samples-per-source 50 \
             --max-total-samples 200
+      - name: Merge verified multi-source payloads into unified S1 shards
+        run: |
+          python scripts/merge_hf_candidates_into_s1.py \
+            --candidate-manifest data/hf-payload-candidates/manifest.json \
+            --staging-root data/hf-payload-candidates/staging \
+            --s1-root aurora_s1_corpus \
+            --report reports/s1-hf-merge.json
       - name: Validate user-format S1 manifest and shards
         run: |
           python - <<'PY'
@@ -195,6 +204,9 @@ jobs:
           path: |
             data/frontier-corpus-stream/
             aurora_s1_corpus/
+            data/hf-payload-candidates/
             reports/huggingface-dataset-discovery.json
+            reports/multimodal-readiness.json
+            reports/s1-hf-merge.json
           if-no-files-found: error
           retention-days: 30
