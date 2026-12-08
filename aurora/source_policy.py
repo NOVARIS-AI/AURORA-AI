@@ -35,7 +35,7 @@ def classify_source_license(claim: Any) -> dict[str, Any]:
     raw = claim.strip().lower()
     if any(marker in raw for marker in ("verify", "unknown", "mixed", "per-item", "underlying", "pending", "release-specific", "non-commercial", "nc-", "nd-", "research only")):
         return {"license": None, "training_candidate": False, "reason": "qualified_or_restricted_license_claim"}
-    normalized = re.sub(r"[_\\s]+", "-", raw)
+    normalized = "-".join(raw.replace("_", " ").split())
     normalized = _ALIASES.get(raw, normalized)
     if normalized in _ALLOWED:
         return {"license": _ALLOWED[normalized], "training_candidate": True, "reason": "exact_permissive_license_allowlist_match"}
