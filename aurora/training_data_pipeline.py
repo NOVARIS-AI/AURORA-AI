@@ -211,15 +211,45 @@ def prepare_foundation_dataset(
     source_weights = mixture.get("source_weights", {})
     lane_weights = mixture.get("lane_weights", {})
     modality_weights = mixture.get("modality_weights", {})
-    # Multiplicative factors let the same sampler balance lanes, modalities,
-    # languages and individual sources without duplicating or dropping records.
+    auto_balance = mixture.get("auto_balance", [])
+    balance_power = mixture.get("balance_power", 0.5)
+    valid_dimensions = {"lane", "modality", "language", "source"}
+    if not isinstance(auto_balance, list) or any(item not in valid_dimensions for item in auto_balance):
+        raise DataPipelineError("auto_balance must contain only lane, modality, language and source.")
+    if isinstance(balance_power, bool) or not isinstance(balance_power, (int, float)) or not math.isfinite(float(balance_power)) or not 0 <= balance_power <= 1:
+        raise DataPipelineError("balance_power must be finite and between 0 and 1.")
+    dimension_values = {
+        "lane": [str(row.get("lane", "unclassified")) for row in prepared],
+        "modality": [str(row.get("modality", "text")) for row in prepared],
+        "language": [row["language"] for row in prepared],
+        "source": [str(row["source"]) for row in prepared],
+    }
+    dimension_counts = {name: Counter(values) for name, values in dimension_values.items()}
+    auto_factors: dict[str, dict[str, float]] = {}
+    for dimension in auto_balance:
+        counts = dimension_counts[dimension]
+        largest = max(counts.values(), default=1)
+        auto_factors[dimension] = {
+            key: (largest / count) ** float(balance_power)
+            for key, count in counts.items() if count > 0
+        }
+    # Inverse-frequency square-root balancing is the default recommended mode.
+    # It reduces domination by large groups without forcing exact equal shares.
     for row in prepared:
-        row["sampling_weight"] = (
-            float(language_weights.get(row["language"], 1.0))
-            * float(source_weights.get(str(row["source"]), 1.0))
-            * float(lane_weights.get(str(row.get("lane", "unclassified")), 1.0))
-            * float(modality_weights.get(str(row.get("modality", "text")), 1.0))
+        keys = {
+            "language": row["language"],
+            "source": str(row["source"]),
+            "lane": str(row.get("lane", "unclassified")),
+            "modality": str(row.get("modality", "text")),
+        }
+        explicit = (
+            float(language_weights.get(keys["language"], 1.0))
+            * float(source_weights.get(keys["source"], 1.0))
+            * float(lane_weights.get(keys["lane"], 1.0))
+            * float(modality_weights.get(keys["modality"], 1.0))
         )
+        automatic = math.prod(auto_factors.get(dimension, {}).get(keys[dimension], 1.0) for dimension in auto_balance)
+        row["sampling_weight"] = explicit * automatic
 
     language_weight_totals: Counter[str] = Counter()
     source_weight_totals: Counter[str] = Counter()
@@ -292,6 +322,10 @@ def prepare_foundation_dataset(
         "simulated_source_sampling_share": mixture_simulation["source_share"],
         "weighted_sampling_enabled": True,
         "weight_dimensions": ["lane", "modality", "language", "source"],
+        "auto_balanced_dimensions": auto_balance,
+        "balance_power": float(balance_power),
+        "auto_balanced_dimensions": auto_balance,
+        "balance_power": float(balance_power),
         "source_document_counts": dict(sorted(source_counts.items())),
         "split_document_counts": dict(sorted(split_counts.items())),
         "tokenizer_sha256": tokenizer_digest,
