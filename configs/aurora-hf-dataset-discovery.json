@@ -77,11 +77,15 @@
         "multilingual speech audio"
       ],
       "seed_repo_ids": [
+        "google/fleurs",
         "mozilla-foundation/common_voice_17_0",
         "esb/datasets",
         "hf-audio/open-asr-leaderboard",
         "amphion/Emilia-Dataset"
-      ]
+      ],
+      "seed_configs": {
+        "google/fleurs": "all"
+      }
     },
     {
       "lane": "music",
@@ -103,6 +107,7 @@
         "human action recognition video"
       ],
       "seed_repo_ids": [
+        "neosapience/TA2.0_animation_dataset",
         "HuggingFaceFV/finevideo",
         "OpenGVLab/InternVid",
         "wufeim/aug_text",
