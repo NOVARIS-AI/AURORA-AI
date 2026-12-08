@@ -124,3 +124,35 @@ def test_synthetic_smoke_launch_exercises_optimizer_checkpoint_and_test_split(tm
     assert report["training"]["epochs_completed"] == 1
     assert report["test_evaluation"]["batch_count"] == 1
     assert (tmp_path / "run" / "aurora-multimodal-best.pt").exists()
+
+
+
+def test_balanced_sample_order_uses_source_frequency_and_explicit_weights():
+    from types import SimpleNamespace
+    from collections import Counter
+    from aurora.multimodal_experiment import _balanced_sample_order
+    samples = [
+        SimpleNamespace(modality="text", sample_id=f"a{i}", source_id="large", metadata={})
+        for i in range(8)
+    ]
+    samples += [
+        SimpleNamespace(modality="text", sample_id=f"b{i}", source_id="small", metadata={})
+        for i in range(2)
+    ]
+    first = _balanced_sample_order(samples, 23)
+    second = _balanced_sample_order(samples, 23)
+    counts = Counter(item.source_id for item in first)
+    assert len(first) == 10
+    assert counts["small"] > 0
+    assert [item.sample_id for item in first] == [item.sample_id for item in second]
+
+
+def test_balanced_sample_order_rejects_invalid_explicit_weights():
+    from types import SimpleNamespace
+    from aurora.multimodal_experiment import _balanced_sample_order, MultimodalExperimentError
+    samples = [
+        SimpleNamespace(modality="text", sample_id="a", source_id="one", metadata={"sampling_weight": 0}),
+        SimpleNamespace(modality="images", sample_id="b", source_id="two", metadata={}),
+    ]
+    with pytest.raises(MultimodalExperimentError, match="invalid positive sampling_weight"):
+        _balanced_sample_order(samples, 1)
