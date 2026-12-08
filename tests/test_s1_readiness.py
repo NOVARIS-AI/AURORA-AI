@@ -64,3 +64,45 @@ def test_s1_audit_flags_unpinned_source_revision(tmp_path):
                                manifest, tmp_path, ledger)
     assert "source_revisions_not_immutable" in report["blockers"]
     assert report["issues"][0]["code"] == "source_revision_not_immutable"
+
+
+def test_s1_audit_verifies_materialized_media_payload_hash(tmp_path):
+    manifest, ledger = _inputs(tmp_path)
+    media = tmp_path / "media" / "text_language" / "sample.bin"
+    media.parent.mkdir(parents=True)
+    media.write_bytes(b"verified payload")
+    shard = tmp_path / "shards" / "text.jsonl"
+    row = json.loads(shard.read_text())
+    import hashlib
+    row["media_paths"] = [{
+        "reference": "media/text_language/sample.bin",
+        "reference_root": "s1_corpus",
+        "reference_type": "materialized_staged_payload",
+        "sha256": hashlib.sha256(b"verified payload").hexdigest(),
+        "bytes": len(b"verified payload"),
+    }]
+    shard.write_text(json.dumps(row) + "\\n")
+    report = audit_s1_readiness(ROOT / "configs/aurora-s1-master-dataset-registry.json",
+                               manifest, tmp_path, ledger)
+    assert report["staged_corpus"]["materialized_media_reference_count"] == 1
+    assert report["staged_corpus"]["verified_media_payload_bytes"] == len(b"verified payload")
+    assert not any(issue["code"] == "media_payload_hash_mismatch" for issue in report["issues"])
+
+
+def test_s1_audit_flags_tampered_materialized_media_payload(tmp_path):
+    manifest, ledger = _inputs(tmp_path)
+    media = tmp_path / "media" / "sample.bin"
+    media.parent.mkdir(parents=True)
+    media.write_bytes(b"tampered")
+    shard = tmp_path / "shards" / "text.jsonl"
+    row = json.loads(shard.read_text())
+    row["media_paths"] = [{
+        "reference": "media/sample.bin",
+        "reference_root": "s1_corpus",
+        "sha256": "0" * 64,
+    }]
+    shard.write_text(json.dumps(row) + "\\n")
+    report = audit_s1_readiness(ROOT / "configs/aurora-s1-master-dataset-registry.json",
+                               manifest, tmp_path, ledger)
+    assert any(issue["code"] == "media_payload_hash_mismatch" for issue in report["issues"])
+    assert "staged_corpus_integrity_issues" in report["blockers"]
