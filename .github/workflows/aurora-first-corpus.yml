@@ -148,7 +148,7 @@ jobs:
           assert manifest['policy']['training_started'] is False
           for lane in manifest['lanes']:
               if lane.get('shard_path'):
-                  for line in Path(lane['shard_path']).read_text().splitlines():
+                  for line in (root / lane['shard_path']).read_text().splitlines():
                       row = json.loads(line)
                       assert set(row) == set(manifest['record_schema'])
           print(json.dumps({'total_samples': manifest['total_samples'], 'lanes': manifest['lanes']}, indent=2))
