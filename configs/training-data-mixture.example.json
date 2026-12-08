@@ -1,13 +1,23 @@
 {
   "schema_version": 1,
-  "description": "Illustrative relative sampling weights only; not applied by the current trainer.",
+  "description": "Example multi-axis sampling configuration consumed by the native byte-level trainer after rights-gated corpus preparation.",
+  "auto_balance": ["lane", "modality", "language", "source"],
+  "balance_power": 0.5,
+  "lane_weights": {},
+  "modality_weights": {},
   "language_weights": {
-    "en": 1,
-    "sw": 1.4,
-    "yo": 1.4,
-    "fr": 1.1,
-    "es": 1.1,
+    "en": 1.0,
+    "sw": 1.2,
+    "yo": 1.2,
+    "fr": 1.0,
+    "es": 1.0,
     "und": 0.8
   },
-  "source_weights": {}
+  "source_weights": {},
+  "notes": [
+    "Automatic inverse-frequency square-root balancing reduces domination by overrepresented groups without forcing exact equality.",
+    "Explicit weights multiply automatic weights and must be finite positive numbers.",
+    "Only samples present in the externally rights-cleared manifest are eligible for training.",
+    "This configuration does not grant rights, create missing modalities, or convert metadata-only media references into training payloads."
+  ]
 }
