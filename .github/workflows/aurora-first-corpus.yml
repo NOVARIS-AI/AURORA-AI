@@ -38,6 +38,7 @@ on:
       - 'tests/test_frontier_corpus_runner.py'
       - 'aurora/frontier_readiness_audit.py'
       - 'scripts/audit_frontier_training_readiness.py'
+      - 'aurora/__init__.py'
       - 'aurora/hf_payload_ingest.py'
       - 'scripts/ingest_hf_payload_candidates.py'
       - 'tests/test_hf_payload_ingest.py'
