@@ -26,6 +26,11 @@ on:
       - 'aurora/hf_dataset_discovery.py'
       - 'scripts/discover_hf_datasets.py'
       - 'tests/test_hf_dataset_discovery.py'
+      - 'configs/training-data-mixture.example.json'
+      - 'aurora/training_data_pipeline.py'
+      - 'aurora/text_pretraining.py'
+      - 'tests/test_training_data_pipeline.py'
+      - 'tests/test_text_pretraining.py'
       - 'tests/test_build_aurora_s1.py'
       - 'aurora/frontier_corpus_stream.py'
       - 'scripts/stream_frontier_corpus.py'
@@ -91,7 +96,7 @@ jobs:
             --max-sources 50
       - name: Build user-format AURORA S1 starter shards and manifest
         run: |
-          python scripts/build_aurora_s1.py \
+          python scripts/run_build_aurora_s1_isolated.py \
             --output-dir aurora_s1_corpus \
             --max-samples-per-source 50 \
             --max-total-samples 200
