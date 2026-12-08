@@ -9,12 +9,12 @@ from typing import Any
 @dataclass
 class ModelConfig:
     vocab_size: int = 256
-    tokenizer: str = "byte-v1"
     block_size: int = 128
     d_model: int = 128
     n_heads: int = 4
     n_layers: int = 4
     dropout: float = 0.1
+    tokenizer: str = "byte-v1"
 
     def __post_init__(self) -> None:
         if self.tokenizer == "byte-v1" and self.vocab_size != 256:
