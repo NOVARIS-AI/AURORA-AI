@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 import re
+import hashlib
 from collections import Counter
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -73,6 +74,8 @@ def audit_s1_readiness(registry_path: str | Path,
     sample_ids: set[str] = set()
     text_bytes = byte_tokens = unpinned_records = empty_text_records = 0
     round_trip_failures = 0
+    media_reference_count = 0
+    media_reference_bytes = 0
     tokenizer = ByteTokenizer()
     staged_info: dict[str, Any] = {"present": False, "lane_count": 0, "sample_count": 0}
     if staged_manifest_path is not None:
@@ -115,6 +118,28 @@ def audit_s1_readiness(registry_path: str | Path,
                         raise S1ReadinessError(f"Invalid modality or metadata in {shard_value}:{line_number}")
                     if not isinstance(row.get("media_paths"), list) or not isinstance(sample_text, str):
                         raise S1ReadinessError(f"Invalid media_paths or text in {shard_value}:{line_number}")
+                    for media_item in row["media_paths"]:
+                        if not isinstance(media_item, dict):
+                            issues.append({"code": "invalid_media_reference_record", "sample_id": sample_id})
+                            continue
+                        if media_item.get("reference_root") != "s1_corpus":
+                            continue
+                        media_reference_count += 1
+                        reference = media_item.get("reference")
+                        rel = PurePosixPath(reference) if isinstance(reference, str) else PurePosixPath("/")
+                        if rel.is_absolute() or ".." in rel.parts or not rel.parts:
+                            issues.append({"code": "unsafe_media_reference", "sample_id": sample_id})
+                            continue
+                        media_file = (root / Path(*rel.parts)).resolve()
+                        if root.resolve() not in media_file.parents or not media_file.is_file():
+                            issues.append({"code": "missing_media_payload", "sample_id": sample_id})
+                            continue
+                        expected_hash = media_item.get("sha256")
+                        actual_hash = hashlib.sha256(media_file.read_bytes()).hexdigest()
+                        if not isinstance(expected_hash, str) or actual_hash != expected_hash:
+                            issues.append({"code": "media_payload_hash_mismatch", "sample_id": sample_id})
+                            continue
+                        media_reference_bytes += media_file.stat().st_size
                     if not sample_text.strip():
                         empty_text_records += 1
                     raw = sample_text.encode("utf-8")
@@ -136,7 +161,9 @@ def audit_s1_readiness(registry_path: str | Path,
             "lane_sample_counts": dict(sorted(lane_counts.items())),
             "lane_text_bytes": dict(sorted(lane_bytes.items())),
             "modality_record_counts": dict(sorted(modality_counts.items())),
-            "source_record_counts": dict(sorted(source_counts.items()))})
+            "source_record_counts": dict(sorted(source_counts.items())),
+            "materialized_media_reference_count": media_reference_count,
+            "verified_media_payload_bytes": media_reference_bytes})
     if round_trip_failures:
         issues.append({"code": "byte_tokenizer_round_trip_failure", "count": str(round_trip_failures)})
     if empty_text_records:
