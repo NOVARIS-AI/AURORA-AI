@@ -24,6 +24,14 @@ from aurora.training_rights_gate import verify_training_rights
 class ByteStream:
     """Disk-backed collection of source-isolated byte sequences."""
     chunks: list[torch.Tensor]
+    weights: list[float] | None = None
+
+    def __post_init__(self) -> None:
+        if self.weights is not None:
+            if len(self.weights) != len(self.chunks):
+                raise ValueError("ByteStream weights must match chunk count.")
+            if any(not math.isfinite(float(weight)) or float(weight) <= 0 for weight in self.weights):
+                raise ValueError("ByteStream weights must be finite and positive.")
 
     @property
     def numel(self) -> int:
@@ -37,6 +45,7 @@ class TextSample:
     content_sha256: str
     path: Path
     split: str
+    sampling_weight: float = 1.0
 
     def read_bytes(self) -> bytes:
         return self.path.read_bytes()
@@ -67,6 +76,7 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
     ids: set[str] = set()
     source_splits: dict[str, set[str]] = {}
     streams: dict[str, list[torch.Tensor]] = {"train": [], "validation": [], "test": []}
+    stream_weights: dict[str, list[float]] = {"train": [], "validation": [], "test": []}
     for row in rows:
         if not isinstance(row, dict):
             raise TextPretrainingError("Each manifest sample must be an object.")
@@ -84,6 +94,9 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
             raise TextPretrainingError(f"Sample {sample_id} must be externally authored and explicitly not ChatGPT-generated.")
         if row.get("training_use") != "model_training":
             raise TextPretrainingError(f"Sample {sample_id} is not declared for model_training.")
+        sampling_weight = row.get("sampling_weight", 1.0)
+        if isinstance(sampling_weight, bool) or not isinstance(sampling_weight, (int, float)) or not math.isfinite(float(sampling_weight)) or sampling_weight <= 0:
+            raise TextPretrainingError(f"Sample {sample_id} has an invalid positive sampling_weight.")
         path = (root / relative).resolve()
         if root not in path.parents or not path.is_file():
             raise TextPretrainingError(f"Sample path escapes corpus root or is missing: {relative}.")
@@ -102,8 +115,9 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
         # never create artificial context across document boundaries.
         mapped = torch.from_file(str(path), shared=False, size=len(raw), dtype=torch.uint8)
         streams[split].append(mapped)
+        stream_weights[split].append(float(sampling_weight))
         source_splits.setdefault(source_id, set()).add(split)
-        samples.append(TextSample(sample_id, source_id, digest, path, split))
+        samples.append(TextSample(sample_id, source_id, digest, path, split, float(sampling_weight)))
 
     leakage = {source: sorted(splits) for source, splits in source_splits.items() if len(splits) != 1}
     if leakage:
@@ -114,10 +128,12 @@ def load_corpus(manifest_path: str | Path, corpus_root: str | Path) -> tuple[lis
 
     byte_streams: dict[str, ByteStream] = {}
     for split, chunks in streams.items():
-        usable = [chunk for chunk in chunks if chunk.numel() >= 2]
+        paired = [(chunk, weight) for chunk, weight in zip(chunks, stream_weights[split]) if chunk.numel() >= 2]
+        usable = [item[0] for item in paired]
+        usable_weights = [item[1] for item in paired]
         if not usable:
             raise TextPretrainingError(f"{split} split needs at least one sample with two or more UTF-8 bytes.")
-        byte_streams[split] = ByteStream(usable)
+        byte_streams[split] = ByteStream(usable, usable_weights)
     return samples, byte_streams
 
 
@@ -141,7 +157,13 @@ def _batch(stream: ByteStream, batch_size: int, block_size: int, device: torch.d
             f"Longest individual sample has {longest} bytes; block_size={block_size} "
             "requires at least block_size + 1 bytes in one sample. Add longer independently cleared text or reduce context."
         )
-    chosen = [eligible[random.randrange(len(eligible))] for _ in range(batch_size)]
+    eligible_indices = [index for index, chunk in enumerate(stream.chunks) if chunk.numel() > block_size]
+    if stream.weights is None:
+        chosen_indices = [random.choice(eligible_indices) for _ in range(batch_size)]
+    else:
+        eligible_weights = [stream.weights[index] for index in eligible_indices]
+        chosen_indices = random.choices(eligible_indices, weights=eligible_weights, k=batch_size)
+    chosen = [stream.chunks[index] for index in chosen_indices]
     starts = [random.randrange(int(chunk.numel()) - block_size) for chunk in chosen]
     x = torch.stack([chunk[start:start + block_size].to(dtype=torch.long) for chunk, start in zip(chosen, starts)]).to(device)
     y = torch.stack([chunk[start + 1:start + block_size + 1].to(dtype=torch.long) for chunk, start in zip(chosen, starts)]).to(device)
@@ -349,6 +371,13 @@ def train_text_model(
         "parameters": model.parameter_count(),
         "sample_count": len(samples),
         "source_count": len({sample.source_id for sample in samples}),
+        "sampling": {
+            "weighted_document_sampling": True,
+            "weight_field": "samples[].sampling_weight",
+            "default_weight": 1.0,
+            "train_document_weight_totals": {source: sum(sample.sampling_weight for sample in samples if sample.split == "train" and sample.source_id == source) for source in sorted({sample.source_id for sample in samples if sample.split == "train"})},
+            "note": "Training windows are sampled from documents in proportion to their positive manifest sampling_weight; validation and test remain uniform unless separately weighted in the manifest."
+        },
         "split_sample_counts": {split: sum(sample.split == split for sample in samples) for split in ("train", "validation", "test")},
         "rights_gate": rights_report,
         "corpus_quality": corpus_quality,
