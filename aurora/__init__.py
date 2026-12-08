@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["AuroraTransformer", "ByteTokenizer", "ModelConfig"]
+__all__ = ["AuroraTransformer", "ByteTokenizer", "SentencePieceTokenizer", "ModelConfig"]
 
 
 def __getattr__(name: str) -> Any:
@@ -18,7 +18,7 @@ def __getattr__(name: str) -> Any:
     if name == "AuroraTransformer":
         from aurora.model import AuroraTransformer
         return AuroraTransformer
-    if name == "ByteTokenizer":
-        from aurora.tokenizer import ByteTokenizer
-        return ByteTokenizer
+    if name in {"ByteTokenizer", "SentencePieceTokenizer"}:
+        from aurora.tokenizer import ByteTokenizer, SentencePieceTokenizer
+        return {"ByteTokenizer": ByteTokenizer, "SentencePieceTokenizer": SentencePieceTokenizer}[name]
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
