@@ -184,11 +184,40 @@ def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, d
                 if raw:
                     media_type = "video/webm" if isinstance(value, dict) and str(value.get("path", "")).lower().endswith(".webm") else "video/mp4"
                     return modality, raw, media_type, {}
+    # Preserve structured scientific records as typed JSON instead of flattening
+    # them into prose. These payloads are still candidates, not model-ready tensors.
     if modality in {"tables", "scientific_data", "sensor_timeseries", "geospatial"}:
         values = row.get("values")
         if isinstance(values, list) and values and all(isinstance(item, list) for item in values):
-            raw = (json.dumps({"values": values}, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
-            return modality, raw, "application/json", {"feature_width": len(values[0])}
+            raw = (json.dumps({"values": _json_safe(values)}, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+            return modality, raw, "application/json", {"feature_width": len(values[0]), "representation": "numeric_matrix"}
+        if modality == "geospatial":
+            geometry = row.get("geometry")
+            if isinstance(geometry, dict):
+                geojson = {"type": "Feature", "geometry": _json_safe(geometry), "properties": _json_safe(row.get("properties", {}))}
+                raw = (json.dumps(geojson, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+                return modality, raw, "application/geo+json", {"representation": "geojson_feature"}
+            coordinate_keys = ("coordinates", "coordinate", "lat_lon", "location", "bbox", "bounds")
+            structured = {key: row[key] for key in coordinate_keys if key in row and row[key] is not None}
+            if structured:
+                raw = (json.dumps(_json_safe(structured), ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+                return modality, raw, "application/json", {"representation": "geospatial_coordinates"}
+        if modality == "scientific_data":
+            molecule_keys = ("smiles", "canonical_smiles", "molecular_formula", "formula", "atom_features", "bond_features", "coordinates", "target", "property", "label")
+            structured = {key: row[key] for key in molecule_keys if key in row and row[key] is not None}
+            if structured:
+                raw = (json.dumps(_json_safe(structured), ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+                return modality, raw, "application/json", {"representation": "scientific_record"}
+        if modality == "sensor_timeseries":
+            sensor_keys = ("timestamp", "timestamps", "time", "times", "signal", "series", "samples", "values", "acceleration", "gyroscope", "position", "orientation", "force")
+            structured = {key: row[key] for key in sensor_keys if key in row and row[key] is not None}
+            if structured:
+                raw = (json.dumps(_json_safe(structured), ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
+                return modality, raw, "application/json", {"representation": "sensor_timeseries_record"}
+        if modality == "tables":
+            structured = _json_safe(row)
+            raw = (json.dumps(structured, ensure_ascii=False, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
+            return modality, raw, "application/json", {"representation": "table_record"}
     if modality in {"robotics_actions", "spatial_motion", "3d_geometry"}:
         coordinates = row.get("coordinates", row.get("positions"))
         if isinstance(coordinates, list) and coordinates:
