@@ -195,10 +195,11 @@ def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, d
             raw = (json.dumps(payload, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
             return modality, raw, "application/json", {"coordinate_steps": len(coordinates)}
     if modality == "graphs_knowledge" and isinstance(row.get("nodes"), list) and isinstance(row.get("edges"), list):
-        raw = (json.dumps({"nodes": row["nodes"], "edges": row["edges"]}, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+        raw = (json.dumps({"node_features": row["nodes"], "edges": row["edges"]}, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
         return modality, raw, "application/json", {"node_count": len(row["nodes"]), "edge_count": len(row["edges"])}
     if modality == "geospatial" and isinstance(row.get("geometry"), dict):
-        raw = (json.dumps(row, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+        geojson = {"type": "Feature", "geometry": row["geometry"], "properties": _json_safe(row.get("properties", {}))}
+        raw = (json.dumps(geojson, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
         return modality, raw, "application/geo+json", {}
     text = _safe_text(row)
     if not text:
