@@ -1,13 +1,16 @@
 {
   "schema_version": 1,
-  "purpose": "S1 extension catalogue for capability lanes 6-20. Candidate sources are preserved from the user-provided master directory; this config enables lane-specific normalization but does not imply source verification, ingestion, or training permission.",
+  "purpose": "Multi-source Hugging Face dataset discovery catalogue for S1 capability lanes 6-20. Curated candidates are search leads, not pre-approved training sources. The automated discovery job searches multiple terms per lane, records current Hub metadata and immutable revisions, and applies the conservative source allowlist.",
   "policy": {
     "default_status": "catalogued_discovery_only",
     "training_candidate": false,
     "training_authorized": false,
     "media_binary_materialization": false,
     "source_license_check": "automatic_exact_allowlist_and_upstream_terms",
-    "unknown_or_restricted_sources": "exclude_from_training"
+    "unknown_or_restricted_sources": "exclude_from_training",
+    "discovery_mode": "multi_query_per_lane",
+    "max_results_per_query": 12,
+    "max_candidates_per_lane": 40
   },
   "lanes": [
     {
@@ -17,12 +20,15 @@
       "adapter": "speech_transcript",
       "sources": [
         "amphion/Emilia-Dataset",
-        "mozilla-foundation/common_voice_17_0"
+        "mozilla-foundation/common_voice_17_0",
+        "esb/datasets",
+        "hf-audio/open-asr-leaderboard"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "music",
@@ -31,12 +37,16 @@
       "adapter": "music_caption_metadata",
       "sources": [
         "google/MusicCaps",
-        "FMA"
+        "FMA",
+        "cvssp/WavCaps",
+        "nvidia/AudioSkills",
+        "gijs/audio-datasets"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "video_motion",
@@ -45,12 +55,15 @@
       "adapter": "video_caption_temporal",
       "sources": [
         "HuggingFaceFV/finevideo",
-        "OpenGVLab/InternVid"
+        "OpenGVLab/InternVid",
+        "wufeim/aug_text",
+        "nateraw/ucf101"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "science_physics",
@@ -60,12 +73,15 @@
       "sources": [
         "allenai/sciq",
         "camel-ai/physics",
-        "arXiv"
+        "arXiv",
+        "opendatalab/Sci-Base",
+        "allenai/openbookqa"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "biology_microscopy",
@@ -74,12 +90,15 @@
       "adapter": "biology_observation",
       "sources": [
         "HPA",
-        "UniProt/UniRef50"
+        "UniProt/UniRef50",
+        "tum-ai/HASSL-SingleCellBench",
+        "Laborator/microscopy-datasets-index"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "chemistry_molecules",
@@ -89,12 +108,16 @@
       "sources": [
         "deepchem/qm9",
         "ChEMBL",
-        "OC20/OC22"
+        "OC20/OC22",
+        "liuganghuggingface/moldata-qm9",
+        "liuganghuggingface/moldata-chembl_37",
+        "liuganghuggingface/moldata-pcqm4mv2"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "geospatial",
@@ -103,12 +126,17 @@
       "adapter": "geo_observation",
       "sources": [
         "allenai/satlaspretrain",
-        "reben-reben/BigEarthNet"
+        "reben-reben/BigEarthNet",
+        "torchgeo/bigearthnet",
+        "torchgeo/eurosat",
+        "luismidv/EuroSAT",
+        "BIFOLD-BigEarthNetv2-0/BigEarthNet.txt"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "sensors_timeseries",
@@ -117,12 +145,15 @@
       "adapter": "timestamped_signal",
       "sources": [
         "monash_tsf",
-        "PhysioNet"
+        "PhysioNet",
+        "Monash-University/monash_tsf",
+        "adgtest/monash_tsf"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "robotics_actions",
@@ -131,12 +162,16 @@
       "adapter": "robot_trajectory",
       "sources": [
         "jxu124/OpenX-Embodiment",
-        "cadene/droid"
+        "cadene/droid",
+        "nvidia/PhysicalAI-Robotics-Open-H-Embodiment",
+        "lerobot/droid_1.0.1",
+        "TeleEmbodied/SMART-Data"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "three_d_spatial",
@@ -145,12 +180,18 @@
       "adapter": "spatial_geometry",
       "sources": [
         "allenai/objaverse-xl",
-        "ABC"
+        "ABC",
+        "allenai/objaverse",
+        "Objaverse-2026/Objaverse-2026",
+        "ShapeNet/ShapeNetCore",
+        "Mexapod/Mesh4Phys",
+        "ShapeNet/shapenetcore-glb"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "graphs_networks",
@@ -159,12 +200,17 @@
       "adapter": "graph_structure",
       "sources": [
         "snap-stanford/ogb",
-        "intfloat/wikidata5m"
+        "intfloat/wikidata5m",
+        "graphs-datasets/MUTAG",
+        "graphs-datasets/PROTEINS",
+        "graphs-datasets/alchemy",
+        "graphinfer/graphinfer"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "documents",
@@ -174,12 +220,17 @@
       "sources": [
         "allenai/dolma",
         "allenai/peS2o",
-        "lmms-lab/DocVQA"
+        "lmms-lab/DocVQA",
+        "HuggingFaceM4/Docmatix",
+        "vidore/docvqa_train",
+        "vidore/arxivqa_train",
+        "danelcsb/UDD"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "haptics",
@@ -189,12 +240,15 @@
       "sources": [
         "Touch-and-Go",
         "ObjectFolder",
-        "VisGel"
+        "VisGel",
+        "BAAI/ToucHD-Sim",
+        "NeoteAIEmbodied/OpenNeoData"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "real_time_streams",
@@ -203,12 +257,15 @@
       "adapter": "timestamped_event",
       "sources": [
         "Ego4D",
-        "iejMac/CLIP-ActivityNet"
+        "iejMac/CLIP-ActivityNet",
+        "cadene/droid",
+        "nvidia/PhysicalAI-Robotics-Open-H-Embodiment"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     },
     {
       "lane": "long_context_memory",
@@ -217,12 +274,15 @@
       "adapter": "long_context_document",
       "sources": [
         "togethercomputer/Long-Data-Collections",
-        "RULER"
+        "RULER",
+        "zai-org/LongAlign-10k",
+        "THUDM/LongBench"
       ],
       "enabled": false,
       "status": "catalogued_discovery_only",
       "training_candidate": false,
-      "notes": "Source candidates are unverified and remain out of training until automated metadata and upstream-rights checks pass."
+      "notes": "Multiple Hugging Face candidates are catalogued. Hub discovery checks current repository existence, immutable revision, dataset-card licence and gated/private status. Mixed, unclear, restricted or incompatible sources stay out of training.",
+      "discovery_query_enabled": true
     }
   ]
 }
