@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from aurora.hf_payload_ingest import ingest_hf_payload_candidates
+from aurora.hf_payload_ingest import _materialize_row, ingest_hf_payload_candidates
 
 
 REVISION = "a" * 40
@@ -268,3 +268,41 @@ def test_payload_ingest_times_out_a_slow_dataset_and_continues(tmp_path, monkeyp
     assert report["outcomes"][0]["status"] == "source_timeout"
     assert report["outcomes"][1]["rows_staged"] == 1
     assert report["samples_staged"] == 1
+
+
+def test_structured_lanes_keep_typed_json_payloads():
+    chemistry = _materialize_row(
+        {"smiles": "CCO", "molecular_formula": "C2H6O", "target": 1.2},
+        "chemistry_molecules",
+    )
+    assert chemistry is not None
+    assert chemistry[0] == "scientific_data"
+    assert chemistry[2] == "application/json"
+    assert json.loads(chemistry[1])["smiles"] == "CCO"
+
+    geo = _materialize_row(
+        {"geometry": {"type": "Point", "coordinates": [7.5, 9.0]}, "properties": {"class": "land"}},
+        "geospatial",
+    )
+    assert geo is not None
+    assert geo[0] == "geospatial"
+    assert geo[2] == "application/geo+json"
+    assert json.loads(geo[1])["geometry"]["coordinates"] == [7.5, 9.0]
+
+    table = _materialize_row(
+        {"question": "Which row?", "table": [["name", "value"], ["A", 3]]},
+        "structured_data",
+    )
+    assert table is not None
+    assert table[0] == "tables"
+    assert table[2] == "application/json"
+    assert json.loads(table[1])["table"][1][1] == 3
+
+    sensor = _materialize_row(
+        {"timestamp": [1, 2], "acceleration": [[0.1, 0.2], [0.3, 0.4]]},
+        "sensors_timeseries",
+    )
+    assert sensor is not None
+    assert sensor[0] == "sensor_timeseries"
+    assert sensor[2] == "application/json"
+    assert "acceleration" in json.loads(sensor[1])
