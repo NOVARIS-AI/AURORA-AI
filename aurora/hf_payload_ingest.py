@@ -186,20 +186,20 @@ def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, d
     if modality in {"tables", "scientific_data", "sensor_timeseries", "geospatial"}:
         values = row.get("values")
         if isinstance(values, list) and values and all(isinstance(item, list) for item in values):
-            raw = (json.dumps({"values": values}, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+            raw = (json.dumps({"values": values}, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
             return modality, raw, "application/json", {"feature_width": len(values[0])}
     if modality in {"robotics_actions", "spatial_motion", "3d_geometry"}:
         coordinates = row.get("coordinates", row.get("positions"))
         if isinstance(coordinates, list) and coordinates:
             payload = {"coordinates": coordinates, "kind_ids": row.get("kind_ids", [0] * len(coordinates))}
-            raw = (json.dumps(payload, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+            raw = (json.dumps(payload, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
             return modality, raw, "application/json", {"coordinate_steps": len(coordinates)}
     if modality == "graphs_knowledge" and isinstance(row.get("nodes"), list) and isinstance(row.get("edges"), list):
-        raw = (json.dumps({"node_features": row["nodes"], "edges": row["edges"]}, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+        raw = (json.dumps({"node_features": row["nodes"], "edges": row["edges"]}, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
         return modality, raw, "application/json", {"node_count": len(row["nodes"]), "edge_count": len(row["edges"])}
     if modality == "geospatial" and isinstance(row.get("geometry"), dict):
         geojson = {"type": "Feature", "geometry": row["geometry"], "properties": _json_safe(row.get("properties", {}))}
-        raw = (json.dumps(geojson, ensure_ascii=False, allow_nan=False) + "\\n").encode("utf-8")
+        raw = (json.dumps(geojson, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
         return modality, raw, "application/geo+json", {}
     text = _safe_text(row)
     if not text:
