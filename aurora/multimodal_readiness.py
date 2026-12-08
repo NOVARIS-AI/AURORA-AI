@@ -103,8 +103,15 @@ def audit_multimodal_readiness(
         if rel.is_absolute() or ".." in rel.parts or not rel.parts:
             invalid.append({"sample_id": sample_id, "reason": "unsafe_artifact_path"})
             continue
-        path = (root / rel).resolve()
-        if root not in path.parents or not path.is_file() or path.is_symlink():
+        cursor = root
+        has_symlink = False
+        for part in rel.parts:
+            cursor = cursor / part
+            if cursor.is_symlink():
+                has_symlink = True
+                break
+        path = cursor.resolve()
+        if has_symlink or root not in path.parents or not path.is_file():
             invalid.append({"sample_id": sample_id, "reason": "artifact_missing_or_outside_staging_root"})
             continue
         raw = path.read_bytes()
