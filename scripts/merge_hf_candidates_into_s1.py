@@ -39,6 +39,24 @@ def merge_hf_candidates_into_s1(
     if not isinstance(records, list) or not isinstance(lanes, list):
         raise MergeCandidatesError("Candidate records and S1 lanes must be lists.")
     lane_map = {item.get("lane"): item for item in lanes if isinstance(item, dict)}
+    existing_ids: set[str] = set()
+    for lane_info in lanes:
+        shard_value = lane_info.get("shard_path") if isinstance(lane_info, dict) else None
+        if not shard_value:
+            continue
+        shard_path = (root / shard_value).resolve()
+        if root not in shard_path.parents or not shard_path.is_file():
+            raise MergeCandidatesError(f"Existing shard path is invalid: {shard_value}")
+        for line in shard_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                existing_row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise MergeCandidatesError(f"Invalid JSONL in existing shard {shard_value}: {exc}") from exc
+            existing_id = existing_row.get("id")
+            if isinstance(existing_id, str):
+                existing_ids.add(existing_id)
     additions: dict[str, list[dict[str, Any]]] = defaultdict(list)
     seen: set[str] = set()
     rejected: list[dict[str, str]] = []
@@ -47,8 +65,12 @@ def merge_hf_candidates_into_s1(
             rejected.append({"sample_id": "<unknown>", "reason": "record_not_object"})
             continue
         sample_id = row.get("sample_id")
-        lane = row.get("metadata", {}).get("source_lane")
-        if not isinstance(sample_id, str) or not sample_id or sample_id in seen:
+        metadata_input = row.get("metadata")
+        if not isinstance(metadata_input, dict):
+            rejected.append({"sample_id": str(sample_id), "reason": "invalid_metadata"})
+            continue
+        lane = metadata_input.get("source_lane")
+        if not isinstance(sample_id, str) or not sample_id or sample_id in seen or sample_id in existing_ids:
             rejected.append({"sample_id": str(sample_id), "reason": "missing_or_duplicate_id"})
             continue
         seen.add(sample_id)
@@ -73,14 +95,14 @@ def merge_hf_candidates_into_s1(
             lane_map[lane] = {
                 "lane": lane,
                 "modality": row.get("modality", "unknown"),
-                "source_repo": row.get("metadata", {}).get("source_repo"),
+                "source_repo": metadata_input.get("source_repo"),
                 "config": None,
                 "split": "train",
-                "license_claim": row.get("metadata", {}).get("license_claim"),
+                "license_claim": metadata_input.get("license_claim"),
                 "enabled": True,
                 "sample_count": 0,
                 "shard_path": None,
-                "resolved_revision": row.get("metadata", {}).get("source_revision"),
+                "resolved_revision": metadata_input.get("source_revision"),
                 "status": "staged_research_only",
                 "training_candidate": False,
                 "training_exclusion_reason": "rights_and_exact_sample_clearance_pending",
@@ -104,7 +126,7 @@ def merge_hf_candidates_into_s1(
             "sha256": digest,
             "bytes": len(raw),
         }]
-        metadata = dict(row.get("metadata") or {})
+        metadata = dict(metadata_input)
         metadata.update({
             "source_id": row.get("source_id"),
             "source_sample_id": sample_id,
