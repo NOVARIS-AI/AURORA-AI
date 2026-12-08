@@ -230,6 +230,35 @@ def _json_safe(value: Any, depth: int = 0) -> Any:
     return str(value)[:500]
 
 
+def _video_file_name(row: dict[str, Any], repo_id: str, revision: str) -> str | None:
+    """Resolve a safe video path from common Hub row and encoded HF URI shapes."""
+    value = row.get("file_name") or row.get("video_file_name")
+    if not isinstance(value, str):
+        for key, item in row.items():
+            if "video" not in str(key).lower() and "clip" not in str(key).lower():
+                continue
+            if isinstance(item, dict) and isinstance(item.get("path"), str):
+                value = item["path"]
+                break
+    if not isinstance(value, str):
+        return None
+    # HF Video(decode=False) commonly returns an hf:// URI rather than a local path.
+    prefix = f"hf://datasets/{repo_id}@{revision}/"
+    if value.startswith(prefix):
+        value = value[len(prefix):]
+    elif value.startswith("hf://"):
+        return None
+    relative = Path(value)
+    if (
+        relative.is_absolute()
+        or "\\" in value
+        or ".." in relative.parts
+        or relative.suffix.lower() not in {".mp4", ".mov", ".m4v", ".webm"}
+    ):
+        return None
+    return relative.as_posix()
+
+
 def _disable_media_decoding(dataset: Any, datasets_module: Any) -> Any:
     """Keep HF Audio/Video columns encoded so staging avoids native decoders."""
     # Streaming IterableDataset exposes decode(False), disabling media
@@ -514,30 +543,23 @@ def ingest_hf_payload_candidates(
                 if lane_name in {"video_motion", "real_time_streams"} and (
                     materialized is None or materialized[0] != "video"
                 ):
-                    file_name = row.get("file_name") or row.get("video_file_name")
-                    if isinstance(file_name, str):
-                        relative_video = Path(file_name)
-                        if (
-                            not relative_video.is_absolute()
-                            and "\\" not in file_name
-                            and ".." not in relative_video.parts
-                            and relative_video.suffix.lower() in {".mp4", ".mov", ".m4v", ".webm"}
-                        ):
-                            try:
-                                local_video = hf_hub_download(
-                                    repo_id=repo_id, filename=relative_video.as_posix(),
-                                    repo_type="dataset", revision=revision,
-                                    token=auth_token,
+                    file_name = _video_file_name(row, repo_id, revision)
+                    if file_name:
+                        try:
+                            local_video = hf_hub_download(
+                                repo_id=repo_id, filename=file_name,
+                                repo_type="dataset", revision=revision,
+                                token=auth_token,
+                            )
+                            video_result = _video_payload({"path": local_video})
+                            if video_result:
+                                video_raw, video_type = video_result
+                                materialized = (
+                                    "video", video_raw, video_type,
+                                    {"encoded_bytes": len(video_raw), "source_file_name": file_name},
                                 )
-                                video_result = _video_payload({"path": local_video})
-                                if video_result:
-                                    video_raw, video_type = video_result
-                                    materialized = (
-                                        "video", video_raw, video_type,
-                                        {"encoded_bytes": len(video_raw), "source_file_name": relative_video.as_posix()},
-                                    )
-                            except Exception:
-                                pass
+                        except Exception:
+                            pass
                 if materialized is None:
                     continue
                 modality, raw, media_type, metadata = materialized

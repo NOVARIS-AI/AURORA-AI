@@ -464,6 +464,51 @@ def test_video_file_name_download_stages_actual_mp4_not_caption(tmp_path, monkey
     assert (out / "staging" / manifest["records"][0]["artifact_ref"]).read_bytes() == video.read_bytes()
 
 
+def test_video_hf_uri_in_video_feature_downloads_native_clip(tmp_path, monkeypatch):
+    from aurora.hf_payload_ingest import _video_file_name
+    assert _video_file_name(
+        {"video": {"bytes": None, "path": f"hf://datasets/org/video@{REVISION}/videos/000/clip_00000.mp4"}},
+        "org/video", REVISION,
+    ) == "videos/000/clip_00000.mp4"
+    assert _video_file_name(
+        {"video": {"path": f"hf://datasets/other/repo@{REVISION}/videos/clip.mp4"}},
+        "org/video", REVISION,
+    ) is None
+
+    readme = tmp_path / "README.md"
+    readme.write_text("Dataset documentation.", encoding="utf-8")
+    video = tmp_path / "clip_00000.mp4"
+    video.write_bytes(b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 24)
+    downloads = []
+    def download(*, repo_id, filename, repo_type, revision, token=None):
+        downloads.append(filename)
+        return str(readme if filename == "README.md" else video)
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(
+        HfApi=FakeHub, hf_hub_download=download,
+    ))
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
+        load_dataset=lambda *args, **kwargs: iter([{
+            "video": {"bytes": None, "path": f"hf://datasets/org/video@{REVISION}/videos/000/clip_00000.mp4"},
+            "clip_id": "clip_00000",
+        }]),
+        get_dataset_config_names=lambda *args, **kwargs: ["default"],
+        get_dataset_split_names=lambda *args, **kwargs: ["train"],
+    ))
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "video_motion", "candidates": [{
+            "repo_id": "org/video", "revision": REVISION, "training_candidate": True,
+        }],
+    }]}), encoding="utf-8")
+    out = tmp_path / "out"
+    report = ingest_hf_payload_candidates(discovery, output_dir=out)
+    assert report["samples_staged"] == 1
+    assert "videos/000/clip_00000.mp4" in downloads
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["records"][0]["modality"] == "video"
+    assert manifest["records"][0]["media_type"] == "video/mp4"
+
+
 def test_media_extensions_cannot_fake_audio_or_video_signatures(tmp_path):
     fake_mp4 = tmp_path / "fake.mp4"
     fake_mp4.write_bytes(b"this is not an MP4 container")
