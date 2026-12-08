@@ -298,9 +298,12 @@ def build_corpus(output_dir: str | Path, *, max_samples_per_source: int | None =
             "streaming": True, "bulk_download": False,
             "media_payloads_materialized": False,
             "public_access_is_not_training_permission": True,
-            "all_source_approvals_pending": True,
+            "source_eligibility": "automatic_dataset_card_and_upstream_license_filter",
+            "manual_review_dashboard_required": False,
             "training_authorized": False, "training_started": False,
             "weights_updated": False,
+            "research_only_lanes": [item["lane"] for item in lanes if item.get("status") == "staged_research_only"],
+            "training_candidate_lanes": [item["lane"] for item in lanes if item.get("training_candidate") is True],
         },
     }
     root.mkdir(parents=True, exist_ok=True)
