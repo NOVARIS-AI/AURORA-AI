@@ -6,6 +6,7 @@ tokenizer. It is an architecture implementation, not a pretrained model.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -145,3 +146,43 @@ class AuroraScalableTransformer(nn.Module):
         if targets is not None:
             loss = F.cross_entropy(logits.reshape(-1, self.config.vocab_size), targets.reshape(-1))
         return logits, loss
+
+
+    @torch.no_grad()
+    def generate(
+        self,
+        input_ids: torch.Tensor,
+        *,
+        max_new_tokens: int = 128,
+        temperature: float = 1.0,
+        top_k: int | None = 40,
+    ) -> torch.Tensor:
+        """Autoregressively generate tokenizer-native IDs from a trained checkpoint."""
+        if input_ids.ndim != 2 or input_ids.dtype != torch.long or input_ids.size(0) < 1 or input_ids.size(1) < 1:
+            raise ValueError("input_ids must be a non-empty [batch, sequence] torch.long tensor.")
+        if input_ids.min() < 0 or input_ids.max() >= self.config.vocab_size:
+            raise ValueError("input_ids contain token IDs outside the configured vocabulary.")
+        if isinstance(max_new_tokens, bool) or not isinstance(max_new_tokens, int) or max_new_tokens < 0:
+            raise ValueError("max_new_tokens must be a non-negative integer.")
+        if not math.isfinite(temperature) or temperature < 0:
+            raise ValueError("temperature must be finite and non-negative.")
+        if top_k is not None and (isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1):
+            raise ValueError("top_k must be a positive integer or None.")
+        was_training = self.training
+        self.eval()
+        result = input_ids
+        for _ in range(max_new_tokens):
+            context = result[:, -self.config.block_size:]
+            logits, _ = self(context)
+            next_logits = logits[:, -1, :]
+            if temperature == 0:
+                next_token = next_logits.argmax(dim=-1, keepdim=True)
+            else:
+                next_logits = next_logits / temperature
+                if top_k is not None:
+                    cutoff = torch.topk(next_logits, min(top_k, self.config.vocab_size), dim=-1).values[:, -1:]
+                    next_logits = next_logits.masked_fill(next_logits < cutoff, float("-inf"))
+                next_token = torch.multinomial(torch.softmax(next_logits, dim=-1), num_samples=1)
+            result = torch.cat((result, next_token), dim=1)
+        self.train(was_training)
+        return result
