@@ -37,7 +37,7 @@ _LANE_MODALITY = {
     "video_motion": "video",
     "science_physics": "scientific_data",
     "biology_microscopy": "biological_sequences",
-    "chemistry_molecules": "text",
+    "chemistry_molecules": "scientific_data",
     "geospatial": "geospatial",
     "sensors_timeseries": "sensor_timeseries",
     "robotics_actions": "robotics_actions",
