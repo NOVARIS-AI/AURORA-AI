@@ -12,11 +12,13 @@ def main() -> int:
     parser.add_argument("--output-dir", default="data/hf-payload-candidates")
     parser.add_argument("--max-datasets", type=int, default=12)
     parser.add_argument("--rows-per-dataset", type=int, default=8)
+    parser.add_argument("--source-timeout-seconds", type=int, default=30)
     args = parser.parse_args()
     try:
         report = ingest_hf_payload_candidates(
             args.discovery_report, output_dir=args.output_dir,
             max_datasets=args.max_datasets, rows_per_dataset=args.rows_per_dataset,
+            source_timeout_seconds=args.source_timeout_seconds,
         )
     except (OSError, ValueError, HFPayloadIngestError) as exc:
         parser.error(str(exc))
