@@ -88,17 +88,17 @@ jobs:
             --max-per-lane 40
       - name: Stage bounded real payload examples from permissively screened Hub sources
         run: |
-          python scripts/ingest_hf_payload_candidates.py \\
-            --discovery-report reports/huggingface-dataset-discovery.json \\
-            --output-dir data/hf-payload-candidates \\
-            --max-datasets 12 \\
+          python scripts/ingest_hf_payload_candidates.py \
+            --discovery-report reports/huggingface-dataset-discovery.json \
+            --output-dir data/hf-payload-candidates \
+            --max-datasets 12 \
             --rows-per-dataset 8
       - name: Audit staged multimodal payloads and all 20 lanes
         run: |
-          python scripts/audit_multimodal_readiness.py \\
-            --manifest data/hf-payload-candidates/manifest.json \\
-            --staging-root data/hf-payload-candidates/staging \\
-            --discovery-report reports/huggingface-dataset-discovery.json \\
+          python scripts/audit_multimodal_readiness.py \
+            --manifest data/hf-payload-candidates/manifest.json \
+            --staging-root data/hf-payload-candidates/staging \
+            --discovery-report reports/huggingface-dataset-discovery.json \
             --output reports/multimodal-readiness.json
       - name: Build first cross-family corpus sample
         run: |
