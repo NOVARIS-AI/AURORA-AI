@@ -17,6 +17,8 @@ on:
       - 'scripts/audit_s1_readiness.py'
       - 'tests/test_s1_readiness.py'
       - 'docs/s1-readiness-audit.md'
+      - 'docs/s1-extended-lanes.md'
+      - 'docs/huggingface-dataset-map.md'
       - 'scripts/build_aurora_s1.py'
       - 'configs/aurora-hf-dataset-discovery.json'
       - 'aurora/hf_dataset_discovery.py'
