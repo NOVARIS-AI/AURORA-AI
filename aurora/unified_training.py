@@ -14,7 +14,7 @@ import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Protocol
 
 import torch
 from torch.nn.utils import clip_grad_norm_
@@ -188,6 +188,7 @@ def train_modern_foundation_model(
     device_name: str = "auto",
     resume_from: str | Path | None = None,
     allow_small_corpus_experiment: bool = False,
+    checkpoint_callback: Callable[[Path, bool, int], None] | None = None,
 ) -> dict[str, Any]:
     """Train the modern candidate with exact-sample rights and resumable checkpoints."""
     if min(max_steps, eval_interval, eval_batches, batch_size, gradient_accumulation) < 1:
@@ -389,9 +390,13 @@ def train_modern_foundation_model(
                 "tokenizer_receipt": tokenizer_receipt,
                 "batch_generator_state": generator.get_state(),
             }
-            _atomic_save(checkpoint, output / "aurora-modern-latest.pt")
-            if best_step == step:
+            latest_checkpoint = output / "aurora-modern-latest.pt"
+            _atomic_save(checkpoint, latest_checkpoint)
+            is_best_checkpoint = best_step == step
+            if is_best_checkpoint:
                 _atomic_save(checkpoint, output / "aurora-modern-best.pt")
+            if checkpoint_callback is not None:
+                checkpoint_callback(latest_checkpoint, is_best_checkpoint, step)
 
     test_loss = evaluate_modern_model(
         model, streams["test"], batch_size=batch_size, block_size=chosen_block,
