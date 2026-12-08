@@ -51,13 +51,13 @@ def _native_media_signature_matches(media_type: str, raw: bytes) -> bool:
     if media_type == "video/mp4":
         return len(raw) >= 12 and raw[4:8] == b"ftyp"
     if media_type == "video/webm":
-        return raw.startswith(b"\\x1aE\\xdf\\xa3")
+        return raw.startswith(b"\x1aE\xdf\xa3")
     if media_type == "video/quicktime":
         return len(raw) >= 12 and raw[4:8] == b"ftyp"
     if media_type == "image/png":
-        return raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+        return raw.startswith(b"\x89PNG\r\n\x1a\n")
     if media_type == "image/jpeg":
-        return raw.startswith(b"\\xff\\xd8\\xff")
+        return raw.startswith(b"\xff\xd8\xff")
     if media_type == "image/webp":
         return len(raw) >= 12 and raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"
     return True
