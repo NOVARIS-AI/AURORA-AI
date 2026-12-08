@@ -154,6 +154,15 @@ def _load_stream(source: dict[str, Any]) -> Iterable[dict[str, Any]]:
                     dataset = dataset.cast_column(column, Video(decode=False))
         except (ImportError, AttributeError, TypeError, ValueError):
             pass
+
+        # Preserve image bytes as lazy references; never decode/write them here.
+        try:
+            from datasets import Image as HFImage
+            for column, feature in (getattr(dataset, "features", None) or {}).items():
+                if type(feature).__name__.lower() == "image":
+                    dataset = dataset.cast_column(column, HFImage(decode=False))
+        except (ImportError, AttributeError, TypeError, ValueError):
+            pass
         return dataset
     except Exception as exc:
         raise FrontierStreamError(f"Cannot open streaming source {path}: {exc}") from exc
