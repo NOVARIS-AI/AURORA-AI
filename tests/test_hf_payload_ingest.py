@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-from aurora.hf_payload_ingest import _materialize_row, ingest_hf_payload_candidates
+from aurora.hf_payload_ingest import _audio_payload, _materialize_row, _video_payload, ingest_hf_payload_candidates
 
 
 REVISION = "a" * 40
@@ -306,3 +306,58 @@ def test_structured_lanes_keep_typed_json_payloads():
     assert sensor[0] == "sensor_timeseries"
     assert sensor[2] == "application/json"
     assert "acceleration" in json.loads(sensor[1])
+
+
+def test_audio_payload_preserves_encoded_wav_and_bounds_file_size(tmp_path):
+    import io
+    import wave
+    out = io.BytesIO()
+    with wave.open(out, "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(8000)
+        handle.writeframes(b"\x00\x00" * 16)
+    raw = out.getvalue()
+    result = _audio_payload({"bytes": raw})
+    assert result is not None
+    assert result[0] == raw
+    assert result[1] == "audio/wav"
+    assert result[2]["encoding"] == "audio/wav"
+    assert _audio_payload({"bytes": raw}, max_bytes=8) is None
+
+
+def test_video_payload_detects_mp4_and_webm_signatures():
+    mp4 = b"\x00\x00\x00\x18ftypisom" + b"\x00" * 12
+    webm = b"\x1aE\xdf\xa3" + b"\x00" * 12
+    assert _video_payload({"bytes": mp4}) == (mp4, "video/mp4")
+    assert _video_payload({"bytes": webm}) == (webm, "video/webm")
+    assert _video_payload({"bytes": b"not video"}) is None
+
+
+def test_audio_and_video_rows_stage_as_real_media():
+    audio = _materialize_row(
+        {"audio": {"bytes": b"RIFF\x24\x00\x00\x00WAVEfmt " + b"\x00" * 16}},
+        "audio_speech",
+    )
+    assert audio is not None
+    assert audio[0] == "audio"
+    assert audio[2] == "audio/wav"
+
+    video = _materialize_row(
+        {"video": {"bytes": b"\x00\x00\x00\x18ftypisom" + b"\x00" * 12}},
+        "video_motion",
+    )
+    assert video is not None
+    assert video[0] == "video"
+    assert video[2] == "video/mp4"
+
+
+def test_text_metadata_is_not_mislabeled_as_geospatial_payload():
+    result = _materialize_row(
+        {"description": "A satellite observation with a textual caption."},
+        "geospatial",
+    )
+    assert result is not None
+    assert result[0] == "text"
+    assert result[2] == "text/plain"
+    assert result[3]["representation"] == "text_metadata_or_caption"
