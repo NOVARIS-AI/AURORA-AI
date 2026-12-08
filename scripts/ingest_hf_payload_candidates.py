@@ -27,6 +27,7 @@ def main() -> int:
         "training_approved": report["training_approved"],
         "training_started": report["training_started"],
         "manifest": report["files"]["manifest"],
+        "outcomes": report["outcomes"],
     }, indent=2))
     return 0
 
