@@ -74,7 +74,9 @@ def test_merges_binary_payload_as_media_reference(tmp_path):
     assert row["text"] == ""
     assert row["media_paths"][0]["media_type"] == "image/png"
     reference = row["media_paths"][0]["reference"]
-    assert (s1 / "shards" / reference).resolve() == (staging / "sample.bin").resolve()
+    assert row["media_paths"][0]["reference_root"] == "s1_corpus"
+    assert (s1 / reference).read_bytes() == (staging / "sample.bin").read_bytes()
+    assert (s1 / reference).resolve().is_relative_to(s1.resolve())
 
 
 def test_rejects_changed_payload_hash(tmp_path):
