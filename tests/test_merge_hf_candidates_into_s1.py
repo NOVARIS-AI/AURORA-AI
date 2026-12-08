@@ -84,3 +84,16 @@ def test_rejects_changed_payload_hash(tmp_path):
     assert report["merged_samples"] == 0
     assert report["rejected_samples"][0]["reason"] == "sha256_mismatch"
     assert report["total_samples"] == 1
+
+
+
+def test_rejects_candidate_id_already_present_in_s1(tmp_path):
+    manifest, staging, s1 = _write_fixture(tmp_path)
+    candidate = json.loads(manifest.read_text())
+    candidate["records"][0]["sample_id"] = "existing"
+    candidate["records"][0]["content_sha256"] = hashlib.sha256(b"hello world").hexdigest()
+    manifest.write_text(json.dumps(candidate))
+    report = merge_hf_candidates_into_s1(manifest, staging, s1)
+    assert report["merged_samples"] == 0
+    assert report["rejected_samples"][0]["reason"] == "missing_or_duplicate_id"
+    assert report["total_samples"] == 1
