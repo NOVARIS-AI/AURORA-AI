@@ -13,6 +13,7 @@ import json
 import math
 import os
 import re
+import signal
 import struct
 import wave
 from pathlib import Path
@@ -218,11 +219,19 @@ def ingest_hf_payload_candidates(
     output_dir: str | Path,
     max_datasets: int = 12,
     rows_per_dataset: int = 8,
+    source_timeout_seconds: int = 30,
     token: str | None = None,
 ) -> dict[str, Any]:
     """Stream bounded examples from permissive, public Hub datasets into pending staging."""
     if not 1 <= max_datasets <= 40 or not 1 <= rows_per_dataset <= 100:
         raise HFPayloadIngestError("max_datasets must be 1..40 and rows_per_dataset 1..100.")
+    if not 5 <= source_timeout_seconds <= 300:
+        raise HFPayloadIngestError("source_timeout_seconds must be 5..300.")
+    if not hasattr(signal, "SIGALRM") or not hasattr(signal, "setitimer"):
+        raise HFPayloadIngestError("Per-source timeout requires a platform with interval timers.")
+    def _source_timeout(_signum, _frame):
+        raise TimeoutError(f"Source exceeded {source_timeout_seconds}s staging deadline.")
+    previous_handler = signal.signal(signal.SIGALRM, _source_timeout)
     try:
         report = json.loads(Path(discovery_report_path).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -276,6 +285,7 @@ def ingest_hf_payload_candidates(
         visited.add(repo_id)
         outcome = {"dataset_id": repo_id, "lane": lane_name, "status": "pending", "rows_staged": 0}
         try:
+            signal.setitimer(signal.ITIMER_REAL, source_timeout_seconds)
             info = hub.dataset_info(repo_id)
             revision = getattr(info, "sha", None)
             if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
@@ -388,9 +398,13 @@ def ingest_hf_payload_candidates(
                 outcome["rows_staged"] += 1
             outcome["status"] = "staged_pending_review" if outcome["rows_staged"] else "no_supported_rows"
         except Exception as exc:
-            outcome["status"] = "source_or_format_error"
+            outcome["status"] = "source_timeout" if isinstance(exc, TimeoutError) else "source_or_format_error"
             outcome["error"] = f"{type(exc).__name__}: {str(exc)[:240]}"
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
         outcomes.append(outcome)
+
+    signal.signal(signal.SIGALRM, previous_handler)
 
     manifest = {
         "schema_version": 1,
