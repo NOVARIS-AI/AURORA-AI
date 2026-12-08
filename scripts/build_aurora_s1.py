@@ -15,6 +15,9 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+import os
+from huggingface_hub import HfApi, hf_hub_download
+from aurora.source_policy import classify_source_metadata
 
 from aurora.frontier_corpus_stream import (
     FrontierStreamError, _close_stream, _collect_media_references, _load_stream,
@@ -45,17 +48,19 @@ LANE_REGISTRY: list[dict[str, Any]] = [
     },
     {
         "lane": "images_diagrams", "modality": "image_text",
-        "repo_id": "HuggingFaceM4/the_cauldron", "config": "ai2d",
-        "split": "train", "max_samples": 200, "enabled": False,
-        "disable_reason": "The Cauldron is a mixture; AI2D subset and paired prompt rights need independent review.",
-        "license_claim": "unverified_per_subset",
+        "repo_id": "tasksource/ai2d", "config": None,
+        "split": "train", "max_samples": 200, "enabled": True,
+        "license_claim": "cc-by-sa-4.0",
+        "upstream_license_claim": "CC BY-SA 4.0; original AI2D diagram dataset",
+        "automatic_license_check": True,
     },
     {
         "lane": "structured_data", "modality": "table_text",
-        "repo_id": "wikitablequestions", "config": None,
-        "split": "train", "max_samples": 200, "enabled": False,
-        "disable_reason": "Exact Hub dataset identity/config and source licence are not yet verified.",
-        "license_claim": "unverified",
+        "repo_id": "bentrevett/wikitablequestions", "config": None,
+        "split": "train", "max_samples": 200, "enabled": True,
+        "license_claim": "cc-by-sa-4.0",
+        "upstream_license_claim": "CC BY-SA 4.0; unchanged copy of stanfordnlp/wikitablequestions",
+        "automatic_license_check": True,
     },
 ]
 
@@ -70,6 +75,28 @@ def _first_text(row: dict[str, Any], *keys: str) -> str:
         if value:
             return value
     return ""
+
+
+def inspect_hf_dataset(repo_id: str) -> dict[str, Any]:
+    """Read dataset-card metadata and README without executing dataset scripts."""
+    token = os.environ.get("HF_TOKEN") or None
+    info = HfApi(token=token).dataset_info(repo_id)
+    revision = getattr(info, "sha", None)
+    if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+        raise FrontierStreamError(f"No immutable Hub revision for {repo_id}.")
+    card = getattr(info, "cardData", None) or getattr(info, "card_data", None) or {}
+    if not isinstance(card, dict):
+        card = dict(card) if hasattr(card, "items") else {}
+    readme = ""
+    try:
+        path = hf_hub_download(repo_id=repo_id, filename="README.md", repo_type="dataset", revision=revision, token=token)
+        readme = Path(path).read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        readme = ""
+    return {"revision": revision.lower(), "license": card.get("license"),
+            "card_text_available": bool(readme), "card_text": readme[:200000],
+            "gated": bool(getattr(info, "gated", False)),
+            "private": bool(getattr(info, "private", False))}
 
 
 def normalize_record(entry: dict[str, Any], row: dict[str, Any], idx: int,
@@ -104,6 +131,23 @@ def normalize_record(entry: dict[str, Any], row: dict[str, Any], idx: int,
             question = _first_text(first, "user", "question", "prompt")
             answer = _first_text(first, "assistant", "answer", "response")
             text = "\n".join(x for x in (question, answer) if x)
+        elif isinstance(row.get("qa"), list):
+            qa_lines = []
+            for qa in row["qa"][:30]:
+                if not isinstance(qa, dict):
+                    continue
+                question = _first_text(qa, "inputs", "question", "prompt")
+                choices = qa.get("choices_list")
+                label = qa.get("labels")
+                answer = ""
+                if isinstance(choices, list) and isinstance(label, int) and 0 <= label < len(choices):
+                    answer = str(choices[label])
+                elif isinstance(qa.get("answer"), str):
+                    answer = qa["answer"]
+                if question:
+                    qa_lines.append("Question: " + question + ("\nAnswer: " + answer if answer else ""))
+            text = "\n\n".join(qa_lines)
+            metadata["qa_count"] = len(qa_lines)
         elif isinstance(row.get("question"), str):
             text = _first_text(row, "question", "answer")
         media_paths = _collect_media_references(row, ["image"])
@@ -115,9 +159,23 @@ def normalize_record(entry: dict[str, Any], row: dict[str, Any], idx: int,
         if question and table is not None:
             table_safe = _safe_value(table)
             answer_text = ", ".join(str(x) for x in answers) if isinstance(answers, list) else str(answers or "")
-            text = "Table JSON:\n" + json.dumps(table_safe, ensure_ascii=False, sort_keys=True) + "\n\nQuestion: " + question
+            header = table_safe.get("header", []) if isinstance(table_safe, dict) else []
+            rows = table_safe.get("rows", []) if isinstance(table_safe, dict) else []
+            if isinstance(header, list) and header:
+                def clean_cell(value: Any) -> str:
+                    return str(value).replace("|", "\\|").replace("\n", " ")
+                text = "Table:\n| " + " | ".join(clean_cell(cell) for cell in header) + " |\n"
+                text += "| " + " | ".join("---" for _ in header) + " |\n"
+                for table_row in (rows[:200] if isinstance(rows, list) else []):
+                    cells = table_row if isinstance(table_row, list) else [table_row]
+                    text += "| " + " | ".join(clean_cell(cell) for cell in cells[:len(header)]) + " |\n"
+            else:
+                text = "Table JSON:\n" + json.dumps(table_safe, ensure_ascii=False, sort_keys=True)
+            text += "\nQuestion: " + question
             if answer_text:
                 text += "\nAnswer: " + answer_text
+            if isinstance(table_safe, dict) and table_safe.get("name"):
+                metadata["table_source_name"] = table_safe["name"]
     if not text.strip() and not media_paths:
         return None
 
@@ -163,6 +221,7 @@ def build_corpus(output_dir: str | Path, *, max_samples_per_source: int | None =
             "license_claim": entry.get("license_claim", "unverified"),
             "enabled": entry.get("enabled", True), "sample_count": 0,
             "shard_path": None, "resolved_revision": None, "status": "disabled",
+            "training_candidate": False, "training_exclusion_reason": "not_checked",
             "disable_reason": entry.get("disable_reason"),
         }
         if not entry.get("enabled", True):
@@ -176,8 +235,24 @@ def build_corpus(output_dir: str | Path, *, max_samples_per_source: int | None =
         source = {"path": entry["repo_id"], "config": entry.get("config"),
                   "split": entry["split"], "revision": entry.get("revision")}
         try:
+            license_policy = None
+            if entry.get("automatic_license_check"):
+                hub_meta = inspect_hf_dataset(entry["repo_id"])
+                source["revision"] = hub_meta["revision"]
+                license_policy = classify_source_metadata(
+                    hub_meta.get("license"), hub_meta.get("card_text", ""),
+                    entry.get("upstream_license_claim"),
+                    gated=hub_meta.get("gated", False),
+                    private=hub_meta.get("private", False),
+                )
+                lane_info.update({
+                    "hub_license": hub_meta.get("license"),
+                    "card_text_available": hub_meta.get("card_text_available"),
+                    "training_candidate": license_policy["training_candidate"],
+                    "training_exclusion_reason": license_policy["reason"],
+                })
             stream = iter(_load_stream(source))
-            revision = source.get("_resolved_revision")
+            revision = source.get("_resolved_revision") or source.get("revision")
             lane_info["resolved_revision"] = revision
             lane_info["status"] = "streaming"
             shard_path = shard_dir / f"{lane}_shard_0000.jsonl"
@@ -193,7 +268,11 @@ def build_corpus(output_dir: str | Path, *, max_samples_per_source: int | None =
                         "source_split": entry["split"],
                         "source_revision": revision,
                         "source_url": f"https://huggingface.co/datasets/{entry['repo_id']}",
-                        "license_claim_unverified": entry.get("license_claim", "unverified"),
+                        "license_claim": entry.get("license_claim", "unverified"),
+                        "upstream_license_claim": entry.get("upstream_license_claim"),
+                        "license_policy": license_policy,
+                        "training_candidate": bool(license_policy and license_policy["training_candidate"]) if entry.get("automatic_license_check") else False,
+                        "training_exclusion_reason": license_policy["reason"] if license_policy else "automatic_metadata_check_not_run",
                         "source_collection": "user_supplied_s1_starter_script",
                     }
                     normalized = normalize_record(entry, raw, idx, source_meta)
@@ -204,7 +283,7 @@ def build_corpus(output_dir: str | Path, *, max_samples_per_source: int | None =
                     total += 1
             _close_stream(stream)
             lane_info.update({"sample_count": saved, "shard_path": str(shard_path),
-                              "status": "staged" if saved else "empty"})
+                              "status": "staged_research_only" if saved and entry.get("automatic_license_check") and not lane_info["training_candidate"] else ("staged" if saved else "empty")})
         except Exception as exc:
             lane_info["status"] = "source_error"
             lane_info["error"] = str(exc)[:1000]
