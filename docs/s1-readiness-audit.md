@@ -6,7 +6,7 @@ Run after building the bounded S1 starter corpus and generating its source revie
 python scripts/audit_s1_readiness.py \
   --registry configs/aurora-s1-master-dataset-registry.json \
   --staged-manifest aurora_s1_corpus/aurora_s1_manifest.json \
-  --staged-root aurora_s1_corpus \
+  --staged-root . \
   --review-ledger data/frontier-corpus-stream/source-review-ledger.json \
   --report reports/s1-readiness.json \
   --allow-blocked
