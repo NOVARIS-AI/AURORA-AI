@@ -387,6 +387,7 @@ def ingest_hf_payload_candidates(
                 bucket.append(candidate)
     for bucket in by_lane.values():
         bucket.sort(key=lambda item: (
+            item.get("source") != "curated_seed",
             -(item.get("downloads") if isinstance(item.get("downloads"), (int, float)) else 0),
             str(item.get("repo_id", "")),
         ))
