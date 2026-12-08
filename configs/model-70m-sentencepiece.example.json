@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "purpose": "SentencePiece-v1 AURORA text-backbone research configuration; initialize a new checkpoint because the vocabulary differs from byte-v1.",
+  "model": {
+    "vocab_size": 32000,
+    "block_size": 2048,
+    "d_model": 512,
+    "n_heads": 8,
+    "n_layers": 12,
+    "ff_multiplier": 4,
+    "dropout": 0.1,
+    "tokenizer": "sentencepiece-v1",
+    "target_parameters": 55000000,
+    "max_parameters": 75000000,
+    "gradient_checkpointing": true
+  },
+  "training": {
+    "optimizer": "AdamW",
+    "learning_rate_peak": 0.0003,
+    "minimum_learning_rate": 0.00003,
+    "weight_decay": 0.1,
+    "betas": [0.9, 0.95],
+    "warmup_steps": 2000,
+    "gradient_clip_norm": 1.0,
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 32,
+    "effective_tokens_per_step": 65536,
+    "precision": "bf16_when_supported_else_fp16_or_fp32",
+    "planned_initial_tokens": 50000000,
+    "max_epochs": 3,
+    "early_stopping_patience": 2,
+    "seed": 42
+  },
+  "safety": {
+    "require_exact_sample_hashes": true,
+    "require_source_isolated_train_validation_test_splits": true,
+    "require_external_rights_receipt": true,
+    "require_privacy_and_safety_screening": true,
+    "test_split_never_used_for_optimization": true,
+    "no_automatic_checkpoint_promotion": true,
+    "no_training_on_chatgpt_generated_material": true,
+    "no_training_on_unapproved_discovery_samples": true
+  }
+}
