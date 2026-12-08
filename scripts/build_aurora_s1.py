@@ -16,7 +16,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 import os
-from huggingface_hub import HfApi, hf_hub_download
 from aurora.source_policy import classify_source_metadata
 
 from aurora.frontier_corpus_stream import (
@@ -79,6 +78,7 @@ def _first_text(row: dict[str, Any], *keys: str) -> str:
 
 def inspect_hf_dataset(repo_id: str) -> dict[str, Any]:
     """Read dataset-card metadata and README without executing dataset scripts."""
+    from huggingface_hub import HfApi, hf_hub_download
     token = os.environ.get("HF_TOKEN") or None
     info = HfApi(token=token).dataset_info(repo_id)
     revision = getattr(info, "sha", None)
