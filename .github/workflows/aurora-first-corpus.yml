@@ -79,7 +79,7 @@ jobs:
           python scripts/build_aurora_s1.py \
             --output-dir aurora_s1_corpus \
             --max-samples-per-source 50 \
-            --max-total-samples 100
+            --max-total-samples 200
       - name: Validate user-format S1 manifest and shards
         run: |
           python - <<'PY'
