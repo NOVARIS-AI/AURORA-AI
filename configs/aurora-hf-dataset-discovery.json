@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "purpose": "Discover multiple Hugging Face dataset repositories for every AURORA capability lane. Discovery is metadata-only; no dataset payloads or arbitrary dataset scripts are downloaded or executed.",
+  "purpose": "Search the Hugging Face Hub for multiple datasets for all 20 AURORA capability lanes. Curated seed repositories are verified by dataset_info at runtime; search queries find additional candidates. Metadata-only; no payload downloads.",
   "settings": {
     "queries_per_lane": 2,
     "limit_per_query": 12,
     "max_candidates_per_lane": 40,
-    "request_timeout_seconds": 20,
+    "seed_repo_verification": true,
     "training_authorized": false,
     "training_started": false,
     "weights_changed": false
@@ -16,6 +16,12 @@
       "queries": [
         "educational text corpus",
         "multilingual text dataset"
+      ],
+      "seed_repo_ids": [
+        "HuggingFaceFW/fineweb-edu",
+        "HuggingFaceFW/fineweb",
+        "allenai/dolma",
+        "allenai/peS2o"
       ]
     },
     {
@@ -23,6 +29,11 @@
       "queries": [
         "source code dataset",
         "software engineering code dataset"
+      ],
+      "seed_repo_ids": [
+        "bigcode/the-stack-smol",
+        "bigcode/the-stack-dedup",
+        "bigcode/starcoderdata"
       ]
     },
     {
@@ -30,6 +41,10 @@
       "queries": [
         "mathematics reasoning dataset",
         "math problem solving dataset"
+      ],
+      "seed_repo_ids": [
+        "AI-MO/NuminaMath-CoT",
+        "HuggingFaceH4/MATH-500"
       ]
     },
     {
@@ -37,6 +52,11 @@
       "queries": [
         "image text diagram dataset",
         "visual question answering dataset"
+      ],
+      "seed_repo_ids": [
+        "tasksource/ai2d",
+        "HuggingFaceM4/ChartQA",
+        "HuggingFaceM4/Docmatix"
       ]
     },
     {
@@ -44,6 +64,10 @@
       "queries": [
         "table question answering dataset",
         "tabular reasoning dataset"
+      ],
+      "seed_repo_ids": [
+        "bentrevett/wikitablequestions",
+        "stanfordnlp/wikitablequestions"
       ]
     },
     {
@@ -51,6 +75,12 @@
       "queries": [
         "automatic speech recognition",
         "multilingual speech audio"
+      ],
+      "seed_repo_ids": [
+        "mozilla-foundation/common_voice_17_0",
+        "esb/datasets",
+        "hf-audio/open-asr-leaderboard",
+        "amphion/Emilia-Dataset"
       ]
     },
     {
@@ -58,6 +88,12 @@
       "queries": [
         "music caption audio",
         "music classification"
+      ],
+      "seed_repo_ids": [
+        "google/MusicCaps",
+        "cvssp/WavCaps",
+        "nvidia/AudioSkills",
+        "gijs/audio-datasets"
       ]
     },
     {
@@ -65,6 +101,12 @@
       "queries": [
         "video captioning",
         "human action recognition video"
+      ],
+      "seed_repo_ids": [
+        "HuggingFaceFV/finevideo",
+        "OpenGVLab/InternVid",
+        "wufeim/aug_text",
+        "nateraw/ucf101"
       ]
     },
     {
@@ -72,6 +114,12 @@
       "queries": [
         "scientific question answering",
         "physics science corpus"
+      ],
+      "seed_repo_ids": [
+        "allenai/sciq",
+        "opendatalab/Sci-Base",
+        "camel-ai/physics",
+        "allenai/openbookqa"
       ]
     },
     {
@@ -79,6 +127,11 @@
       "queries": [
         "microscopy bioimage",
         "protein sequence biology"
+      ],
+      "seed_repo_ids": [
+        "tum-ai/HASSL-SingleCellBench",
+        "Laborator/microscopy-datasets-index",
+        "UniProt/UniRef50"
       ]
     },
     {
@@ -86,6 +139,12 @@
       "queries": [
         "molecular dataset SMILES",
         "chemistry molecular properties"
+      ],
+      "seed_repo_ids": [
+        "liuganghuggingface/moldata-qm9",
+        "liuganghuggingface/moldata-chembl_37",
+        "liuganghuggingface/moldata-pcqm4mv2",
+        "deepchem/qm9"
       ]
     },
     {
@@ -93,6 +152,13 @@
       "queries": [
         "satellite imagery remote sensing",
         "geospatial earth observation"
+      ],
+      "seed_repo_ids": [
+        "torchgeo/bigearthnet",
+        "torchgeo/eurosat",
+        "luismidv/EuroSAT",
+        "BIFOLD-BigEarthNetv2-0/BigEarthNet.txt",
+        "allenai/satlaspretrain"
       ]
     },
     {
@@ -100,6 +166,10 @@
       "queries": [
         "time series forecasting",
         "sensor time series"
+      ],
+      "seed_repo_ids": [
+        "Monash-University/monash_tsf",
+        "adgtest/monash_tsf"
       ]
     },
     {
@@ -107,6 +177,13 @@
       "queries": [
         "robotics manipulation trajectories",
         "robot action dataset LeRobot"
+      ],
+      "seed_repo_ids": [
+        "cadene/droid",
+        "jxu124/OpenX-Embodiment",
+        "nvidia/PhysicalAI-Robotics-Open-H-Embodiment",
+        "lerobot/droid_1.0.1",
+        "TeleEmbodied/SMART-Data"
       ]
     },
     {
@@ -114,6 +191,13 @@
       "queries": [
         "3D mesh object dataset",
         "point cloud 3D shapes"
+      ],
+      "seed_repo_ids": [
+        "allenai/objaverse",
+        "Objaverse-2026/Objaverse-2026",
+        "ShapeNet/ShapeNetCore",
+        "Mexapod/Mesh4Phys",
+        "ShapeNet/shapenetcore-glb"
       ]
     },
     {
@@ -121,6 +205,13 @@
       "queries": [
         "graph machine learning dataset",
         "knowledge graph"
+      ],
+      "seed_repo_ids": [
+        "graphs-datasets/MUTAG",
+        "graphs-datasets/PROTEINS",
+        "graphs-datasets/alchemy",
+        "graphinfer/graphinfer",
+        "intfloat/wikidata5m"
       ]
     },
     {
@@ -128,6 +219,13 @@
       "queries": [
         "document question answering OCR",
         "document layout understanding"
+      ],
+      "seed_repo_ids": [
+        "HuggingFaceM4/Docmatix",
+        "vidore/docvqa_train",
+        "vidore/arxivqa_train",
+        "danelcsb/UDD",
+        "lmms-lab/DocVQA"
       ]
     },
     {
@@ -135,6 +233,11 @@
       "queries": [
         "tactile sensing dataset",
         "touch sensor robotics"
+      ],
+      "seed_repo_ids": [
+        "BAAI/ToucHD-Sim",
+        "NeoteAIEmbodied/OpenNeoData",
+        "nvidia/PhysicalAI-Robotics-Open-H-Embodiment"
       ]
     },
     {
@@ -142,6 +245,11 @@
       "queries": [
         "egocentric video temporal dataset",
         "synchronized multimodal streams"
+      ],
+      "seed_repo_ids": [
+        "cadene/droid",
+        "nvidia/PhysicalAI-Robotics-Open-H-Embodiment",
+        "iejMac/CLIP-ActivityNet"
       ]
     },
     {
@@ -149,6 +257,12 @@
       "queries": [
         "long context text dataset",
         "long document benchmark"
+      ],
+      "seed_repo_ids": [
+        "zai-org/LongAlign-10k",
+        "togethercomputer/Long-Data-Collections",
+        "THUDM/LongBench",
+        "RULER"
       ]
     }
   ]
