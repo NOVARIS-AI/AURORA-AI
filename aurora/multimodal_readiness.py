@@ -155,6 +155,9 @@ def audit_multimodal_readiness(
         elif media_type.startswith("image/"):
             native_media_counts["images"] += 1
             native_lane_media_counts[source_lane] += 1
+        elif media_type in ("application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"):
+            native_media_counts["documents"] += 1
+            native_lane_media_counts[source_lane] += 1
         if (modality, media_type) in _SUPPORTED_DECODERS:
             decoder_ready[modality] += 1
         else:
