@@ -162,13 +162,13 @@ def _audio_payload(value: Any, *, max_bytes: int = 32 * 1024 * 1024) -> tuple[by
     if not payload or len(payload) > max_bytes:
         return None
     suffix = source_path.suffix.lower() if source_path else ""
-    if payload.startswith(b"RIFF") and payload[8:12] == b"WAVE" or suffix == ".wav":
+    if len(payload) >= 12 and payload.startswith(b"RIFF") and payload[8:12] == b"WAVE":
         media_type = "audio/wav"
-    elif payload.startswith(b"fLaC") or suffix == ".flac":
+    elif payload.startswith(b"fLaC"):
         media_type = "audio/flac"
-    elif payload.startswith(b"OggS") or suffix == ".ogg":
+    elif payload.startswith(b"OggS"):
         media_type = "audio/ogg"
-    elif payload.startswith(b"ID3") or suffix == ".mp3" or (len(payload) > 1 and payload[0] == 0xFF and payload[1] & 0xE0 == 0xE0):
+    elif payload.startswith(b"ID3") or (len(payload) > 1 and payload[0] == 0xFF and payload[1] & 0xE0 == 0xE0):
         media_type = "audio/mpeg"
     else:
         return None
@@ -200,9 +200,9 @@ def _video_payload(value: Any, *, max_bytes: int = 64 * 1024 * 1024) -> tuple[by
     if not payload or len(payload) > max_bytes:
         return None
     suffix = source_path.suffix.lower() if source_path else ""
-    if payload.startswith(b"\x1aE\xdf\xa3") or suffix == ".webm":
+    if payload.startswith(b"\x1aE\xdf\xa3"):
         return payload, "video/webm"
-    if (len(payload) >= 12 and payload[4:8] == b"ftyp") or suffix in {".mp4", ".mov", ".m4v"}:
+    if len(payload) >= 12 and payload[4:8] == b"ftyp":
         return payload, "video/mp4"
     return None
 
@@ -509,6 +509,7 @@ def ingest_hf_payload_candidates(
                         relative_video = Path(file_name)
                         if (
                             not relative_video.is_absolute()
+                            and "\\" not in file_name
                             and ".." not in relative_video.parts
                             and relative_video.suffix.lower() in {".mp4", ".mov", ".m4v", ".webm"}
                         ):
