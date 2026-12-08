@@ -8,9 +8,9 @@ from aurora.tokenizer_research import benchmark_byte_tokenizer
 def test_unified_foundation_research_contract_is_versioned():
     config = json.loads(Path("configs/foundation-model-research.json").read_text(encoding="utf-8"))
     assert config["research_target"] == "unified_multimodal_foundation_model"
-    assert config["text_baseline"]["current_config"] == "configs/model-70m.json"
+    assert config["text_baseline"]["current_config"] == "configs/model-modern-70m-research.json"
     assert config["tokenizer_research"]["baseline"] == "byte-v1"
-    assert config["tokenizer_research"]["migration_allowed"] is False
+    assert config["tokenizer_research"]["migration_allowed"] is True
     assert config["promotion_policy"]["capability_claim_requires_independent_benchmark"] is True
 
 

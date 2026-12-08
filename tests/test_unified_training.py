@@ -152,7 +152,10 @@ def test_modern_training_requires_explicit_candidate_authorization(tmp_path):
     from pathlib import Path
     from aurora.unified_training import train_modern_foundation_model
 
-    config_path = Path("configs/model-modern-70m-research.json")
+    config_path = tmp_path / "unauthorized-config.json"
+    payload = json.loads(Path("configs/model-modern-70m-research.json").read_text(encoding="utf-8"))
+    payload["promotion"]["training_authorized"] = False
+    config_path.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(UnifiedTrainingError, match="not authorized"):
         train_modern_foundation_model(
             config_path=config_path,

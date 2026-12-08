@@ -63,4 +63,4 @@ def test_modern_70m_research_config_is_under_75m_ceiling():
     config = ModernTransformerConfig.from_json("configs/model-modern-70m-research.json")
     assert config.estimated_parameter_count() == 67_127_808
     assert config.estimated_parameter_count() <= config.max_parameters
-    assert config.tokenizer == "sentencepiece-candidate-untrained"
+    assert config.tokenizer == "sentencepiece-v1"
