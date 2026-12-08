@@ -136,6 +136,77 @@ def _audio_bytes(value: Any) -> tuple[bytes, int] | None:
     return out.getvalue(), rate
 
 
+def _audio_payload(value: Any, *, max_bytes: int = 32 * 1024 * 1024) -> tuple[bytes, str, dict[str, Any]] | None:
+    """Preserve bounded encoded audio or encode decoded sample arrays as WAV."""
+    if not isinstance(value, dict):
+        return None
+    raw = value.get("bytes")
+    path_value = value.get("path")
+    source_path = None
+    if isinstance(raw, (bytes, bytearray)):
+        payload = bytes(raw)
+    elif isinstance(path_value, str):
+        try:
+            source_path = Path(path_value)
+            if not source_path.is_file() or source_path.stat().st_size > max_bytes:
+                return None
+            payload = source_path.read_bytes()
+        except OSError:
+            return None
+    else:
+        converted = _audio_bytes(value)
+        if converted is None:
+            return None
+        payload, rate = converted
+        return payload, "audio/wav", {"sample_rate_hz": rate, "encoding": "pcm_s16le"}
+    if not payload or len(payload) > max_bytes:
+        return None
+    suffix = source_path.suffix.lower() if source_path else ""
+    if payload.startswith(b"RIFF") and payload[8:12] == b"WAVE" or suffix == ".wav":
+        media_type = "audio/wav"
+    elif payload.startswith(b"fLaC") or suffix == ".flac":
+        media_type = "audio/flac"
+    elif payload.startswith(b"OggS") or suffix == ".ogg":
+        media_type = "audio/ogg"
+    elif payload.startswith(b"ID3") or suffix == ".mp3" or (len(payload) > 1 and payload[0] == 0xFF and payload[1] & 0xE0 == 0xE0):
+        media_type = "audio/mpeg"
+    else:
+        return None
+    return payload, media_type, {"encoded_bytes": len(payload), "encoding": media_type}
+
+
+def _video_payload(value: Any, *, max_bytes: int = 64 * 1024 * 1024) -> tuple[bytes, str] | None:
+    """Read an already-encoded video payload without invoking remote or native decoders."""
+    if isinstance(value, dict):
+        raw = value.get("bytes")
+        path_value = value.get("path")
+    elif isinstance(value, (bytes, bytearray)):
+        raw, path_value = value, None
+    else:
+        raw, path_value = None, value if isinstance(value, str) else None
+    source_path = None
+    if isinstance(raw, (bytes, bytearray)):
+        payload = bytes(raw)
+    elif isinstance(path_value, str):
+        try:
+            source_path = Path(path_value)
+            if not source_path.is_file() or source_path.stat().st_size > max_bytes:
+                return None
+            payload = source_path.read_bytes()
+        except OSError:
+            return None
+    else:
+        return None
+    if not payload or len(payload) > max_bytes:
+        return None
+    suffix = source_path.suffix.lower() if source_path else ""
+    if payload.startswith(b"\\x1aE\\xdf\\xa3") or suffix == ".webm":
+        return payload, "video/webm"
+    if (len(payload) >= 12 and payload[4:8] == b"ftyp") or suffix in {".mp4", ".mov", ".m4v"}:
+        return payload, "video/mp4"
+    return None
+
+
 def _json_safe(value: Any, depth: int = 0) -> Any:
     if depth > 5:
         return "[MAX_DEPTH]"
@@ -173,17 +244,17 @@ def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, d
     if modality in {"audio", "music"}:
         for key, value in row.items():
             if any(term in str(key).lower() for term in ("audio", "sound", "music")):
-                result = _audio_bytes(value)
+                result = _audio_payload(value)
                 if result:
-                    raw, rate = result
-                    return modality, raw, "audio/wav", {"sample_rate_hz": rate}
+                    raw, media_type, metadata = result
+                    return modality, raw, media_type, metadata
     if modality == "video":
         for key, value in row.items():
             if "video" in str(key).lower() or "clip" in str(key).lower():
-                raw = _video_bytes(value)
-                if raw:
-                    media_type = "video/webm" if isinstance(value, dict) and str(value.get("path", "")).lower().endswith(".webm") else "video/mp4"
-                    return modality, raw, media_type, {}
+                result = _video_payload(value)
+                if result:
+                    raw, media_type = result
+                    return modality, raw, media_type, {"encoded_bytes": len(raw)}
     # Preserve structured scientific records as typed JSON instead of flattening
     # them into prose. These payloads are still candidates, not model-ready tensors.
     if modality in {"tables", "scientific_data", "sensor_timeseries", "geospatial"}:
@@ -238,8 +309,14 @@ def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, d
         if len(serial) < 2:
             return None
         return "text", (serial + "\n").encode("utf-8"), "application/json", {"source_lane": lane, "representation": "structured_metadata_text"}
-    media_type = "text/x-source-code" if modality == "code" else "text/plain"
-    return modality, text.encode("utf-8"), media_type, {"source_lane": lane}
+    # Text-only metadata/captions are staged as text, never mislabeled as a
+    # native image/audio/video/spatial payload merely because of their source lane.
+    text_modality = modality if modality in {"text", "code", "mathematics", "biological_sequences", "documents"} else "text"
+    media_type = "text/x-source-code" if text_modality == "code" else "text/plain"
+    return text_modality, text.encode("utf-8"), media_type, {
+        "source_lane": lane,
+        "representation": "native_text" if text_modality == modality else "text_metadata_or_caption",
+    }
 
 
 def ingest_hf_payload_candidates(
