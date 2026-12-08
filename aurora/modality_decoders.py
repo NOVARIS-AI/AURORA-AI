@@ -15,8 +15,8 @@ class AuroraByteDecoder(nn.Module):
 
     def __init__(self, *, hidden_dim: int, vocab_size: int = 256) -> None:
         super().__init__()
-        if hidden_dim < 1 or vocab_size != 256:
-            raise ValueError("hidden_dim must be positive and vocab_size must be 256.")
+        if hidden_dim < 1 or vocab_size < 2:
+            raise ValueError("hidden_dim must be positive and vocab_size at least 2.")
         self.output = nn.Linear(hidden_dim, vocab_size)
 
     def forward(self, hidden: torch.Tensor) -> torch.Tensor:
