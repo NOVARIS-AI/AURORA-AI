@@ -352,6 +352,24 @@ def test_audio_and_video_rows_stage_as_real_media():
     assert video[2] == "video/mp4"
 
 
+def test_image_materializer_handles_lists_of_encoded_image_features():
+    from aurora.hf_payload_ingest import _materialize_row
+    import io
+    from PIL import Image
+    output = io.BytesIO()
+    Image.new("RGB", (3, 2), (10, 20, 30)).save(output, format="PNG")
+    result = _materialize_row(
+        {"images": [{"bytes": None, "path": None}, {"bytes": output.getvalue(), "path": None}],
+         "texts": [{"user": "Describe this page."}]},
+        "images_diagrams",
+    )
+    assert result is not None
+    assert result[0] == "images"
+    assert result[2] == "image/png"
+    assert result[3] == {"width": 3, "height": 2}
+    assert result[1].startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+
+
 def test_text_metadata_is_not_mislabeled_as_geospatial_payload():
     result = _materialize_row(
         {"description": "A satellite observation with a textual caption."},

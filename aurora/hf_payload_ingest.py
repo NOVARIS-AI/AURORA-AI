@@ -291,8 +291,14 @@ def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, d
         return None
     if modality == "images":
         for key, value in row.items():
-            if "image" in str(key).lower():
-                result = _image_bytes(value)
+            if "image" not in str(key).lower():
+                continue
+            # Some multimodal datasets group several image feature values in
+            # a list (for example, document pages). Stage the first valid page
+            # as a native image rather than serializing its bytes as metadata.
+            candidates = value if isinstance(value, list) else [value]
+            for candidate in candidates:
+                result = _image_bytes(candidate)
                 if result:
                     raw, width, height = result
                     return modality, raw, "image/png", {"width": width, "height": height}
