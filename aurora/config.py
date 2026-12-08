@@ -9,6 +9,7 @@ from typing import Any
 @dataclass
 class ModelConfig:
     vocab_size: int = 256
+    tokenizer: str = "byte-v1"
     block_size: int = 128
     d_model: int = 128
     n_heads: int = 4
@@ -16,8 +17,12 @@ class ModelConfig:
     dropout: float = 0.1
 
     def __post_init__(self) -> None:
-        if self.vocab_size != 256:
-            raise ValueError("The baseline ByteTokenizer requires vocab_size=256.")
+        if self.tokenizer == "byte-v1" and self.vocab_size != 256:
+            raise ValueError("byte-v1 requires vocab_size=256.")
+        if self.tokenizer == "sentencepiece-v1" and self.vocab_size < 300:
+            raise ValueError("sentencepiece-v1 requires vocab_size >= 300 with byte fallback.")
+        if self.tokenizer not in {"byte-v1", "sentencepiece-v1"}:
+            raise ValueError("tokenizer must be byte-v1 or sentencepiece-v1.")
         if self.block_size < 2:
             raise ValueError("block_size must be at least 2.")
         if self.d_model < 1 or self.n_heads < 1 or self.n_layers < 1:
