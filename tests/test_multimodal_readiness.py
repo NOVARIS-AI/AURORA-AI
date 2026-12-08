@@ -69,7 +69,7 @@ def test_readiness_audit_rejects_symlinked_artifacts(tmp_path):
 def test_readiness_reports_native_audio_and_video_separately_from_text_metadata(tmp_path):
     staging = tmp_path / "staging"
     staging.mkdir()
-    audio = b"RIFF" + b"\x00" * 20
+    audio = b"RIFF" + b"\x00" * 4 + b"WAVE" + b"\x00" * 12
     video = b"\x00\x00\x00\x18ftypisom" + b"\x00" * 20
     text = b"caption only"
     records = []
@@ -93,3 +93,23 @@ def test_readiness_reports_native_audio_and_video_separately_from_text_metadata(
     assert lanes["audio_speech"]["native_media_payloads_staged"] == 1
     assert lanes["video_motion"]["native_media_payloads_staged"] == 1
     assert lanes["video_motion"]["payload_samples_staged"] == 2
+
+
+def test_readiness_rejects_media_type_without_matching_container_signature(tmp_path):
+    staging = tmp_path / "staging"
+    staging.mkdir()
+    raw = b"caption text, not an MP4 file"
+    (staging / "fake.bin").write_bytes(raw)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({"purpose":"aurora_multimodal_candidate_staging","records":[{
+        "sample_id":"fake-video","source_id":"source","modality":"video","artifact_ref":"fake.bin",
+        "media_type":"video/mp4","content_sha256":hashlib.sha256(raw).hexdigest(),
+        "metadata":{"source_lane":"video_motion"},
+    }]}), encoding="utf-8")
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes":[]}), encoding="utf-8")
+    report = audit_multimodal_readiness(manifest, staging, discovery)
+    assert report["verified_payload_samples"] == 0
+    assert report["native_media_counts"] == {}
+    assert report["invalid_samples"][0]["reason"] == "native_media_signature_mismatch"
+    assert report["gates"]["payload_integrity"] == "blocked"
