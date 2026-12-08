@@ -50,7 +50,11 @@ def discover_hf_datasets(config_path:str|Path,limit_per_query:int=12,
             try:
                 info=api.dataset_info(repo_id)
                 item=_candidate(info,"curated_seed","curated_seed")
-                if item:found[item["repo_id"]]=item
+                if item:
+                    preferred_config = lane.get("seed_configs", {}).get(repo_id)
+                    if isinstance(preferred_config, str) and preferred_config:
+                        item["config_name"] = preferred_config
+                    found[item["repo_id"]]=item
             except Exception as exc:
                 seed_errors.append({"repo_id":repo_id,"error":f"{type(exc).__name__}: {str(exc)[:240]}"})
         for query in lane.get("queries",[]):
