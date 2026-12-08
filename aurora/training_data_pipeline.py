@@ -86,7 +86,7 @@ def prepare_foundation_dataset(
     }
     if mixture.get("schema_version", 1) != 1:
         raise DataPipelineError("Unsupported data-mixture configuration schema.")
-    for field in ("language_weights", "source_weights"):
+    for field in ("language_weights", "source_weights", "lane_weights", "modality_weights"):
         values = mixture.get(field, {})
         if not isinstance(values, dict):
             raise DataPipelineError(f"Mixture {field} must be an object.")
@@ -209,9 +209,17 @@ def prepare_foundation_dataset(
 
     language_weights = mixture.get("language_weights", {})
     source_weights = mixture.get("source_weights", {})
-    # Weights are explicit sampler instructions, not claims of realized training proportions.
+    lane_weights = mixture.get("lane_weights", {})
+    modality_weights = mixture.get("modality_weights", {})
+    # Multiplicative factors let the same sampler balance lanes, modalities,
+    # languages and individual sources without duplicating or dropping records.
     for row in prepared:
-        row["sampling_weight"] = float(language_weights.get(row["language"], 1.0)) * float(source_weights.get(str(row["source"]), 1.0))
+        row["sampling_weight"] = (
+            float(language_weights.get(row["language"], 1.0))
+            * float(source_weights.get(str(row["source"]), 1.0))
+            * float(lane_weights.get(str(row.get("lane", "unclassified")), 1.0))
+            * float(modality_weights.get(str(row.get("modality", "text")), 1.0))
+        )
 
     language_weight_totals: Counter[str] = Counter()
     source_weight_totals: Counter[str] = Counter()
@@ -267,7 +275,7 @@ def prepare_foundation_dataset(
         "tokenizer_sha256": tokenizer_digest,
         "mixture_config": mixture,
         "samples": prepared,
-        "preparation_note": "Prepared data only. Rights status is inherited from the exact external receipt; this pipeline does not grant rights. Near-duplicate flags are advisory. Sampling weights require a compatible weighted sampler in the trainer.",
+        "preparation_note": "Prepared data only. Rights status is inherited from the exact external receipt; this pipeline does not grant rights. Near-duplicate flags are advisory. Sampling weights are consumed by the native byte-level trainer from samples[].sampling_weight.",
     }
     report = {
         "schema_version": 1,
@@ -282,13 +290,15 @@ def prepare_foundation_dataset(
         "language_token_counts": dict(sorted(token_counts.items())),
         "simulated_language_sampling_share": mixture_simulation["language_share"],
         "simulated_source_sampling_share": mixture_simulation["source_share"],
+        "weighted_sampling_enabled": True,
+        "weight_dimensions": ["lane", "modality", "language", "source"],
         "source_document_counts": dict(sorted(source_counts.items())),
         "split_document_counts": dict(sorted(split_counts.items())),
         "tokenizer_sha256": tokenizer_digest,
         "rights_receipt": rights,
         "training_started": False,
         "weights_changed": False,
-        "note": "Language is read from explicit source metadata; und means unknown. No geographic or language identity is inferred. Sampling weights are emitted as experiment instructions and are not applied by the current trainer.",
+        "note": "Language is read from explicit source metadata; und means unknown. No geographic or language identity is inferred. Sampling weights are written per document and consumed by the native byte-level trainer; realized proportions depend on the actual training draw.",
     }
     (output / "dataset-manifest.json").write_text(json.dumps(output_manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     (output / "training-rights-receipt.json").write_text(json.dumps(scoped_rights_payload, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
