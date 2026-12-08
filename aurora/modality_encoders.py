@@ -116,8 +116,8 @@ class AuroraSymbolicEncoder(nn.Module):
 
     def __init__(self, *, embed_dim: int = 128, vocab_size: int = 256) -> None:
         super().__init__()
-        if vocab_size != 256 or embed_dim < 1:
-            raise ValueError("The current byte tokenizer requires vocab_size=256 and positive embed_dim.")
+        if vocab_size < 2 or embed_dim < 1:
+            raise ValueError("vocab_size must be >=2 and embed_dim positive.")
         self.embedding = nn.Embedding(vocab_size, embed_dim)
         self.position = nn.Embedding(4096, embed_dim)
         self.norm = nn.LayerNorm(embed_dim)
@@ -128,8 +128,8 @@ class AuroraSymbolicEncoder(nn.Module):
         batch, length = token_ids.shape
         if batch < 1 or length < 1 or length > 4096:
             raise ValueError("symbolic sequence length must be between 1 and 4096.")
-        if token_ids.min() < 0 or token_ids.max() >= 256:
-            raise ValueError("byte token IDs must be in the range [0,255].")
+        if token_ids.min() < 0 or token_ids.max() >= self.embedding.num_embeddings:
+            raise ValueError(f"token IDs must be in [0,{self.embedding.num_embeddings - 1}].")
         positions = torch.arange(length, device=token_ids.device)
         return self.norm(self.embedding(token_ids) + self.position(positions).unsqueeze(0))
 
