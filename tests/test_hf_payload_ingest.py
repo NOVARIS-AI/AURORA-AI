@@ -1,0 +1,112 @@
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+from aurora.hf_payload_ingest import ingest_hf_payload_candidates
+
+
+REVISION = "a" * 40
+
+
+class FakeHub:
+    def __init__(self, token=None):
+        pass
+
+    def dataset_info(self, repo_id):
+        return SimpleNamespace(
+            sha=REVISION,
+            cardData={"license": "mit"},
+            gated=False,
+            private=False,
+        )
+
+
+def install_fakes(monkeypatch, tmp_path, rows):
+    readme = tmp_path / "README.md"
+    readme.write_text("Dataset documentation. Original dataset contents and terms described here.", encoding="utf-8")
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(
+        HfApi=FakeHub,
+        hf_hub_download=lambda **kwargs: str(readme),
+    ))
+    calls = []
+    def load_dataset(repo_id, *, split, streaming, revision, token=None):
+        calls.append((repo_id, split, streaming, revision))
+        return iter(rows)
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(load_dataset=load_dataset))
+    return calls
+
+
+def test_payload_ingest_stages_pinned_text_but_never_approves_training(tmp_path, monkeypatch):
+    calls = install_fakes(monkeypatch, tmp_path, [
+        {"text": "AURORA learns from a bounded public text sample."},
+        {"text": "Second independent sample."},
+    ])
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "text_language",
+        "candidates": [{
+            "repo_id": "org/public-text",
+            "revision": REVISION,
+            "training_candidate": True,
+            "license_claim": "MIT",
+        }],
+    }]}), encoding="utf-8")
+    output = tmp_path / "out"
+    report = ingest_hf_payload_candidates(discovery, output_dir=output, max_datasets=2, rows_per_dataset=2)
+    assert calls == [("org/public-text", "train", True, REVISION)]
+    assert report["samples_staged"] == 2
+    manifest = json.loads((output / "manifest.json").read_text())
+    assert manifest["training_approved"] is False
+    assert manifest["training_started"] is False
+    assert all(row["metadata"]["training_status"] == "not_approved" for row in manifest["records"])
+    assert all((output / "staging" / row["artifact_ref"]).is_file() for row in manifest["records"])
+
+
+def test_payload_ingest_skips_non_allowlisted_sources(tmp_path, monkeypatch):
+    class RestrictedHub(FakeHub):
+        def dataset_info(self, repo_id):
+            return SimpleNamespace(
+                sha=REVISION,
+                cardData={"license": "cc-by-nc-4.0"},
+                gated=False,
+                private=False,
+            )
+    readme = tmp_path / "README.md"
+    readme.write_text("Non-commercial research only.", encoding="utf-8")
+    monkeypatch.setitem(sys.modules, "huggingface_hub", SimpleNamespace(
+        HfApi=RestrictedHub,
+        hf_hub_download=lambda **kwargs: str(readme),
+    ))
+    calls = []
+    monkeypatch.setitem(sys.modules, "datasets", SimpleNamespace(
+        load_dataset=lambda *args, **kwargs: calls.append((args, kwargs)) or iter([{"text": "not ingested"}])
+    ))
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "text_language",
+        "candidates": [{"repo_id": "org/restricted", "revision": REVISION, "training_candidate": True}],
+    }]}), encoding="utf-8")
+    report = ingest_hf_payload_candidates(discovery, output_dir=tmp_path / "out")
+    assert report["samples_staged"] == 0
+    assert calls == []
+    assert report["outcomes"][0]["status"] == "skipped_license_or_access_policy"
+
+
+def test_payload_ingest_skips_repo_when_revision_changes(tmp_path, monkeypatch):
+    calls = install_fakes(monkeypatch, tmp_path, [{"text": "must not load"}])
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": [{
+        "lane": "text_language",
+        "candidates": [{
+            "repo_id": "org/changed",
+            "revision": "b" * 40,
+            "training_candidate": True,
+        }],
+    }]}), encoding="utf-8")
+    report = ingest_hf_payload_candidates(discovery, output_dir=tmp_path / "out")
+    assert report["samples_staged"] == 0
+    assert calls == []
+    assert report["outcomes"][0]["status"] == "skipped_revision_changed_since_discovery"
