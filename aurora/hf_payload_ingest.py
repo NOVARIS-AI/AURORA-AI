@@ -1,0 +1,341 @@
+"""Bounded, license-screened Hugging Face payload staging for AURORA.
+
+Only exact permissive metadata claims are considered for staging. Every dataset
+is rechecked and pinned before streaming. Staged samples remain pending: this
+module never creates AAIA decisions, rights receipts, training approval, or
+training jobs. Remote dataset code is not enabled.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import struct
+import wave
+from pathlib import Path
+from typing import Any
+
+from aurora.source_policy import classify_source_metadata
+
+
+class HFPayloadIngestError(ValueError):
+    """Invalid bounded Hub payload-ingest request."""
+
+
+_LANE_MODALITY = {
+    "text_language": "text",
+    "code_software": "code",
+    "mathematics": "mathematics",
+    "images_diagrams": "images",
+    "structured_data": "tables",
+    "audio_speech": "audio",
+    "music": "music",
+    "video_motion": "video",
+    "science_physics": "scientific_data",
+    "biology_microscopy": "biological_sequences",
+    "chemistry_molecules": "scientific_data",
+    "geospatial": "geospatial",
+    "sensors_timeseries": "sensor_timeseries",
+    "robotics_actions": "robotics_actions",
+    "three_d_spatial": "3d_geometry",
+    "graphs_networks": "graphs_knowledge",
+    "documents": "documents",
+    "haptics": "spatial_motion",
+    "real_time_streams": "video",
+    "long_context_memory": "documents",
+}
+_TEXT_KEYS = (
+    "text", "content", "document", "body", "question", "answer",
+    "caption", "transcript", "description", "prompt", "problem",
+    "solution", "code", "completion",
+)
+
+
+def _safe_text(row: dict[str, Any]) -> str:
+    parts: list[str] = []
+    for key in _TEXT_KEYS:
+        value = row.get(key)
+        if isinstance(value, str) and value.strip():
+            parts.append(f"{key}: {value.strip()}")
+    return "\n\n".join(parts)[:100_000]
+
+
+def _image_bytes(value: Any) -> tuple[bytes, int, int] | None:
+    if isinstance(value, dict):
+        raw = value.get("bytes")
+        if isinstance(raw, (bytes, bytearray)):
+            try:
+                from PIL import Image
+                with Image.open(io.BytesIO(raw)) as image:
+                    width, height = image.size
+                    out = io.BytesIO()
+                    image.convert("RGB").save(out, format="PNG")
+                    return out.getvalue(), width, height
+            except Exception:
+                return None
+        value = value.get("path")
+    try:
+        from PIL import Image
+        if hasattr(value, "save") and hasattr(value, "size"):
+            image = value
+            width, height = image.size
+            out = io.BytesIO()
+            image.convert("RGB").save(out, format="PNG")
+            return out.getvalue(), width, height
+        if isinstance(value, str) and Path(value).is_file():
+            with Image.open(value) as image:
+                width, height = image.size
+                out = io.BytesIO()
+                image.convert("RGB").save(out, format="PNG")
+                return out.getvalue(), width, height
+    except Exception:
+        return None
+    return None
+
+
+def _audio_bytes(value: Any) -> tuple[bytes, int] | None:
+    if not isinstance(value, dict):
+        return None
+    samples = value.get("array")
+    rate = value.get("sampling_rate")
+    if isinstance(rate, bool) or not isinstance(rate, int) or rate < 1:
+        return None
+    if hasattr(samples, "tolist"):
+        samples = samples.tolist()
+    if not isinstance(samples, list) or not samples:
+        return None
+    if isinstance(samples[0], list):
+        channels = len(samples[0])
+        if channels not in (1, 2) or any(not isinstance(row, list) or len(row) != channels for row in samples):
+            return None
+        frames = samples
+    else:
+        channels = 1
+        frames = [[sample] for sample in samples]
+    pcm = bytearray()
+    for frame in frames:
+        for sample in frame:
+            try:
+                number = float(sample)
+            except (TypeError, ValueError):
+                return None
+            if not math.isfinite(number):
+                return None
+            number = max(-1.0, min(1.0, number))
+            pcm.extend(struct.pack("<h", round(number * 32767)))
+    out = io.BytesIO()
+    with wave.open(out, "wb") as handle:
+        handle.setnchannels(channels)
+        handle.setsampwidth(2)
+        handle.setframerate(rate)
+        handle.writeframes(bytes(pcm))
+    return out.getvalue(), rate
+
+
+def _json_safe(value: Any, depth: int = 0) -> Any:
+    if depth > 5:
+        return "[MAX_DEPTH]"
+    if value is None or isinstance(value, (str, bool, int, float)):
+        return value
+    if isinstance(value, dict):
+        result = {}
+        for key, item in list(value.items())[:80]:
+            name = str(key)[:100]
+            if re.search(r"(password|secret|api.?key|access.?token)", name, re.I):
+                result[name] = "[REDACTED]"
+            elif isinstance(item, (bytes, bytearray)):
+                result[name] = "[BINARY_PAYLOAD_OMITTED]"
+            else:
+                result[name] = _json_safe(item, depth + 1)
+        return result
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item, depth + 1) for item in value[:80]]
+    if hasattr(value, "tolist"):
+        return _json_safe(value.tolist(), depth + 1)
+    return str(value)[:500]
+
+
+def _materialize_row(row: dict[str, Any], lane: str) -> tuple[str, bytes, str, dict[str, Any]] | None:
+    modality = _LANE_MODALITY.get(lane)
+    if modality is None:
+        return None
+    if modality == "images":
+        for key, value in row.items():
+            if "image" in str(key).lower():
+                result = _image_bytes(value)
+                if result:
+                    raw, width, height = result
+                    return modality, raw, "image/png", {"width": width, "height": height}
+    if modality in {"audio", "music"}:
+        for key, value in row.items():
+            if any(term in str(key).lower() for term in ("audio", "sound", "music")):
+                result = _audio_bytes(value)
+                if result:
+                    raw, rate = result
+                    return modality, raw, "audio/wav", {"sample_rate_hz": rate}
+    text = _safe_text(row)
+    if not text:
+        # Structured rows remain JSON evidence, not silently coerced to numeric tensors.
+        serial = json.dumps(_json_safe(row), ensure_ascii=False, sort_keys=True)
+        if len(serial) < 2:
+            return None
+        return "text", (serial + "\n").encode("utf-8"), "application/json", {"source_lane": lane, "representation": "structured_metadata_text"}
+    media_type = "text/x-source-code" if modality == "code" else "text/plain"
+    return modality, text.encode("utf-8"), media_type, {"source_lane": lane}
+
+
+def ingest_hf_payload_candidates(
+    discovery_report_path: str | Path,
+    *,
+    output_dir: str | Path,
+    max_datasets: int = 12,
+    rows_per_dataset: int = 8,
+    token: str | None = None,
+) -> dict[str, Any]:
+    """Stream bounded examples from permissive, public Hub datasets into pending staging."""
+    if not 1 <= max_datasets <= 40 or not 1 <= rows_per_dataset <= 100:
+        raise HFPayloadIngestError("max_datasets must be 1..40 and rows_per_dataset 1..100.")
+    try:
+        report = json.loads(Path(discovery_report_path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HFPayloadIngestError(f"Cannot read discovery report: {exc}") from exc
+    lanes = report.get("lanes") if isinstance(report, dict) else None
+    if not isinstance(lanes, list):
+        raise HFPayloadIngestError("Discovery report must contain lanes.")
+
+    from datasets import load_dataset
+    from huggingface_hub import HfApi, hf_hub_download
+
+    hub = HfApi(token=token or os.environ.get("HF_TOKEN") or None)
+    root = Path(output_dir)
+    staging = root / "staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    records: list[dict[str, Any]] = []
+    outcomes: list[dict[str, Any]] = []
+    visited: set[str] = set()
+
+    ordered = []
+    for lane_item in lanes:
+        lane_name = lane_item.get("lane")
+        for candidate in lane_item.get("candidates", []):
+            if isinstance(candidate, dict) and candidate.get("training_candidate") is True:
+                ordered.append((lane_name, candidate))
+    ordered.sort(key=lambda item: (item[0], -(item[1].get("downloads") or 0), item[1].get("repo_id", "")))
+
+    for lane_name, candidate in ordered:
+        repo_id = candidate.get("repo_id")
+        if len(visited) >= max_datasets:
+            break
+        if not isinstance(repo_id, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo_id) or repo_id in visited:
+            continue
+        visited.add(repo_id)
+        outcome = {"dataset_id": repo_id, "lane": lane_name, "status": "pending", "rows_staged": 0}
+        try:
+            info = hub.dataset_info(repo_id)
+            revision = getattr(info, "sha", None)
+            if not isinstance(revision, str) or not re.fullmatch(r"[0-9a-fA-F]{40}", revision):
+                outcome["status"] = "skipped_unpinned_revision"
+                outcomes.append(outcome)
+                continue
+            if candidate.get("revision") and candidate["revision"] != revision:
+                outcome["status"] = "skipped_revision_changed_since_discovery"
+                outcomes.append(outcome)
+                continue
+            card = getattr(info, "cardData", None) or {}
+            if not isinstance(card, dict):
+                card = dict(card) if hasattr(card, "items") else {}
+            readme = ""
+            try:
+                readme_path = hf_hub_download(
+                    repo_id=repo_id, filename="README.md", repo_type="dataset",
+                    revision=revision, token=token or os.environ.get("HF_TOKEN") or None,
+                )
+                readme = Path(readme_path).read_text(encoding="utf-8", errors="replace")[:200_000]
+            except Exception:
+                pass
+            policy = classify_source_metadata(
+                card.get("license"), readme,
+                gated=bool(getattr(info, "gated", False)),
+                private=bool(getattr(info, "private", False)),
+            )
+            outcome["license_policy"] = policy
+            if not policy.get("training_candidate"):
+                outcome["status"] = "skipped_license_or_access_policy"
+                outcomes.append(outcome)
+                continue
+            dataset = load_dataset(
+                repo_id, split="train", streaming=True, revision=revision,
+                token=token or os.environ.get("HF_TOKEN") or None,
+            )
+            for index, row in enumerate(dataset):
+                if index >= rows_per_dataset:
+                    break
+                if not isinstance(row, dict):
+                    continue
+                materialized = _materialize_row(row, str(lane_name))
+                if materialized is None:
+                    continue
+                modality, raw, media_type, metadata = materialized
+                digest = hashlib.sha256(raw).hexdigest()
+                sample_id = f"hf-{hashlib.sha256(f'{repo_id}@{revision}:{index}:{digest}'.encode()).hexdigest()[:24]}"
+                filename = f"{sample_id}.bin" if media_type.startswith(("image/", "audio/")) else f"{sample_id}.txt"
+                (staging / filename).write_bytes(raw)
+                records.append({
+                    "sample_id": sample_id,
+                    "source_id": f"huggingface:{repo_id}@{revision}",
+                    "modality": modality,
+                    "artifact_ref": filename,
+                    "media_type": media_type,
+                    "content_sha256": digest,
+                    "metadata": {
+                        **metadata,
+                        "source_lane": lane_name,
+                        "source_repo": repo_id,
+                        "source_revision": revision,
+                        "license_claim": policy.get("license"),
+                        "rights_status": "pending",
+                        "privacy_status": "not_independently_reviewed",
+                        "quality_status": "not_independently_reviewed",
+                        "training_status": "not_approved",
+                    },
+                })
+                outcome["rows_staged"] += 1
+            outcome["status"] = "staged_pending_review" if outcome["rows_staged"] else "no_supported_rows"
+        except Exception as exc:
+            outcome["status"] = "source_or_format_error"
+            outcome["error"] = f"{type(exc).__name__}: {str(exc)[:240]}"
+        outcomes.append(outcome)
+
+    manifest = {
+        "schema_version": 1,
+        "purpose": "aurora_multimodal_candidate_staging",
+        "records": records,
+        "training_approved": False,
+        "training_started": False,
+        "weights_changed": False,
+        "policy": {
+            "metadata_allowlist_only": True,
+            "revision_pinned": True,
+            "remote_dataset_code_enabled": False,
+            "payloads_materialized": True,
+            "rights_status": "pending",
+            "note": "Permissive metadata screening is a discovery filter, not legal clearance. Samples must pass privacy, quality, AAIA, split and exact-sample rights gates before training.",
+        },
+    }
+    (root / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    result = {
+        "schema_version": 1,
+        "datasets_attempted": len(outcomes),
+        "datasets_staged": sum(item["rows_staged"] > 0 for item in outcomes),
+        "samples_staged": len(records),
+        "outcomes": outcomes,
+        "training_approved": False,
+        "training_started": False,
+        "weights_changed": False,
+        "files": {"manifest": str(root / "manifest.json"), "staging_root": str(staging)},
+    }
+    (root / "ingest-report.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return result
