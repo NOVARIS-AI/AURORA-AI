@@ -367,7 +367,7 @@ def test_image_materializer_handles_lists_of_encoded_image_features():
     assert result[0] == "images"
     assert result[2] == "image/png"
     assert result[3] == {"width": 3, "height": 2}
-    assert result[1].startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+    assert result[1].startswith(b"\x89PNG\r\n\x1a\n")
 
 
 def test_text_metadata_is_not_mislabeled_as_geospatial_payload():
