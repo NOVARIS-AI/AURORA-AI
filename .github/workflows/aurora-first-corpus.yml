@@ -86,6 +86,13 @@ jobs:
             --output reports/huggingface-dataset-discovery.json \
             --limit-per-query 12 \
             --max-per-lane 40
+      - name: Stage bounded real payload examples from permissively screened Hub sources
+        run: |
+          python scripts/ingest_hf_payload_candidates.py \\
+            --discovery-report reports/huggingface-dataset-discovery.json \\
+            --output-dir data/hf-payload-candidates \\
+            --max-datasets 12 \\
+            --rows-per-dataset 8
       - name: Build first cross-family corpus sample
         run: |
           python scripts/run_frontier_corpus_isolated.py \
