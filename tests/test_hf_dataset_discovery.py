@@ -1,6 +1,7 @@
 from __future__ import annotations
 from types import SimpleNamespace
 import json
+import sys
 from aurora.hf_dataset_discovery import discover_hf_datasets
 
 class FakeApi:
@@ -13,8 +14,8 @@ class FakeApi:
         ]
 
 def test_discovery_finds_multiple_repos_per_lane_and_keeps_training_unauthorized(tmp_path,monkeypatch):
-    import huggingface_hub
-    monkeypatch.setattr(huggingface_hub,"HfApi",FakeApi)
+    from types import SimpleNamespace
+    monkeypatch.setitem(sys.modules,"huggingface_hub",SimpleNamespace(HfApi=FakeApi))
     config=tmp_path/"config.json"
     config.write_text(json.dumps({"lanes":[{"lane":"audio_speech","queries":["speech","ASR"]}]}))
     report=discover_hf_datasets(config,limit_per_query=5,max_per_lane=10)
@@ -25,11 +26,11 @@ def test_discovery_finds_multiple_repos_per_lane_and_keeps_training_unauthorized
     assert report["payloads_downloaded"] is False
 
 def test_discovery_handles_query_failures(tmp_path,monkeypatch):
-    import huggingface_hub
     class BrokenApi:
         def __init__(self,token=None): pass
         def list_datasets(self,**kwargs): raise RuntimeError("offline")
-    monkeypatch.setattr(huggingface_hub,"HfApi",BrokenApi)
+    from types import SimpleNamespace
+    monkeypatch.setitem(sys.modules,"huggingface_hub",SimpleNamespace(HfApi=BrokenApi))
     config=tmp_path/"config.json"
     config.write_text(json.dumps({"lanes":[{"lane":"music","queries":["music"]}]}))
     report=discover_hf_datasets(config)
