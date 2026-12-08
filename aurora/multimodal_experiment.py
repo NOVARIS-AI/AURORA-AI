@@ -40,7 +40,9 @@ def _balanced_sample_order(samples: list[VerifiedSample], seed: int) -> list[Ver
         source_counts = Counter(getattr(sample, "source_id", sample.sample_id) for sample in group)
         weights: list[float] = []
         for sample in group:
-            source_id = getattr(sample, "source_id", sample.sample_id)\n            metadata = getattr(sample, "metadata", {})\n            explicit = metadata.get("sampling_weight", 1.0)
+            source_id = getattr(sample, "source_id", sample.sample_id)
+            metadata = getattr(sample, "metadata", {})
+            explicit = metadata.get("sampling_weight", 1.0)
             if isinstance(explicit, bool) or not isinstance(explicit, (int, float)) or not math.isfinite(float(explicit)) or explicit <= 0:
                 raise MultimodalExperimentError(
                     f"Sample {sample.sample_id} has an invalid positive sampling_weight."
