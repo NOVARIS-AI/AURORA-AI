@@ -221,6 +221,7 @@ def train_text_model(
     device_name: str = "auto",
     resume_from: str | Path | None = None,
     allow_small_corpus_experiment: bool = False,
+    tokenizer_model_path: str | Path | None = None,
 ) -> dict[str, Any]:
     if min(max_steps, eval_interval, eval_batches, batch_size, gradient_accumulation) < 1:
         raise ValueError("Training step, evaluation, batch and accumulation values must be positive.")
