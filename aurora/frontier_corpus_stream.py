@@ -157,10 +157,18 @@ def _load_stream(source: dict[str, Any]) -> Iterable[dict[str, Any]]:
 
         # Preserve image bytes as lazy references; never decode/write them here.
         try:
-            from datasets import Image as HFImage
+            from datasets import Image as HFImage, Sequence as HFSequence
             for column, feature in (getattr(dataset, "features", None) or {}).items():
-                if type(feature).__name__.lower() == "image":
-                    dataset = dataset.cast_column(column, HFImage(decode=False))
+                feature_name = type(feature).__name__.lower()
+                nested = getattr(feature, "feature", None)
+                if feature_name == "image":
+                    lazy_feature = HFImage(decode=False)
+                elif nested is not None and type(nested).__name__.lower() == "image":
+                    lazy_feature = HFSequence(feature=HFImage(decode=False),
+                                              length=getattr(feature, "length", -1))
+                else:
+                    continue
+                dataset = dataset.cast_column(column, lazy_feature)
         except (ImportError, AttributeError, TypeError, ValueError):
             pass
         return dataset
