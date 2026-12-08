@@ -55,7 +55,7 @@ def discover_hf_datasets(config_path:str|Path,limit_per_query:int=12,
                 seed_errors.append({"repo_id":repo_id,"error":f"{type(exc).__name__}: {str(exc)[:240]}"})
         for query in lane.get("queries",[]):
             try:
-                items=api.list_datasets(search=query,limit=limit_per_query,full=True,cardData=True)
+                items=api.list_datasets(search=query,limit=limit_per_query,full=True)
                 for info in items:
                     item=_candidate(info,query,"huggingface_hub_search")
                     if item:
