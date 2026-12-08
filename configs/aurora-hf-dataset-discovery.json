@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "purpose": "Discover multiple Hugging Face dataset repositories for every AURORA capability lane. Discovery is metadata-only; no dataset payloads or arbitrary dataset scripts are downloaded or executed.",
+  "settings": {
+    "queries_per_lane": 2,
+    "limit_per_query": 12,
+    "max_candidates_per_lane": 40,
+    "request_timeout_seconds": 20,
+    "training_authorized": false,
+    "training_started": false,
+    "weights_changed": false
+  },
+  "lanes": [
+    {
+      "lane": "text_language",
+      "queries": [
+        "educational text corpus",
+        "multilingual text dataset"
+      ]
+    },
+    {
+      "lane": "code_software",
+      "queries": [
+        "source code dataset",
+        "software engineering code dataset"
+      ]
+    },
+    {
+      "lane": "mathematics",
+      "queries": [
+        "mathematics reasoning dataset",
+        "math problem solving dataset"
+      ]
+    },
+    {
+      "lane": "images_diagrams",
+      "queries": [
+        "image text diagram dataset",
+        "visual question answering dataset"
+      ]
+    },
+    {
+      "lane": "structured_data",
+      "queries": [
+        "table question answering dataset",
+        "tabular reasoning dataset"
+      ]
+    },
+    {
+      "lane": "audio_speech",
+      "queries": [
+        "automatic speech recognition",
+        "multilingual speech audio"
+      ]
+    },
+    {
+      "lane": "music",
+      "queries": [
+        "music caption audio",
+        "music classification"
+      ]
+    },
+    {
+      "lane": "video_motion",
+      "queries": [
+        "video captioning",
+        "human action recognition video"
+      ]
+    },
+    {
+      "lane": "science_physics",
+      "queries": [
+        "scientific question answering",
+        "physics science corpus"
+      ]
+    },
+    {
+      "lane": "biology_microscopy",
+      "queries": [
+        "microscopy bioimage",
+        "protein sequence biology"
+      ]
+    },
+    {
+      "lane": "chemistry_molecules",
+      "queries": [
+        "molecular dataset SMILES",
+        "chemistry molecular properties"
+      ]
+    },
+    {
+      "lane": "geospatial",
+      "queries": [
+        "satellite imagery remote sensing",
+        "geospatial earth observation"
+      ]
+    },
+    {
+      "lane": "sensors_timeseries",
+      "queries": [
+        "time series forecasting",
+        "sensor time series"
+      ]
+    },
+    {
+      "lane": "robotics_actions",
+      "queries": [
+        "robotics manipulation trajectories",
+        "robot action dataset LeRobot"
+      ]
+    },
+    {
+      "lane": "three_d_spatial",
+      "queries": [
+        "3D mesh object dataset",
+        "point cloud 3D shapes"
+      ]
+    },
+    {
+      "lane": "graphs_networks",
+      "queries": [
+        "graph machine learning dataset",
+        "knowledge graph"
+      ]
+    },
+    {
+      "lane": "documents",
+      "queries": [
+        "document question answering OCR",
+        "document layout understanding"
+      ]
+    },
+    {
+      "lane": "haptics",
+      "queries": [
+        "tactile sensing dataset",
+        "touch sensor robotics"
+      ]
+    },
+    {
+      "lane": "real_time_streams",
+      "queries": [
+        "egocentric video temporal dataset",
+        "synchronized multimodal streams"
+      ]
+    },
+    {
+      "lane": "long_context_memory",
+      "queries": [
+        "long context text dataset",
+        "long document benchmark"
+      ]
+    }
+  ]
+}
