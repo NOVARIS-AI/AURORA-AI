@@ -97,12 +97,21 @@ jobs:
           set -euo pipefail
           python scripts/build_discovery_rights_report.py --discovery data/dataset-discovery/dataset-discovery.json --output data/dataset-discovery/open-data-eligibility.json
 
+      - name: Resolve latest successful bootstrap training run
+        id: bootstrap
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh run list --workflow aurora-bootstrap-training.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')"
+          test -n "$run_id" || { echo "::error::No successful AURORA bootstrap training artifact was found."; exit 1; }
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
       - name: Retrieve the previous bootstrap checkpoint for inspection
         uses: actions/download-artifact@v4
         with:
           name: aurora-first-bootstrap-training
           repository: ${{ github.repository }}
-          run-id: 47602774022
+          run-id: ${{ steps.bootstrap.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: runs/bootstrap
 
