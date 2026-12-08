@@ -269,9 +269,20 @@ def ingest_hf_payload_candidates(
                 outcome["status"] = "skipped_revision_changed_since_discovery"
                 outcomes.append(outcome)
                 continue
-            card = getattr(info, "cardData", None) or {}
+            card = getattr(info, "cardData", None) or getattr(info, "card_data", None) or {}
             if not isinstance(card, dict):
-                card = dict(card) if hasattr(card, "items") else {}
+                if hasattr(card, "to_dict"):
+                    try:
+                        card = card.to_dict()
+                    except Exception:
+                        card = {}
+                elif hasattr(card, "items"):
+                    try:
+                        card = dict(card.items())
+                    except Exception:
+                        card = {}
+                else:
+                    card = {}
             readme = ""
             try:
                 readme_path = hf_hub_download(
