@@ -275,3 +275,20 @@ def test_weighted_batch_sampling_respects_document_weights(tmp_path):
     finally:
         random.choices = original
     assert calls == [([0, 1], [1.0, 100.0], 3)]
+
+
+
+def test_evaluation_batch_sampling_ignores_training_weights(monkeypatch):
+    import random
+    stream = ByteStream([
+        torch.arange(32, dtype=torch.uint8),
+        torch.arange(32, dtype=torch.uint8),
+    ], [1.0, 100.0])
+    def forbidden(*args, **kwargs):
+        raise AssertionError("evaluation must not use weighted document sampling")
+    monkeypatch.setattr(random, "choices", forbidden)
+    x, y = _batch(
+        stream, batch_size=2, block_size=4, device=torch.device("cpu"),
+        use_weights=False,
+    )
+    assert x.shape == y.shape == (2, 4)
