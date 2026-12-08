@@ -292,3 +292,17 @@ def test_evaluation_batch_sampling_ignores_training_weights(monkeypatch):
         use_weights=False,
     )
     assert x.shape == y.shape == (2, 4)
+
+
+
+def test_load_corpus_uses_sentencepiece_token_ids_without_byte_mapping(tmp_path):
+    class FakeTokenizer:
+        name = "sentencepiece-v1"
+        vocab_size = 512
+        def encode(self, text):
+            return [300, 301, 302, 303]
+    corpus = tmp_path / "corpus"
+    manifest, _ = make_corpus(corpus)
+    _, streams = load_corpus(manifest, corpus, tokenizer=FakeTokenizer())
+    assert streams["train"].chunks[0].dtype == torch.long
+    assert streams["train"].chunks[0].tolist() == [300, 301, 302, 303]
