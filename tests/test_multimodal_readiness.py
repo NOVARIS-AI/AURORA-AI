@@ -61,3 +61,27 @@ def test_readiness_audit_detects_payload_hash_mismatch(tmp_path):
     assert report["verified_payload_samples"] == 0
     assert report["invalid_samples"][0]["reason"] == "sha256_mismatch"
     assert report["gates"]["payload_integrity"] == "blocked"
+
+
+
+def test_readiness_audit_rejects_symlinked_artifacts(tmp_path):
+    staging = tmp_path / "staging"
+    staging.mkdir()
+    outside = tmp_path / "outside.txt"
+    outside.write_bytes(b"outside")
+    (staging / "linked.txt").symlink_to(outside)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text(json.dumps({
+        "purpose": "aurora_multimodal_candidate_staging",
+        "records": [{
+            "sample_id": "symlink-sample", "source_id": "source",
+            "modality": "text", "artifact_ref": "linked.txt",
+            "media_type": "text/plain",
+            "content_sha256": hashlib.sha256(b"outside").hexdigest(),
+            "metadata": {"source_lane": "text_language"},
+        }],
+    }), encoding="utf-8")
+    discovery = tmp_path / "discovery.json"
+    discovery.write_text(json.dumps({"lanes": []}), encoding="utf-8")
+    report = audit_multimodal_readiness(manifest, staging, discovery)
+    assert report["invalid_samples"][0]["reason"] == "artifact_missing_or_outside_staging_root"
