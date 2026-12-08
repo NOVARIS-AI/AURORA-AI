@@ -74,7 +74,9 @@ permissions:
 
 concurrency:
   group: aurora-first-unified-corpus
-  cancel-in-progress: false
+  # A newer commit supersedes an older corpus build; never leave the latest
+  # validated pipeline queued behind a stale or stalled staging run.
+  cancel-in-progress: true
 
 jobs:
   build-first-corpus:
