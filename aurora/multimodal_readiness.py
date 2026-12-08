@@ -36,6 +36,33 @@ _SUPPORTED_DECODERS = (
     | {(name, media) for name in ("audio", "speech", "music") for media in ("audio/wav", "audio/flac", "audio/mpeg", "audio/ogg")}
 )
 
+def _native_media_signature_matches(media_type: str, raw: bytes) -> bool:
+    """Independently check container signatures before counting native media."""
+    if media_type == "audio/wav":
+        return len(raw) >= 12 and raw.startswith(b"RIFF") and raw[8:12] == b"WAVE"
+    if media_type == "audio/flac":
+        return raw.startswith(b"fLaC")
+    if media_type == "audio/ogg":
+        return raw.startswith(b"OggS")
+    if media_type == "audio/mpeg":
+        return raw.startswith(b"ID3") or (
+            len(raw) > 1 and raw[0] == 0xFF and raw[1] & 0xE0 == 0xE0
+        )
+    if media_type == "video/mp4":
+        return len(raw) >= 12 and raw[4:8] == b"ftyp"
+    if media_type == "video/webm":
+        return raw.startswith(b"\\x1aE\\xdf\\xa3")
+    if media_type == "video/quicktime":
+        return len(raw) >= 12 and raw[4:8] == b"ftyp"
+    if media_type == "image/png":
+        return raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+    if media_type == "image/jpeg":
+        return raw.startswith(b"\\xff\\xd8\\xff")
+    if media_type == "image/webp":
+        return len(raw) >= 12 and raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"
+    return True
+
+
 class MultimodalReadinessError(ValueError):
     """Invalid candidate corpus or discovery report."""
 
@@ -99,6 +126,9 @@ def audit_multimodal_readiness(
         raw = path.read_bytes()
         if hashlib.sha256(raw).hexdigest() != digest:
             invalid.append({"sample_id": sample_id, "reason": "sha256_mismatch"})
+            continue
+        if media_type.startswith(("audio/", "video/", "image/")) and not _native_media_signature_matches(media_type, raw):
+            invalid.append({"sample_id": sample_id, "reason": "native_media_signature_mismatch"})
             continue
         metadata = row.get("metadata") if isinstance(row.get("metadata"), dict) else {}
         source_lane = str(metadata.get("source_lane", "unclassified"))
