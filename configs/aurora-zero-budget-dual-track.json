@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "project": "AURORA",
+  "budget_usd": 0,
+  "strategy": "dual_track",
+  "execution": {
+    "priority": "text_first",
+    "multimodal_expansion": "paused",
+    "multimodal_training": "paused",
+    "preserve_existing_multimodal_code_and_artifacts": true,
+    "resume_free_gpu_sessions": true
+  },
+  "foundation_track": {
+    "purpose": "Independent AURORA model trained from random initialization",
+    "config": "configs/model-modern-70m-research.json",
+    "architecture": "RMSNorm + RoPE + grouped-query attention + SwiGLU",
+    "estimated_parameters": 67127808,
+    "tokenizer": "SentencePiece Unigram 32k, byte fallback",
+    "target_processed_training_tokens": 1400000000,
+    "micro_batch_size": 1,
+    "context_tokens": 2048,
+    "gradient_accumulation_steps": 64,
+    "effective_tokens_per_optimizer_step": 131072,
+    "planned_optimizer_steps": 10682,
+    "planned_processed_tokens": 1400111104,
+    "estimated_dense_training_flops_6nd": 588000000000000000,
+    "compute_note": "The 14–55 GPU-hour range is an estimate under assumed effective throughput, not a Kaggle benchmark. Measure tokens/second and memory on the first real session.",
+    "checkpoint_storage": "Private Hugging Face model repository; upload latest/best at evaluation checkpoints; resume only with identical tokenizer, manifest and training configuration.",
+    "comparison_baseline": "Retain configs/model-70m.json byte-v1 for a small matched-compute comparison; modern candidate does not automatically replace it."
+  },
+  "practical_track": {
+    "purpose": "Separate practical model track using existing pretrained open weights",
+    "base_model": "Qwen/Qwen3-0.6B",
+    "license": "Apache-2.0 per upstream Hugging Face model card",
+    "method": "LoRA supervised fine-tuning",
+    "training_data": "permissioned instruction/conversation data with exact file hashes and separate train/validation/test splits",
+    "output": "Private adapter repository; never merge these weights into the Foundation Track."
+  },
+  "storage": {
+    "corpus_repository": "Private Hugging Face dataset repository",
+    "checkpoint_repository": "Private Hugging Face model repository",
+    "github": "Source code and small metadata only; no raw corpus or large checkpoints"
+  },
+  "gates": {
+    "exact_sample_hashes": true,
+    "rights_receipt_required": true,
+    "privacy_and_safety_screening": true,
+    "tokenizer_receipt_required": true,
+    "corpus_minimum_quality_required": true,
+    "no_training_on_unapproved_discovery_samples": true,
+    "no_automatic_checkpoint_promotion": true
+  },
+  "status": {
+    "settings_and_templates_prepared": true,
+    "private_repositories_created": false,
+    "corpus_target_verified": false,
+    "tokenizer_trained": false,
+    "foundation_pretraining_started": false,
+    "practical_lora_training_started": false,
+    "model_weights_changed": false
+  }
+}

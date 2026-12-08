@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "purpose": "Experimental modern dense Transformer candidate; random initialization only, not a replacement checkpoint.",
-  "status": "architecture_candidate_not_pretrained",
+  "purpose": "AURORA Foundation Track: independently initialized modern dense Transformer; text-first, SentencePiece-v1, not yet pretrained.",
+  "status": "active_foundation_track_candidate_not_pretrained",
   "model": {
     "vocab_size": 32000,
-    "block_size": 4096,
+    "block_size": 2048,
     "d_model": 512,
     "n_layers": 18,
     "n_heads": 8,
     "n_kv_heads": 2,
     "ffn_hidden_size": 1408,
-    "dropout": 0.0,
-    "rope_theta": 10000.0,
-    "tokenizer": "sentencepiece-candidate-untrained",
+    "dropout": 0,
+    "rope_theta": 10000,
+    "tokenizer": "sentencepiece-v1",
     "target_parameters": 70000000,
     "max_parameters": 75000000
   },
@@ -25,11 +25,30 @@
     "embedding_weights": "tied",
     "projection_biases": false
   },
+  "training": {
+    "objective": "causal_next_token_prediction",
+    "target_training_tokens": 1400000000,
+    "effective_tokens_per_optimizer_step": 131072,
+    "planned_optimizer_steps": 10682,
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 64,
+    "evaluation_interval_steps": 500,
+    "evaluation_batches": 4,
+    "warmup_steps": 1000,
+    "learning_rate_peak": 0.0003,
+    "learning_rate_minimum": 0.00003,
+    "weight_decay": 0.1,
+    "gradient_clip_norm": 1,
+    "precision": "bf16_when_supported_else_fp16",
+    "resume_across_free_gpu_sessions": true,
+    "note": "1.4B is a target, not a claim that the required corpus exists or training has run. Measure actual throughput and memory on Kaggle."
+  },
   "promotion": {
     "replaces_byte_v1_baseline": false,
-    "tokenizer_migration_authorized": false,
-    "training_authorized": false,
+    "tokenizer_migration_authorized": true,
+    "training_authorized": true,
     "requires_matched_compute_and_data_comparison": true,
-    "requires_per_language_and_domain_evaluation": true
+    "requires_per_language_and_domain_evaluation": true,
+    "note": "User selected this research route. Runtime still requires exact-sample rights, corpus integrity, tokenizer provenance and minimum corpus quality."
   }
 }

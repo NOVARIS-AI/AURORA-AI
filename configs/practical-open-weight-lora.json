@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "track": "AURORA_PRACTICAL",
+  "purpose": "Separate practical model track; never merge third-party pretrained weights into the Foundation Track.",
+  "base_model": {
+    "repo_id": "Qwen/Qwen3-0.6B",
+    "model_card": "https://huggingface.co/Qwen/Qwen3-0.6B",
+    "declared_license": "Apache-2.0",
+    "use_remote_code": false
+  },
+  "adaptation": {
+    "method": "LoRA",
+    "task": "supervised_instruction_finetuning",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "max_sequence_length": 1024,
+    "micro_batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "learning_rate": 0.0002,
+    "epochs": 1,
+    "precision": "fp16_on_T4"
+  },
+  "data": {
+    "format": "JSONL chat messages",
+    "required_splits": [
+      "train.jsonl",
+      "validation.jsonl",
+      "test.jsonl"
+    ],
+    "require_exact_file_hashes": true,
+    "require_source_and_license_metadata": true,
+    "require_train_validation_test_separation": true
+  },
+  "storage": {
+    "dataset_repo_type": "dataset",
+    "model_repo_type": "model",
+    "require_private_repositories": true
+  },
+  "status": "template_prepared_not_trained"
+}

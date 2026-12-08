@@ -11,50 +11,132 @@
     "evidence_required_before_adopting_architecture_changes": true,
     "no_unverified_frontier_capability_claims": true
   },
+  "execution_priority": {
+    "strategy": "dual_track",
+    "text_first": true,
+    "foundation_track": "train_aurora_own_weights_from_scratch",
+    "practical_track": "fine_tune_separate_open_weight_model_with_lora",
+    "multimodal_expansion": "paused",
+    "multimodal_code_and_artifacts": "preserved_but_not_expanded_or_trained_during_text_first_phase",
+    "practical_track_weights_must_never_be_merged_into_foundation_track": true
+  },
   "text_baseline": {
-    "model_family": "dense_decoder_only_transformer",
-    "current_config": "configs/model-70m.json",
-    "current_parameters": 70405120,
-    "current_tokenizer": "byte-v1",
+    "model_family": "modern_dense_decoder_only_transformer",
+    "current_config": "configs/model-modern-70m-research.json",
+    "current_parameters": 67127808,
+    "current_tokenizer": "sentencepiece-v1",
     "current_context_tokens": 2048,
-    "status": "implemented_random_initialization_until_valid_training_run",
+    "status": "selected_research_candidate_random_initialization_until_valid_training_run",
+    "compatibility_baseline": "configs/model-70m.json (byte-v1, retained for matched comparison)",
     "known_limitations": [
-      "byte-level tokenization is inefficient compared with subword tokenization for many languages",
-      "current scalable model is a baseline, not a frontier architecture",
-      "no meaningful foundation pretraining has been completed"
+      "no meaningful foundation pretraining has been completed",
+      "1.4B processed-token target requires a substantially larger qualified text corpus",
+      "free GPU availability and throughput are variable"
     ]
   },
   "architecture_hypotheses": [
-    {"id":"dense-transformer-baseline","priority":1,"components":["causal_self_attention","learned_position_embedding","gelu_feed_forward","pre_norm_transformer_layers"],"status":"implemented_baseline","acceptance":"reproducible_loss_and_throughput_baseline"},
-    {"id":"modern-dense-transformer","priority":2,"components":["rmsnorm","rotary_position_embedding","grouped_query_attention","swiglu"],"status":"research_candidate_not_implemented_in_this_milestone","acceptance":"quality_or_efficiency_gain_on_matched_data_compute_and_parameter_budget"},
-    {"id":"local-global-attention","priority":3,"components":["local_attention","periodic_global_attention"],"status":"research_candidate","acceptance":"long_context_quality_and_memory_gain_without_short_context_regression"},
-    {"id":"mixture-of-experts","priority":4,"components":["sparse_expert_routing","load_balancing","expert_parallelism"],"status":"deferred_until_dense_baseline_and_compute_profile","acceptance":"measured_quality_per_active_flop_and_total_system_cost_gain"},
-    {"id":"multimodal-shared-backbone","priority":5,"components":["typed_modality_segments","specialized_encoders","shared_backbone","task_specific_decoders"],"status":"research_scaffold_exists_not_end_to_end_trained","acceptance":"cross_modal_transfer_and_per_modality_regression_tests"}
+    {
+      "id": "modern-dense-transformer",
+      "priority": 1,
+      "components": [
+        "rmsnorm",
+        "rotary_position_embedding",
+        "grouped_query_attention",
+        "swiglu"
+      ],
+      "status": "selected_active_text_foundation_candidate",
+      "acceptance": "matched_compute_and_data_comparison_plus_per_language_domain_evaluation"
+    },
+    {
+      "id": "dense-transformer-baseline",
+      "priority": 2,
+      "components": [
+        "causal_self_attention",
+        "learned_position_embedding",
+        "gelu_feed_forward",
+        "pre_norm_transformer_layers"
+      ],
+      "status": "retained_byte_v1_comparison_baseline",
+      "acceptance": "reproducible_loss_and_throughput_baseline"
+    },
+    {
+      "id": "multimodal-shared-backbone",
+      "priority": 3,
+      "components": [
+        "typed_modality_segments",
+        "specialized_encoders",
+        "shared_backbone",
+        "task_specific_decoders"
+      ],
+      "status": "paused_not_expanded_or_trained_in_current_text_first_phase",
+      "acceptance": "cross_modal_transfer_and_per_modality_regression_tests"
+    }
   ],
   "tokenizer_research": {
-    "baseline":"byte-v1","candidate":"sentencepiece","candidate_model_types":["unigram","bpe"],
-    "candidate_vocab_sizes":[16000,32000,64000],"byte_fallback":true,"normalization":"identity",
-    "required_evaluations":["bytes_per_token","tokens_per_1000_characters","exact_round_trip_rate","language_and_script_coverage","rare_token_fragmentation","code_and_mathematics_efficiency"],
-    "migration_allowed":false
+    "baseline": "byte-v1",
+    "candidate": "sentencepiece",
+    "candidate_model_types": [
+      "unigram",
+      "bpe"
+    ],
+    "candidate_vocab_sizes": [
+      16000,
+      32000,
+      64000
+    ],
+    "byte_fallback": true,
+    "normalization": "identity",
+    "required_evaluations": [
+      "bytes_per_token",
+      "tokens_per_1000_characters",
+      "exact_round_trip_rate",
+      "language_and_script_coverage",
+      "rare_token_fragmentation",
+      "code_and_mathematics_efficiency"
+    ],
+    "migration_allowed": true
   },
   "training_research": {
-    "baseline_objective":"causal_next_token_prediction","optimizer_candidate":"AdamW",
-    "precision_candidate":"BF16_when_supported","initial_dense_compute_estimator":"6ND",
-    "data_split_policy":"source_and_entity_isolated_train_validation_test",
-    "checkpoint_promotion":"explicit_evaluation_required","rights_privacy_safety_gate_required":true
+    "baseline_objective": "causal_next_token_prediction",
+    "optimizer_candidate": "AdamW",
+    "precision_candidate": "BF16_when_supported",
+    "initial_dense_compute_estimator": "6ND",
+    "data_split_policy": "source_and_entity_isolated_train_validation_test",
+    "checkpoint_promotion": "explicit_evaluation_required",
+    "rights_privacy_safety_gate_required": true
   },
-  "scale_experiments":[
-    {"parameters":70405120,"role":"existing_engineering_baseline"},
-    {"parameters":350000000,"role":"future_scale_experiment"},
-    {"parameters":1000000000,"role":"future_scale_experiment"},
-    {"parameters":3000000000,"role":"future_scale_experiment"}
+  "scale_experiments": [
+    {
+      "parameters": 70405120,
+      "role": "existing_engineering_baseline"
+    },
+    {
+      "parameters": 350000000,
+      "role": "future_scale_experiment"
+    },
+    {
+      "parameters": 1000000000,
+      "role": "future_scale_experiment"
+    },
+    {
+      "parameters": 3000000000,
+      "role": "future_scale_experiment"
+    }
   ],
-  "multimodal_order":["text_foundation","image_perception","audio_and_speech","video_temporal_understanding","spatial_and_structured_science","joint_cross_modal_training","generation_decoders"],
+  "multimodal_order": [
+    "text_foundation",
+    "image_perception",
+    "audio_and_speech",
+    "video_temporal_understanding",
+    "spatial_and_structured_science",
+    "joint_cross_modal_training",
+    "generation_decoders"
+  ],
   "promotion_policy": {
-    "architecture_change_requires_matched_experiment":true,
-    "tokenizer_change_requires_versioned_vocabulary_and_dataset_migration":true,
-    "model_scale_up_requires_data_and_compute_readiness":true,
-    "capability_claim_requires_independent_benchmark":true,
-    "training_data_requires_exact_hash_rights_privacy_safety_and_quality_checks":true
+    "architecture_change_requires_matched_experiment": true,
+    "tokenizer_change_requires_versioned_vocabulary_and_dataset_migration": true,
+    "model_scale_up_requires_data_and_compute_readiness": true,
+    "capability_claim_requires_independent_benchmark": true,
+    "training_data_requires_exact_hash_rights_privacy_safety_and_quality_checks": true
   }
 }
