@@ -30,3 +30,12 @@ The S1 starter builder now has a lane-aware normalization contract for all 20 ca
 - Automatic allowlist filtering excludes unknown, ShareAlike, non-commercial, gated/private, and otherwise restricted sources from training.
 - Binary audio, video, image, and other media payloads are not materialized by these normalizers. They retain only safe references or bounded metadata.
 - Every extended record is marked not approved for training. This is data-pipeline readiness, not evidence that AURORA has learned these modalities.
+
+
+## Multi-source Hugging Face discovery
+
+A metadata-only discovery pass searches multiple Hub queries for **every one of the 20 capability lanes**. It can return up to 40 repositories per lane, recording repository IDs, immutable commit revisions, dataset-card licence claims, gated/private flags, tags and popularity metadata. A conservative allowlist automatically separates possible training candidates from unclear or restricted sources.
+
+Curated candidate leads are expanded per lane rather than relying on one dataset per modality. Examples include Common Voice and ESB speech collections; MusicCaps and WavCaps; Sci-Base and SciQ; microscopy indexes and single-cell image data; QM9 and ChEMBL molecular mirrors; BigEarthNet and EuroSAT; Monash time series; DROID, Open X-Embodiment and LeRobot; Objaverse and ShapeNet; graph benchmark collections; Docmatix and DocVQA; ToucHD; and long-context collections.
+
+A search result is not a rights decision. Hub card metadata is a discovery signal, not a guarantee about upstream images, audio, video, annotations, personal data or per-item terms. The report never authorizes training, and the discovery pass does not download dataset payloads.
