@@ -39,6 +39,20 @@ def _extract_text(row: Any, fields: list[str]) -> str | None:
     return None
 
 
+def _membership(source: dict[str, Any], repo_id: str, lane: str, index: int) -> dict[str, Any]:
+    claim = source.get("license_claim")
+    return {
+        "source_id": repo_id,
+        "dataset_revision": source.get("revision"),
+        "split": source.get("split", "train"),
+        "record_index": index,
+        "lane": lane,
+        "license_claim": claim,
+        "license_claim_origin": "config_operator_supplied" if claim else "not_supplied",
+        "upstream_dataset_card": f"https://huggingface.co/datasets/{repo_id}",
+    }
+
+
 def build_hf_candidate_corpus(
     config_path: str | Path,
     output_dir: str | Path,
@@ -46,7 +60,7 @@ def build_hf_candidate_corpus(
     max_documents_per_source: int | None = None,
     token: str | None = None,
 ) -> dict[str, Any]:
-    """Stream configured HF datasets into a unified, provenance-rich candidate pack."""
+    """Stream configured HF datasets into one deduplicated, provenance-rich candidate pack."""
     try:
         from datasets import load_dataset
     except ImportError as exc:
@@ -68,7 +82,7 @@ def build_hf_candidate_corpus(
     provenance_dir.mkdir(exist_ok=True)
     rows: list[dict[str, Any]] = []
     source_reports: list[dict[str, Any]] = []
-    seen_hashes: dict[str, str] = {}
+    rows_by_digest: dict[str, dict[str, Any]] = {}
     auth_token = token or os.environ.get("HF_TOKEN") or None
 
     for source in sources:
@@ -87,16 +101,19 @@ def build_hf_candidate_corpus(
         if not isinstance(fields, list) or not fields or any(not isinstance(x, str) for x in fields):
             raise HFCorpusBuildError(f"{repo_id}: text_fields must be a non-empty string list.")
 
-        report = {"dataset_id": repo_id, "lane": lane, "status": "started",
-                  "documents_seen": 0, "documents_written": 0, "duplicates": 0,
-                  "skipped_missing_text": 0, "error": None}
+        report = {
+            "dataset_id": repo_id, "lane": lane, "status": "started",
+            "documents_seen": 0, "documents_written": 0, "duplicates": 0,
+            "duplicate_memberships_recorded": 0, "skipped_missing_text": 0, "error": None,
+        }
         try:
             kwargs: dict[str, Any] = {
                 "path": repo_id,
                 "split": source.get("split", "train"),
                 "streaming": True,
-                "token": auth_token,
             }
+            if auth_token:
+                kwargs["token"] = auth_token
             if source.get("config"):
                 kwargs["name"] = source["config"]
             if source.get("revision"):
@@ -112,9 +129,21 @@ def build_hf_candidate_corpus(
                     continue
                 raw = content.encode("utf-8")
                 digest = hashlib.sha256(raw).hexdigest()
-                if digest in seen_hashes:
+                membership = _membership(source, repo_id, lane, index)
+
+                if digest in rows_by_digest:
+                    existing = rows_by_digest[digest]
+                    existing["source_memberships"].append(membership)
                     report["duplicates"] += 1
+                    report["duplicate_memberships_recorded"] += 1
+                    metadata_path = output / existing["provenance_path"]
+                    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+                    metadata["source_memberships"] = existing["source_memberships"]
+                    metadata_path.write_text(
+                        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+                    )
                     continue
+
                 source_key = _safe_id(repo_id)
                 sample_id = f"{source_key}-{index:09d}-{digest[:12]}"
                 relative = f"candidates/{sample_id}.txt"
@@ -131,8 +160,8 @@ def build_hf_candidate_corpus(
                     "lane": lane,
                     "modality": "text",
                     "license": license_claim,
-                    "license_claim_origin": "config_operator_supplied" if license_claim else "not_supplied",
-                    "upstream_dataset_card": f"https://huggingface.co/datasets/{repo_id}",
+                    "license_claim_origin": membership["license_claim_origin"],
+                    "source_memberships": [membership],
                     "content_sha256": digest,
                     "training_authorized": False,
                     "rights_review_status": "not_reviewed",
@@ -140,16 +169,18 @@ def build_hf_candidate_corpus(
                 (output / provenance_relative).write_text(
                     json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
                 )
-                rows.append({
+                row = {
                     "sample_id": sample_id, "source_id": repo_id, "source": repo_id,
                     "lane": lane, "modality": "text", "split": "unassigned",
                     "path": relative, "provenance_path": provenance_relative,
                     "content_sha256": digest, "byte_count": len(raw),
-                    "license": license_claim, "content_origin": "externally_authored",
+                    "license": license_claim, "source_memberships": [membership],
+                    "content_origin": "externally_authored",
                     "chatgpt_generated": False, "training_use": "candidate_only",
                     "training_authorized": False,
-                })
-                seen_hashes[digest] = sample_id
+                }
+                rows.append(row)
+                rows_by_digest[digest] = row
                 report["documents_written"] += 1
             report["status"] = "completed"
         except Exception as exc:
@@ -157,6 +188,17 @@ def build_hf_candidate_corpus(
             report["error"] = f"{type(exc).__name__}: {str(exc)[:400]}"
         source_reports.append(report)
 
+    lane_membership_counts = {
+        lane: sum(
+            any(membership["lane"] == lane for membership in row["source_memberships"])
+            for row in rows
+        )
+        for lane in ("text_language", "code_software")
+    }
+    cross_lane_duplicates = sum(
+        len({membership["lane"] for membership in row["source_memberships"]}) > 1
+        for row in rows
+    )
     manifest = {
         "schema_version": 1,
         "purpose": "aurora_unified_text_code_candidate_corpus",
@@ -166,10 +208,12 @@ def build_hf_candidate_corpus(
         "active_lanes": ["text_language", "code_software"],
         "target_tokens": int(config.get("target_tokens", 1_400_000_000)),
         "samples": rows,
+        "unique_payloads_by_lane": lane_membership_counts,
+        "cross_lane_duplicate_payloads": cross_lane_duplicates,
         "training_authorized": False,
         "training_started": False,
         "weights_changed": False,
-        "note": "Discovery and streaming do not grant rights. Review source terms and exact payloads; assign source-isolated splits and obtain exact-hash rights receipts before training.",
+        "note": "Code is stored as text payloads. Exact-content deduplication retains every source/lane membership; lane counts are unique payload memberships, not additive corpus tokens. Discovery and streaming do not grant rights. Review source terms and exact payloads; assign source-isolated splits and obtain exact-hash rights receipts before training.",
     }
     (output / "candidate-manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -183,8 +227,9 @@ def build_hf_candidate_corpus(
         "sources_failed": sum(x["status"] == "failed" for x in source_reports),
         "documents_written": len(rows),
         "unique_payload_bytes": sum(x["byte_count"] for x in rows),
-        "text_documents": sum(x["lane"] == "text_language" for x in rows),
-        "code_documents": sum(x["lane"] == "code_software" for x in rows),
+        "unique_payloads_by_lane": lane_membership_counts,
+        "cross_lane_duplicate_payloads": cross_lane_duplicates,
+        "duplicate_memberships_recorded": sum(x["duplicate_memberships_recorded"] for x in source_reports),
         "training_authorized": False,
         "source_reports": source_reports,
     }
