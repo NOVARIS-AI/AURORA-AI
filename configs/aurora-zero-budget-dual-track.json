@@ -45,22 +45,33 @@
         "train_bytes_processed"
       ],
       "caveat": "One run per model; seed-to-seed variation is not measured."
-    }
+    },
+    "aspirational_target_processed_training_tokens": 1400000000,
+    "target_status": "provisional_aspirational_pending_cleared_corpus_volume_audit",
+    "target_note": "1.4B is the planning target, not verified available corpus. Run scripts/audit_text_source_volume.py, then set the operational target and optimizer steps from exact rights-cleared token counts before authorizing training.",
+    "planned_optimizer_steps_status": "illustrative_until_corpus_target_is_measured"
   },
   "practical_track": {
     "purpose": "Separate practical model track using existing pretrained open weights",
     "license": "Apache-2.0 per each upstream model card; the check made for each base is recorded in the practical config.",
-    "method": "LoRA supervised fine-tuning (QLoRA for the 3B and 4B bases)",
+    "method": "4-bit NF4 QLoRA for supported quantized bases; rank 8, sequence length 1024, micro-batch 1, gradient accumulation 16 as starting settings",
     "training_data": "permissioned instruction/conversation data with exact file hashes and separate train/validation/test splits",
     "output": "Private adapter repository; never merge these weights into the Foundation Track.",
     "config": "configs/practical-open-weight-lora.json",
-    "default_base": "qwen3-0.6b",
+    "default_base": "qwen3-4b",
     "candidate_bases": [
       "qwen3-0.6b",
       "qwen3-4b",
-      "smollm3-3b"
+      "smollm3-3b",
+      "ministral3-3b-instruct"
     ],
-    "evaluation": "Each adapter is compared with its own base model on one fixed task set; see docs/dual-track-evaluation.md."
+    "evaluation": "Each adapter is compared with its own base model on one fixed task set; see docs/dual-track-evaluation.md.",
+    "execution_order": [
+      "qwen3-4b",
+      "smollm3-3b",
+      "ministral3-3b-instruct"
+    ],
+    "pipeline_smoke_test_base": "qwen3-0.6b"
   },
   "storage": {
     "corpus_repository": "Private Hugging Face dataset repository",
