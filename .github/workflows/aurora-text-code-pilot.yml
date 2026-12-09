@@ -1,0 +1,104 @@
+name: AURORA Combined Text + Code Corpus Pilot
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_documents_per_source:
+        description: "Bounded candidate records per configured source (pilot only)"
+        required: true
+        default: "250"
+        type: choice
+        options: ["100", "250", "500", "1000"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aurora-text-code-candidate-pilot
+  cancel-in-progress: false
+
+jobs:
+  build-candidate-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_HUB_DISABLE_XET: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install bounded streaming dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "datasets==3.6.0" "huggingface_hub>=0.26,<1.0"
+          python -m pip install --no-deps -e .
+
+      - name: Build one combined Text + Code candidate pack
+        id: build
+        continue-on-error: true
+        env:
+          MAX_DOCUMENTS: ${{ inputs.max_documents_per_source }}
+        run: |
+          set -euo pipefail
+          python scripts/build_hf_foundation_corpus.py \
+            --config configs/aurora-foundation-hf-sources.json \
+            --output data/foundation-hf-candidates \
+            --max-documents-per-source "$MAX_DOCUMENTS"
+
+      - name: Audit candidate integrity, declared licences and separate lane volume
+        if: always()
+        run: |
+          set -euo pipefail
+          test -s data/foundation-hf-candidates/candidate-manifest.json
+          python scripts/audit_text_source_volume.py \
+            --candidate-pack data/foundation-hf-candidates \
+            --output reports/foundation-text-code-volume.json \
+            --target-tokens 1400000000
+
+      - name: Validate pilot remains candidate-only
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("data/foundation-hf-candidates/candidate-manifest.json").read_text())
+          report = json.loads(Path("data/foundation-hf-candidates/build-report.json").read_text())
+          audit = json.loads(Path("reports/foundation-text-code-volume.json").read_text())
+          assert manifest["training_authorized"] is False
+          assert manifest["training_started"] is False
+          assert manifest["weights_changed"] is False
+          assert set(manifest["active_lanes"]) == {"text_language", "code_software"}
+          assert "by_lane" in audit
+          print(json.dumps({
+              "documents_written": report["documents_written"],
+              "sources_completed": report["sources_completed"],
+              "sources_failed": report["sources_failed"],
+              "unique_payload_bytes": report["unique_payload_bytes"],
+              "lane_accounting": audit["by_lane"],
+              "training_authorized": manifest["training_authorized"],
+              "training_started": manifest["training_started"],
+              "weights_changed": manifest["weights_changed"],
+          }, indent=2))
+          PY
+
+      - name: Upload pilot candidate pack and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-text-code-candidate-pilot
+          path: |
+            data/foundation-hf-candidates/
+            reports/foundation-text-code-volume.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Fail visibly if any configured source could not be collected
+        if: always() && steps.build.outcome == 'failure'
+        run: |
+          echo "::error::The pilot build reported one or more source failures. Download the artifact and inspect build-report.json before changing source configuration."
+          exit 1
