@@ -4,7 +4,7 @@
   "budget_usd": 0,
   "strategy": "dual_track",
   "execution": {
-    "priority": "text_first",
+    "priority": "text_and_code_together",
     "multimodal_expansion": "paused",
     "multimodal_training": "paused",
     "preserve_existing_multimodal_code_and_artifacts": true,
@@ -47,11 +47,22 @@
       "caveat": "One run per model; seed-to-seed variation is not measured."
     },
     "aspirational_target_processed_training_tokens": 1400000000,
-    "target_status": "provisional_aspirational_pending_cleared_corpus_volume_audit",
-    "target_note": "1.4B is aspirational only. The operational target must be set from measured, rights-cleared corpus volume after the source-volume audit; full training is blocked while operational_target_processed_training_tokens is null.",
-    "planned_optimizer_steps_status": "illustrative_until_corpus_target_is_measured",
+    "target_status": "provisional_aspirational_pending_cleared_text_and_code_corpus_volume_audit",
+    "target_note": "1.4B is the combined Text + Code aspirational target. Build both lanes together. The operational target is set only after actual payloads pass rights and quality review and are tokenized.",
+    "planned_optimizer_steps_status": "illustrative_until_combined_text_and_code_corpus_target_is_measured",
     "operational_target_processed_training_tokens": null,
-    "operational_target_status": "blocked_pending_cleared_source_volume_audit"
+    "operational_target_status": "blocked_pending_cleared_text_and_code_source_volume_audit",
+    "corpus_build_config": "configs/aurora-foundation-hf-sources.json",
+    "corpus_builder": "scripts/build_hf_foundation_corpus.py",
+    "corpus_mix": {
+      "active_lanes": [
+        "text_language",
+        "code_software"
+      ],
+      "combined_target_tokens": 1400000000,
+      "separate_lane_accounting_required": true,
+      "token_count_method": "AURORA SentencePiece Unigram 32K after approved-corpus preparation"
+    }
   },
   "practical_track": {
     "purpose": "Separate practical model track using existing pretrained open weights",
