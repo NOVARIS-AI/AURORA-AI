@@ -9,14 +9,14 @@ AURORA uses two independent tracks. The Foundation Track remains an independentl
 - Architecture: modern 67,127,808-parameter RMSNorm/RoPE/GQA/SwiGLU Transformer.
 - Tokenizer: SentencePiece Unigram, 32K vocabulary, byte fallback.
 - Context: 2,048 tokens for the initial free-GPU configuration.
-- Training target: 1.4B processed training tokens.
+- Aspirational planning target: about 1.4B processed training tokens; this is not verified corpus volume. First run the cleared-source volume audit, then set the operational target and optimizer steps from the measured rights-cleared corpus.
 - Per optimizer step: micro-batch 1 × 2,048 tokens × 64 accumulation = 131,072 tokens.
 - Planned optimizer steps: 10,682 (about 1,400,111,104 processed tokens).
 - Baseline: retain the byte-v1 model for a small matched-compute comparison.
 - Storage: private Hugging Face dataset repository for corpus; private model repository for tokenizer, checkpoints and reports.
 - Resume: latest/best checkpoints are uploaded every 500 steps; resume requires identical model, tokenizer, manifest and training configuration.
 
-The 1.4B target is not a claim that the corpus already exists. The Kaggle notebook counts actual SentencePiece tokens in the training split and stops if the target is not met. Exact hashes, source-isolated splits, rights receipt, tokenizer provenance and minimum corpus-quality checks remain active.
+The 1.4B figure is an aspiration, not a claim that the corpus exists. The immediate gate is `scripts/audit_text_source_volume.py`: count only exact-hash, rights-reviewed, privacy/safety/quality-approved material. Set the operational token target from that measured volume before training authorization. The notebook must count actual SentencePiece tokens and stop when its configured operational target is not met. Exact hashes, source-isolated splits, rights receipt, tokenizer provenance and minimum corpus-quality checks remain active.
 
 ## Practical Track — open-weight LoRA
 
@@ -28,7 +28,7 @@ Several open-weight bases can be adapted, one adapter per base, and compared on 
 | `qwen3-4b` | Primary candidate | 4-bit QLoRA | Apache-2.0 |
 | `smollm3-3b` | Alternative | 4-bit QLoRA | Apache-2.0 |
 
-The practical notebook applies LoRA (QLoRA for the 3B and 4B bases) to instruction data and saves each adapter under `adapters/<base_id>/` in the separate private model repository. Retain the upstream model card and licence/notice files with the adapter, and re-read the card before training. The 3B and 4B paths have not yet been run on Kaggle.
+Start with Qwen3-4B. Use 4-bit NF4 QLoRA, rank 8, sequence length 1024, micro-batch 1 and gradient accumulation 16 as the initial settings; measure actual memory, throughput and stability on Kaggle. Alpha 16 is the implementation default because the plan specifies rank but not alpha. SmolLM3-3B is the alternative. Qwen3-0.6B remains an optional pipeline smoke test, not the main practical candidate. Ministral 3 is recorded because it is named in the upgraded plan, but the current generic notebook deliberately blocks it until its model-specific conditional-generation loader and tokenizer are validated. The 8B Ministral option is deferred until the 4B result and compute constraints justify it. The practical notebook saves each supported adapter under `adapters/<base_id>/` in the separate private model repository. Retain the upstream model card and licence/notice files with the adapter, and re-read the card before training. The 3B and 4B paths have not yet been run on Kaggle.
 
 The pretrained weights are never merged into AURORA Foundation Track checkpoints. The notebook expects separate train, validation and test JSONL files containing chat-message records, and optionally a fixed `eval_tasks.jsonl`. The supplied data must already be permissioned for this training use and privacy-screened. See [dual-track evaluation](dual-track-evaluation.md) for how adapters are compared with their bases.
 
@@ -43,7 +43,7 @@ In `configs/aurora-s1-lanes-registry.json` the text and code lanes are marked `a
 1. Build the evaluation sets and baselines for both tracks ([dual-track evaluation](dual-track-evaluation.md)).
 2. Count the cleared text the existing sources can supply (`scripts/audit_text_source_volume.py`) and set the Foundation corpus target from that number.
 3. Train the SentencePiece tokenizer on the cleared corpus.
-4. Practical Track: run `qwen3-0.6b` once to test the pipeline, then `qwen3-4b` or `smollm3-3b`.
+4. Practical Track: start with `qwen3-4b`; use `qwen3-0.6b` only if a small pipeline smoke test is needed, and evaluate `smollm3-3b` as the alternative. Review Ministral 3 only after its dedicated loader is tested.
 5. Foundation Track: run the matched byte-v1 versus modern comparison, then full training.
 6. Choose the second lane from the measured results.
 
