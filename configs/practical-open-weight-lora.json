@@ -1,25 +1,74 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "track": "AURORA_PRACTICAL",
-  "purpose": "Separate practical model track; never merge third-party pretrained weights into the Foundation Track.",
-  "base_model": {
-    "repo_id": "Qwen/Qwen3-0.6B",
-    "model_card": "https://huggingface.co/Qwen/Qwen3-0.6B",
-    "declared_license": "Apache-2.0",
-    "use_remote_code": false
+  "purpose": "Separate practical model track; never merge third-party pretrained weights into the Foundation Track. Several open-weight bases may be adapted, one adapter per base, and compared on the same fixed task set.",
+  "default_base": "qwen3-0.6b",
+  "bases": {
+    "qwen3-0.6b": {
+      "role": "pipeline_test",
+      "repo_id": "Qwen/Qwen3-0.6B",
+      "model_card": "https://huggingface.co/Qwen/Qwen3-0.6B",
+      "declared_license": "Apache-2.0",
+      "license_check": "Repository page shows license: apache-2.0 and a LICENSE file (read 2026-12-09).",
+      "size_label": "0.6B",
+      "load_in_4bit": false,
+      "optimizer": "adamw_torch",
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "notes": [
+        "Small and fast; intended to prove the pipeline end to end, not to be the final chat model."
+      ]
+    },
+    "qwen3-4b": {
+      "role": "primary_candidate",
+      "repo_id": "Qwen/Qwen3-4B",
+      "model_card": "https://huggingface.co/Qwen/Qwen3-4B",
+      "declared_license": "Apache-2.0",
+      "license_check": "Model card front matter reads license: apache-2.0 (copy retrieved 2026-12-05).",
+      "size_label": "4.0B total, 3.6B non-embedding",
+      "load_in_4bit": true,
+      "optimizer": "paged_adamw_8bit",
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ],
+      "notes": [
+        "Post-trained model with switchable thinking and non-thinking modes.",
+        "Loaded in 4 bits (QLoRA) to fit a free 16 GB T4; not yet run on Kaggle."
+      ]
+    },
+    "smollm3-3b": {
+      "role": "alternative",
+      "repo_id": "HuggingFaceTB/SmolLM3-3B",
+      "model_card": "https://huggingface.co/HuggingFaceTB/SmolLM3-3B",
+      "declared_license": "Apache-2.0",
+      "license_check": "Model card reads license: apache-2.0 (copy retrieved 2026-12-07).",
+      "size_label": "3B",
+      "load_in_4bit": true,
+      "optimizer": "paged_adamw_8bit",
+      "target_modules": "all-linear",
+      "notes": [
+        "Instruct model with hybrid reasoning.",
+        "Model card describes public data mixture and training configs, but says its mid-training and post-training datasets will be uploaded later.",
+        "target_modules is all-linear because its layer names were not checked; not yet run on Kaggle."
+      ]
+    }
   },
   "adaptation": {
-    "method": "LoRA",
+    "method": "LoRA, or QLoRA for bases with load_in_4bit",
     "task": "supervised_instruction_finetuning",
-    "target_modules": [
-      "q_proj",
-      "k_proj",
-      "v_proj",
-      "o_proj",
-      "gate_proj",
-      "up_proj",
-      "down_proj"
-    ],
     "rank": 16,
     "alpha": 32,
     "dropout": 0.05,
@@ -28,7 +77,12 @@
     "gradient_accumulation_steps": 8,
     "learning_rate": 0.0002,
     "epochs": 1,
-    "precision": "fp16_on_T4"
+    "precision": "fp16_on_T4",
+    "quantization_for_4bit_bases": {
+      "quant_type": "nf4",
+      "double_quant": true,
+      "compute_dtype": "float16"
+    }
   },
   "data": {
     "format": "JSONL chat messages",
@@ -37,14 +91,33 @@
       "validation.jsonl",
       "test.jsonl"
     ],
+    "optional_files": [
+      "eval_tasks.jsonl"
+    ],
     "require_exact_file_hashes": true,
     "require_source_and_license_metadata": true,
-    "require_train_validation_test_separation": true
+    "require_train_validation_test_separation": true,
+    "eval_tasks_must_not_appear_in_training_data": true
+  },
+  "evaluation": {
+    "task_file": "eval_tasks.jsonl",
+    "task_categories": [
+      "targeted",
+      "general"
+    ],
+    "min_tasks_per_category_for_a_claim": 30,
+    "prediction_files": [
+      "predictions-<base_id>-base.jsonl",
+      "predictions-<base_id>-tuned.jsonl"
+    ],
+    "compare_script": "scripts/compare_practical_models.py",
+    "documentation": "docs/dual-track-evaluation.md"
   },
   "storage": {
     "dataset_repo_type": "dataset",
     "model_repo_type": "model",
-    "require_private_repositories": true
+    "require_private_repositories": true,
+    "adapter_path_in_model_repo": "adapters/<base_id>"
   },
   "status": "template_prepared_not_trained"
 }
