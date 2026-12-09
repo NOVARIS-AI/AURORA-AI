@@ -96,3 +96,27 @@ continues with its existing Actions cache and artifact behavior. No credentials
 are committed to GitHub. This sync is storage, not legal clearance: candidate
 records remain unapproved for training until the separate rights, privacy,
 quality and split checks pass.
+
+
+## Combined 1.4B-token Foundation corpus: Text + Code together
+
+The Foundation corpus is one combined text-sequence corpus with two active collection lanes:
+`text_language` and `code_software`. Neither lane is deferred. The 1.4B target applies to their combined, approved token count; retain separate per-lane document, byte and tokenizer-token accounting so the mixture can be inspected and adjusted from measured data.
+
+The Hugging Face streaming candidate builder is configured in `configs/aurora-foundation-hf-sources.json` and runs with:
+
+```bash
+pip install -e '.[corpus]'
+python scripts/build_hf_foundation_corpus.py --max-documents-per-source 1000
+```
+
+The cap above is for a pilot only. After checking the source reports, run without the cap to stream the configured sources:
+
+```bash
+python scripts/build_hf_foundation_corpus.py
+python scripts/audit_text_source_volume.py --candidate-pack data/foundation-hf-candidates --output reports/foundation-text-code-volume.json
+```
+
+The builder stores payloads, source IDs, dataset-card links, configured revisions, record indices, hashes, declared licence claims and lane labels. It deduplicates exact payload hashes across both lanes. It does not infer licences, approve rights, assign train/validation/test splits, create rights receipts, or authorize training. Dataset access and availability are not permission to train; inspect upstream terms and component-level provenance, especially for code repositories. Keep unknown or ambiguous sources out of the cleared training set.
+
+The 1.4B count is not established by the candidate-pack byte audit. After human rights and quality review, prepare source-isolated splits, train/version the SentencePiece tokenizer, and compute exact tokens for every approved payload. Only then set `foundation_track.operational_target_processed_training_tokens` to the measured approved corpus volume and update the training configuration. Do not mark the aspirational 1.4B target complete unless the combined approved corpus actually reaches it.
