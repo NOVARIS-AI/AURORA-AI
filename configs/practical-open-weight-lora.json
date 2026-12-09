@@ -2,7 +2,7 @@
   "schema_version": 2,
   "track": "AURORA_PRACTICAL",
   "purpose": "Separate practical model track; never merge third-party pretrained weights into the Foundation Track. Several open-weight bases may be adapted, one adapter per base, and compared on the same fixed task set.",
-  "default_base": "qwen3-0.6b",
+  "default_base": "qwen3-4b",
   "bases": {
     "qwen3-0.6b": {
       "role": "pipeline_test",
@@ -23,8 +23,10 @@
         "down_proj"
       ],
       "notes": [
-        "Small and fast; intended to prove the pipeline end to end, not to be the final chat model."
-      ]
+        "Small and fast; intended to prove the pipeline end to end, not to be the final chat model.",
+        "Optional pipeline smoke-test only; not the plan's first practical training candidate."
+      ],
+      "notebook_supported": true
     },
     "qwen3-4b": {
       "role": "primary_candidate",
@@ -47,7 +49,8 @@
       "notes": [
         "Post-trained model with switchable thinking and non-thinking modes.",
         "Loaded in 4 bits (QLoRA) to fit a free 16 GB T4; not yet run on Kaggle."
-      ]
+      ],
+      "notebook_supported": true
     },
     "smollm3-3b": {
       "role": "alternative",
@@ -63,18 +66,37 @@
         "Instruct model with hybrid reasoning.",
         "Model card describes public data mixture and training configs, but says its mid-training and post-training datasets will be uploaded later.",
         "target_modules is all-linear because its layer names were not checked; not yet run on Kaggle."
+      ],
+      "notebook_supported": true
+    },
+    "ministral3-3b-instruct": {
+      "role": "alternative",
+      "repo_id": "mistralai/Ministral-3-3B-Instruct-2512-BF16",
+      "model_card": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-BF16",
+      "declared_license": "Apache-2.0",
+      "license_check": "Official Hugging Face model card declares apache-2.0 (checked 2026-12-09); verify model card and notices again before use.",
+      "size_label": "3B language model with vision encoder",
+      "load_in_4bit": true,
+      "optimizer": "paged_adamw_8bit",
+      "target_modules": "all-linear",
+      "notebook_supported": false,
+      "compatibility_status": "deferred_model_specific_loader_validation",
+      "notes": [
+        "Included because the upgraded plan names Ministral 3 (3B or 8B) as a candidate.",
+        "Do not train through the current generic causal-LM notebook: the official model uses the Mistral3 conditional-generation architecture and requires model-specific Transformers/tokenizer support to be validated first.",
+        "Consider only after the Qwen3-4B first run; do not assume free T4 compatibility."
       ]
     }
   },
   "adaptation": {
     "method": "LoRA, or QLoRA for bases with load_in_4bit",
     "task": "supervised_instruction_finetuning",
-    "rank": 16,
-    "alpha": 32,
+    "rank": 8,
+    "alpha": 16,
     "dropout": 0.05,
     "max_sequence_length": 1024,
     "micro_batch_size": 1,
-    "gradient_accumulation_steps": 8,
+    "gradient_accumulation_steps": 16,
     "learning_rate": 0.0002,
     "epochs": 1,
     "precision": "fp16_on_T4",
@@ -82,7 +104,12 @@
       "quant_type": "nf4",
       "double_quant": true,
       "compute_dtype": "float16"
-    }
+    },
+    "notes": [
+      "Starting values aligned to the uploaded AURORA AI upgraded plan: 4-bit NF4 QLoRA, rank 8, sequence length 1024, micro-batch 1, gradient accumulation 16.",
+      "Alpha 16 is the paired implementation default; it is an explicit config choice because the plan specifies rank but does not prescribe alpha.",
+      "Measure VRAM, throughput and stability on the first Kaggle run before scaling."
+    ]
   },
   "data": {
     "format": "JSONL chat messages",
@@ -119,5 +146,11 @@
     "require_private_repositories": true,
     "adapter_path_in_model_repo": "adapters/<base_id>"
   },
-  "status": "template_prepared_not_trained"
+  "status": "template_prepared_not_trained",
+  "candidate_review_order": [
+    "qwen3-4b",
+    "smollm3-3b",
+    "ministral3-3b-instruct"
+  ],
+  "pipeline_smoke_test_base": "qwen3-0.6b"
 }
