@@ -11,7 +11,7 @@ AURORA uses two independent tracks. The Foundation Track remains an independentl
 - Context: 2,048 tokens for the initial free-GPU configuration.
 - Aspirational planning target: about 1.4B processed training tokens; this is not verified corpus volume. First run the cleared-source volume audit, then set the operational target and optimizer steps from the measured rights-cleared corpus.
 - Per optimizer step: micro-batch 1 × 2,048 tokens × 64 accumulation = 131,072 tokens.
-- Planned optimizer steps: 10,682 (about 1,400,111,104 processed tokens).
+- Illustrative optimizer steps at the aspirational 1.4B-token target: 10,682 (about 1,400,111,104 processed tokens); recalculate after the cleared-corpus audit.
 - Baseline: retain the byte-v1 model for a small matched-compute comparison.
 - Storage: private Hugging Face dataset repository for corpus; private model repository for tokenizer, checkpoints and reports.
 - Resume: latest/best checkpoints are uploaded every 500 steps; resume requires identical model, tokenizer, manifest and training configuration.
@@ -64,11 +64,11 @@ Track A and Track B are concurrent workstreams, not sequential phases. Prepare a
 
 - **Shared credential:** reuse the existing `HF_TOKEN` that already has both read and write access. Do not create a second token. Add the same token value to Kaggle Secrets under `HF_TOKEN` if it is not already there, and to GitHub Actions Secrets under `HF_TOKEN` for Knowledge Ocean persistence. Secret stores are separate; setting it in Kaggle does not automatically make it available to GitHub.
 - **Track A repositories:** `HF_DATASET_REPO=AuroraFoundation/aurora-foundation-data` (private foundation corpus) and `HF_MODEL_REPO=AuroraFoundation/aurora-foundation-model` (private 67M model/tokenizer/checkpoints).
-- **Track B repositories:** `HF_PRACTICAL_DATASET_REPO=AuroraFoundation/aurora-practical-data` (private instruction dataset with train/validation/test JSONL) and `HF_PRACTICAL_MODEL_REPO=AuroraFoundation/aurora-practical-lora` (private Qwen3-0.6B LoRA adapter/checkpoints).
+- **Track B repositories:** `HF_PRACTICAL_DATASET_REPO=AuroraFoundation/aurora-practical-data` (private instruction dataset with train/validation/test JSONL) and `HF_PRACTICAL_MODEL_REPO=AuroraFoundation/aurora-practical-lora` (private Qwen3-4B-first adapter/checkpoints (with separate per-base adapter paths)).
 - **Knowledge Ocean repository:** `HF_KNOWLEDGE_OCEAN_DATASET_REPO=AuroraFoundation/aurora-knowledge-ocean` is a separate private dataset repository used by GitHub Actions to persist cumulative candidate data. It is not the same as either training dataset.
 - Keep the tracks' corpus manifests, rights evidence, tokenizer, checkpoints and evaluations separate. Never merge Practical pretrained weights into the Foundation model.
 
-The Foundation notebook enforces the 1.4B qualified-token target and exact-sample rights/integrity gates. The Practical notebook requires its own permissioned, privacy-screened instruction dataset. A shared token does not make candidate data automatically training-approved. Compare both tracks on held-out evaluations; do not claim capability improvements without measured results.
+The Foundation notebook treats 1.4B as aspirational and refuses full training until `operational_target_processed_training_tokens` is set from measured cleared-corpus volume. Exact-sample rights/integrity gates remain enforced. The Practical notebook requires its own permissioned, privacy-screened instruction dataset. A shared token does not make candidate data automatically training-approved. Compare both tracks on held-out evaluations; do not claim capability improvements without measured results.
 
 ## Persistent Knowledge Ocean storage
 
