@@ -65,7 +65,12 @@
   "storage": {
     "corpus_repository": "Private Hugging Face dataset repository",
     "checkpoint_repository": "Private Hugging Face model repository",
-    "github": "Source code and small metadata only; no raw corpus or large checkpoints"
+    "github": "Source code and small metadata only; no raw corpus or large checkpoints",
+    "foundation_dataset_repository": "AuroraFoundation/aurora-foundation-data",
+    "foundation_model_repository": "AuroraFoundation/aurora-foundation-model",
+    "practical_dataset_repository": "AuroraFoundation/aurora-practical-data",
+    "practical_adapter_repository": "AuroraFoundation/aurora-practical-lora",
+    "knowledge_ocean_repository": "AuroraFoundation/aurora-knowledge-ocean"
   },
   "gates": {
     "exact_sample_hashes": true,
@@ -78,7 +83,7 @@
   },
   "status": {
     "settings_and_templates_prepared": true,
-    "private_repositories_created": false,
+    "private_repositories_created": true,
     "corpus_target_verified": false,
     "tokenizer_trained": false,
     "foundation_pretraining_started": false,
