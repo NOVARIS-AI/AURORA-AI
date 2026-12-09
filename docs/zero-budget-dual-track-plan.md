@@ -20,13 +20,32 @@ The 1.4B target is not a claim that the corpus already exists. The Kaggle notebo
 
 ## Practical Track — open-weight LoRA
 
-The starter candidate is `Qwen/Qwen3-0.6B`, whose upstream Hugging Face model card declares Apache-2.0. The practical notebook applies LoRA to instruction data and saves the adapter to a separate private model repository. Retain the upstream model card and licence/notice files with the adapter.
+Several open-weight bases can be adapted, one adapter per base, and compared on the same fixed task set. The bases and their settings live in `configs/practical-open-weight-lora.json`; the notebook's `BASE_ID` setting picks one per run.
 
-The pretrained weights are never merged into AURORA Foundation Track checkpoints. The notebook expects separate train, validation and test JSONL files containing chat-message records. The supplied data must already be permissioned for this training use and privacy-screened.
+| Base ID | Role | Loading | Licence on the model card |
+| --- | --- | --- | --- |
+| `qwen3-0.6b` | Pipeline test | fp16 LoRA | Apache-2.0 |
+| `qwen3-4b` | Primary candidate | 4-bit QLoRA | Apache-2.0 |
+| `smollm3-3b` | Alternative | 4-bit QLoRA | Apache-2.0 |
+
+The practical notebook applies LoRA (QLoRA for the 3B and 4B bases) to instruction data and saves each adapter under `adapters/<base_id>/` in the separate private model repository. Retain the upstream model card and licence/notice files with the adapter, and re-read the card before training. The 3B and 4B paths have not yet been run on Kaggle.
+
+The pretrained weights are never merged into AURORA Foundation Track checkpoints. The notebook expects separate train, validation and test JSONL files containing chat-message records, and optionally a fixed `eval_tasks.jsonl`. The supplied data must already be permissioned for this training use and privacy-screened. See [dual-track evaluation](dual-track-evaluation.md) for how adapters are compared with their bases.
 
 ## Text first; multimodal paused
 
 New image, audio, video, music, document and other multimodal expansion/training is paused for this phase. Existing implementation, datasets, registry entries and artifacts are preserved. The all-lane corpus and foundation-pipeline workflows are no longer push-triggered; they remain manually dispatchable. Text-focused corpus workflows remain available.
+
+In `configs/aurora-s1-lanes-registry.json` the text and code lanes are marked `active` and the other 18 lanes `parked`. A parked lane is unparked one at a time, and only after the previous lane has a measured result. Images, speech or documents are the candidates for the second lane. Phase changes where effort goes; it does not approve any source for training.
+
+## Order of work
+
+1. Build the evaluation sets and baselines for both tracks ([dual-track evaluation](dual-track-evaluation.md)).
+2. Count the cleared text the existing sources can supply (`scripts/audit_text_source_volume.py`) and set the Foundation corpus target from that number.
+3. Train the SentencePiece tokenizer on the cleared corpus.
+4. Practical Track: run `qwen3-0.6b` once to test the pipeline, then `qwen3-4b` or `smollm3-3b`.
+5. Foundation Track: run the matched byte-v1 versus modern comparison, then full training.
+6. Choose the second lane from the measured results.
 
 ## Free tools and storage
 

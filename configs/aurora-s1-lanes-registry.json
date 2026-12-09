@@ -4,6 +4,21 @@
   "reviewed_on": "2026-12-07",
   "purpose": "Combine the user's previously supplied source references with the newly supplied 20-lane Master Dataset Directory without replacing either collection.",
   "status": "discovery_catalogue_only",
+  "phase_policy": {
+    "current_phase": "text_first",
+    "active_lanes": [
+      "code_software",
+      "text_language"
+    ],
+    "phase_two_candidates": [
+      "images_diagrams",
+      "audio_speech",
+      "documents"
+    ],
+    "unpark_rule": "Unpark one lane at a time, and only after the previous lane has a measured result.",
+    "parked_lanes_stay_in_registry": true,
+    "note": "Phase changes where effort goes. It does not delete or approve any source, and training approval still needs the separate rights gate."
+  },
   "policy": {
     "public_access_is_not_training_permission": true,
     "all_user_supplied_sources_preserved": true,
@@ -51,7 +66,8 @@
       "primary_modality": "text",
       "stage": "s2_anchor",
       "priority": "anchor_candidate",
-      "proposed_relative_weight": 10
+      "proposed_relative_weight": 10,
+      "phase": "active"
     },
     {
       "id": "code_software",
@@ -59,7 +75,8 @@
       "primary_modality": "code",
       "stage": "s2_anchor",
       "priority": "anchor_candidate",
-      "proposed_relative_weight": 10
+      "proposed_relative_weight": 10,
+      "phase": "active"
     },
     {
       "id": "images_diagrams",
@@ -67,7 +84,8 @@
       "primary_modality": "image",
       "stage": "s2_anchor",
       "priority": "anchor_candidate",
-      "proposed_relative_weight": 10
+      "proposed_relative_weight": 10,
+      "phase": "parked"
     },
     {
       "id": "audio_speech",
@@ -75,7 +93,8 @@
       "primary_modality": "audio",
       "stage": "s2_anchor",
       "priority": "anchor_candidate",
-      "proposed_relative_weight": 10
+      "proposed_relative_weight": 10,
+      "phase": "parked"
     },
     {
       "id": "mathematics",
@@ -83,7 +102,8 @@
       "primary_modality": "math",
       "stage": "s2_anchor",
       "priority": "anchor_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "music",
@@ -91,7 +111,8 @@
       "primary_modality": "audio",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 3
+      "proposed_relative_weight": 3,
+      "phase": "parked"
     },
     {
       "id": "video_motion",
@@ -99,7 +120,8 @@
       "primary_modality": "video",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "science_physics",
@@ -107,7 +129,8 @@
       "primary_modality": "scientific_data",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "biology_molecular",
@@ -115,7 +138,8 @@
       "primary_modality": "biological_sequences",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "chemistry_molecules",
@@ -123,7 +147,8 @@
       "primary_modality": "molecular_graph",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "geospatial",
@@ -131,7 +156,8 @@
       "primary_modality": "geospatial",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "sensors_timeseries",
@@ -139,7 +165,8 @@
       "primary_modality": "sensor",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "robotics_actions",
@@ -147,7 +174,8 @@
       "primary_modality": "robotics_actions",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "three_d_spatial",
@@ -155,7 +183,8 @@
       "primary_modality": "three_d",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "graphs_networks",
@@ -163,7 +192,8 @@
       "primary_modality": "graphs",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 4
+      "proposed_relative_weight": 4,
+      "phase": "parked"
     },
     {
       "id": "structured_data",
@@ -171,7 +201,8 @@
       "primary_modality": "structured",
       "stage": "s2_anchor",
       "priority": "anchor_candidate",
-      "proposed_relative_weight": 5
+      "proposed_relative_weight": 5,
+      "phase": "parked"
     },
     {
       "id": "documents",
@@ -179,7 +210,8 @@
       "primary_modality": "document",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 4
+      "proposed_relative_weight": 4,
+      "phase": "parked"
     },
     {
       "id": "haptics_touch",
@@ -187,7 +219,8 @@
       "primary_modality": "haptics",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 3
+      "proposed_relative_weight": 3,
+      "phase": "parked"
     },
     {
       "id": "realtime_streaming",
@@ -195,7 +228,8 @@
       "primary_modality": "realtime_streaming",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 3
+      "proposed_relative_weight": 3,
+      "phase": "parked"
     },
     {
       "id": "long_context_memory",
@@ -203,7 +237,8 @@
       "primary_modality": "long_context",
       "stage": "s3_specialist",
       "priority": "specialist_candidate",
-      "proposed_relative_weight": 3
+      "proposed_relative_weight": 3,
+      "phase": "parked"
     }
   ],
   "user_supplied_master_directory": [

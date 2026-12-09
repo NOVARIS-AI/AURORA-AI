@@ -26,15 +26,41 @@
     "estimated_dense_training_flops_6nd": 588000000000000000,
     "compute_note": "The 14–55 GPU-hour range is an estimate under assumed effective throughput, not a Kaggle benchmark. Measure tokens/second and memory on the first real session.",
     "checkpoint_storage": "Private Hugging Face model repository; upload latest/best at evaluation checkpoints; resume only with identical tokenizer, manifest and training configuration.",
-    "comparison_baseline": "Retain configs/model-70m.json byte-v1 for a small matched-compute comparison; modern candidate does not automatically replace it."
+    "comparison_baseline": "Retain configs/model-70m.json byte-v1 for a small matched-compute comparison; modern candidate does not automatically replace it.",
+    "matched_comparison": {
+      "baseline_config": "configs/model-70m.json",
+      "matched_on": "compute",
+      "metric": "bits_per_byte",
+      "reason": "The byte-v1 baseline and the 32K SentencePiece tokenizer split the same text into different numbers of tokens, so mean loss per token is not comparable between them.",
+      "tolerance": 0.1,
+      "script": "scripts/compare_foundation_runs.py",
+      "run_report_fields": [
+        "label",
+        "tokenizer",
+        "parameters",
+        "mean_loss_nats",
+        "scored_tokens",
+        "scored_bytes",
+        "train_tokens_processed",
+        "train_bytes_processed"
+      ],
+      "caveat": "One run per model; seed-to-seed variation is not measured."
+    }
   },
   "practical_track": {
     "purpose": "Separate practical model track using existing pretrained open weights",
-    "base_model": "Qwen/Qwen3-0.6B",
-    "license": "Apache-2.0 per upstream Hugging Face model card",
-    "method": "LoRA supervised fine-tuning",
+    "license": "Apache-2.0 per each upstream model card; the check made for each base is recorded in the practical config.",
+    "method": "LoRA supervised fine-tuning (QLoRA for the 3B and 4B bases)",
     "training_data": "permissioned instruction/conversation data with exact file hashes and separate train/validation/test splits",
-    "output": "Private adapter repository; never merge these weights into the Foundation Track."
+    "output": "Private adapter repository; never merge these weights into the Foundation Track.",
+    "config": "configs/practical-open-weight-lora.json",
+    "default_base": "qwen3-0.6b",
+    "candidate_bases": [
+      "qwen3-0.6b",
+      "qwen3-4b",
+      "smollm3-3b"
+    ],
+    "evaluation": "Each adapter is compared with its own base model on one fixed task set; see docs/dual-track-evaluation.md."
   },
   "storage": {
     "corpus_repository": "Private Hugging Face dataset repository",
@@ -58,5 +84,18 @@
     "foundation_pretraining_started": false,
     "practical_lora_training_started": false,
     "model_weights_changed": false
+  },
+  "lane_phases": {
+    "registry": "configs/aurora-s1-lanes-registry.json",
+    "active_lanes": [
+      "text_language",
+      "code_software"
+    ],
+    "phase_two_candidates": [
+      "images_diagrams",
+      "audio_speech",
+      "documents"
+    ],
+    "rule": "A parked lane is unparked one at a time, and only after the previous lane has a measured result."
   }
 }
