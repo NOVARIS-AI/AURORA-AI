@@ -103,6 +103,8 @@ quality and split checks pass.
 The Foundation corpus is one combined text-sequence corpus with two active collection lanes:
 `text_language` and `code_software`. Neither lane is deferred. The 1.4B target applies to their combined, approved token count; retain separate per-lane document, byte and tokenizer-token accounting so the mixture can be inspected and adjusted from measured data.
 
+The bounded pilot is available as the manual GitHub Actions workflow **AURORA Combined Text + Code Corpus Pilot** (path: `.github/workflows/aurora-text-code-pilot.yml`). Open the repository's Actions tab, select that workflow, choose 100–1,000 records per source, and select **Run workflow**. It builds one combined candidate pack, runs the integrity/licence/lane-volume audit, and uploads a 14-day artifact. It does not upload corpus data to Hugging Face, authorize training, or change model weights. Inspect `build-report.json`, `candidate-manifest.json` and `foundation-text-code-volume.json` before increasing the pilot size. A configured source can fail because of gated access, a changed dataset schema, or an unavailable split; inspect the source-specific error rather than silently substituting a different dataset.
+
 The Hugging Face streaming candidate builder is configured in `configs/aurora-foundation-hf-sources.json` and runs with:
 
 ```bash
