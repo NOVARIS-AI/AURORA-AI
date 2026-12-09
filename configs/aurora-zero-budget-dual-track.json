@@ -48,8 +48,10 @@
     },
     "aspirational_target_processed_training_tokens": 1400000000,
     "target_status": "provisional_aspirational_pending_cleared_corpus_volume_audit",
-    "target_note": "1.4B is the planning target, not verified available corpus. Run scripts/audit_text_source_volume.py, then set the operational target and optimizer steps from exact rights-cleared token counts before authorizing training.",
-    "planned_optimizer_steps_status": "illustrative_until_corpus_target_is_measured"
+    "target_note": "1.4B is aspirational only. The operational target must be set from measured, rights-cleared corpus volume after the source-volume audit; full training is blocked while operational_target_processed_training_tokens is null.",
+    "planned_optimizer_steps_status": "illustrative_until_corpus_target_is_measured",
+    "operational_target_processed_training_tokens": null,
+    "operational_target_status": "blocked_pending_cleared_source_volume_audit"
   },
   "practical_track": {
     "purpose": "Separate practical model track using existing pretrained open weights",
