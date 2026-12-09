@@ -56,3 +56,26 @@ def test_volume_audit_flags_tampered_candidate(tmp_path):
     report = audit_text_source_volume(root)
     assert report["integrity_issue_count"] == 1
     assert report["payloads_hash_and_size_verified"] == 0
+
+
+def test_volume_audit_counts_cross_lane_memberships_without_double_counting_storage(tmp_path):
+    root, size = _pack(tmp_path, "MIT")
+    manifest_path = root / "candidate-manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["samples"][0]["lane"] = "text_language"
+    manifest["samples"][0]["source_memberships"] = [
+        {"source_id": "Example Text", "lane": "text_language"},
+        {"source_id": "Example Code", "lane": "code_software"},
+    ]
+    manifest_path.write_text(json.dumps(manifest))
+    sidecar_path = root / manifest["samples"][0]["provenance_path"]
+    sidecar = json.loads(sidecar_path.read_text())
+    sidecar["source_memberships"] = manifest["samples"][0]["source_memberships"]
+    sidecar_path.write_text(json.dumps(sidecar))
+
+    report = audit_text_source_volume(root)
+    assert report["by_lane"]["text_language"]["unique_payloads"] == 1
+    assert report["by_lane"]["code_software"]["unique_payloads"] == 1
+    assert report["by_lane"]["text_language"]["bytes"] == size
+    assert report["by_lane"]["code_software"]["bytes"] == size
+    assert "overlap" in report["lane_accounting_note"]
