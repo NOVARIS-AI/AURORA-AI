@@ -1,7 +1,7 @@
 name: AURORA Combined Text + Code Corpus Pilot
 
 on:
-  # Run the bounded 250-record pilot when this workflow is first added/updated on main.
+  # Run the bounded 250-record pilot on workflow-file updates to main.
   push:
     branches: [main]
     paths:
