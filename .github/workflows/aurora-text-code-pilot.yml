@@ -1,6 +1,12 @@
 name: AURORA Combined Text + Code Corpus Pilot
 
 on:
+  # Run the bounded 250-record pilot on workflow-file updates to main.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/aurora-text-code-pilot.yml"
+  # Allow later manual reruns with a selectable cap.
   workflow_dispatch:
     inputs:
       max_documents_per_source:
@@ -42,7 +48,7 @@ jobs:
         id: build
         continue-on-error: true
         env:
-          MAX_DOCUMENTS: ${{ inputs.max_documents_per_source }}
+          MAX_DOCUMENTS: ${{ inputs.max_documents_per_source || '250' }}
         run: |
           set -euo pipefail
           python scripts/build_hf_foundation_corpus.py \
