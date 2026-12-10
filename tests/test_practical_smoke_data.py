@@ -5,7 +5,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER = ROOT / "scripts" / "prepare_practical_smoke_data.py"
 
@@ -14,53 +13,54 @@ def read_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
-def test_practical_smoke_builder_outputs_notebook_compatible_data(tmp_path: Path) -> None:
-    output = tmp_path / "smoke-data"
+def generate(output: Path) -> None:
     subprocess.run(
         [sys.executable, str(BUILDER), "--output-dir", str(output)],
-        check=True,
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
+        check=True, cwd=ROOT, capture_output=True, text=True,
     )
 
+
+def test_practical_smoke_builder_outputs_expected_scale_and_schema(tmp_path: Path) -> None:
+    output = tmp_path / "smoke-data"
+    generate(output)
     train = read_jsonl(output / "train.jsonl")
     validation = read_jsonl(output / "validation.jsonl")
     test = read_jsonl(output / "test.jsonl")
     tasks = read_jsonl(output / "eval_tasks.jsonl")
     manifest = json.loads((output / "dataset_manifest.json").read_text(encoding="utf-8"))
 
-    assert (len(train), len(validation), len(test)) == (160, 20, 20)
-    assert len(tasks) == 60
-    assert sum(task["category"] == "targeted" for task in tasks) == 30
-    assert sum(task["category"] == "general" for task in tasks) == 30
-    assert all(isinstance(row.get("messages"), list) for row in train + validation + test)
-    assert all(
-        {"task_id", "category", "prompt", "reference"} <= task.keys()
-        for task in tasks
-    )
+    assert (len(train), len(validation), len(test)) == (1000, 100, 100)
+    assert len(tasks) == 200
+    assert sum(task["category"] == "targeted" for task in tasks) == 100
+    assert sum(task["category"] == "general" for task in tasks) == 100
+    assert all(isinstance(record.get("messages"), list) for record in train + validation + test)
+    assert all({"task_id", "category", "skill", "prompt", "reference", "match"} <= task.keys() for task in tasks)
     assert manifest["training_authorized"] is False
-    assert manifest["instruction_examples"] == 200
+    assert manifest["not_a_capability_claim"] is True
+    assert manifest["instruction_examples"] == 1200
+    assert manifest["evaluation_tasks"] == 200
+    assert len({record["messages"][1]["content"] for record in train + validation + test}) == 1200
+    assert len({task["task_id"] for task in tasks}) == 200
 
 
 def test_practical_smoke_builder_is_deterministic(tmp_path: Path) -> None:
     first, second = tmp_path / "first", tmp_path / "second"
-    for output in (first, second):
-        subprocess.run(
-            [sys.executable, str(BUILDER), "--output-dir", str(output)],
-            check=True,
-            cwd=ROOT,
-            capture_output=True,
-            text=True,
-        )
-    for filename in (
-        "train.jsonl",
-        "validation.jsonl",
-        "test.jsonl",
-        "eval_tasks.jsonl",
-        "dataset_manifest.json",
-    ):
+    generate(first)
+    generate(second)
+    for filename in ("train.jsonl", "validation.jsonl", "test.jsonl", "eval_tasks.jsonl", "dataset_manifest.json"):
         assert (first / filename).read_bytes() == (second / filename).read_bytes()
+
+
+def test_practical_smoke_eval_prompts_do_not_leak_into_any_split(tmp_path: Path) -> None:
+    output = tmp_path / "smoke-data"
+    generate(output)
+    training_prompts = {
+        record["messages"][1]["content"].strip().casefold()
+        for split in ("train.jsonl", "validation.jsonl", "test.jsonl")
+        for record in read_jsonl(output / split)
+    }
+    eval_prompts = {task["prompt"].strip().casefold() for task in read_jsonl(output / "eval_tasks.jsonl")}
+    assert training_prompts.isdisjoint(eval_prompts)
 
 
 def test_practical_notebook_fails_closed_without_explicit_dataset_authorization() -> None:
