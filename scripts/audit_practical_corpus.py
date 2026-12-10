@@ -124,6 +124,7 @@ def audit(data_dir: Path, policy_path: Path) -> dict[str, Any]:
     eval_path = data_dir / "eval_tasks.jsonl"
     eval_count = 0
     if eval_path.is_file():
+        hashes["eval_tasks.jsonl"] = digest(eval_path)
         try:
             tasks = read_jsonl(eval_path)
             eval_count = len(tasks)
@@ -174,6 +175,16 @@ def main() -> None:
     output = args.output or args.data_dir / "practical_corpus_audit.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    manifest_path = args.data_dir / "dataset_manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["training_authorized"] = report["training_authorized"]
+        manifest["practical_corpus_audit"] = {
+            "audit_status": report["audit_status"],
+            "report_sha256": digest(output),
+            "source_policy_sha256": report["source_policy_sha256"],
+        }
+        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({k: report[k] for k in ("audit_status", "training_authorized", "instruction_examples", "source_counts", "errors", "warnings")}, indent=2))
     if report["audit_status"] != "passed":
         raise SystemExit(2)
