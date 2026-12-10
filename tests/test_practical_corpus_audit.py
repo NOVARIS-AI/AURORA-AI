@@ -33,23 +33,23 @@ def make_data(root: Path) -> None:
 
 
 def approved_policy(path: Path) -> None:
-    entry = {
-        "source_revision": "rev-a" if path.name == "source-a" else "rev-b",
-        "license_id": "CC-BY-4.0",
-        "permission_basis": "Verified source terms explicitly permit model training; attribution obligations documented.",
-        "rights_evidence": "https://example.org/rights-review",
-        "reviewed_by": "reviewer@example.org",
-        "reviewed_at": "2026-12-10",
-        "privacy_reviewed": True,
-        "training_authorized": True,
-    }
+    def entry(revision: str) -> dict:
+        return {
+            "source_revision": revision,
+            "license_id": "CC-BY-4.0",
+            "permission_basis": "Verified source terms explicitly permit model training; attribution obligations documented.",
+            "rights_evidence": "https://example.org/rights-review",
+            "reviewed_by": "reviewer@example.org",
+            "reviewed_at": "2026-12-10",
+            "privacy_reviewed": True,
+            "training_authorized": True,
+        }
     policy = {
         "schema_version": 1,
         "minimum_distinct_sources": 2,
         "minimum_training_examples": 1,
-        "sources": {"source-a": entry, "source-b": entry},
+        "sources": {"source-a": entry("rev-a"), "source-b": entry("rev-b")},
     }
-    path.write_text(json.dumps(policy), encoding="utf-8")
 
 
 def run_audit(data: Path, policy: Path, output: Path) -> subprocess.CompletedProcess:
