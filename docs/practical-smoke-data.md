@@ -44,3 +44,8 @@ All examples are original, project-authored synthetic material. No Hugging Face 
 This is a small pipeline smoke fixture, not a representative high-quality instruction corpus. Its deterministic short-answer evaluation is suitable for checking data loading, prediction export and paired comparison mechanics. It is not sufficient to establish broad reasoning, factuality, coding competence or general intelligence. The practical model must be compared with its own untouched base on exactly the same held-out tasks, and no capability claim should be made from this small test alone.
 
 The smoke fixture does not alter model weights, approve any Foundation corpus source, authorize training automatically, or merge Practical Track pretrained weights into the independently initialized Foundation Track.
+
+
+## Notebook authorization gate
+
+The Kaggle notebook now fails closed unless the private dataset repository contains `dataset_manifest.json` and its `training_authorized` field is explicitly `true`. The generated smoke fixture intentionally sets it to `false`, so uploading it as-is cannot start training. Only change that field after reviewing the complete package and explicitly approving its use; the notebook prints a warning that this smoke fixture is not capability evidence.
