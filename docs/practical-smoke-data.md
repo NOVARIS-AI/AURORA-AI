@@ -1,51 +1,33 @@
 # Practical Track smoke-test data
 
-## Intended model objective
+## Purpose and model scope
 
-The Practical Track is a separate, text-first adaptation route for AURORA's broad general-purpose assistant direction. It is **not** a standalone education chatbot and this smoke test must not narrow AURORA's overall capability roadmap.
+The Practical Track is a separate, text-first adaptation route for AURORA's broad general-purpose assistant direction. It is not a standalone education chatbot and this fixture must not narrow AURORA's global, open-ended capability roadmap.
 
-For this first text-only phase, the small instruction set exercises ten cross-cutting behaviours:
+This package now contains **1,200 synthetic instruction records** and **200 separate evaluation tasks**. It covers ten cross-cutting text behaviours: quantitative reasoning, instruction following, data transformation, coding, logical reasoning, explanation, summarisation, uncertainty, planning, and language awareness.
 
-1. instruction following and constrained output;
-2. quantitative reasoning;
-3. logical sequencing and multi-step reasoning;
-4. programming fundamentals;
-5. data transformation and structured output;
-6. clear explanations;
-7. summarisation;
-8. planning;
-9. language awareness;
-10. uncertainty and non-fabrication.
+## Generate the package
 
-These are pipeline coverage areas, not a claim that the model already supports every subject, trade, language, modality or tool. The broader AURORA roadmap remains open-ended and global. Multimodal training remains paused under the current text-first plan; this fixture uses text examples only.
-
-## Generate the smoke-test package
-
-Run:
-
-```bash
+\`\`\`bash
 python scripts/prepare_practical_smoke_data.py --output-dir ./aurora-practical-smoke-data
-```
+\`\`\`
 
 The deterministic generator writes:
 
-- `train.jsonl`: 160 original synthetic instruction examples;
-- `validation.jsonl`: 20 examples;
-- `test.jsonl`: 20 examples;
-- `eval_tasks.jsonl`: 60 separate tasks, 30 `targeted` and 30 `general`;
-- `dataset_manifest.json`: counts, seed, SHA-256 hashes and rights-state metadata.
+| File | Records | Purpose |
+|---|---:|---|
+| \`train.jsonl\` | 1,000 | Training-loader and batching pipeline test only |
+| \`validation.jsonl\` | 100 | Validation split plumbing |
+| \`test.jsonl\` | 100 | Held-out split plumbing |
+| \`eval_tasks.jsonl\` | 200 | Separate paired-evaluation pipeline checks |
+| \`dataset_manifest.json\` | 1 | Counts, per-split skill distribution, seed, SHA-256 and rights metadata |
 
-The JSONL conversation rows use the `messages` array expected by `notebooks/aurora-practical-lora-kaggle.ipynb`. Evaluation tasks use the schema in [dual-track evaluation](dual-track-evaluation.md); their optional `skill` field preserves finer-grained reporting labels while the existing comparator retains its `targeted` / `general` categories.
+The instruction records use the \`messages\` schema expected by \`notebooks/aurora-practical-lora-kaggle.ipynb\`. Evaluation tasks preserve the existing \`targeted\` and \`general\` categories and include a skill label for reporting.
 
-## Safety and interpretation
+## Important quality and authorization boundary
 
-All examples are original, project-authored synthetic material. No Hugging Face corpus records or third-party model outputs are copied into this fixture. The manifest deliberately sets `training_authorized: false`: inspect the files and approve the package before uploading it to the private `AuroraFoundation/aurora-practical-data` repository or starting a Kaggle run.
+These are original, project-authored synthetic examples generated from parameterized scenario families. They are useful for checking ingestion, split integrity, serialization, evaluation export, deterministic builds, and notebook safeguards. They are **not** a representative or quality-controlled general-purpose training corpus. Increasing the count does not make synthetic examples equivalent to diverse, natural, rights-cleared data. The examples may still contain template regularities and should not be used to claim model capability.
 
-This is a small pipeline smoke fixture, not a representative high-quality instruction corpus. Its deterministic short-answer evaluation is suitable for checking data loading, prediction export and paired comparison mechanics. It is not sufficient to establish broad reasoning, factuality, coding competence or general intelligence. The practical model must be compared with its own untouched base on exactly the same held-out tasks, and no capability claim should be made from this small test alone.
+The manifest deliberately sets \`training_authorized: false\`. The notebook fails closed unless a reviewed dataset manifest explicitly sets that value to \`true\`. Do not flip this flag merely to make the smoke package train. Before real Practical Track training, build and review a substantially more diverse corpus from sources whose licenses and training permissions have been checked, deduplicate it, audit quality and contamination, and create fixed held-out evaluations.
 
-The smoke fixture does not alter model weights, approve any Foundation corpus source, authorize training automatically, or merge Practical Track pretrained weights into the independently initialized Foundation Track.
-
-
-## Notebook authorization gate
-
-The Kaggle notebook now fails closed unless the private dataset repository contains `dataset_manifest.json` and its `training_authorized` field is explicitly `true`. The generated smoke fixture intentionally sets it to `false`, so uploading it as-is cannot start training. Only change that field after reviewing the complete package and explicitly approving its use; the notebook prints a warning that this smoke fixture is not capability evidence.
+The package does not upload itself to Hugging Face, launch Kaggle training, alter model weights, approve third-party source rights, or merge Practical Track weights into the independently initialized Foundation Track.
