@@ -69,3 +69,32 @@ def test_practical_notebook_fails_closed_without_explicit_dataset_authorization(
     source = "".join(cell["source"])
     assert 'MANIFEST.get("training_authorized") is not True' in source
     assert "Refusing to train without provenance and authorization metadata" in source
+
+
+def test_practical_smoke_builder_covers_all_skills_and_provenance(tmp_path: Path) -> None:
+    from collections import Counter
+    import hashlib
+
+    output = tmp_path / "smoke-data"
+    generate(output)
+    records = [
+        record
+        for split in ("train.jsonl", "validation.jsonl", "test.jsonl")
+        for record in read_jsonl(output / split)
+    ]
+    manifest = json.loads((output / "dataset_manifest.json").read_text(encoding="utf-8"))
+
+    skill_counts = Counter(record["metadata"]["skill"] for record in records)
+    assert set(skill_counts) == set(manifest["skills"])
+    assert all(count == 120 for count in skill_counts.values())
+    assert all(record["metadata"]["training_authorized"] is False for record in records)
+    assert all(record["metadata"]["origin"] == "project_authored_synthetic" for record in records)
+    assert all(
+        [message["role"] for message in record["messages"]] == ["system", "user", "assistant"]
+        and all(message["content"].strip() for message in record["messages"])
+        for record in records
+    )
+
+    for filename, expected_digest in manifest["sha256"].items():
+        actual_digest = hashlib.sha256((output / filename).read_bytes()).hexdigest()
+        assert actual_digest == expected_digest
