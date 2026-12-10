@@ -1,0 +1,62 @@
+name: AURORA Practical smoke dataset package
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/prepare_practical_smoke_data.py"
+      - "tests/test_practical_smoke_data.py"
+      - ".github/workflows/practical-smoke-package.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Generate deterministic smoke package
+        run: |
+          python scripts/prepare_practical_smoke_data.py --output-dir ./aurora-practical-smoke-data
+
+      - name: Validate package files and manifest
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+
+          root = Path("aurora-practical-smoke-data")
+          expected = {
+              "train.jsonl": 160,
+              "validation.jsonl": 20,
+              "test.jsonl": 20,
+              "eval_tasks.jsonl": 60,
+          }
+          manifest = json.loads((root / "dataset_manifest.json").read_text(encoding="utf-8"))
+          for name, count in expected.items():
+              path = root / name
+              rows = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+              if len(rows) != count:
+                  raise SystemExit(f"{name}: expected {count} rows, found {len(rows)}")
+              if name in manifest.get("sha256", {}) and hashlib.sha256(path.read_bytes()).hexdigest() != manifest["sha256"][name]:
+                  raise SystemExit(f"{name}: SHA256 mismatch")
+          if manifest.get("training_authorized") is not False:
+              raise SystemExit("Smoke fixture must remain training_authorized=false")
+          print(json.dumps({"files": list(expected) + ["dataset_manifest.json"], "counts": expected, "training_authorized": False}, indent=2))
+          PY
+
+      - name: Upload package artifact for review only
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-practical-smoke-data
+          path: aurora-practical-smoke-data/
+          if-no-files-found: error
+          retention-days: 7
