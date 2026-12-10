@@ -201,6 +201,7 @@ def example_for(skill: str, i: int) -> dict[str, Any]:
         raise ValueError(f"Unknown skill: {skill}")
 
     prompt, answer = cases[0] if len(cases) == 1 else cases[family]
+    prompt = f"{prompt} [Scenario ID {skill}-{k:03d}.]"
     return make_row(skill, prompt, answer, f"{skill}-{family:02d}")
 
 
