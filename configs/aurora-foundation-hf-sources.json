@@ -16,25 +16,22 @@
       "lane": "text_language",
       "modality": "text",
       "split": "train",
-      "text_fields": ["text"],
+      "text_fields": [
+        "text"
+      ],
       "license_claim": null,
       "selection_note": "Candidate educational web text. Verify current dataset card, underlying-source terms and applicable permissions before clearance."
-    },
-    {
-      "dataset_id": "allenai/dolma",
-      "lane": "text_language",
-      "modality": "text",
-      "split": "train",
-      "text_fields": ["text"],
-      "license_claim": null,
-      "selection_note": "Candidate large-scale text mixture. Review component-level provenance and terms; do not infer rights from the aggregate repository."
     },
     {
       "dataset_id": "bigcode/the-stack-smol",
       "lane": "code_software",
       "modality": "text",
       "split": "train",
-      "text_fields": ["content", "code", "text"],
+      "text_fields": [
+        "content",
+        "code",
+        "text"
+      ],
       "license_claim": null,
       "selection_note": "Candidate code corpus. Require repository/file-level licence and policy review; dataset availability is not blanket permission."
     },
@@ -43,15 +40,30 @@
       "lane": "code_software",
       "modality": "text",
       "split": "train",
-      "text_fields": ["content", "code", "text"],
+      "text_fields": [
+        "content",
+        "code",
+        "text"
+      ],
       "license_claim": null,
       "selection_note": "Candidate deduplicated code corpus. Check access gates, per-repository licences, attribution and exclusions before clearance."
     }
   ],
   "accounting": {
     "combined_target_tokens": 1400000000,
-    "separate_lane_counts_required": ["text_language", "code_software"],
+    "separate_lane_counts_required": [
+      "text_language",
+      "code_software"
+    ],
     "token_count_method": "Versioned AURORA SentencePiece Unigram 32K tokenizer after approved-corpus preparation",
     "no_estimated_tokens_as_verified_progress": true
-  }
+  },
+  "paused_sources": [
+    {
+      "dataset_id": "allenai/dolma",
+      "lane": "text_language",
+      "reason": "The dataset loads through custom repository code (trust_remote_code), which would run on the pilot runner with HF_TOKEN in its environment. Paused until its loader has been read and reviewed, or a no-script copy is chosen. Not rejected on rights grounds; the per-component rights review is still open.",
+      "paused_on": "2026-12-10"
+    }
+  ]
 }
