@@ -1,7 +1,6 @@
-"""Measure text-candidate volume by declared licence without granting training approval.
+"""Measure candidate volume by declared licence and Text/Code lane.
 
-The report is a source-volume estimate and conservative metadata screen only.
-It never creates a training manifest or rights receipt.
+This is a conservative metadata and integrity screen, not legal clearance.
 """
 from __future__ import annotations
 
@@ -67,6 +66,9 @@ def audit_text_source_volume(candidate_pack: str | Path, *, target_tokens: int =
     groups: dict[str, dict[str, Any]] = defaultdict(lambda: {
         "samples": 0, "bytes": 0, "sources": set(), "canonical_licenses": Counter()
     })
+    lane_groups: dict[str, dict[str, Any]] = defaultdict(lambda: {
+        "unique_payloads": 0, "bytes": 0, "sources": set()
+    })
     totals = Counter()
     issues: list[dict[str, str]] = []
     verified_rows = 0
@@ -88,25 +90,73 @@ def audit_text_source_volume(candidate_pack: str | Path, *, target_tokens: int =
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             issues.append({"sample_id": str(sample_id or "unknown"), "reason": str(exc)[:180]})
             continue
-        verified_rows += 1
-        license_class, canonical = _classify_license(metadata.get("license") or row.get("license"))
-        source = str(row.get("source") or metadata.get("source") or "unknown")
-        group = groups[license_class]
-        group["samples"] += 1
-        group["bytes"] += len(raw)
-        group["sources"].add(source)
-        group["canonical_licenses"][canonical] += 1
-        totals[license_class + "_samples"] += 1
-        totals[license_class + "_bytes"] += len(raw)
 
-    report_groups = {}
-    for name, value in sorted(groups.items()):
-        report_groups[name] = {
+        verified_rows += 1
+        fallback_source = str(row.get("source") or metadata.get("source") or "unknown")
+        memberships = row.get("source_memberships") or metadata.get("source_memberships")
+        if not isinstance(memberships, list) or not memberships:
+            memberships = [{
+                "source_id": fallback_source,
+                "lane": row.get("lane") or metadata.get("lane"),
+                "license_claim": metadata.get("license") or row.get("license"),
+            }]
+
+        # Count a deduplicated payload once per represented lane. These lane
+        # byte totals intentionally overlap when a payload belongs to both.
+        by_lane: dict[str, set[str]] = defaultdict(set)
+        for membership in memberships:
+            if not isinstance(membership, dict):
+                continue
+            lane = membership.get("lane")
+            source = str(membership.get("source_id") or fallback_source)
+            if isinstance(lane, str) and lane:
+                by_lane[lane].add(source)
+        for lane, sources in by_lane.items():
+            lane_group = lane_groups[lane]
+            lane_group["unique_payloads"] += 1
+            lane_group["bytes"] += len(raw)
+            lane_group["sources"].update(sources)
+
+        # Keep each source's licence claim visible; one deduplicated payload
+        # may have different source memberships and therefore different claims.
+        seen_claims: set[tuple[str, str]] = set()
+        for membership in memberships:
+            if not isinstance(membership, dict):
+                continue
+            source = str(membership.get("source_id") or fallback_source)
+            claim = membership.get("license_claim")
+            if claim is None:
+                claim = metadata.get("license") or row.get("license")
+            license_class, canonical = _classify_license(claim)
+            key = (source, license_class)
+            if key in seen_claims:
+                continue
+            seen_claims.add(key)
+            group = groups[license_class]
+            group["samples"] += 1
+            group["bytes"] += len(raw)
+            group["sources"].add(source)
+            group["canonical_licenses"][canonical] += 1
+            totals[license_class + "_samples"] += 1
+            totals[license_class + "_bytes"] += len(raw)
+
+    report_groups = {
+        name: {
             "samples": value["samples"],
             "bytes": value["bytes"],
             "sources": sorted(value["sources"]),
             "declared_license_labels": dict(sorted(value["canonical_licenses"].items())),
         }
+        for name, value in sorted(groups.items())
+    }
+    report_lanes = {
+        lane: {
+            "unique_payloads": value["unique_payloads"],
+            "bytes": value["bytes"],
+            "sources": sorted(value["sources"]),
+        }
+        for lane, value in sorted(lane_groups.items())
+    }
     permissive_bytes = totals["permissive_declared_candidate_bytes"]
     attribution_bytes = totals["attribution_required_candidate_bytes"]
     return {
@@ -119,6 +169,8 @@ def audit_text_source_volume(candidate_pack: str | Path, *, target_tokens: int =
         "integrity_issue_count": len(issues),
         "integrity_issues": issues[:100],
         "by_license_class": report_groups,
+        "by_lane": report_lanes,
+        "lane_accounting_note": "A deduplicated payload is counted once in each lane represented by its source memberships. Lane byte totals can overlap and must not be added to estimate unique corpus storage.",
         "volume": {
             "strict_permissive_declared_candidate_bytes": permissive_bytes,
             "attribution_required_candidate_bytes": attribution_bytes,

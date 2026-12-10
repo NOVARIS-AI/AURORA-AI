@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "project": "AURORA",
+  "purpose": "Build one combined Text + Code Foundation candidate corpus from Hugging Face streaming datasets.",
+  "target_tokens": 1400000000,
+  "execution": {
+    "mode": "streaming",
+    "output": "data/foundation-hf-candidates",
+    "deduplicate_exact_payloads": true,
+    "preserve_source_provenance": true,
+    "training_authorized": false
+  },
+  "sources": [
+    {
+      "dataset_id": "HuggingFaceFW/fineweb-edu",
+      "lane": "text_language",
+      "modality": "text",
+      "split": "train",
+      "text_fields": ["text"],
+      "license_claim": null,
+      "selection_note": "Candidate educational web text. Verify current dataset card, underlying-source terms and applicable permissions before clearance."
+    },
+    {
+      "dataset_id": "allenai/dolma",
+      "lane": "text_language",
+      "modality": "text",
+      "split": "train",
+      "text_fields": ["text"],
+      "license_claim": null,
+      "selection_note": "Candidate large-scale text mixture. Review component-level provenance and terms; do not infer rights from the aggregate repository."
+    },
+    {
+      "dataset_id": "bigcode/the-stack-smol",
+      "lane": "code_software",
+      "modality": "text",
+      "split": "train",
+      "text_fields": ["content", "code", "text"],
+      "license_claim": null,
+      "selection_note": "Candidate code corpus. Require repository/file-level licence and policy review; dataset availability is not blanket permission."
+    },
+    {
+      "dataset_id": "bigcode/the-stack-dedup",
+      "lane": "code_software",
+      "modality": "text",
+      "split": "train",
+      "text_fields": ["content", "code", "text"],
+      "license_claim": null,
+      "selection_note": "Candidate deduplicated code corpus. Check access gates, per-repository licences, attribution and exclusions before clearance."
+    }
+  ],
+  "accounting": {
+    "combined_target_tokens": 1400000000,
+    "separate_lane_counts_required": ["text_language", "code_software"],
+    "token_count_method": "Versioned AURORA SentencePiece Unigram 32K tokenizer after approved-corpus preparation",
+    "no_estimated_tokens_as_verified_progress": true
+  }
+}

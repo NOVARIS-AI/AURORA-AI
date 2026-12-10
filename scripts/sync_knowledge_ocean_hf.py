@@ -10,6 +10,8 @@ import json
 import shutil
 from pathlib import Path, PurePosixPath
 
+CANDIDATE_MANIFEST = "candidate-pack/candidate-manifest.json"
+
 
 def validate_candidate_pack(local_dir: str | Path) -> dict:
     root = Path(local_dir).resolve()
@@ -50,18 +52,32 @@ def restore(repo_id: str, token: str, local_dir: str | Path) -> str:
         return "No remote corpus snapshot exists yet; retaining the restored Actions cache."
     if not info.private:
         raise PermissionError("Refusing to restore from a public dataset repository; make it private.")
+    # A repository that exists but has never received a corpus (for example one
+    # just created) is a first run, not an error. Leave the local cache untouched.
+    if CANDIDATE_MANIFEST not in api.list_repo_files(repo_id=repo_id, repo_type="dataset"):
+        return "Remote repository holds no corpus snapshot yet; retaining the restored Actions cache."
     target = Path(local_dir).resolve()
+    # Download and validate beside the target, then swap, so a failed or corrupt
+    # download never destroys the existing local cache.
+    staging = target.with_name(target.name + ".restore-tmp")
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+    try:
+        snapshot_download(
+            repo_id=repo_id,
+            repo_type="dataset",
+            token=token,
+            local_dir=str(staging),
+            ignore_patterns=[".cache/**"],
+        )
+        validate_candidate_pack(staging)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
     if target.exists():
         shutil.rmtree(target)
-    target.mkdir(parents=True, exist_ok=True)
-    snapshot_download(
-        repo_id=repo_id,
-        repo_type="dataset",
-        token=token,
-        local_dir=str(target),
-        ignore_patterns=[".cache/**"],
-    )
-    validate_candidate_pack(target)
+    staging.replace(target)
     return f"Restored private corpus snapshot from {repo_id}."
 
 

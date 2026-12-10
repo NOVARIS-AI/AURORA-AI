@@ -4,7 +4,7 @@
   "budget_usd": 0,
   "strategy": "dual_track",
   "execution": {
-    "priority": "text_first",
+    "priority": "text_and_code_together",
     "multimodal_expansion": "paused",
     "multimodal_training": "paused",
     "preserve_existing_multimodal_code_and_artifacts": true,
@@ -26,20 +26,75 @@
     "estimated_dense_training_flops_6nd": 588000000000000000,
     "compute_note": "The 14–55 GPU-hour range is an estimate under assumed effective throughput, not a Kaggle benchmark. Measure tokens/second and memory on the first real session.",
     "checkpoint_storage": "Private Hugging Face model repository; upload latest/best at evaluation checkpoints; resume only with identical tokenizer, manifest and training configuration.",
-    "comparison_baseline": "Retain configs/model-70m.json byte-v1 for a small matched-compute comparison; modern candidate does not automatically replace it."
+    "comparison_baseline": "Retain configs/model-70m.json byte-v1 for a small matched-compute comparison; modern candidate does not automatically replace it.",
+    "matched_comparison": {
+      "baseline_config": "configs/model-70m.json",
+      "matched_on": "compute",
+      "metric": "bits_per_byte",
+      "reason": "The byte-v1 baseline and the 32K SentencePiece tokenizer split the same text into different numbers of tokens, so mean loss per token is not comparable between them.",
+      "tolerance": 0.1,
+      "script": "scripts/compare_foundation_runs.py",
+      "run_report_fields": [
+        "label",
+        "tokenizer",
+        "parameters",
+        "mean_loss_nats",
+        "scored_tokens",
+        "scored_bytes",
+        "train_tokens_processed",
+        "train_bytes_processed"
+      ],
+      "caveat": "One run per model; seed-to-seed variation is not measured."
+    },
+    "aspirational_target_processed_training_tokens": 1400000000,
+    "target_status": "provisional_aspirational_pending_cleared_text_and_code_corpus_volume_audit",
+    "target_note": "1.4B is the combined Text + Code aspirational target. Build both lanes together. The operational target is set only after actual payloads pass rights and quality review and are tokenized.",
+    "planned_optimizer_steps_status": "illustrative_until_combined_text_and_code_corpus_target_is_measured",
+    "operational_target_processed_training_tokens": null,
+    "operational_target_status": "blocked_pending_cleared_text_and_code_source_volume_audit",
+    "corpus_build_config": "configs/aurora-foundation-hf-sources.json",
+    "corpus_builder": "scripts/build_hf_foundation_corpus.py",
+    "corpus_mix": {
+      "active_lanes": [
+        "text_language",
+        "code_software"
+      ],
+      "combined_target_tokens": 1400000000,
+      "separate_lane_accounting_required": true,
+      "token_count_method": "AURORA SentencePiece Unigram 32K after approved-corpus preparation"
+    }
   },
   "practical_track": {
     "purpose": "Separate practical model track using existing pretrained open weights",
-    "base_model": "Qwen/Qwen3-0.6B",
-    "license": "Apache-2.0 per upstream Hugging Face model card",
-    "method": "LoRA supervised fine-tuning",
+    "license": "Apache-2.0 per each upstream model card; the check made for each base is recorded in the practical config.",
+    "method": "4-bit NF4 QLoRA for supported quantized bases; rank 8, sequence length 1024, micro-batch 1, gradient accumulation 16 as starting settings",
     "training_data": "permissioned instruction/conversation data with exact file hashes and separate train/validation/test splits",
-    "output": "Private adapter repository; never merge these weights into the Foundation Track."
+    "output": "Private adapter repository; never merge these weights into the Foundation Track.",
+    "config": "configs/practical-open-weight-lora.json",
+    "default_base": "qwen3-4b",
+    "candidate_bases": [
+      "qwen3-0.6b",
+      "qwen3-4b",
+      "smollm3-3b",
+      "ministral3-3b-instruct"
+    ],
+    "evaluation": "Each adapter is compared with its own base model on one fixed task set; see docs/dual-track-evaluation.md.",
+    "execution_order": [
+      "qwen3-4b",
+      "smollm3-3b",
+      "ministral3-3b-instruct"
+    ],
+    "pipeline_smoke_test_base": "qwen3-0.6b"
   },
   "storage": {
     "corpus_repository": "Private Hugging Face dataset repository",
     "checkpoint_repository": "Private Hugging Face model repository",
-    "github": "Source code and small metadata only; no raw corpus or large checkpoints"
+    "github": "Source code and small metadata only; no raw corpus or large checkpoints",
+    "foundation_dataset_repository": "AuroraFoundation/aurora-foundation-data",
+    "foundation_model_repository": "AuroraFoundation/aurora-foundation-model",
+    "practical_dataset_repository": "AuroraFoundation/aurora-practical-data",
+    "practical_adapter_repository": "AuroraFoundation/aurora-practical-lora",
+    "knowledge_ocean_repository": "AuroraFoundation/aurora-knowledge-ocean"
   },
   "gates": {
     "exact_sample_hashes": true,
@@ -52,11 +107,24 @@
   },
   "status": {
     "settings_and_templates_prepared": true,
-    "private_repositories_created": false,
+    "private_repositories_created": true,
     "corpus_target_verified": false,
     "tokenizer_trained": false,
     "foundation_pretraining_started": false,
     "practical_lora_training_started": false,
     "model_weights_changed": false
+  },
+  "lane_phases": {
+    "registry": "configs/aurora-s1-lanes-registry.json",
+    "active_lanes": [
+      "text_language",
+      "code_software"
+    ],
+    "phase_two_candidates": [
+      "images_diagrams",
+      "audio_speech",
+      "documents"
+    ],
+    "rule": "A parked lane is unparked one at a time, and only after the previous lane has a measured result."
   }
 }
