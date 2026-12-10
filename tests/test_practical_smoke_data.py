@@ -61,3 +61,11 @@ def test_practical_smoke_builder_is_deterministic(tmp_path: Path) -> None:
         "dataset_manifest.json",
     ):
         assert (first / filename).read_bytes() == (second / filename).read_bytes()
+
+
+def test_practical_notebook_fails_closed_without_explicit_dataset_authorization() -> None:
+    notebook = json.loads((ROOT / "notebooks" / "aurora-practical-lora-kaggle.ipynb").read_text(encoding="utf-8"))
+    cell = next(cell for cell in notebook["cells"] if cell.get("id") == "practical-data")
+    source = "".join(cell["source"])
+    assert 'MANIFEST.get("training_authorized") is not True' in source
+    assert "Refusing to train without provenance and authorization metadata" in source
