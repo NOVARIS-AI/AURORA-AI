@@ -9,7 +9,7 @@ from aurora.practical_evaluation import evaluate_practical_predictions
 
 
 def write_jsonl(path: Path, rows: list[dict]) -> None:
-    path.write_text("".join(json.dumps(row) + "\\n" for row in rows), encoding="utf-8")
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
 
 
 def test_scores_overall_skill_and_category_and_tracks_missing(tmp_path: Path) -> None:
@@ -62,6 +62,6 @@ def test_duplicate_task_ids_and_bad_json_are_rejected(tmp_path: Path) -> None:
     write_jsonl(predictions, [])
     with pytest.raises(ValueError, match="Duplicate evaluation task ID"):
         evaluate_practical_predictions(tasks, predictions)
-    tasks.write_text("{bad\\n", encoding="utf-8")
+    tasks.write_text("{bad\n", encoding="utf-8")
     with pytest.raises(ValueError, match="invalid JSON"):
         evaluate_practical_predictions(tasks, predictions)
