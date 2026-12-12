@@ -18,6 +18,12 @@ def test_kaggle_benchmark_notebook_is_valid_and_checks_adapter_base():
     assert 'adapter_base=adapter_config.get("base_model_name_or_path")' in source
     assert 'adapter_base != BASES[BASE_ID]' in source
     assert "adapter_config.json" in source
+    assert "DATASET_REVISION" in source
+    assert "ADAPTER_REVISION" in source
+    assert "MODEL_REVISION" in source
+    assert "reproducible_revisions_pinned" in source
+    assert "revision=DATASET_REVISION" in source
+    assert "revision=ADAPTER_REVISION" in source
 
     # The notebook is inference-only. Check executable code for training APIs,
     # rather than banning the word "training" in safety/report metadata.
