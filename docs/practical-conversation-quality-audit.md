@@ -85,3 +85,43 @@ accepted, or any required check is not explicitly true. A passing quality
 review still does **not** grant training permission. The independent
 `practical_corpus_audit.json` plus its manifest fingerprint and explicit
 source-level authorization remain mandatory.
+
+
+## Dataset inspection: near-duplicate prompt triage
+
+The quality report now includes `near_duplicate_prompt_analysis`. It uses
+three-word shingles and Jaccard similarity (default threshold 0.85) to flag
+likely near-duplicate prompts, including possible cross-split leakage. The
+report stores only row locations, hashes, and similarity values—not prompt
+text. Candidate comparisons are capped at 25,000 and a truncated search is
+explicitly marked incomplete. This is a heuristic: it can miss paraphrases and
+can flag prompts that share a common template. A human must inspect matches.
+
+## Prediction evaluation and scorecard
+
+Save model outputs as JSONL, one record per task:
+
+```json
+{"task_id": "target-math-001", "output": "the model response"}
+```
+
+Run the evaluator against the fixed task set:
+
+```bash
+python scripts/evaluate_practical_predictions.py \\
+  --tasks ./practical-data/eval_tasks.jsonl \\
+  --predictions ./model-predictions.jsonl \\
+  --output ./practical-evaluation-report.json
+```
+
+The report provides overall exact-match accuracy, coverage, per-skill results,
+per-category results, missing task IDs, and fingerprints of the evaluation and
+prediction files. Matching applies Unicode NFKC normalization, case folding,
+and whitespace normalization. Unknown IDs, duplicate IDs, malformed rows,
+and unsupported match modes fail closed.
+
+Exact match is suitable only for tasks with an explicit exact reference. It is
+not a factuality, reasoning-quality, semantic-equivalence, helpfulness, or
+safety judge. Open-ended tasks need a separate human rubric and documented
+review. The synthetic smoke-test task set is a pipeline fixture, not evidence
+of general model capability. Evaluation never grants training authorization.
