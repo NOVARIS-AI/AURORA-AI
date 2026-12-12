@@ -78,10 +78,8 @@ def _messages_issue(messages: Any) -> list[str]:
     return issues
 
 
-def audit_practical_quality(data_dir: str | Path, *, near_duplicate_limit: int = 2000) -> dict[str, Any]:
+def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
     """Create a privacy-minimising, deterministic quality report for split JSONL files."""
-    if near_duplicate_limit < 1:
-        raise ValueError("near_duplicate_limit must be positive")
     root = Path(data_dir)
     split_reports: dict[str, Any] = {}
     all_prompt_locations: dict[str, list[str]] = defaultdict(list)
@@ -160,10 +158,6 @@ def audit_practical_quality(data_dir: str | Path, *, near_duplicate_limit: int =
     warnings = []
     if total_rows == 0:
         warnings.append("All Practical splits are empty.")
-    if len(prompt_lengths) > near_duplicate_limit:
-        warnings.append(
-            f"Near-duplicate prompt scan skipped: {len(prompt_lengths)} prompts exceeds configured limit {near_duplicate_limit}."
-        )
     if cross_split_prompt_leakage:
         warnings.append("Exact user-prompt duplicates occur across splits; investigate possible evaluation leakage.")
     return {
