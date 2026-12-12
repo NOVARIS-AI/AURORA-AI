@@ -82,6 +82,7 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
     """Create a privacy-minimising, deterministic quality report for split JSONL files."""
     root = Path(data_dir)
     split_reports: dict[str, Any] = {}
+    corpus_sha256: dict[str, str] = {}
     all_prompt_locations: dict[str, list[str]] = defaultdict(list)
     total_rows = 0
     issue_counts: Counter[str] = Counter()
@@ -93,6 +94,7 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         if not path.is_file():
             raise ValueError(f"Missing required split: {filename}")
         rows = _read_rows(path)
+        corpus_sha256[filename] = hashlib.sha256(path.read_bytes()).hexdigest()
         total_rows += len(rows)
         prompt_hashes: dict[str, list[int]] = defaultdict(list)
         answer_hashes: dict[str, list[int]] = defaultdict(list)
@@ -165,6 +167,7 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         "pipeline": "aurora_practical_conversation_quality_v1",
         "status": "review_required" if issue_counts or cross_split_prompt_leakage else "no_basic_flags",
         "total_examples": total_rows,
+        "corpus_sha256": dict(sorted(corpus_sha256.items())),
         "split_reports": split_reports,
         "prompt_word_counts": _stats(prompt_lengths),
         "answer_word_counts": _stats(answer_lengths),
