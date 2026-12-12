@@ -50,6 +50,7 @@ def approved_policy(path: Path) -> None:
         "minimum_training_examples": 1,
         "sources": {"source-a": entry("rev-a"), "source-b": entry("rev-b")},
     }
+    path.write_text(json.dumps(policy), encoding="utf-8")
 
 
 def run_audit(data: Path, policy: Path, output: Path) -> subprocess.CompletedProcess:
