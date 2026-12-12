@@ -23,10 +23,17 @@ def _render_prompt(tokenizer: Any,prompt: str)->str:
         return tokenizer.apply_chat_template([{"role":"user","content":prompt}],tokenize=False,add_generation_prompt=True)
     return prompt
 
+def _input_device(model: Any):
+    """Return the device holding the input embeddings (works with sharded models)."""
+    try:
+        return model.get_input_embeddings().weight.device
+    except (AttributeError, TypeError):
+        return getattr(model,"device",None)
+
 def _generate(model: Any,tokenizer: Any,prompt: str,max_new_tokens: int)->str:
     import torch
     encoded=tokenizer(_render_prompt(tokenizer,prompt),return_tensors="pt")
-    device=getattr(model,"device",None)
+    device=_input_device(model)
     if device is not None: encoded={key:value.to(device) for key,value in encoded.items()}
     input_length=encoded["input_ids"].shape[1]
     with torch.inference_mode():
@@ -69,8 +76,10 @@ def run_practical_benchmark(tasks_path:str|Path,model_id:str,predictions_path:st
     if tokenizer.pad_token_id is None:
         if tokenizer.eos_token_id is None: raise RuntimeError("Tokenizer has neither a pad token nor an EOS token.")
         tokenizer.pad_token=tokenizer.eos_token
+    # Accelerate places layers on available CUDA devices when present and falls
+    # back to CPU otherwise. The Kaggle notebook separately requires a GPU.
     model=AutoModelForCausalLM.from_pretrained(model_id,revision=revision,token=token,
-        trust_remote_code=False,torch_dtype="auto",low_cpu_mem_usage=True)
+        trust_remote_code=False,torch_dtype="auto",low_cpu_mem_usage=True,device_map="auto")
     if adapter_id:
         try: from peft import PeftModel
         except ImportError as exc: raise RuntimeError("Adapter loading requires PEFT; install practical-benchmark extras.") from exc
@@ -89,7 +98,11 @@ def run_practical_benchmark(tasks_path:str|Path,model_id:str,predictions_path:st
       "model":{"model_id":model_id,"revision":revision,"adapter_id":adapter_id,
         "model_config_sha256":_sha256(local_config) if local_config.is_file() else None},
       "runtime":{"torch_version":torch.__version__,"transformers_version":transformers.__version__,
-        "device":str(getattr(model,"device","device_map-managed")),"max_new_tokens":max_new_tokens,
+        "cuda_available":torch.cuda.is_available(),
+        "cuda_device_name":torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "input_device":str(_input_device(model)),
+        "device_map":{str(key):str(value) for key,value in getattr(model,"hf_device_map",{}).items()},
+        "max_new_tokens":max_new_tokens,
         "sampling":False,"generated_at":datetime.now(timezone.utc).isoformat()},
       "task_count":len(tasks),"predictions_count":len(predictions),"evaluation":evaluation,
       "predictions_file":str(predictions_file),"predictions_sha256":_sha256(predictions_file),
