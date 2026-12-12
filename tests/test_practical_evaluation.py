@@ -26,7 +26,7 @@ def test_scores_overall_skill_and_category_and_tracks_missing(tmp_path: Path) ->
     ])
     report = evaluate_practical_predictions(tasks, predictions)
     assert report["overall"]["exact_match_correct"] == 1
-    assert report["overall"]["exact_match_accuracy"] == pytest.approx(1/3)
+    assert report["overall"]["exact_match_accuracy"] == pytest.approx(0.3333)
     assert report["missing_prediction_count"] == 1
     assert report["by_skill"]["coding"]["exact_match_accuracy"] == 0
     assert report["by_category"]["targeted"]["tasks"] == 2
