@@ -5,8 +5,12 @@ Notebook: `notebooks/aurora-practical-benchmark-kaggle.ipynb`.
 This separate inference-only notebook downloads fixed evaluation tasks and a
 previously saved adapter from private Hugging Face repositories. It runs the
 same base model with the adapter disabled and enabled, then produces a paired
-comparison. It does not train, resume training, upload outputs, or modify
-weights.
+comparison. The runner uses Accelerate's automatic device placement so CUDA
+is used when available (the Kaggle notebook separately requires a GPU), and
+records the CUDA device, input-embedding device, and model device map in each
+report. Inputs are placed on the input-embedding device, which also supports
+models split across devices. It does not train, resume training, upload
+outputs, or modify weights.
 
 ## Kaggle setup
 
