@@ -86,7 +86,7 @@ def test_reviewed_sources_pass_and_fingerprint_splits(tmp_path: Path) -> None:
     assert report["training_authorized"] is True
     assert report["instruction_examples"] == 4
     assert set(report["source_counts"]) == {"source-a", "source-b"}
-    assert set(report["sha256"]) == {"train.jsonl", "validation.jsonl", "test.jsonl"}
+    assert set(report["sha256"]) == {"train.jsonl", "validation.jsonl", "test.jsonl", "eval_tasks.jsonl"}
 
 
 def test_unreviewed_source_and_split_leakage_block_training(tmp_path: Path) -> None:
