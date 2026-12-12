@@ -160,8 +160,10 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         warnings.append("All Practical splits are empty.")
     if cross_split_prompt_leakage:
         warnings.append("Exact user-prompt duplicates occur across splits; investigate possible evaluation leakage.")
+    corpus_sha256 = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in SPLITS}
     return {
         "schema_version": 1,
+        "corpus_sha256": corpus_sha256,
         "pipeline": "aurora_practical_conversation_quality_v1",
         "status": "review_required" if issue_counts or cross_split_prompt_leakage else "no_basic_flags",
         "total_examples": total_rows,
