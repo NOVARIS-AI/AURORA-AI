@@ -1,0 +1,98 @@
+"""Inference-only runner for fixed Practical Track evaluation tasks."""
+from __future__ import annotations
+import hashlib, json, os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+def _read_tasks(path: str | Path) -> list[dict[str, Any]]:
+    source = Path(path)
+    if not source.is_file():
+        raise ValueError(f"Evaluation task file does not exist: {source}")
+    tasks, seen = [], set()
+    for line_number, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip(): continue
+        try: task = json.loads(line)
+        except json.JSONDecodeError as exc: raise ValueError(f"{source.name}:{line_number}: invalid JSON: {exc}") from exc
+        if not isinstance(task, dict): raise ValueError(f"{source.name}:{line_number}: task must be an object")
+        task_id, prompt = task.get("task_id"), task.get("prompt")
+        if not isinstance(task_id, str) or not task_id.strip(): raise ValueError(f"{source.name}:{line_number}: task_id must be non-empty")
+        if task_id in seen: raise ValueError(f"Duplicate evaluation task ID: {task_id}")
+        if not isinstance(prompt, str) or not prompt.strip(): raise ValueError(f"{source.name}:{line_number}: prompt must be non-empty")
+        seen.add(task_id); tasks.append(task)
+    if not tasks: raise ValueError("Evaluation task file contains no tasks.")
+    return tasks
+
+def _render_prompt(tokenizer: Any, prompt: str) -> str:
+    if getattr(tokenizer, "chat_template", None):
+        return tokenizer.apply_chat_template([{"role":"user","content":prompt}], tokenize=False, add_generation_prompt=True)
+    return prompt
+
+def _generate(model: Any, tokenizer: Any, prompt: str, max_new_tokens: int) -> str:
+    import torch
+    encoded = tokenizer(_render_prompt(tokenizer, prompt), return_tensors="pt")
+    device = getattr(model, "device", None)
+    if device is not None: encoded = {key:value.to(device) for key,value in encoded.items()}
+    input_length = encoded["input_ids"].shape[1]
+    with torch.inference_mode():
+        generated = model.generate(**encoded, max_new_tokens=max_new_tokens, do_sample=False,
+                                   pad_token_id=tokenizer.pad_token_id, eos_token_id=tokenizer.eos_token_id)
+    return tokenizer.decode(generated[0][input_length:], skip_special_tokens=True).strip()
+
+def run_practical_benchmark(tasks_path: str | Path, model_id: str, predictions_path: str | Path,
+                            report_path: str | Path, *, revision: str | None = None,
+                            adapter_id: str | None = None, max_new_tokens: int = 128) -> dict[str, Any]:
+    if not model_id.strip(): raise ValueError("A model ID or local model directory is required.")
+    if not 1 <= max_new_tokens <= 4096: raise ValueError("max_new_tokens must be between 1 and 4096.")
+    tasks_file = Path(tasks_path); tasks = _read_tasks(tasks_file)
+    try:
+        import torch, transformers
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+    except ImportError as exc:
+        raise RuntimeError("Install benchmark dependencies with: pip install -e '.[practical-benchmark]'") from exc
+    token = os.environ.get("HF_TOKEN") or None
+    tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision, token=token, trust_remote_code=False)
+    if tokenizer.pad_token_id is None:
+        if tokenizer.eos_token_id is None: raise RuntimeError("Tokenizer has neither a pad token nor an EOS token.")
+        tokenizer.pad_token = tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision, token=token,
+        trust_remote_code=False, torch_dtype="auto", low_cpu_mem_usage=True)
+    if adapter_id:
+        try: from peft import PeftModel
+        except ImportError as exc: raise RuntimeError("Adapter loading requires PEFT; install practical-benchmark extras.") from exc
+        model = PeftModel.from_pretrained(model, adapter_id, token=token)
+    model.eval()
+    predictions = []
+    for index, task in enumerate(tasks, 1):
+        predictions.append({"task_id":task["task_id"],"output":_generate(model,tokenizer,task["prompt"],max_new_tokens)})
+        print(f"Generated {index}/{len(tasks)}: {task['task_id']}")
+    predictions_file = Path(predictions_path); predictions_file.parent.mkdir(parents=True,exist_ok=True)
+    predictions_file.write_text("".join(json.dumps(row,ensure_ascii=False)+"\n" for row in predictions),encoding="utf-8")
+    from aurora.practical_evaluation import evaluate_practical_predictions
+    evaluation = evaluate_practical_predictions(tasks_file,predictions_file)
+    report_file = Path(report_path); report_file.parent.mkdir(parents=True,exist_ok=True)
+    local_config = Path(model_id)/"config.json"
+    report = {
+      "schema_version":1,"pipeline":"aurora_practical_benchmark_runner_v1","status":evaluation["status"],
+      "model":{"model_id":model_id,"revision":revision,"adapter_id":adapter_id,
+               "model_config_sha256":_sha256(local_config) if local_config.is_file() else None},
+      "runtime":{"torch_version":torch.__version__,"transformers_version":transformers.__version__,
+                 "device":str(getattr(model,"device","device_map-managed")),"max_new_tokens":max_new_tokens,
+                 "sampling":False,"generated_at":datetime.now(timezone.utc).isoformat()},
+      "task_count":len(tasks),"predictions_count":len(predictions),"evaluation":evaluation,
+      "predictions_file":str(predictions_file),"predictions_sha256":_sha256(predictions_file),
+      "evaluation_tasks_sha256":_sha256(tasks_file),"training_authorized":False,"capability_claim":False,
+      "weights_modified":False,"uploaded":False,
+      "limitations":["Inference only; no training or weight updates.","Exact match only evaluates tasks with exact references.",
+       "Synthetic smoke tasks are pipeline fixtures, not representative capability evidence.",
+       "Human rubric review remains necessary for open-ended quality assessment."]
+    }
+    report_file.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+    return report
