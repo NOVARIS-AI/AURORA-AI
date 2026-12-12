@@ -1,6 +1,6 @@
 import json
 import pytest
-from aurora.practical_benchmark import _read_tasks, _render_prompt, _score
+from aurora.practical_benchmark import _input_device, _read_tasks, _render_prompt, _score
 
 class ChatTokenizer:
     chat_template="present"
@@ -46,3 +46,19 @@ def test_score_supports_reference_lists_and_contains_mode(tmp_path):
     assert report["overall"]["correct"]==2
     assert report["by_category"]["targeted"]["accuracy"]==1
     assert report["training_authorized"] is False
+
+class FakeWeight:
+    device = "cuda:0"
+class FakeEmbeddings:
+    weight = FakeWeight()
+class ShardedModel:
+    def get_input_embeddings(self):
+        return FakeEmbeddings()
+
+def test_input_device_uses_embedding_device_for_sharded_model():
+    assert _input_device(ShardedModel()) == "cuda:0"
+
+def test_input_device_falls_back_to_model_device():
+    class LegacyModel:
+        device = "cpu"
+    assert _input_device(LegacyModel()) == "cpu"
