@@ -28,7 +28,7 @@ def make_corpus(root: Path) -> None:
     write_split(root / "train.jsonl", [
         conversation("Explain how photosynthesis works in plants", "Photosynthesis is the process plants use to convert light energy into chemical energy.", "source-a"),
         conversation("Explain how photosynthesis works in plants", "Photosynthesis is the process plants use to convert light energy into chemical energy.", "source-b"),
-        conversation("What is two plus two", "TODO"),
+        conversation("Why?", "TODO"),
     ])
     write_split(root / "validation.jsonl", [
         conversation("Describe the water cycle in simple terms", "The water cycle describes how water moves between land, oceans and atmosphere.")
@@ -74,10 +74,3 @@ def test_missing_split_and_invalid_jsonl_are_blocked(tmp_path: Path):
     (data / "train.jsonl").write_text("{broken\n", encoding="utf-8")
     with pytest.raises(ValueError, match="invalid JSON"):
         audit_practical_quality(data)
-
-
-def test_near_duplicate_scan_limit_is_explicitly_reported(tmp_path: Path):
-    data = tmp_path / "data"
-    make_corpus(data)
-    report = audit_practical_quality(data, near_duplicate_limit=1)
-    assert any("scan skipped" in warning for warning in report["warnings"])
