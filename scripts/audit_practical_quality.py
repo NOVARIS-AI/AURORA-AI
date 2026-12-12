@@ -13,11 +13,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--near-duplicate-limit", type=int, default=2000)
     args = parser.parse_args()
     try:
         report = audit_practical_quality(
-            args.data_dir, near_duplicate_limit=args.near_duplicate_limit
+            args.data_dir
         )
     except (OSError, ValueError) as exc:
         raise SystemExit(f"Practical quality audit blocked: {exc}") from exc
