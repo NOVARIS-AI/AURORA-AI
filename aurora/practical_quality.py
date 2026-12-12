@@ -168,7 +168,8 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
     """Create a privacy-minimising, deterministic quality report for split JSONL files."""
     root = Path(data_dir)
     split_reports: dict[str, Any] = {}
-    corpus_sha256: dict[str, str] = {}\n    rows_by_split: dict[str, list[dict[str, Any]]] = {}
+    corpus_sha256: dict[str, str] = {}
+    rows_by_split: dict[str, list[dict[str, Any]]] = {}
     all_prompt_locations: dict[str, list[str]] = defaultdict(list)
     total_rows = 0
     issue_counts: Counter[str] = Counter()
@@ -179,7 +180,8 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         path = root / filename
         if not path.is_file():
             raise ValueError(f"Missing required split: {filename}")
-        rows = _read_rows(path)\n        rows_by_split[filename] = rows
+        rows = _read_rows(path)
+        rows_by_split[filename] = rows
         corpus_sha256[filename] = hashlib.sha256(path.read_bytes()).hexdigest()
         total_rows += len(rows)
         prompt_hashes: dict[str, list[int]] = defaultdict(list)
@@ -243,7 +245,8 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         for digest, locations in sorted(all_prompt_locations.items())
         if len({location.split(":", 1)[0] for location in locations}) > 1
     ]
-    near_duplicates = _near_duplicate_prompts(rows_by_split)\n    warnings = []
+    near_duplicates = _near_duplicate_prompts(rows_by_split)
+    warnings = []
     if total_rows == 0:
         warnings.append("All Practical splits are empty.")
     if cross_split_prompt_leakage:
@@ -259,13 +262,15 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         "answer_word_counts": _stats(answer_lengths),
         "source_example_counts": dict(sorted(source_counts.items())),
         "issue_counts": dict(sorted(issue_counts.items())),
-        "cross_split_exact_prompt_duplicates": cross_split_prompt_leakage,\n        "near_duplicate_prompt_analysis": near_duplicates,
+        "cross_split_exact_prompt_duplicates": cross_split_prompt_leakage,
+        "near_duplicate_prompt_analysis": near_duplicates,
         "training_eligibility_granted": False,
         "training_authorized": False,
         "data_modified": False,
         "limitations": [
             "Length, repetition and placeholder checks are heuristic triage signals, not measures of factuality, usefulness, safety or correctness.",
-            "Near-duplicate prompt triage uses three-word-shingle Jaccard similarity; it is heuristic and may miss paraphrases or flag similar templates.",\n            "Near-duplicate candidate analysis is capped; a truncated result is explicitly marked incomplete.",
+            "Near-duplicate prompt triage uses three-word-shingle Jaccard similarity; it is heuristic and may miss paraphrases or flag similar templates.",
+            "Near-duplicate candidate analysis is capped; a truncated result is explicitly marked incomplete.",
             "The report omits message text and does not replace source rights, privacy or human quality review.",
             "This report never grants training permission or changes the corpus.",
         ],
