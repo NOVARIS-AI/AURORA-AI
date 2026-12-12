@@ -72,7 +72,7 @@ def test_practical_notebook_fails_closed_without_explicit_dataset_authorization(
     assert 'AUDIT.get("audit_status") != "passed"' in source
     assert 'AUDIT.get("training_authorized") is not True' in source
     assert "hash mismatch" in source
-    assert "fingerprints this exact practical_corpus_audit.json report" in source
+    assert "fingerprint this exact practical_corpus_audit.json report" in source
 
 
 def test_practical_smoke_builder_covers_all_skills_and_provenance(tmp_path: Path) -> None:
