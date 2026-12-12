@@ -26,4 +26,9 @@ base model selected in the notebook.
 
 The notebook defaults to `qwen3-0.6b` as a low-resource pipeline smoke test.
 Larger candidates need more GPU memory. Pin an immutable model revision for
-meaningful comparisons. Outputs remain in Kaggle; no upload is performed.
+meaningful comparisons. Set `MODEL_REVISION`, `DATASET_REVISION`, and
+`ADAPTER_REVISION` in the first code cell to immutable 40-character Hugging
+Face commit SHAs. The notebook passes these revisions to model loading and
+both repository downloads, then records them in the paired comparison report.
+If any are unset, it prints a reproducibility warning and marks the comparison
+as not fully revision-pinned. Outputs remain in Kaggle; no upload is performed.
