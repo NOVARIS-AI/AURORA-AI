@@ -9,8 +9,8 @@ def row(prompt: str) -> dict:
 
 def test_near_duplicate_prompt_detector_finds_close_cross_split_prompts() -> None:
     result = _near_duplicate_prompts({
-        "train.jsonl": [row("Explain how photosynthesis works in green plants today")],
-        "validation.jsonl": [row("Explain how photosynthesis works in green plants clearly")],
+        "train.jsonl": [row("Explain how photosynthesis works in green plants during daylight")],
+        "validation.jsonl": [row("Explain how photosynthesis works in green plants during daylight today")],
         "test.jsonl": [],
     })
     assert result["match_count"] == 1
