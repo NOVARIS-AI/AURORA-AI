@@ -248,6 +248,12 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
     ]
     near_duplicates = _near_duplicate_prompts(rows_by_split)
     warnings = []
+    if near_duplicates["match_count"]:
+        warnings.append("Near-duplicate prompts detected; manually inspect the reported row pairs.")
+    if near_duplicates["cross_split_match_count"]:
+        warnings.append("Near-duplicate prompts occur across splits; investigate possible evaluation leakage.")
+    if near_duplicates["candidate_search_truncated"]:
+        warnings.append("Near-duplicate candidate search reached its safety cap; results may be incomplete.")
     if total_rows == 0:
         warnings.append("All Practical splits are empty.")
     if cross_split_prompt_leakage:
