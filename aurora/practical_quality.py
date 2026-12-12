@@ -175,7 +175,8 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
     issue_counts: Counter[str] = Counter()
     prompt_lengths: list[int] = []
     answer_lengths: list[int] = []
-    source_counts: Counter[str] = Counter()\n    skill_counts: Counter[str] = Counter()
+    source_counts: Counter[str] = Counter()
+    skill_counts: Counter[str] = Counter()
     for filename in SPLITS:
         path = root / filename
         if not path.is_file():
@@ -260,7 +261,8 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         "split_reports": split_reports,
         "prompt_word_counts": _stats(prompt_lengths),
         "answer_word_counts": _stats(answer_lengths),
-        "source_example_counts": dict(sorted(source_counts.items())),\n        "skill_example_counts": dict(sorted(skill_counts.items())),
+        "source_example_counts": dict(sorted(source_counts.items())),
+        "skill_example_counts": dict(sorted(skill_counts.items())),
         "issue_counts": dict(sorted(issue_counts.items())),
         "cross_split_exact_prompt_duplicates": cross_split_prompt_leakage,
         "near_duplicate_prompt_analysis": near_duplicates,
