@@ -78,11 +78,97 @@ def _messages_issue(messages: Any) -> list[str]:
     return issues
 
 
+
+
+def _word_shingles(text: str, size: int = 3) -> set[tuple[str, ...]]:
+    words = _WORD_RE.findall(_normalise(text))
+    if not words:
+        return set()
+    if len(words) < size:
+        return {tuple(words)}
+    return {tuple(words[index:index + size]) for index in range(len(words) - size + 1)}
+
+
+def _near_duplicate_prompts(rows_by_split: dict[str, list[dict[str, Any]]],
+                            threshold: float = 0.85,
+                            max_candidates: int = 25000) -> dict[str, Any]:
+    """Find likely near-duplicate prompts without storing prompt text in the report."""
+    records = []
+    inverted: dict[tuple[str, ...], list[int]] = defaultdict(list)
+    for filename in SPLITS:
+        for index, row in enumerate(rows_by_split[filename], 1):
+            messages = row.get("messages") if isinstance(row.get("messages"), list) else []
+            prompts = [
+                item.get("content", "").strip()
+                for item in messages
+                if isinstance(item, dict) and item.get("role") == "user"
+                and isinstance(item.get("content"), str) and item.get("content", "").strip()
+            ]
+            if not prompts:
+                continue
+            prompt = prompts[-1]
+            shingles = _word_shingles(prompt)
+            record_index = len(records)
+            records.append({
+                "location": f"{filename}:{index}",
+                "digest": _digest(prompt),
+                "shingles": shingles,
+            })
+            for shingle in shingles:
+                inverted[shingle].append(record_index)
+
+    candidate_pairs: set[tuple[int, int]] = set()
+    truncated = False
+    for indices in inverted.values():
+        if len(indices) < 2:
+            continue
+        for left_pos in range(len(indices)):
+            for right_pos in range(left_pos + 1, len(indices)):
+                left, right = indices[left_pos], indices[right_pos]
+                if records[left]["digest"] == records[right]["digest"]:
+                    continue
+                pair = (left, right) if left < right else (right, left)
+                candidate_pairs.add(pair)
+                if len(candidate_pairs) >= max_candidates:
+                    truncated = True
+                    break
+            if truncated:
+                break
+        if truncated:
+            break
+
+    matches = []
+    for left, right in sorted(candidate_pairs):
+        left_shingles = records[left]["shingles"]
+        right_shingles = records[right]["shingles"]
+        union = left_shingles | right_shingles
+        similarity = len(left_shingles & right_shingles) / len(union) if union else 0.0
+        if similarity >= threshold:
+            matches.append({
+                "left": records[left]["location"],
+                "right": records[right]["location"],
+                "left_prompt_sha256": records[left]["digest"],
+                "right_prompt_sha256": records[right]["digest"],
+                "jaccard_similarity": round(similarity, 4),
+                "cross_split": records[left]["location"].split(":", 1)[0] != records[right]["location"].split(":", 1)[0],
+            })
+    return {
+        "threshold": threshold,
+        "shingle_size": 3,
+        "candidate_pairs_examined": len(candidate_pairs),
+        "candidate_limit": max_candidates,
+        "candidate_search_truncated": truncated,
+        "matches": matches,
+        "match_count": len(matches),
+        "cross_split_match_count": sum(match["cross_split"] for match in matches),
+    }
+
+
 def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
     """Create a privacy-minimising, deterministic quality report for split JSONL files."""
     root = Path(data_dir)
     split_reports: dict[str, Any] = {}
-    corpus_sha256: dict[str, str] = {}
+    corpus_sha256: dict[str, str] = {}\n    rows_by_split: dict[str, list[dict[str, Any]]] = {}
     all_prompt_locations: dict[str, list[str]] = defaultdict(list)
     total_rows = 0
     issue_counts: Counter[str] = Counter()
@@ -93,7 +179,7 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         path = root / filename
         if not path.is_file():
             raise ValueError(f"Missing required split: {filename}")
-        rows = _read_rows(path)
+        rows = _read_rows(path)\n        rows_by_split[filename] = rows
         corpus_sha256[filename] = hashlib.sha256(path.read_bytes()).hexdigest()
         total_rows += len(rows)
         prompt_hashes: dict[str, list[int]] = defaultdict(list)
@@ -157,7 +243,7 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         for digest, locations in sorted(all_prompt_locations.items())
         if len({location.split(":", 1)[0] for location in locations}) > 1
     ]
-    warnings = []
+    near_duplicates = _near_duplicate_prompts(rows_by_split)\n    warnings = []
     if total_rows == 0:
         warnings.append("All Practical splits are empty.")
     if cross_split_prompt_leakage:
@@ -173,13 +259,13 @@ def audit_practical_quality(data_dir: str | Path) -> dict[str, Any]:
         "answer_word_counts": _stats(answer_lengths),
         "source_example_counts": dict(sorted(source_counts.items())),
         "issue_counts": dict(sorted(issue_counts.items())),
-        "cross_split_exact_prompt_duplicates": cross_split_prompt_leakage,
+        "cross_split_exact_prompt_duplicates": cross_split_prompt_leakage,\n        "near_duplicate_prompt_analysis": near_duplicates,
         "training_eligibility_granted": False,
         "training_authorized": False,
         "data_modified": False,
         "limitations": [
             "Length, repetition and placeholder checks are heuristic triage signals, not measures of factuality, usefulness, safety or correctness.",
-            "Only exact normalized prompt and answer duplicates are counted; semantic duplicates are not inferred.",
+            "Near-duplicate prompt triage uses three-word-shingle Jaccard similarity; it is heuristic and may miss paraphrases or flag similar templates.",\n            "Near-duplicate candidate analysis is capped; a truncated result is explicitly marked incomplete.",
             "The report omits message text and does not replace source rights, privacy or human quality review.",
             "This report never grants training permission or changes the corpus.",
         ],
