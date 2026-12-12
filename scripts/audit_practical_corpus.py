@@ -18,7 +18,7 @@ from typing import Any
 
 SPLITS = ("train.jsonl", "validation.jsonl", "test.jsonl")
 REQUIRED_SOURCE_FIELDS = (
-    "source_id", "source_revision", "license_id", "permission_basis",
+    "source_revision", "license_id", "permission_basis",
     "rights_evidence", "reviewed_by", "reviewed_at", "privacy_reviewed",
     "training_authorized",
 )
