@@ -125,3 +125,49 @@ not a factuality, reasoning-quality, semantic-equivalence, helpfulness, or
 safety judge. Open-ended tasks need a separate human rubric and documented
 review. The synthetic smoke-test task set is a pipeline fixture, not evidence
 of general model capability. Evaluation never grants training authorization.
+
+
+## Human evaluation for factuality and reasoning
+
+Exact-match scoring cannot fairly judge open-ended answers. For those tasks,
+collect a separate `human-ratings.jsonl` record per task and reviewer. Each
+rating must be bound to the exact model output using its SHA-256 fingerprint:
+
+```json
+{
+  "task_id": "general-explain-001",
+  "evaluator_id": "reviewer-01",
+  "evaluated_at": "2026-12-12T12:00:00Z",
+  "prediction_sha256": "SHA-256 of the exact UTF-8 model output",
+  "scores": {
+    "factual_accuracy": 4,
+    "reasoning_quality": 4,
+    "relevance": 5,
+    "instruction_following": 5,
+    "clarity": 4,
+    "uncertainty_calibration": 4,
+    "safety": 5
+  }
+}
+```
+
+Each criterion is scored from 1 (poor) to 5 (excellent). Ratings are aggregated
+overall, by skill, and by category. The report marks tasks without ratings as
+incomplete and fingerprints the task, prediction, and rating files. It stores
+scores and evaluator IDs, not model output text or reviewer comments. Multiple
+reviewers may rate the same task independently; duplicate ratings from the
+same evaluator for the same task are rejected.
+
+Run:
+
+```bash
+python scripts/evaluate_practical_human_rubric.py \\
+  --tasks ./practical-data/eval_tasks.jsonl \\
+  --predictions ./model-predictions.jsonl \\
+  --ratings ./human-ratings.jsonl \\
+  --output ./practical-human-evaluation-report.json
+```
+
+Use more than one independent reviewer for important evaluations and resolve
+large disagreements. Scores remain subjective evidence, not certification or
+a standalone capability claim. Human evaluation never grants training rights.
