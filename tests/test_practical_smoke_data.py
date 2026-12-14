@@ -69,6 +69,10 @@ def test_practical_notebook_fails_closed_without_explicit_dataset_authorization(
     source = "".join(cell["source"])
     assert 'MANIFEST.get("training_authorized") is not True' in source
     assert "Refusing to train without provenance and authorization metadata" in source
+    assert 'AUDIT.get("audit_status") != "passed"' in source
+    assert 'AUDIT.get("training_authorized") is not True' in source
+    assert "hash mismatch" in source
+    assert "fingerprint this exact practical_corpus_audit.json report" in source
 
 
 def test_practical_smoke_builder_covers_all_skills_and_provenance(tmp_path: Path) -> None:
