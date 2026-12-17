@@ -2,6 +2,18 @@ See [Text Knowledge Ocean inventory](docs/text-knowledge-ocean-inventory.md) for
 
 # AURORA 0.1
 
+## Working rules for Claude
+
+Be token-efficient in this repository:
+
+1. Lead with the answer. No preamble, no restating the question, no closing summary.
+2. Keep replies short by default. Go long only when asked.
+3. Don't repeat code that already exists. Show only changed lines or the specific function.
+4. Ask one clarifying question only if the task is truly ambiguous; otherwise make a sensible assumption and state it in one line.
+5. No unrequested alternatives, warnings, or "you could also..." suggestions.
+6. Don't use web search, artifacts, or long formatted output unless asked.
+7. If a task is big, do it in small steps and wait for a go-ahead.
+
 **An independent AI-model research project.** AURORA is being developed around its own model architecture, tokenizer, trainable weights, inference runtime, learning systems, and evaluation—not as a frontend that forwards prompts to another AI provider.
 
 > **Current status:** foundation prototype. The first implementation is deliberately small and educational. It proves the end-to-end mechanics of an independently initialised language model; it is not yet a capable general-purpose assistant.
