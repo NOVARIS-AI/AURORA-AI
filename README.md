@@ -62,6 +62,17 @@ AURORA now follows a **text-first dual-track strategy running in parallel**:
 
 New multimodal expansion and multimodal training are paused; existing code and artifacts are preserved. The all-lane corpus and foundation-pipeline workflows are no longer push-triggered and remain manually dispatchable. See [the zero-budget plan](docs/zero-budget-dual-track-plan.md), [the Foundation Kaggle notebook](notebooks/kaggle_free_gpu_70m.ipynb), and [the Practical LoRA notebook](notebooks/aurora-practical-lora-kaggle.ipynb). Neither notebook starts training until the user supplies private datasets and the required gates pass.
 
+## Roadmap
+
+Each phase starts only when the previous one passes its test. Nothing trains until the rights audit passes.
+
+0. **Measuring stick.** A fixed, held-out test set (30+ tasks per modality) and rights-clean procedural data generators (rendered shapes, charts, text images, synthetic audio, each with exact captions and answers).
+1. **Product track.** Open-weight text, vision-language and speech components behind a router, with SQLite experience memory, retrieval over the Knowledge Ocean and code/maths verification loops. Free hosting is tested first.
+2. **Research track.** Rights review, clean corpus, trained tokenizer, matched comparison, then the main from-scratch run. A tiny native-multimodal model on procedural data. One ablation at a time, with ideas taken from published open recipes (SmolLM3, OLMo).
+3. **Weight-space experiments, cheapest first.** Checkpoint averaging, adapter merging, a released hypernetwork if one fits, LLM weight editing last.
+
+Rules: no third-party weights in AURORA checkpoints; no claim without a measured result; negative results are documented too.
+
 ## Experimental modern Transformer candidate
 
 A second, independently initialized dense architecture candidate now implements RMSNorm, RoPE, grouped-query attention and SwiGLU. Its 67.1M research configuration is separate from the existing 70.4M byte-v1 baseline; it is not pretrained and does not replace the baseline. See [the modern Transformer candidate study](docs/modern-transformer-candidate.md) and `configs/model-modern-70m-research.json`.
