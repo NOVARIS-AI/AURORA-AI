@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normaliseHoloConfig } from "../src/NovarisEngine.js";
+import { normaliseHoloConfig } from "../src/config.js";
 
 test("normalises defaults", () => {
   const config = normaliseHoloConfig({});
