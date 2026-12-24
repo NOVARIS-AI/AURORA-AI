@@ -1,0 +1,29 @@
+name: NOVARIS HOLO SDK
+
+on:
+  push:
+    branches: [feat/novaris-holo-engine-integration]
+    paths:
+      - "integrations/novaris-holo-engine/**"
+      - ".github/workflows/novaris-holo-sdk.yml"
+  pull_request:
+    paths:
+      - "integrations/novaris-holo-engine/**"
+      - ".github/workflows/novaris-holo-sdk.yml"
+
+jobs:
+  sdk-checks:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: integrations/novaris-holo-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: integrations/novaris-holo-engine/package.json
+      - run: npm install --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
