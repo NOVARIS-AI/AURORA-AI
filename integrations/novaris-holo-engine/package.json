@@ -1,0 +1,15 @@
+{
+  "name": "@novaris-ai/holo-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Standalone holographic-style real-time 3D rendering SDK by NOVARIS AI.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/NovarisEngine.js"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  }
+}
