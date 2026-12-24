@@ -2,23 +2,8 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
-
-export function normaliseHoloConfig(input = {}) {
-  const config = { ...input };
-  const modes = ["standard", "peppers-ghost"];
-  if (config.mode && !modes.includes(config.mode)) {
-    throw new TypeError(`Unsupported projection mode: ${config.mode}`);
-  }
-  config.color ??= "#00e5ff";
-  config.mode ??= "standard";
-  config.quality ??= "balanced";
-  config.autoRotate ??= true;
-  config.maxParticles = Math.max(0, Math.min(10000, Number(config.maxParticles ?? 900)));
-  if (!["low", "balanced", "high"].includes(config.quality)) {
-    throw new TypeError("quality must be low, balanced, or high");
-  }
-  return config;
-}
+import { normaliseHoloConfig } from "./config.js";
+export { normaliseHoloConfig };
 
 const HOLO_VERTEX = `
   varying vec3 vNormal;
@@ -144,8 +129,8 @@ export class NovarisEngine {
     window.addEventListener("resize", this.windowResize, { passive: true });
     this.visibilityHandler = () => { this.wasPaused = this.paused; if (document.hidden) this.paused = true; else this.paused = !!this.wasPaused; };
     document.addEventListener("visibilitychange", this.visibilityHandler);
-    this.contextLost = (event) => { event.preventDefault(); this.paused = true; this.#status("WebGL context lost; waiting for browser recovery."); };
-    this.contextRestored = () => { this.resize(); this.#status("WebGL context restored."); };
+    this.contextLost = (event) => { event.preventDefault(); this.wasPausedBeforeContextLoss = this.paused; this.paused = true; this.#status("WebGL context lost; waiting for browser recovery."); };
+    this.contextRestored = () => { this.resize(); this.paused = !!this.wasPausedBeforeContextLoss; this.#status("WebGL context restored."); };
     this.renderer.domElement.addEventListener("webglcontextlost", this.contextLost);
     this.renderer.domElement.addEventListener("webglcontextrestored", this.contextRestored);
   }
@@ -270,7 +255,7 @@ export class NovarisEngine {
       const json = JSON.parse(await file.text());
       const external = [...(json.buffers ?? []), ...(json.images ?? [])].some((entry) => entry.uri && !entry.uri.startsWith("data:"));
       if (external) throw new Error("This GLTF references external assets. Package it as a GLB first.");
-      const result = await new GLTFLoader().parseAsync(json, "");
+      const result = await new GLTFLoader().parseAsync(JSON.stringify(json), "");
       object = result.scene;
     } else {
       throw new Error("Supported formats: GLB, self-contained GLTF, OBJ");
@@ -283,6 +268,7 @@ export class NovarisEngine {
     object.traverse((node) => {
       if (!node.isMesh) return;
       const materials = Array.isArray(node.material) ? node.material : [node.material];
+      materials.forEach((material) => material?.dispose?.());
       node.material = materials.map(() => this.holoMaterial);
       if (node.material.length === 1) node.material = node.material[0];
     });
